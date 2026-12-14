@@ -1,0 +1,818 @@
+import { sky, contact } from './landscape.js'
+import { areas, traffic, coastAngle, streetAt, extent, scale } from './streets.js'
+import {
+  activeRamp,
+  garageAt,
+  openGarageBay,
+  floorAt,
+  fitsGarage,
+  garageHeading,
+  rampHeight,
+} from './garages.js'
+import { mapLayer, campusGuide, garageMap } from './map.js'
+import { landingAt } from './teleport.js'
+import * as T from 'three'
+import { campus } from './campus.js'
+import { garages, nearby, driveRoute, walkRoute, clamp, obstacles, route } from './route.js'
+import { group, box, cyl, white, convertible, roary, sedan, label, combine } from './art.js'
+
+const PI = Math.PI,
+  sin = Math.sin,
+  cos = Math.cos
+const delta = (a, b) => Math.atan2(sin(b - a), cos(b - a))
+function place(mesh, p) {
+  const g = garageAt(p.x, p.z)
+  const r = activeRamp(g, p)
+  const pitch = r ? -Math.atan(((rampHeight(r, p.x + 1.5) - rampHeight(r, p.x - 1.5)) * sin(p.angle)) / 3) : 0
+  mesh.position.set(p.x, (p.y ?? 0) + (g ? 0.055 : 0), p.z)
+  mesh.rotation.set(pitch, p.angle, mesh.rotation.z, 'YXZ')
+}
+function token() {
+  const p = new T.Group()
+  cyl(p, 0xff9700, 0, 1.27, 0, 0.682, 0.24).rotation.x = PI / 2
+  cyl(p, 0xffe02f, 0, 1.27, 0, 0.561, 0.274).rotation.x = PI / 2
+  label(p, 'F', 0, 1.27, 0.15, 0.86, 0.97, 0, null, '#b96b00', 'Georgia')
+  label(p, 'F', 0, 1.27, -0.15, 0.86, 0.97, PI, null, '#b96b00', 'Georgia')
+  combine(p)
+  return p
+}
+function cones() {
+  const p = new T.Group()
+  for (const s of [-0.61, 0.61]) {
+    box(p, 0xde4e11, s, 0.093, 0, 0.91, 0.18, 0.91)
+    for (let k = 0; k < 5; k++)
+      cyl(p, k % 2 ? white : 0xff5005, s, k * 0.27 + 0.26, 0, 0.45 - k * 0.089, 0.28)
+  }
+  combine(p)
+  return p
+}
+function bay(p) {
+  const g = group(p)
+  box(g, 0x1be386, 0, 0.09, 0, 5.95, 0.06, 3.49)
+  for (const s of [-1, 1]) box(g, white, 0, 0.149, s * 1.63, 6, 0.04, 0.14)
+  const paint = label(g, 'P', 0, 0.16, 0, 2.65, 2.6, 0, null)
+  paint.rotation.set(-PI / 2, 0, 0, 'YXZ')
+  const banner = group(g)
+  label(banner, 'P', 0, 3.2, 0, 2.35, 2.35, 0, '#008755')
+  return { g, banner, paint }
+}
+function lighting(scene, renderer) {
+  scene.background = sky
+  scene.fog = new T.FogExp2(0xc9e6f0, 0.0037)
+  const hemi = new T.HemisphereLight(0xf4faff, 0xbaaf9d, 1.66)
+  const sun = new T.DirectionalLight(0xfff1d8, 2.31)
+  scene.add(hemi, sun, sun.target)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFShadowMap
+  sun.castShadow = true
+  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 2, far: 180 })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.normalBias = 0.065
+  sun.shadow.bias = -0.00038
+  return sun
+}
+export function createGame({ $, finish, beep, prefs, engine }) {
+  const scene = new T.Scene(),
+    cam = new T.PerspectiveCamera(52, 1, 0.18, 420)
+  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+  $('world').append(renderer.domElement)
+  const sun = lighting(scene, renderer),
+    { roofs, cutaway } = campus(scene)
+  const car = convertible(),
+    runner = group(scene)
+  scene.add(car)
+  const shadow = contact(scene, 0, 0, 5.6, 8.6, 0.126)
+  const layer = mapLayer()
+  car.traverse((m) => {
+    if (m.material?.isMeshPhongMaterial) {
+      m.material.envMap = sky
+      m.material.reflectivity = 0.16
+      m.material.combine = T.MixOperation
+    }
+  })
+  roary(runner, false)
+  const spot = bay(scene),
+    parked = group(scene)
+  const student = group(scene)
+  const goal = label(student, 'CLASS', 0, 3.9, 0, 5.1, 1.74, PI, '#007443')
+  const pools = { coin: token(), cone: cones(), car: sedan(new T.Group(), 0xe64129) }
+  combine(pools.car)
+  const crossTraffic = traffic.flatMap((street, j) => {
+    const path = route(street, true)
+    return Array.from({ length: Math.ceil(path.length / 145) }, (_, i) => {
+      const obj = sedan(scene, [0x2778bf, 0xe9dacf, 0x931b23, 0x2d4058][(i + j) % 4])
+      combine(obj)
+      return { obj, path, start: 37 + i * 143, side: i % 2 ? 1 : -1 }
+    })
+  })
+  const marks = Array.from({ length: 14 }, () => {
+    const p = group(scene)
+    for (let s of [-1, 1]) box(p, 0x67efff, s * 0.52, 0.146, 0, 1.34, 0.04, 0.29).rotation.y = s * 0.57
+    combine(p)
+    return p
+  })
+  const lotCars = garages.map((g) => sedan(parked, 0x98bad1, g.bayX, g.bayZ, g.lateral ? 0 : PI / 2))
+  lotCars.forEach((car, i) => (car.position.y = garages[i].y + 0.05))
+  const map = $('map').getContext('2d')
+  let state,
+    active = false,
+    then,
+    raf,
+    drag,
+    pedal,
+    gas,
+    keys = new Set(),
+    objects = []
+  function resize() {
+    const w = $('drive').clientWidth,
+      h = $('drive').clientHeight
+    if (!w || !h) return
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75, Math.sqrt(2100000 / (w * h))))
+    renderer.setSize(w, h)
+    cam.aspect = w / h
+    cam.updateProjectionMatrix()
+  }
+  window.addEventListener('resize', resize)
+  function toast(msg, time = 1.2) {
+    $('toast').textContent = msg
+    state.toast = time
+  }
+  function hint(msg, time = 3) {
+    $('hint').textContent = msg
+    state.hint = time
+  }
+  function start(mode) {
+    pause()
+    cam.clearViewOffset()
+    $('hud').hidden = false
+    resize()
+    const day = mode === 'semester' ? prefs.level : 1
+    const index = mode === 'semester' ? [4, 3, 5, 1, 2, 0][(day - 1) % 6] : mode === 'class' ? 2 : 0
+    const garage = garages[index],
+      path = driveRoute(garage, mode, day)
+    state = {
+      mode,
+      day,
+      index,
+      garage,
+      path,
+      d: 0,
+      t: 0,
+      side: 2.5,
+      aim: 2.5,
+      score: 0,
+      hit: 0,
+      phase: 'drive',
+      speed: 0,
+      point: path.sample(0, 2.5),
+      time:
+        mode === 'quick'
+          ? 25
+          : mode === 'class'
+            ? 50
+            : Math.ceil(path.length / 17) + 29 - Math.min(day - 1, 9),
+      view: +prefs.chase,
+      yaw: path.sample(0).angle,
+      passed: 0,
+      coins: 0,
+      stun: 0,
+      boost: 0,
+      parking: 0,
+      near: false,
+      free: mode === 'free',
+    }
+    const s = state
+    s.destination = garage
+    s.offer = null
+    s.alternate = index > 0 && index < 3 && !s.free ? garages[index - 1] : null
+    for (const o of objects) scene.remove(o.mesh)
+    objects = s.free ? [] : obstacles(path.length, day, path.entry)
+    for (const o of objects) {
+      o.mesh = pools[o.kind].clone()
+      o.center = o.d
+      scene.add(o.mesh)
+      place(o.mesh, path.sample(o.d, o.side))
+    }
+    car.visible = true
+    runner.visible = false
+    student.visible = false
+    lotCars.forEach((obj, i) => (obj.visible = i !== index && !s.free && garages[i] !== s.alternate))
+    spot.g.scale.setScalar(1)
+    spot.g.rotation.y = garage.lateral ? PI / 2 : 0
+    spot.g.visible = !s.free
+    spot.g.position.set(garage.bayX, garage.y, garage.bayZ)
+    $('pedals').hidden = false
+    $('park').hidden = true
+    $('park').textContent = 'Park'
+    $('flash').style.opacity = 0
+    shadow.visible = true
+    if (s.free) {
+      s.point = { ...areas.find((a) => a.code === 'GATE') }
+      s.yaw = s.point.angle
+      s.reveal = 2.7
+    }
+    scene.traverse((o) => {
+      if (o.isMesh && !o.material.map && !o.userData.ground && !o.userData.distant) {
+        o.castShadow = o.scale.y > 0.19 || o.isInstancedMesh
+        o.receiveShadow = true
+      }
+    })
+    toast('', 0)
+    hint(s.free ? 'Drag to turn · Hold Gas to accelerate' : 'Slide to dodge · Hold Gas to accelerate', 3.6)
+    step(0)
+    render(0)
+    resume()
+  }
+  function pause() {
+    engine(0, false)
+    active = false
+    cancelAnimationFrame(raf)
+    drag = null
+    pedal = gas = null
+    keys.clear()
+    showPedals(false, false)
+  }
+  function resume() {
+    if (active) return
+    active = true
+    then = performance.now()
+    raf = requestAnimationFrame(frame)
+  }
+  function camera() {
+    state.reveal = 0
+    toast(prefs.chase ? 'Chase camera' : 'Elevated camera', 0.85)
+  }
+  function collision(msg) {
+    const s = state
+    if (s.hit > 0) return
+    s.stun = 0.63
+    s.speed = 0
+    s.hit = 1.35
+    s.score = Math.max(0, s.score - 50)
+    if (!s.free) s.time -= 1.5
+    beep(105, 0.21)
+    navigator.vibrate?.(38)
+    toast(msg, 1)
+  }
+  function action() {
+    if (!active) return
+    const s = state
+    if (s.phase === 'run') {
+      s.boost = 0.74
+      beep(820, 0.09)
+      return
+    }
+    if (s.offer) {
+      s.garage = s.offer
+      s.index = garages.indexOf(s.garage)
+      s.path = driveRoute(s.garage, s.mode, s.day)
+      s.alternate = null
+      s.offer = null
+      spot.g.position.set(s.garage.bayX, s.garage.y, s.garage.bayZ)
+      spot.g.rotation.y = s.garage.lateral ? PI / 2 : 0
+      for (const o of objects) {
+        if (o.d > Math.min(s.path.length - 58, s.path.entry - 30)) {
+          o.hit = true
+          o.mesh.visible = false
+        }
+      }
+      $('park').hidden = true
+      $('park').textContent = 'Park'
+      toast(s.garage.name + ' · Longer sprint to ' + s.destination.dest, 1.7)
+      return
+    }
+    if (!s.near || s.phase !== 'drive') return
+    s.phase = 'parking'
+    s.from = s.point
+    s.parkingAngle = s.surface?.angle ?? s.vacancy?.angle ?? (s.garage.lateral ? 0 : PI / 2)
+    s.parking = 0
+    $('park').hidden = true
+    $('pedals').hidden = true
+    hint('', 0)
+    beep(745, 0.24)
+    beep(987, 0.22, 0.1)
+  }
+  function end(won) {
+    const s = state
+    if (won) {
+      s.score += 300 + Math.ceil(s.time * 20)
+      const walking = s.phase === 'run'
+      const { x, y = 0, z } = s.point
+      place(walking ? runner : car, s.point)
+      student.visible = false
+      spot.g.visible = false
+      for (const m of marks) m.visible = false
+      $('hud').hidden = true
+      const height = walking ? 1.4 : 1.15
+      if (walking) {
+        runner.rotation.y = PI
+        cam.position.set(x + 0.58, 1.66, z - 4.7)
+      } else {
+        // Keep the car aligned with the painted bay in the victory shot.
+        cam.position.set(x + 9.65, y + 4.15, z - 3.05)
+      }
+      cam.lookAt(x, y + height, z)
+      cam.setViewOffset(
+        innerWidth,
+        innerHeight,
+        0,
+        innerHeight > 560 ? innerHeight * 0.247 : 0,
+        innerWidth,
+        innerHeight,
+      )
+      renderer.render(scene, cam)
+    }
+    const detail = won
+      ? s.garage.name + ' · ' + s.coins + ' tokens · ' + s.time.toFixed(1) + 's left'
+      : s.phase === 'run'
+        ? 'Almost at ' + s.destination.dest + '! Tap Sprint to cover the last stretch.'
+        : 'Dodge the cones and cars to save time. Tap Park at the green space.'
+    finish(won, s.score, detail)
+  }
+  function parkStep(dt) {
+    const s = state
+    s.parking += dt * 1.38
+    const a = clamp(s.parking, 0, 1),
+      b = a * a * (3 - 2 * a)
+    // Line up in the aisle before driving between the neighboring cars.
+    const turn = s.surface ? b : T.MathUtils.smoothstep(a, 0, 0.55)
+    const pullIn = s.surface ? b : T.MathUtils.smoothstep(a, 0.34, 1)
+    const aimX = s.vacancy?.aimX ?? s.garage.x,
+      aimZ = s.vacancy?.aimZ ?? s.garage.z
+    const x = s.surface ? s.from.x : T.MathUtils.lerp(s.from.x, aimX, turn)
+    const z = s.surface ? s.from.z : T.MathUtils.lerp(s.from.z, aimZ, turn)
+    s.point = {
+      x: T.MathUtils.lerp(x, spot.g.position.x, pullIn),
+      y: spot.g.position.y,
+      z: T.MathUtils.lerp(z, spot.g.position.z, pullIn),
+      angle: s.from.angle + delta(s.from.angle, s.parkingAngle) * turn,
+    }
+    if (a < 1) return
+    if (s.mode === 'quick') {
+      end(true)
+      return
+    }
+    s.score += 200
+    if (s.free) {
+      s.phase = 'drive'
+      s.d = 0
+      s.point = !s.vacancy?.target
+        ? s.from
+        : { x: s.garage.x, y: s.garage.y, z: s.garage.z, angle: s.garage.angle + PI }
+      s.speed = 0
+      s.cooldown = 3
+      s.near = false
+      toast(s.surface ? 'Surface parking · +200' : 'Parked! +200')
+      $('pedals').hidden = false
+      return
+    }
+    s.phase = 'run'
+    s.d = 0
+    s.speed = 0
+    s.path = walkRoute(s.garage, s.destination)
+    student.position.set(s.destination.finish[0], 0, s.destination.finish[1])
+    student.visible = true
+    runner.visible = true
+    s.point = s.path.sample(0)
+    s.yaw = s.point.angle
+    place(car, { x: spot.g.position.x, y: spot.g.position.y, z: spot.g.position.z, angle: s.parkingAngle })
+    $('park').hidden = false
+    $('park').textContent = 'Sprint'
+    hint('', 0)
+    toast('Tap Sprint to run to ' + s.destination.dest, 2.2)
+  }
+  function freeStep(dt, steer, braking, accelerating) {
+    const s = state,
+      p = s.point
+    if (s.reveal > 0) {
+      s.reveal = Math.max(0, s.reveal - dt)
+      if (drag || steer || braking || accelerating) s.reveal = 0
+      else return
+    }
+    if (drag || steer || braking || accelerating) s.arrival = false
+    const approach = garageAt(p.x, p.z, 9)
+    const target = braking
+      ? -6
+      : s.arrival && s.t < 1.2
+        ? 0
+        : approach
+          ? accelerating
+            ? 15
+            : 7
+          : accelerating
+            ? 24
+            : 12
+    s.speed = T.MathUtils.damp(s.speed, target, 2.4, dt)
+    let angle = p.angle
+    if (!drag && !steer && !braking && s.speed > 1)
+      angle = approach ? garageHeading(approach, p, dt) : coastAngle(p, dt)
+    else angle -= steer * dt * 2.1 * (s.speed < 0 ? -1 : 1)
+    const x = p.x + sin(angle) * s.speed * dt,
+      z = p.z + cos(angle) * s.speed * dt
+    const move = (x, z) => {
+      const y = floorAt(x, z, p.y ?? 0)
+      if (y === null || !fitsGarage(x, z, angle, y) || nearby(x, z, false, 2.25)) return false
+      Object.assign(p, { x, y, z, angle })
+      return true
+    }
+    if (!move(x, z) && !move(x, p.z) && !move(p.x, z)) {
+      s.speed = 0
+      move(p.x, p.z)
+    }
+    if (target && s.t > 1 && Math.abs(s.speed) < 0.01 && !steer)
+      hint('Drag to turn or hold Brake to reverse', 1.5)
+    s.index = garages.reduce(
+      (best, g, i) =>
+        Math.hypot(g.x - p.x, g.z - p.z) < Math.hypot(garages[best].x - p.x, garages[best].z - p.z)
+          ? i
+          : best,
+      0,
+    )
+    const inside = garageAt(p.x, p.z)
+    if (inside) s.index = garages.indexOf(inside)
+    s.garage = garages[s.index]
+    s.cooldown = Math.max(0, (s.cooldown || 0) - dt)
+    s.surface = !garageAt(p.x, p.z, 3) ? nearby(p.x, p.z, true, 12) : null
+    s.vacancy = openGarageBay(inside, p)
+    const space = s.surface || s.vacancy
+    if (space) {
+      // Keep the glowing target inside the surveyed pair of stripes.
+      if (s.surface?.width) spot.g.scale.set(5.25 / 5.95, 1, (space.width - 0.12) / 3.49)
+      else spot.g.scale.setScalar(1)
+      spot.g.rotation.y = space.angle - PI / 2
+      spot.g.position.set(space.x, s.surface ? 0 : inside.y, space.z)
+    }
+    spot.g.visible = !!space && !s.cooldown
+    s.near =
+      spot.g.visible &&
+      (s.surface
+        ? Math.hypot(space.x - p.x, space.z - p.z) < 8
+        : Math.hypot(space.aimX - p.x, space.aimZ - p.z) < 4.5)
+  }
+  function guidedStep(dt, steer, braking, accelerating) {
+    const s = state,
+      left = s.path.length - s.d
+    if (steer) s.aim = clamp(s.aim + steer * dt * 11, -5.8, 5.8)
+    if (left < 49) s.aim = clamp(s.aim, -2.45, 2.45)
+    s.side = T.MathUtils.damp(s.side, s.aim, 13, dt)
+    const cruise = left < 55 ? 11 : (accelerating ? 29 : 20) + Math.min(4, s.day - 1) * 0.42
+    s.speed = T.MathUtils.damp(s.speed, s.stun > 0 ? 0 : braking ? 0 : cruise, braking ? 7 : 2.9, dt)
+    s.d = Math.min(s.path.length, s.d + dt * s.speed)
+    s.point = s.path.sample(s.d, s.side)
+    if (s.d < s.path.entry - 10) s.point.angle -= clamp((s.aim - s.side) * 0.22, -0.28, 0.28)
+    for (const o of objects) {
+      if (o.hit) continue
+      if (o.kind === 'coin') o.mesh.rotation.y = s.t * 3 + o.d * 0.03
+      if (o.kind === 'car') {
+        o.d = o.center + clamp(8 - (o.center + 8 - s.d) * 0.19, -8, 8)
+        place(o.mesh, s.path.sample(o.d, o.side))
+        if (o.d > s.path.length - 45) {
+          o.hit = true
+          o.mesh.visible = false
+          continue
+        }
+      }
+      const forward = o.d - s.d
+      if (forward < -4) {
+        o.hit = true
+        if (o.kind !== 'coin') {
+          s.score += 50
+          if (o.kind === 'car') {
+            toast('Clean pass +50')
+            s.passed++
+          }
+        }
+      } else if (
+        Math.abs(forward) < (o.kind === 'car' ? 3.9 : 2.1) &&
+        Math.abs(o.side - s.side) < (o.kind === 'coin' ? 1.72 : 2)
+      ) {
+        o.hit = true
+        o.mesh.visible = false
+        if (o.kind === 'coin') {
+          s.score += 25
+          s.coins++
+          beep(790 + (s.coins % 3) * 120)
+        } else collision(o.kind === 'car' ? 'Fender bender! −1.5s' : 'Cone hit! −1.5s')
+      }
+    }
+    s.near = s.path.length - s.d < 5
+    if (s.alternate) {
+      const gap = s.alternate.turn - s.point.x
+      const choice = s.point.z > 160 * scale && gap < 84 && gap > 23 ? s.alternate : null
+      if (choice !== s.offer) {
+        s.offer = choice
+        $('park').textContent = choice ? 'Enter ' + choice.name : 'Park'
+        if (choice) hint('Open space · Longer run to ' + s.destination.dest, 2.6)
+      }
+    }
+  }
+  function step(dt) {
+    const s = state
+    s.t += dt
+    s.hit -= dt
+    s.stun -= dt
+    s.boost -= dt
+    if (s.toast > 0 && (s.toast -= dt) <= 0) $('toast').textContent = ''
+    if (s.hint > 0 && (s.hint -= dt) <= 0) $('hint').textContent = ''
+    if (!s.free && s.phase !== 'parking') {
+      s.time -= dt
+      if (s.time <= 0) {
+        end(false)
+        return
+      }
+    }
+    if (s.phase === 'drive') {
+      const steer =
+        Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA'))
+      const braking = pedal !== null || keys.has('ArrowDown') || keys.has('KeyS')
+      const accelerating = !braking && (gas !== null || keys.has('ArrowUp') || keys.has('KeyW'))
+      if (s.free) freeStep(dt, drag ? drag.turn : steer, braking, accelerating)
+      else guidedStep(dt, steer, braking, accelerating)
+      s.braking = braking
+      s.accelerating = accelerating
+      $('park').hidden = !(s.near || s.offer)
+      if (s.near && s.hint > 0) hint('', 0)
+    } else if (s.phase === 'parking') parkStep(dt)
+    else {
+      s.d += dt * (s.boost > 0 ? 20 : 8)
+      s.point = s.path.sample(s.d)
+      runner.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(s.t * 17 + i * PI) * 0.8))
+      if (s.d >= s.path.length) {
+        end(true)
+        return
+      }
+    }
+    for (const vehicle of crossTraffic) {
+      const { obj, path, start, side } = vehicle
+      const d = (start + s.t * 7.8) % path.length
+      const pos = path.sample(side === 1 ? d : path.length - d, side * 1.66)
+      const distance = Math.hypot(pos.x - s.point.x, pos.z - s.point.z)
+      // Keep traffic already at the arrival point out of play until it clears.
+      if (s.t === 0) vehicle.hiddenOnArrival = distance < 14
+      if (distance > 16) vehicle.hiddenOnArrival = false
+      obj.visible = !vehicle.hiddenOnArrival && distance < 196 && s.free && d > 4 && d < path.length - 4
+      if (!obj.visible) continue
+      if (side < 0) pos.angle += PI
+      place(obj, pos)
+      if (s.free && distance < 3.2 && s.phase === 'drive') collision('Watch the traffic!')
+    }
+  }
+  function drawMap() {
+    const s = state,
+      p = s.point,
+      m = map
+    m.clearRect(0, 0, 360, 256)
+    m.save()
+    m.translate(180, 172)
+    m.scale(1.42, 1.42)
+    m.rotate(p.angle - PI)
+    m.translate(-p.x, -p.z)
+    m.drawImage(layer, 0, 0, ...extent)
+    for (const [i, g] of garages.entries()) {
+      if (Math.hypot(g.x - p.x, g.z - p.z) > 210) continue
+      m.fillStyle = i === s.index && !s.surface ? '#21bd8a' : '#477598'
+      m.fillRect(g.left, g.top, g.w, g.h)
+      garageMap(m, g, garageAt(p.x, p.z) === g && p.y === g.y)
+      m.save()
+      m.translate(g.cx, g.cz)
+      m.rotate(PI - p.angle)
+      m.fillStyle = 'white'
+      m.textAlign = 'center'
+      m.font = 'bold 15px Arial'
+      m.fillText(g.name, 0, 0)
+      m.restore()
+    }
+    if (s.free && spot.g.visible) {
+      m.fillStyle = '#36f5a1'
+      m.beginPath()
+      m.arc(spot.g.position.x, spot.g.position.z, 5, 0, 2 * PI)
+      m.fill()
+    }
+    if (!s.free) {
+      m.strokeStyle = '#ffcf18'
+      m.lineWidth = 3.8
+      m.beginPath()
+      for (let d = s.d; d < s.path.length; d += 4) {
+        const pt = s.path.sample(d)
+        m.lineTo(pt.x, pt.z)
+      }
+      m.stroke()
+    }
+    m.restore()
+    if (!s.reveal && s.phase === 'drive') {
+      const garage = garageAt(p.x, p.z)
+      const street = garage
+        ? garage.name +
+          ' · ' +
+          (p.y === garage.y && garage.y ? 'Level 2' : activeRamp(garage, p) ? 'Ramp' : 'Level 1')
+        : streetAt(p)
+      if (street) {
+        m.fillStyle = '#031c40ea'
+        m.fillRect(0, 200, 360, 56)
+        m.fillStyle = '#fff9df'
+        m.textAlign = 'center'
+        m.font = '600 39px Barlow'
+        m.fillText(street, 180, 240, 318)
+      }
+    }
+    m.fillStyle = '#ffcf18'
+    m.strokeStyle = '#071e40'
+    m.lineWidth = 3
+    m.beginPath()
+    m.moveTo(180, 149)
+    m.lineTo(163, 189)
+    m.lineTo(180, 182)
+    m.lineTo(197, 189)
+    m.closePath()
+    m.fill()
+    m.stroke()
+  }
+  function render(dt) {
+    const s = state,
+      p = s.point,
+      run = s.phase === 'run'
+    if (s.phase === 'drive') showPedals(s.braking, s.accelerating)
+    $('park').classList.toggle('offer', !!s.offer)
+    engine(s.speed, s.phase === 'drive')
+    place(run ? runner : car, p)
+    car.brakeLamps.visible = !!s.braking && s.phase === 'drive'
+    const lean = clamp(delta(s.yaw, p.angle), -0.21, 0.21)
+    car.rotation.z = T.MathUtils.damp(car.rotation.z, lean * Math.min(0.21, Math.abs(s.speed) * 0.014), 9, dt)
+    car.driver.rotation.y = T.MathUtils.damp(car.driver.rotation.y, lean * 1.65, 9, dt)
+    shadow.visible = !run
+    shadow.position.set(p.x, (p.y ?? 0) + 0.128, p.z)
+    shadow.rotation.set(-PI / 2 + car.rotation.x, p.angle, 0, 'YXZ')
+    if (run) runner.position.y += Math.abs(Math.sin(s.t * 17)) * 0.16
+    const desired = s.phase === 'parking' ? s.from.angle : !s.free ? s.path.sample(s.d + 2).angle : p.angle
+    s.yaw += delta(s.yaw, desired) * (1 - Math.exp(-9 * dt))
+    s.view = T.MathUtils.damp(s.view, +prefs.chase, 7, dt)
+    const a = s.yaw
+    const inGarage = s.surface
+      ? 0
+      : clamp((s.garage.h / 2 + 8 - Math.abs(p.z - s.garage.cz)) / 14, 0, 1) *
+        clamp((s.garage.w / 2 + 8 - Math.abs(p.x - s.garage.cx)) / 14, 0, 1)
+    const v = s.view * (1 - inGarage)
+    const zoom = (run ? 0.66 : 1) * (cam.aspect < 0.78 ? 1.62 - v * 0.39 : 1.08)
+    const dist = (13 - v * 3.4) * zoom
+    const height = (11.55 - v * 8.02) * zoom
+    const y = p.y ?? 0
+    const nearBay =
+      run || s.free ? 0 : clamp((18 - Math.hypot(s.garage.x - p.x, s.garage.z - p.z)) / 12, 0, 1)
+    const center = p.x + (spot.g.position.x - p.x) * nearBay * inGarage * 0.38
+    const centerZ = p.z + (spot.g.position.z - p.z) * nearBay * inGarage * 0.38
+    cam.position.set(center - dist * sin(a), y + height + inGarage * 4, centerZ - dist * cos(a))
+    const ahead = (6.5 + v * 1.5 - inGarage * 3.7) * zoom
+    cam.lookAt(center + sin(a) * ahead, y + 0.35 + v * 0.39, centerZ + cos(a) * ahead)
+    if (s.reveal > 0) {
+      const view = s.point.view
+      const progress = clamp(s.reveal / 1.18, 0, 1)
+      const mix = progress * progress * (3 - 2 * progress)
+      const roadAim = new T.Vector3(center + sin(a) * ahead, y + 0.35 + v * 0.39, centerZ + cos(a) * ahead)
+      cam.position.lerp(new T.Vector3(view[0] - s.reveal * 2, view[1] + s.reveal, view[2]), mix)
+      cam.position.y += Math.sin(mix * Math.PI) * 32
+      cam.lookAt(roadAim.lerp(new T.Vector3(...view.slice(3)), mix))
+    }
+    const wide = s.reveal > 0 ? clamp(s.reveal / 0.95, 0, 1) : 0
+    scene.fog.density = 0.0037 - wide * 0.0015
+    // Widen the road view progressively when the player floors the gas.
+    const rush = clamp((s.speed - (s.free ? 12 : 22)) / 10, 0, 1)
+    s.rush = T.MathUtils.damp(s.rush || 0, rush, 4, dt)
+    cam.fov = 52 + s.rush * 5 + wide * clamp((1.1 - cam.aspect) * 65, 0, 43)
+    cam.updateProjectionMatrix()
+    const focus = wide ? s.point.view : null
+    const sx = Math.round(T.MathUtils.lerp(p.x + 7 * sin(a), focus?.[3] ?? p.x, wide) * 8) / 8
+    const sz = Math.round(T.MathUtils.lerp(p.z + 7 * cos(a), focus?.[5] ?? p.z, wide) * 8) / 8
+    sun.position.set(sx - 45, 57, sz - 36)
+    sun.target.position.set(sx, 0, sz)
+    cutaway(cam.position, p)
+    const current = garageAt(p.x, p.z)
+    const incline = activeRamp(current, p)
+    const behind = garageAt(cam.position.x, cam.position.z)
+    roofs.forEach(({ roof, shell, deck, ramps }, i) => {
+      const g = garages[i]
+      const inside = current === g
+      roof.visible = shell.visible = !inside && behind !== g
+      deck.visible = !g.y || (inside && y > 1.05)
+      for (const [j, ramp] of ramps.entries()) {
+        const overpass = inside && !incline && y < 0.5 && Math.abs(g.ramps[j].z - p.z) < 14
+        ramp.visible = !overpass
+      }
+    })
+    spot.paint.rotation.y = a - PI - spot.g.rotation.y
+    spot.banner.quaternion.copy(spot.g.quaternion).invert().multiply(cam.quaternion)
+    spot.banner.position.y = 0.23 * sin(s.t * 4)
+    goal.quaternion.copy(cam.quaternion)
+    marks.forEach((obj, i) => {
+      const d = Math.floor(s.d / 6) * 6 + 6 * (i + 1)
+      obj.visible = !s.free && d < s.path.length && d - s.d > 3
+      if (obj.visible) place(obj, s.path.sample(d))
+    })
+    $('flash').style.opacity = clamp((s.hit - 0.92) * 2, 0, 1)
+    const seconds = Math.ceil(s.time)
+    $('time').textContent = s.free
+      ? '∞'
+      : Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+    $('time').style.color = !s.free && s.time < 8 ? '#ff856c' : 'white'
+    $('target').textContent = s.free ? current?.name || 'Explore' : run ? s.destination.dest : s.garage.name
+    $('score').textContent = s.score + ' PTS'
+    $('distance').textContent = s.free
+      ? current
+        ? incline
+          ? 'Ramp'
+          : y === current.y && y
+            ? 'L2'
+            : 'L1'
+        : 'MMC'
+      : s.near && !run
+        ? 'Park!'
+        : Math.ceil(s.path.length - s.d) + ' m'
+    drawMap()
+    renderer.render(scene, cam)
+  }
+  function frame(now) {
+    if (!active) return
+    const dt = Math.min(0.25, (now - then) / 1000)
+    then = now
+    for (let t = 0; t < dt && active; t += 1 / 60) step(Math.min(1 / 60, dt - t))
+    if (!active) return
+    render(dt)
+    raf = requestAnimationFrame(frame)
+  }
+  const world = $('world')
+  world.addEventListener('pointerdown', (e) => {
+    if (!active || drag) return
+    world.setPointerCapture(e.pointerId)
+    drag = { id: e.pointerId, x: e.clientX, aim: state.aim, turn: 0 }
+  })
+  world.addEventListener('pointermove', (e) => {
+    if (drag?.id !== e.pointerId) return
+    const diff = e.clientX - drag.x
+    drag.turn = clamp(diff / 56, -1, 1)
+    state.aim = clamp(drag.aim + diff / Math.min(22, innerWidth / 21), -5.8, 5.8)
+  })
+  function showPedals(braking, accelerating) {
+    $('pedal').classList.toggle('pressed', braking)
+    $('gas').classList.toggle('pressed', accelerating)
+    const label = accelerating ? Math.round(Math.abs(state.speed) * 2.23694) + ' mph' : 'Gas'
+    if ($('speed').textContent !== label) $('speed').textContent = label
+  }
+  $('gas').addEventListener('pointerdown', (e) => {
+    gas = e.pointerId
+    $('gas').setPointerCapture(e.pointerId)
+  })
+  $('pedal').addEventListener('pointerdown', (e) => {
+    pedal = e.pointerId
+    $('pedal').setPointerCapture(e.pointerId)
+  })
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    window.addEventListener(name, (e) => {
+      if (drag?.id === e.pointerId) drag = null
+      if (pedal === e.pointerId) pedal = null
+      if (gas === e.pointerId) gas = null
+    })
+  window.addEventListener('keydown', (e) => {
+    if (active) keys.add(e.code)
+  })
+  window.addEventListener('keyup', (e) => keys.delete(e.code))
+  function travel(destination) {
+    const s = state
+    if (!s.free) return
+    s.point = { ...destination }
+    s.reveal = destination.view ? 2.8 : 0
+    s.arrival = !destination.view
+    s.rush = 0
+    s.t = 0
+    s.yaw = s.point.angle
+    s.speed = 0
+    s.hit = 0
+    s.stun = 0
+    s.cooldown = 0
+    s.near = false
+    s.surface = false
+    s.vacancy = null
+    s.phase = 'drive'
+    spot.g.visible = false
+    $('pedals').hidden = false
+    hint('', 0)
+    toast(destination.name, 2.15)
+    step(0)
+    render(0)
+  }
+  return {
+    start,
+    pause,
+    resume,
+    camera,
+    action,
+    travel,
+    areas,
+    guide(sheet, close) {
+      const teleport = (x, z, name) => {
+        travel(landingAt(x, z, name))
+        close()
+      }
+      campusGuide(sheet, layer, state.point, state.free ? teleport : null)
+    },
+  }
+}

@@ -1,0 +1,97 @@
+import { masonry } from './materials.js'
+import { grounds } from './grounds.js'
+import { skyline } from './skyline.js'
+import { garageFloor } from './garage-art.js'
+import { garageFacade } from './garage-facades.js'
+import { gateways } from './gateway.js'
+import { garden, roads, stall } from './landscape.js'
+import { landmarks } from './landmarks.js'
+import * as T from 'three'
+import { batch, group, box, cyl, navy, label } from './art.js'
+import { garages, clearForProp } from './route.js'
+import { scale, stalls } from './streets.js'
+import footprints from '../data/buildings.json' with { type: 'json' }
+import { complex } from './csc.js'
+import { wings } from './wings.js'
+import { building } from './facades.js'
+const half = Math.PI / 2
+const exterior = masonry()
+function garage(scene, g) {
+  const rise = 3.82,
+    roof = group(scene, g.cx, rise, g.cz)
+  const { w, h } = g
+  const accent = [navy, 0xcd942e, 0x253e82, 0xb77860, 0x984332, 0x285a72, 0x224161][g.number]
+  const floors = [0, 4, 4, 4, 4, 5, 5][g.number],
+    H = floors * 3.46
+  box(roof, accent, 0, 0.26, 0, w, 0.52, h)
+  for (let j = 0; j < floors; j++) {
+    box(roof, j < 2 ? accent : 0xe7e2d9, 0, 3.08 + j * 3.46, 0, w, 1.35, h)
+    box(roof, 0x233247, 0, 1.24 + j * 3.46, 0, w - 1.48, 2.31, h - 1.48)
+  }
+  box(roof, 0x525862, 0, H + 0.28, 0, w - 0.35, 0.22, h - 0.35)
+  for (const [x, z, a, id] of stalls) if (id === g.number) stall(roof, x - g.cx, z - g.cz, a, H + 0.36)
+  garageFacade(roof, g, H, rise)
+  batch(roof, exterior)
+  return { roof, ...garageFloor(scene, g, accent) }
+}
+export function campus(scene) {
+  const plants = garden(),
+    p = group(scene)
+  roads(scene, plants)
+  const roofs = garages.map((g) => garage(scene, g))
+  complex(p, plants.surveyed)
+  for (const [name, poly] of footprints) {
+    if (['CSC', 'CSCS', '22B'].includes(name)) continue
+    const code = { 'LV CIR': 'LH', SHSC: 'SHC', SHC: 'TDBC' }[name] || name
+    for (const [wing, outline] of wings(code, poly)) building(p, wing, outline)
+  }
+  landmarks(p, plants.plant)
+  skyline(p, plants.plant)
+  grounds(p, plants.plant)
+  const gateCutaway = gateways(scene, p, plants.plant)
+  for (let k = 0; k < 280; k++) {
+    const x = scale * (92 + 5 * k)
+    for (const z of [-2, 1212]) plants.plant(1, x, scale * z + Math.sin(k) * 11, 12 + 4 * Math.sin(k))
+  }
+  for (const x of [75, 1510]) for (let j = 0; j < 161; j++) plants.plant(1, x * scale, j * 9, 15)
+  for (let x = 840; x < 1230; x += 18) {
+    const z = x > 1010 ? 195 : 211 - (x - 840) * 0.098
+    for (const s of [-1, 1]) {
+      const X = x * scale,
+        Z = (z + (s < 0 ? -24 : 1)) * scale
+      if (!clearForProp(X + 2, Z, 2)) continue
+      plants.plant(0, X, Z, 10 + Math.sin(x))
+      cyl(p, navy, X + 2, 4, Z, 0.13, 8)
+      for (const dir of [-1, 1])
+        label(p, 'FIU', X + 2 + 0.16 * dir, 6, Z + 1.1, 1.9, 1, dir * half, '#082656', '#fff', 'Georgia')
+    }
+  }
+  batch(p, exterior)
+  const foliage = plants.install(scene)
+  scene.updateMatrixWorld(true)
+  for (const child of scene.children)
+    if (child.isGroup || child.isMesh)
+      child.traverse((o) => {
+        o.matrixAutoUpdate = false
+        o.matrixWorldAutoUpdate = false
+      })
+  // Small signs and flower beds are less than a few pixels at the far
+  // end of campus. Keep distant landmarks alive for map flyovers.
+  const details = []
+  p.traverse((obj) => {
+    if (obj.isMesh && obj.material.map && obj.geometry.type === 'PlaneGeometry' && obj.scale.y < 2.8) {
+      const { x, z } = obj.getWorldPosition(new T.Vector3())
+      details.push({ obj, x, z, r: Math.max(62, 130 * obj.scale.y) })
+    }
+  })
+  for (const obj of foliage.children) {
+    const { center, radius } = obj.boundingSphere
+    details.push({ obj, x: center.x, z: center.z, r: radius + (obj.material.transparent ? 135 : 239) })
+  }
+  function cutaway(camera, player) {
+    plants.clearCamera(camera, player)
+    gateCutaway(camera, player)
+    for (const { obj, x, z, r } of details) obj.visible = (camera.x - x) ** 2 + (camera.z - z) ** 2 < r * r
+  }
+  return { roofs, cutaway }
+}

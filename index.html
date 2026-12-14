@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#061a41" />
+    <title>Roary's Parking Dash · FIU</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <main id="app">
+      <section id="home">
+        <div class="scene">
+          <img class="campus" src="/mmc-sunset.webp" width="1536" height="1024" alt="" />
+          <svg
+            class="racer"
+            viewBox="444 141 840 560"
+            role="img"
+            aria-label="Roary driving his blue and gold convertible past FIU’s Green Library at sunset"
+          >
+            <!-- Clip the supplied illustration around the exterior, keeping the glass and its reflections intact. -->
+            <clipPath id="roadster">
+              <path
+                d="M448 647L461 635Q451 626 458 619L465 611 452 558Q451 555 461 544L462 534 474 519
+                Q475 505 491 490L489 484Q544 422 658 427L666 421C649 400 678 390 695 395
+                C758 345 756 337 796 332Q878 321 974 337L989 334 984 322Q977 321 972 313
+                C946 312 945 279 965 268L965 260Q959 258 960 247C942 226 960 189 998 210
+                L1009 207Q1027 196 1048 197C1077 153 1135 184 1106 240
+                Q1126 251 1122 266Q1129 292 1104 316L1106 318Q1117 300 1153 302
+                C1182 302 1176 327 1174 376L1181 377Q1216 376 1252 380Q1268 382 1254 401L1254 409
+                Q1269 421 1274 451Q1283 451 1268 510Q1279 514 1270 552
+                C1266 609 1230 643 1204 640L1136 640Q1120 639 1105 624L901 655
+                Q878 697 828 698Q770 697 739 682Q651 688 625 681C530 674 451 666 448 647Z"
+              />
+              <path
+                d="M955 282Q940 278 926 281Q940 280 955 285Z
+                M954 288Q938 287 920 295Q940 289 954 290Z
+                M954 295Q936 299 922 309Q941 299 954 297Z
+                M956 301Q942 307 933 319Q945 308 957 303Z"
+              />
+            </clipPath>
+            <image href="/roary-12.jpg" width="1315" height="736" clip-path="url(#roadster)" />
+          </svg>
+        </div>
+        <div class="tools top">
+          <button class="circle" data-act="records" aria-label="Personal records">
+            <i data-lucide="trophy"></i>
+          </button>
+          <button class="circle" data-act="sound" aria-label="Sound"></button>
+        </div>
+        <div class="hero">
+          <h1 aria-label="Roary's Parking Dash">
+            <svg id="title" viewBox="0 0 600 455" aria-hidden="true">
+              <defs>
+                <g id="name" transform="translate(91 -4) skewX(-12)" fill-rule="evenodd">
+                  <path
+                    d="M-12 33C-17 8 25 0 50 0C100 0 97 46 55 57L86 94L60 100L30 62L27 96L3 101L9 31L33 24L31 49C66 42 76 13 45 17C12 20 3 37 -12 33Z"
+                  />
+                  <path
+                    d="M115 27C85 28 72 57 80 80C87 102 132 99 141 57Q146 51 141 42Q135 25 115 27ZM119 47C132 48 115 85 103 78C94 71 106 42 119 47Z"
+                  />
+                  <path
+                    transform="translate(6)"
+                    d="M189 34C173 18 138 36 138 76C138 97 166 101 180 82C180 102 210 98 225 72L221 65Q199 89 202 70L214 29L192 30ZM184 49C190 53 175 81 164 78C154 75 170 41 184 49Z"
+                  />
+                  <path
+                    transform="translate(6)"
+                    d="M209 92L220 32L242 26L239 43Q254 16 276 33L265 55Q248 42 238 69L231 92Z"
+                  />
+                  <path
+                    transform="translate(12)"
+                    d="M276 32L299 26L292 65C289 85 309 73 311 60L317 32L340 26L327 89C321 120 286 122 248 117Q150 105 60 117Q110 91 245 101C289 104 302 100 304 81C288 101 263 94 267 72Z"
+                  />
+                  <path transform="translate(15)" d="M348 8L374 4L354 36L341 38Z" />
+                  <path
+                    transform="translate(20)"
+                    d="M343 74C357 84 387 81 378 73C368 65 345 64 352 47C360 28 389 23 408 31L401 47C392 42 372 42 376 50C380 55 407 57 401 75C395 95 362 101 337 88Z"
+                  />
+                </g>
+                <text
+                  id="parking"
+                  x="23"
+                  y="250"
+                  font-size="132"
+                  textLength="532"
+                  lengthAdjust="spacingAndGlyphs"
+                >
+                  PARKING
+                </text>
+                <text
+                  id="dash"
+                  x="23"
+                  y="397"
+                  font-size="140"
+                  textLength="391"
+                  lengthAdjust="spacingAndGlyphs"
+                >
+                  DASH
+                </text>
+                <g id="words">
+                  <use href="#name" />
+                  <use href="#parking" />
+                  <use href="#dash" />
+                </g>
+              </defs>
+              <g transform="translate(57 50) rotate(-6) skewX(-13)" stroke-linejoin="round">
+                <g id="flag" transform="translate(425 280)"></g>
+                <use href="#words" y="9" stroke="#040f32" stroke-width="28" fill="#040f32" />
+                <use href="#words" stroke="#040f32" stroke-width="21" fill="#040f32" />
+                <use href="#parking" y="8" fill="#2b89dc" />
+                <use href="#parking" fill="#fff9e9" />
+                <use href="#dash" y="8" fill="#f16422" />
+                <use href="#dash" fill="#ffca13" />
+                <use href="#name" y="5" fill="#ef6020" />
+                <use href="#name" fill="#ffcf16" />
+              </g>
+            </svg>
+          </h1>
+          <div class="actions">
+            <button class="primary" data-act="modes"><i data-lucide="play"></i>Play</button>
+            <button class="secondary" data-act="help"><i data-lucide="circle-help"></i>How to play</button>
+          </div>
+        </div>
+        <div class="location"><i data-lucide="map-pin"></i>Modesto A. Maidique Campus</div>
+      </section>
+      <section id="drive" hidden aria-label="Campus drive">
+        <div id="world"></div>
+        <div id="hud">
+          <div class="status">
+            <div class="clock"><i data-lucide="timer"></i><span id="time"></span></div>
+            <div id="score"></div>
+          </div>
+          <div class="goal"><span id="target"></span><b id="distance"></b></div>
+          <div class="tools">
+            <button class="circle" data-act="camera" aria-label="Switch camera">
+              <i data-lucide="camera"></i>
+            </button>
+            <button class="circle" data-act="pause" aria-label="Pause"><i data-lucide="pause"></i></button>
+          </div>
+          <div id="toast"></div>
+          <canvas
+            tabindex="0"
+            role="button"
+            id="map"
+            width="360"
+            height="256"
+            aria-label="Campus map"
+          ></canvas>
+          <div id="hint"></div>
+          <div id="pedals">
+            <button id="pedal" class="circle"><i data-lucide="octagon"></i>Brake</button>
+            <button id="gas" class="circle" aria-label="Hold Gas to accelerate" aria-keyshortcuts="W ArrowUp">
+              <i data-lucide="chevrons-up"></i><span id="speed">Gas</span>
+            </button>
+          </div>
+          <button id="park" class="primary" data-act="park">Park</button>
+          <div id="flash"></div>
+        </div>
+      </section>
+      <dialog id="sheet" aria-labelledby="panelHeading"></dialog>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+import { cscPoint, site } from './csc-site.js'
+import { garages } from './garages.js'
+import { corridors, lanes, circles, onStreet, scale } from './streets.js'
+
+// The same crosswalk envelope controls both the stripes and the breaks
+// in the lane paint. Reject isolated fragments at the end of a sidewalk.
+export const crossings = [
+  // Lot 26 crossings on SW 115th Avenue, aligned to both curb ramps.
+  ...[0.1, 27.12].map((z) => {
+    const [x, y] = cscPoint(88, z)
+    return [x / scale, y / scale, Math.PI / 2 - site.angle, 8.15]
+  }),
+  [760, 204, 0, 15],
+  [820, 204, -0.39, 15],
+  [793, 177, 1.57, 14],
+  [793, 229, 1.57, 12],
+  [859, 190, 1.57, 10],
+  [871, 201, 0, 14],
+  [931, 197, 1.12, 6],
+  [922, 392, 0, 7],
+  [841, 374, 0.22, 7],
+  [821, 351, 0.47, 8],
+  [1232, 431, 1.71, 10],
+  [1229, 489, 1.28, 11],
+  [998, 180, -0.05, 12],
+  [1102, 183, 0.01, 9],
+  [1251, 311, 0.09, 9],
+  [1208, 669, 0, 8],
+  [1208, 679, 0, 7],
+  [1189, 568, 0.63, 8],
+  [1109, 669, 0, 8],
+  [548, 348, -0.32, 9],
+  [662, 769, 0, 9],
+  [730, 784, 1.05, 8],
+  [639, 770, 0, 7],
+]
+  .map(([u, v, a, w]) => {
+    const x = u * scale,
+      z = v * scale,
+      c = Math.cos(a),
+      s = Math.sin(a),
+      bars = []
+    for (let j = -w / 2; j < w / 2; j += 0.87) {
+      if ([-1.7, 0, 1.7].every((t) => onStreet(x - j * s + t * c, z + j * c + t * s))) bars.push(j)
+    }
+    return { x, z, a, c, s, bars }
+  })
+  .filter(({ bars }) => bars.length >= 4)
+
+export function inCrossing(x, z, pad = 0) {
+  return crossings.some((cross) => {
+    const dx = x - cross.x,
+      dz = z - cross.z
+    if (Math.abs(dx) > 12 || Math.abs(dz) > 12) return false
+    const { c, s, bars } = cross
+    const along = dx * c + dz * s,
+      offset = dz * c - dx * s
+    return (
+      Math.abs(along) <= 1.7 + pad && offset >= bars[0] - 0.44 - pad && offset <= bars.at(-1) + 0.44 + pad
+    )
+  })
+}
+
+// Keep intersections clear, but paint straight through mere changes in lane count.
+const junctions = circles.map(([x, z]) => [x, z, 25])
+// Thresholds have their own directional arrows and divider.
+for (const g of garages) for (const t of g.gates) junctions.push([t.x, t.z, 4.4])
+const nodes = new Map()
+for (const [, , , , path, width] of lanes) {
+  for (const end of [path[0], path.at(-1)]) {
+    const key = String(end)
+    if (!nodes.has(key)) nodes.set(key, { end, widths: [] })
+    nodes.get(key).widths.push(width)
+  }
+}
+for (const { end, widths } of nodes.values()) {
+  if (widths.length < 3) continue
+  widths.sort((a, b) => b - a)
+  junctions.push([...end, widths[1] + 0.5])
+}
+
+// Miter the normal once at each station. The same endpoint is shared by both
+// adjoining strips, including through a taper and across reversed source ways.
+export function ribbon(points, closed = false) {
+  const dirs = points.map(([x, z], i) => {
+    const [u, v] = points[(i + 1) % points.length],
+      L = Math.hypot(u - x, v - z) || 1
+    return [(z - v) / L, (u - x) / L]
+  })
+  return points.map(([x, z, ...profile], i) => {
+    const a = dirs[(i + points.length - 1) % points.length],
+      b = dirs[i]
+    if (!closed && i === 0) return [x, z, ...b, ...profile]
+    if (!closed && i === points.length - 1) return [x, z, ...a, ...profile]
+    const d = Math.max(0.6, 1 + a[0] * b[0] + a[1] * b[1])
+    return [x, z, (a[0] + b[0]) / d, (a[1] + b[1]) / d, ...profile]
+  })
+}
+
+export function paintStreets(gold, white, stud) {
+  for (const [, oneway, line] of corridors) {
+    const edge = ribbon(line)
+    let run = 0
+    for (let i = 1; i < edge.length; i++) {
+      const from = edge[i - 1],
+        to = edge[i]
+      const L = Math.hypot(from[0] - to[0], from[1] - to[1])
+      const at = (t) => from.map((v, k) => v + (to[k] - v) * (t / L))
+      // Advance by physical metres. Dashes don't restart at a survey seam.
+      for (let t = 0; t < L - 1e-7;) {
+        const phase = (run + t + 1e-7) % 9
+        const end = Math.min(L, t + 1.5, t + (phase < 3 ? 3 : 9) - phase + 1e-7)
+        const a = at(t),
+          b = at(end)
+        const [x, z, nx, nz, w, m] = at((t + end) / 2)
+        t = end
+        if (junctions.some(([u, v, r]) => (x - u) ** 2 + (z - v) ** 2 < r * r)) continue
+        if (inCrossing(x, z, 1)) continue
+        for (const side of [-1, 1]) {
+          const probe = side * (w + 2.2)
+          if (!onStreet(x + nx * probe, z + nz * probe)) white.add(a, b, side * a[4], 0.13, side * b[4])
+          if (oneway) continue
+          gold.add(a, b, side * a[5], 0.135, side * b[5])
+          if (phase < 3 && w - m > 4.95) white.add(a, b, side * (a[4] - 3.18), 0.145, side * (b[4] - 3.18))
+        }
+        if (oneway && phase < 3) {
+          for (let k = 3.18; k < 2 * w - 1.75; k += 3.18) white.add(a, b, k - a[4], 0.145, k - b[4])
+        }
+        if (!oneway && phase < 1e-5) {
+          if (m > 0.63) {
+            // Diagonal bars in the flush median.
+            const l = Math.hypot(nx, nz)
+            const normalX = nx / l,
+              normalZ = nz / l
+            const shift = Math.min(0.85, m * 0.72)
+            const u = x + normalZ * shift - normalX * (m - 0.05),
+              v = z - normalX * shift - normalZ * (m - 0.05)
+            gold.add([u, v, normalZ, -normalX], [2 * x - u, 2 * z - v, normalZ, -normalX], 0, 0.19)
+          } else if (m < 0.19) stud.add(a, [a[0] + a[3] * 0.2, a[1] - a[2] * 0.2, a[2], a[3]], 0, 0.135)
+        }
+      }
+      run += L
+    }
+  }
+}

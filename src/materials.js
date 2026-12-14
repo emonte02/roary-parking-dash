@@ -1,0 +1,102 @@
+import * as T from 'three'
+
+export const sky = new T.TextureLoader().load('/sky.webp')
+sky.mapping = T.EquirectangularReflectionMapping
+sky.colorSpace = T.SRGBColorSpace
+
+// Draw the aluminum frames and interior shades in metres on the glass itself.
+// Each window band shares one material and one instanced box per campus tile.
+export const glazing = new T.MeshPhongMaterial({
+  color: 0x183744,
+  envMap: sky,
+  reflectivity: 0.16,
+  combine: T.MixOperation,
+  specular: 0x52616a,
+  shininess: 48,
+})
+glazing.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    'varying vec3 vFacade;\n' +
+    shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `
+      #include <begin_vertex>
+      #ifdef USE_INSTANCING
+        mat4 facade = modelMatrix * instanceMatrix;
+      #else
+        mat4 facade = modelMatrix;
+      #endif
+      float span = max(1., round(length(facade[0].xyz) / 1.62));
+      vFacade = vec3(uv.x * span, uv.y, dot(floor(facade[3].xyz), vec3(.319,.61,.13)));
+    `,
+    )
+  shader.fragmentShader =
+    'varying vec3 vFacade;\n' +
+    shader.fragmentShader.replace(
+      '#include <envmap_fragment>',
+      `
+      #include <envmap_fragment>
+      float cell = fract(sin(floor(vFacade.x)+vFacade.z)*423.89);
+      float shade = smoothstep(.68, .72, vFacade.y + cell*.38) * step(.6,cell);
+      vec2 frame = abs(fract(vFacade.xy)-.5);
+      vec2 aa = max(fwidth(vFacade.xy),vec2(.002));
+      vec2 trim = smoothstep(vec2(.485,.476)-aa,vec2(.485,.476)+aa,frame);
+      outgoingLight *= (.42 + .45*cell) * (1.-.64*smoothstep(.76,1.,vFacade.y));
+      outgoingLight += vec3(.065,.065,.052) * shade;
+      outgoingLight = mix(outgoingLight,vec3(.1,.135,.145),max(trim.x,trim.y)*.84);
+    `,
+    )
+}
+
+// World-space panel joints continue round corners and across instanced pieces.
+// Bake fine variations in the cement once, leaving the shader one texture lookup.
+const textureSize = 128
+const pixels = new Uint8Array(textureSize ** 2)
+let seed = 17
+for (let i = 0; i < pixels.length; i++) {
+  seed = (Math.imul(seed, 1664525) + 1013904223) | 0
+  pixels[i] = seed >>> 24
+}
+const grain = new T.DataTexture(pixels, textureSize, textureSize, T.RedFormat)
+grain.wrapS = grain.wrapT = T.RepeatWrapping
+grain.generateMipmaps = true
+grain.minFilter = T.LinearMipMapLinearFilter
+grain.magFilter = T.LinearFilter
+grain.needsUpdate = true
+
+export function masonry(vertexColors = false) {
+  const mat = new T.MeshLambertMaterial({ vertexColors })
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.wallGrain = { value: grain }
+    shader.vertexShader =
+      'varying vec3 wallPosition;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      vec4 pointOnWall=vec4(position,1.);
+      #ifdef USE_INSTANCING
+        pointOnWall=instanceMatrix*pointOnWall;
+      #endif
+      wallPosition=(modelMatrix*pointOnWall).xyz;
+    `,
+      )
+    shader.fragmentShader =
+      'varying vec3 wallPosition;\nuniform sampler2D wallGrain;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      vec2 wall=vec2(wallPosition.x+wallPosition.z,wallPosition.y);
+      vec2 tile=wall/vec2(3.68,1.86);
+      vec2 fw=max(fwidth(tile),vec2(.0001));
+      vec2 joint=smoothstep(vec2(.498,.496)-fw,vec2(.498,.496)+fw,abs(fract(tile)-.5));
+      float textureTone=texture2D(wallGrain,wall*.26).r;
+      float seam=max(joint.x,joint.y)*(1.-smoothstep(.012,.08,max(fw.x,fw.y)));
+      float contact=.64+.36*smoothstep(0.,1.65,wallPosition.y);
+      diffuseColor.rgb*=contact*(.9+.2*textureTone)*(1.-.24*seam);
+    `,
+      )
+  }
+  return mat
+}

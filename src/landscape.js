@@ -1,0 +1,548 @@
+import * as T from 'three'
+import { roads as surface, circles, onStreet, lanes, labels, scale } from './streets.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { box, group, cyl, navy, white, label, mesh, sedan, serviceVan, batch, combine } from './art.js'
+
+import { inComplex } from './csc-site.js'
+import { garageAt } from './garages.js'
+import { sky } from './materials.js'
+export { sky }
+const atlas = new T.TextureLoader().load('/garden.webp')
+atlas.colorSpace = T.SRGBColorSpace
+atlas.anisotropy = 4
+const crops = [
+  [75, 0, 640, 518],
+  [704, 0, 1535, 508],
+  [0, 534, 739, 997],
+  [744, 535, 1536, 996],
+]
+const shade = new T.MeshBasicMaterial({
+  map: atlas,
+  transparent: true,
+  opacity: 0.31,
+  depthWrite: false,
+  color: 0x09162a,
+  side: T.DoubleSide,
+})
+const leaves = new T.MeshBasicMaterial({ map: atlas, alphaTest: 0.39, side: T.DoubleSide })
+const sprites = crops.map(([l, t, r, b]) => {
+  const geo = new T.PlaneGeometry(1, 1)
+  const uv = geo.attributes.uv
+  for (let i = 0; i < 4; i++)
+    uv.setXY(i, (l + uv.getX(i) * (r - l)) / 1536, 1 - (b - uv.getY(i) * (b - t)) / 1024)
+  return geo
+})
+// Cylindrical billboards keep individual fronds sharp in portrait and chase views.
+const sightLine = { value: new T.Vector3() }
+leaves.onBeforeCompile = (s) => {
+  s.uniforms.sightLine = sightLine
+  s.vertexShader =
+    'uniform vec3 sightLine;\nvarying float canopyFade;\n' +
+    s.vertexShader.replace(
+      '#include <project_vertex>',
+      `
+ vec3 root=instanceMatrix[3].xyz;
+ vec3 right=vec3(viewMatrix[0][0],0.,viewMatrix[2][0]);
+ vec2 size=vec2(instanceMatrix[0].x,instanceMatrix[1].y);
+ vec4 mvPosition=modelViewMatrix*vec4(root+right*position.x*size.x+vec3(0.,position.y*size.y,0.),1.);
+ gl_Position=projectionMatrix*mvPosition;
+ canopyFade=0.;
+ // Evaluate the sight line once at each billboard corner. Preserve the
+ // shadow on the pavement when its tree passes in front of the driver.
+ if(sightLine.z>0. && size.y>3.) {
+   vec2 dir=(sightLine.xy-cameraPosition.xz)/sightLine.z;
+   vec2 delta=root.xz-cameraPosition.xz;
+   float along=dot(delta,dir);
+   float side=length(delta-dir*along);
+   float y=mix(cameraPosition.y,1.2,clamp(along/sightLine.z,0.,1.));
+   float wide=.45*size.x+1.2;
+   canopyFade=(1.-smoothstep(wide-.6,wide+1.,side))
+      *(1.-smoothstep(sightLine.z+.8,sightLine.z+4.,along))
+      *smoothstep(y-.6,y+.5,size.y);
+   if(canopyFade>.995)gl_Position=vec4(2.,2.,2.,1.);
+ }`,
+    )
+  // Screen-door fade keeps the opaque depth buffer and a single draw pass.
+  s.fragmentShader =
+    'varying float canopyFade;\n' +
+    s.fragmentShader.replace(
+      '#include <alphatest_fragment>',
+      `
+    #include <alphatest_fragment>
+    if(canopyFade>0. && fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<canopyFade)discard;`,
+    )
+}
+function shadowTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 96
+  const ctx = c.getContext('2d'),
+    g = ctx.createRadialGradient(48, 48, 2, 48, 48, 48)
+  g.addColorStop(0, '#07152ac0')
+  g.addColorStop(0.5, '#16233769')
+  g.addColorStop(1, '#06182900')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 96, 96)
+  return new T.CanvasTexture(c)
+}
+const ao = new T.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false })
+const plane = new T.PlaneGeometry()
+export function contact(p, x, z, w, d, height = 0.09) {
+  return mesh(p, plane, ao, x, height, z, w, d, 1).rotateX(-Math.PI / 2)
+}
+export function garden() {
+  const tiles = new Map()
+  function plant(i, x, z, h) {
+    if (!inComplex(x, z)) place(i, x, z, h, false)
+  }
+  function surveyed(i, x, z, h, base = 0) {
+    place(i, x, z, h, true, base)
+  }
+  function place(i, x, z, h, measured, base = 0) {
+    if (Math.abs(x - 644 * scale) < 94 && Math.abs(z - 844 * scale) < 65) return
+    if (i < 2 && x > 642 && x < 688 && Math.abs(z - 509) < 9.5) return
+    // Applies to landmark palms, peripheral trees, roundabouts and shrubs.
+    // Narrow median islands can carry a trunk with an overhanging crown.
+    // A zero-radius verge test still checks all nine adjacent grid cells.
+    if (!clearForProp(x, z, measured ? 0 : i === 0 ? 2.6 : i === 1 ? 4 : 1.15)) return
+    // Keep broad crowns out of the sight lines to garage entry signs.
+    if (i < 2) {
+      const garage = garageAt(x, z, 24)
+      if (garage?.gates.some((t) => Math.hypot(x - t.x, z - t.z) < t.width / 2 + h * 0.86)) return
+    }
+    const key = Math.floor(x / 110) * 100 + Math.floor(z / 110)
+    if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
+    const items = tiles.get(key),
+      w = h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
+    const matrix = new T.Matrix4().makeScale(w, h, 1).setPosition(x, h * 0.49 + base, z)
+    items[i].push(matrix)
+    if (base > 0) return
+    if (i < 2) {
+      // Project tree silhouettes along the afternoon light onto the road.
+      const ax = h * 0.92,
+        az = h * 0.74
+      items[5 + i].push(
+        new T.Matrix4().set(
+          -w * 0.63,
+          ax,
+          0,
+          x + ax / 2,
+          0,
+          0,
+          1,
+          0.085,
+          w * 0.78,
+          az,
+          0,
+          z + az / 2,
+          0,
+          0,
+          0,
+          1,
+        ),
+      )
+    }
+    items[4].push(
+      new T.Matrix4()
+        .makeRotationX(-Math.PI / 2)
+        .scale(new T.Vector3(w * (i === 0 ? 0.38 : 1.26), w * 0.55, 1))
+        .setPosition(x, 0.077, z),
+    )
+  }
+  function install(scene) {
+    const root = group(scene)
+    for (const tile of tiles.values())
+      tile.forEach((entries, i) => {
+        if (!entries.length) return
+        const obj = new T.InstancedMesh(
+          i === 4 ? plane : sprites[i >= 5 ? i - 5 : i],
+          i === 4 ? ao : i >= 5 ? shade : leaves,
+          entries.length,
+        )
+        entries.forEach((m, j) => obj.setMatrixAt(j, m))
+        obj.computeBoundingSphere()
+        obj.boundingSphere.radius += 10
+        root.add(obj)
+      })
+    return root
+  }
+  function clearCamera(camera, player) {
+    const distance = Math.hypot(player.x - camera.x, player.z - camera.z)
+    const active = inComplex(player.x, player.z) && distance < 26
+    sightLine.value.set(player.x, player.z, active ? distance : 0)
+  }
+  return { plant, surveyed, install, clearCamera }
+}
+function grain(color, amount, kind) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const ctx = c.getContext('2d'),
+    img = ctx.createImageData(256, 256)
+  for (let j = 0; j < img.data.length; j += 4) {
+    const value = 255 - Math.random() * amount
+    img.data.set([value, value, value, 255], j)
+  }
+  ctx.putImageData(img, 0, 0)
+  // Layer broad and fine variations. Wrap each spot over the tile boundary.
+  for (let j = 0; j < 185; j++) {
+    const x = Math.random() * 256,
+      z = Math.random() * 256,
+      r = 3 + Math.random() ** 3 * 54
+    for (const u of [x - 256, x, x + 256])
+      for (const v of [z - 256, z, z + 256]) {
+        if (u + r < 0 || v + r < 0 || u - r > 256 || v - r > 256) continue
+        const spot = ctx.createRadialGradient(u, v, 0, u, v, r)
+        const tint =
+          kind === 'grass' ? (j % 2 ? '54,82,10' : '244,248,130') : j % 2 ? '45,47,52' : '240,233,227'
+        spot.addColorStop(0, 'rgba(' + tint + ',' + (kind === 'grass' ? 0.2 : 0.075) + ')')
+        spot.addColorStop(1, 'rgba(' + tint + ',0)')
+        ctx.fillStyle = spot
+        ctx.fillRect(u - r, v - r, r * 2, r * 2)
+      }
+  }
+  if (kind === 'walk') {
+    for (let i = 0; i < 256; i += 64) {
+      ctx.fillStyle = '#86736970'
+      ctx.fillRect(i, 0, 1.1, 256)
+      ctx.fillRect(0, i, 256, 1.1)
+      ctx.fillStyle = '#ffffff85'
+      ctx.fillRect(i + 1, 0, 1, 256)
+      ctx.fillRect(0, i + 1, 256, 1)
+    }
+  }
+  const tex = new T.CanvasTexture(c)
+  tex.wrapS = tex.wrapT = T.RepeatWrapping
+  tex.anisotropy = 4
+  return new T.MeshLambertMaterial({ color, map: tex, side: T.DoubleSide })
+}
+const tarmac = grain(0x626773, 87, 'road')
+const grass = grain(0x82b053, 85, 'grass')
+const pavement = grain(0xf6ead7, 39, 'walk')
+import walks from '../data/walks.json'
+import water from '../data/water.json'
+import { lotSpaces, clearForProp } from './route.js'
+function surfaceMesh(p, polys, y, material) {
+  const pos = [],
+    uv = []
+  for (const rings of polys) {
+    const [outer, ...holes] = rings.map((r) => r.map(([x, z]) => new T.Vector2(x, z)))
+    const tris = T.ShapeUtils.triangulateShape(outer, holes)
+    const pts = outer.concat(...holes)
+    for (const face of tris)
+      for (const idx of face) {
+        const { x, y: z } = pts[idx]
+        pos.push(x, y, z)
+        uv.push(x / 9, z / 9)
+      }
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  geo.computeVertexNormals()
+  const surface = mesh(p, geo, material, 0, 0, 0)
+  surface.receiveShadow = !material.envMap
+  surface.userData.ground = true
+}
+function strip(p, color, x, z, X, Z, w = 0.13, y = 0.058) {
+  const dx = X - x,
+    dz = Z - z
+  box(p, color, (x + X) / 2, y, (z + Z) / 2, w, 0.018, Math.hypot(dx, dz)).rotation.y = Math.atan2(dx, dz)
+}
+// Draw the tagged movements of an approach lane in road-local coordinates.
+function arrow(p, x, z, vx, vz, movement) {
+  if (!movement || movement === 'none' || !onStreet(x, z) || inCrossing(x, z, 1.8)) return
+  function paint(a, b, c, d) {
+    const X = x + a * vx - b * vz,
+      Z = z + a * vz + b * vx,
+      U = x + c * vx - d * vz,
+      V = z + c * vz + d * vx
+    if (onStreet(X, Z) && onStreet(U, V)) strip(p, 0xfff6e3, X, Z, U, V, 0.18, 0.072)
+  }
+  paint(-1.6, 0, 0.46, 0)
+  if (movement.includes('through')) {
+    paint(0.45, 0, 1.65, 0)
+    for (const s of [-1, 1]) paint(0.91, s * 0.43, 1.65, 0)
+  }
+  for (const s of [-1, 1]) {
+    if (!movement.includes(s === 1 ? 'right' : 'left')) continue
+    paint(0.42, 0, 0.42, s * 0.98)
+    paint(0.05, s * 0.59, 0.42, s * 0.98)
+    paint(0.79, s * 0.59, 0.42, s * 0.98)
+  }
+}
+import { ribbon, paintStreets, crossings, inCrossing } from './markings.js'
+function paintMesh(parent, color, y) {
+  const vertices = []
+  function add([x, z, a, b], [u, v, c, d], o, width, end = o) {
+    const l = o - width / 2,
+      r = o + width / 2,
+      left = end - width / 2,
+      right = end + width / 2
+    vertices.push(
+      x + l * a,
+      y,
+      z + l * b,
+      u + left * c,
+      y,
+      v + left * d,
+      u + right * c,
+      y,
+      v + right * d,
+      x + l * a,
+      y,
+      z + l * b,
+      u + right * c,
+      y,
+      v + right * d,
+      x + r * a,
+      y,
+      z + r * b,
+    )
+  }
+  function install() {
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+    geo.computeVertexNormals()
+    const paint = mesh(parent, geo, new T.MeshLambertMaterial({ color, side: T.DoubleSide }), 0, 0, 0)
+    paint.userData.ground = true
+    paint.receiveShadow = true
+  }
+  return { add, install }
+}
+export function lanePaint(p, plants) {
+  const twoWay = 0xf5b331,
+    whiteLine = 0xfff6d9
+  const gold = paintMesh(p, twoWay, 0.063),
+    whitePaint = paintMesh(p, whiteLine, 0.058)
+  for (const [, count, , turns, line] of lanes) {
+    if (turns) {
+      let distance = 0
+      for (let i = line.length - 1; i > 0; i--) {
+        const [a, b] = line[i - 1],
+          [x, z] = line[i],
+          L = Math.hypot(x - a, z - b)
+        if (L < 0.05) continue
+        if (distance + L < 6) {
+          distance += L
+          continue
+        }
+        const vx = (x - a) / L,
+          vz = (z - b) / L
+        turns.split('|').forEach((move, k) => {
+          const d = (k - (count - 1) / 2) * 3.18
+          arrow(p, x - (6 - distance) * vx - vz * d, z - (6 - distance) * vz + vx * d, vx, vz, move)
+        })
+        break
+      }
+    }
+  }
+  const studs = paintMesh(p, 0xffec9c, 0.071)
+  paintStreets(gold, whitePaint, studs)
+  studs.install()
+  gold.install()
+  whitePaint.install()
+  for (const { x, z, a, bars } of crossings) {
+    for (const offset of bars) {
+      const u = x - offset * Math.sin(a),
+        v = z + offset * Math.cos(a)
+      box(p, white, u, 0.084, v, 3.15, 0.02, 0.39).rotation.y = -a
+      for (const sign of [-1, 1])
+        box(
+          p,
+          white,
+          u + sign * 1.62 * Math.cos(a),
+          0.084,
+          v + sign * 1.62 * Math.sin(a),
+          0.13,
+          0.021,
+          0.87,
+        ).rotation.y = -a
+    }
+  }
+  for (const [x, z] of circles) {
+    const r = x < 1100 ? 16.8 : x < 1550 ? 14.5 : 9.25
+    for (let k = 0; k < 30; k++) {
+      const a = (k * Math.PI) / 15
+      if (onStreet(x + r * Math.cos(a), z + r * Math.sin(a)))
+        box(p, white, x + r * Math.cos(a), 0.055, z + r * Math.sin(a), 0.13, 0.017, 1.45).rotation.y = -a
+      plants.plant(k % 2 ? 2 : 3, x + r * 0.53 * Math.cos(a), z + r * 0.53 * Math.sin(a), 1.35)
+    }
+    plants.plant(0, x + 2, z - 1, 10)
+    for (const s of [-1, 1])
+      label(p, 'FIU', x + s * 3, 1.8, z, 5.8, 2.7, (s * Math.PI) / 2, null, '#092553', 'Georgia')
+  }
+}
+export function stall(p, x, z, a, height = 0, color = 0xf8eed5) {
+  const dx = Math.sin(a),
+    dz = Math.cos(a)
+  for (const s of [-1.335, 1.335])
+    box(p, color, x + s * dz, height + 0.055, z - s * dx, 0.105, 0.018, 5.35).rotation.y = a
+}
+function signSite(x, z) {
+  for (let radius = 0; radius <= 45; radius += 1.5)
+    for (let j = 0; j < 32; j++) {
+      const a = (j * Math.PI) / 16,
+        X = x + Math.cos(a) * radius,
+        Z = z + Math.sin(a) * radius
+      if (clearForProp(X, Z, 1.35)) return [X, Z]
+    }
+}
+export function roads(scene, plants) {
+  const root = group(scene)
+  surfaceMesh(
+    root,
+    [
+      [
+        [
+          [-480, -480],
+          [2460, -480],
+          [2460, 1720],
+          [-480, 1720],
+        ],
+      ],
+    ],
+    -0.055,
+    grass,
+  )
+  surfaceMesh(root, walks, -0.012, pavement)
+  surfaceMesh(root, surface, 0.015, tarmac)
+  surfaceMesh(
+    root,
+    water,
+    0.02,
+    new T.MeshPhongMaterial({
+      color: 0x417e75,
+      side: T.DoubleSide,
+      envMap: sky,
+      reflectivity: 0.17,
+      combine: T.MixOperation,
+    }),
+  )
+  // Place vegetation along verges using the road edges, keeping the pavement clear.
+  const occupied = new Set(),
+    curb = paintMesh(root, 0xd8cfbb, 0.042)
+  for (const poly of surface)
+    for (const ring of poly) {
+      const border = ribbon(ring, true)
+      for (let i = 0; i < ring.length; i++) {
+        const [a, b] = ring[i],
+          [c, d] = ring[(i + 1) % ring.length],
+          L = Math.hypot(a - c, b - d)
+        curb.add(border[i], border[(i + 1) % ring.length], 0, 0.24)
+        if (L < 1) continue
+        for (let j = 0; j < L; j += 14) {
+          for (const off of [-4.5, 4.5]) {
+            const x = a + ((c - a) * j + (d - b) * off) / L,
+              z = b + ((d - b) * j - (c - a) * off) / L
+            if (Math.abs(x / scale - 1088) < 20 && Math.abs(z / scale - 794) < 14) continue
+            if (!clearForProp(x, z, 2.6)) continue
+            const k = Math.floor(x / 12) * 1000 + Math.floor(z / 12)
+            if (occupied.has(k)) continue
+            occupied.add(k)
+            plants.plant(k % 5 ? 0 : 1, x, z, 8.9 + 2 * Math.sin(k))
+            for (let q = -2; q <= 2; q++)
+              plants.plant(k % 3 === 1 ? 3 : 2, x + q, z, 1.12 + 0.29 * Math.sin(x + q))
+          }
+        }
+      }
+    }
+  curb.install()
+  lanePaint(root, plants)
+  for (const [code, , x, z] of labels)
+    if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
+      // The map pin is often in an aisle. Put the physical sign on the verge.
+      const verge = signSite(x * scale, z * scale)
+      if (!verge) continue
+      const [X, Z] = verge
+      label(root, code.toUpperCase(), X, 3.3, Z, 5, 1.7, Math.PI)
+      label(root, code.toUpperCase(), X, 3.3, Z, 5, 1.7, 0)
+      cyl(root, navy, X, 1.3, Z, 0.085, 2.6)
+    }
+  for (const { x, z, angle, width } of lotSpaces) if (!width) stall(root, x, z, angle)
+  batch(root)
+  parkedCars(
+    scene,
+    lotSpaces.filter((bay) => bay.use !== 'fleet'),
+  )
+  const fleet = lotSpaces.filter((bay) => bay.use === 'fleet' && !bay.open)
+  if (fleet.length) {
+    const lod = new T.LOD()
+    const center = new T.Box3()
+    for (const { x, z } of fleet) center.expandByPoint(new T.Vector3(x, 0, z))
+    center.getCenter(lod.position)
+    const models = [false, true].map((distant) => {
+      const { geometry, material } = serviceVan(distant)
+      const vans = new T.InstancedMesh(geometry, material, fleet.length)
+      vans.userData.distant = distant
+      lod.addLevel(vans, distant ? 66 : 0, 0.08)
+      return vans
+    })
+    const shadows = new T.InstancedMesh(plane, ao, fleet.length)
+    const matrix = new T.Matrix4()
+    fleet.forEach(({ x, z, angle }, i) => {
+      matrix.makeRotationY(angle + (i % 2) * Math.PI)
+      matrix.setPosition(x - lod.position.x, 0.032, z - lod.position.z)
+      for (const model of models) model.setMatrixAt(i, matrix)
+      matrix.multiply(new T.Matrix4().makeRotationX(-Math.PI / 2)).scale(new T.Vector3(4.6, 7.5, 1))
+      shadows.setMatrixAt(i, matrix.setPosition(x, 0.082, z))
+    })
+    scene.add(lod, shadows)
+  }
+}
+
+// Use one instance per car per local cluster, sharing geometry across all lots.
+export function parkedCars(scene, spaces) {
+  const template = sedan(new T.Group(), 0xffffff)
+  const bins = new Map()
+  for (const bay of spaces)
+    if (!bay.open) {
+      const key = Math.floor(bay.x / 82) * 100 + Math.floor(bay.z / 82)
+      if (!bins.has(key)) bins.set(key, [])
+      bins.get(key).push(bay)
+    }
+  // Keep detailed rims, glass, lights and contact shadows in the nearby
+  // rows. Far lots use two low-poly instances per car and no shadow pass.
+  const [body, windows, roof] = template.children
+  template.remove(body, windows, roof)
+  combine(template)
+  const trim = template.children[0]
+  const enamel = new T.MeshPhongMaterial({ shininess: 35, specular: 0x475372 })
+  const metal = mergeGeometries([body.geometry, roof.geometry])
+  const farBody = new T.BoxGeometry(1.92, 0.86, 4.19).translate(0, 0.59, 0)
+  const farGlass = new T.BoxGeometry(1.71, 0.61, 2.2).translate(0, 1.18, -0.14)
+  const palette = [0x97b3c0, 0x304865, 0xe4e4de, 0x525561, 0xa82d23, 0x192639, 0xccc3bd].map(
+    (c) => new T.Color(c),
+  )
+  const matrix = new T.Matrix4()
+  for (const [key, slice] of bins) {
+    const cluster = new T.LOD()
+    const cx = Math.floor(key / 100) * 82 + 41,
+      cz = (key % 100) * 82 + 41
+    cluster.position.set(cx, 0, cz)
+    scene.add(cluster)
+    const near = new T.Group(),
+      far = new T.Group()
+    const components = [
+      [near, metal, enamel, true],
+      [near, windows.geometry, windows.material],
+      [near, trim.geometry, trim.material],
+      [near, plane, ao],
+      [far, farBody, body.material, true],
+      [far, farGlass, windows.material],
+    ]
+    for (const [parent, geo, mat, tint] of components) {
+      const mesh = new T.InstancedMesh(geo, mat, slice.length)
+      mesh.userData.distant = parent === far
+      slice.forEach(({ x, z, angle }, i) => {
+        const seed = Math.floor(x * 7 + z * 17)
+        matrix.makeRotationY(angle + (seed % 2) * Math.PI)
+        if (geo === plane)
+          matrix.multiply(new T.Matrix4().makeRotationX(-Math.PI / 2)).scale(new T.Vector3(4.3, 6.9, 1))
+        mesh.setMatrixAt(i, matrix.setPosition(x - cx, geo === plane ? 0.082 : 0.032, z - cz))
+        if (tint) mesh.setColorAt(i, palette[seed % palette.length])
+      })
+      parent.add(mesh)
+    }
+    cluster.addLevel(near, 0)
+    cluster.addLevel(far, 129, 0.09)
+  }
+}

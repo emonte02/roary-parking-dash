@@ -1,0 +1,328 @@
+"""Replace the painted street outlines in the plan with continuous lane corridors."""
+
+import json
+import math
+import os
+from pathlib import Path
+
+import csc
+import numpy as np
+import shapely as sh
+from corridors import build
+from look import mpp, sc
+from shapely.geometry import LineString, Point, Polygon
+
+source = Path(os.environ.get("FIU_SOURCE", "artifacts/survey"))
+data = Path("data")
+scale = mpp * sc
+
+
+def read(name):
+    return json.loads((source / f"{name}.json").read_text())
+
+
+def save(name, records):
+    (data / f"{name}.json").write_text(
+        json.dumps(records, separators=(",", ":"), ensure_ascii=False) + "\n"
+    )
+
+
+def polygons(shape, minimum=1):
+    for part in sh.get_parts(shape):
+        if part.geom_type == "Polygon" and part.area > minimum:
+            yield part
+
+
+def rings(poly):
+    # Normalize the winding so the wall normals face out into the street.
+    poly = sh.orient_polygons(poly, exterior_cw=True)
+    return [
+        np.round(r.coords[:-1], 2).tolist() for r in [poly.exterior, *poly.interiors]
+    ]
+
+
+def area(rings):
+    return Polygon(rings[0], rings[1:]).buffer(0)
+
+
+def centerline(points):
+    # Remove sub-metre survey noise on straightaways. Blend only the corners,
+    # keeping long tangents and shared junction endpoints in place.
+    line = LineString(points).simplify(0.32)
+    if len(line.coords) < 3:
+        return line
+    coords = np.array(line.coords)
+    loop = line.is_ring
+    if loop:
+        prev = np.roll(coords[:-1], 1, axis=0)
+        after = np.roll(coords[:-1], -1, axis=0)
+        corners = coords[:-1]
+    else:
+        prev, after, corners = coords[:-2], coords[2:], coords[1:-1]
+    samples = [] if loop else [coords[0]]
+    for a, b, c in zip(prev, corners, after):
+        u, v = a - b, c - b
+        x, y = np.linalg.norm(u), np.linalg.norm(v)
+        if min(x, y) < 0.01:
+            continue
+        u, v = u / x, v / y
+        bend = min(14, x * 0.49, y * 0.49, 1.3 / max(0.01, np.linalg.norm(u + v)))
+        start, end = b + bend * u, b + bend * v
+        for t in np.linspace(0, 1, 7):
+            samples.append((1 - t) ** 2 * start + 2 * t * (1 - t) * b + t * t * end)
+    samples.append(samples[0] if loop else coords[-1])
+    return LineString(samples).simplify(0.025)
+
+
+def lanes():
+    for name, count, oneway, turns, points, kind, osm in json.loads(
+        (data / "ways.json").read_text()
+    ):
+        # Only connect the service drives that carry through traffic. Parking
+        # aisles sometimes have lane tags even when the two rows are offset.
+        if kind == "service":
+            if osm not in {
+                112682387,
+                112762983,
+                299565598,
+                417059815,
+                501242353,
+                417064417,
+                575273553,
+                112781049,
+                575354152,
+                593897796,
+                593897833,
+                593897834,
+                593897850,
+                593897852,
+                660332596,
+                660332597,
+                1357913931,
+                1357913932,
+                1424981062,
+                1563871822,
+                1563871837,
+                1563871855,
+            }:
+                continue
+        elif kind not in {
+            "tertiary",
+            "unclassified",
+            "residential",
+            "trunk",
+            "tertiary_link",
+            "roundabout",
+        }:
+            continue
+        # Western continuation of SW 8th St lies beyond the campus plan.
+        if max(p[0] for p in points) < 328 and name == "Southwest 8th Street":
+            continue
+        if name == "Southwest 8th Street" and min(p[0] for p in points) < 328:
+            points = [[max(328, x), z] for x, z in points]
+        if osm == 660332596:
+            points[-1] = [1320, 815]  # PG2 north threshold
+        if osm == 112762983:
+            # Rejoin the CAD driveway curves at the unchanged SW 16th crossing.
+            points = points[
+                points.index([1433.7, 842.9]) : points.index([1427.4, 747.5]) + 1
+            ]
+        if kind == "roundabout":
+            oneway = True
+        count = count or (1 if oneway else 2)
+        width = count * 1.59 + (1.25 if count == 1 else 1.06)
+        if not name and kind == "service" and not turns:
+            width = min(width, 3.6)
+        if kind == "roundabout":
+            width = 4.25
+        line = centerline(points)
+        if line.length > 0.5:
+            yield name, count, oneway, turns, line, width
+
+    # The eastern perimeter lies outside the OSM extract.
+    for name, points in [
+        (
+            "SW 107th Ave",
+            [(1446, 20), (1452, 228), (1463, 630), (1465, 706), (1475, 1160)],
+        ),
+    ]:
+        n = 4
+        yield name, n, False, "", centerline(np.array(points) * scale), n * 1.59 + 1.06
+
+
+def pavement(traced, network):
+    # Discard the noisy road silhouette on BOTH sides. Keep parking fields
+    # and driveways beyond this strip. Rejoin each driveway at its full width.
+    reserve = network.buffer(4.4, quad_segs=4)
+    outer = sh.union_all(list(polygons(traced.difference(reserve), 65)))
+    sh.prepare(outer)
+    portals = []
+    for section in sh.get_parts(reserve.boundary.intersection(traced)):
+        if section.length < 2.6 or not sh.dwithin(
+            outer, section.interpolate(0.5, normalized=True), 0.05
+        ):
+            continue
+        for edge in sh.get_parts(section.simplify(0.24)):
+            if not isinstance(edge, LineString):
+                continue
+            # Project the two sides of each driveway onto the road edge.
+            pts = list(edge.segmentize(4).coords)
+            targets = []
+            for p in pts:
+                seg = sh.shortest_line(Point(p), network)
+                end = np.array(seg.coords[-1])
+                targets.append(end + (end - p) * 0.2)
+            for a, b, c, d in zip(pts, pts[1:], targets, targets[1:]):
+                portals.append(Polygon([a, b, d, c]).convex_hull)
+    base = sh.union_all([network, outer, *portals], grid_size=0.01)
+    # Fillets at entrances, then a small opening removes residual paint spikes.
+    base = (
+        base.buffer(1.6, quad_segs=4)
+        .buffer(-2.25, quad_segs=4)
+        .buffer(0.65, quad_segs=3)
+    )
+    return sh.union_all([base, network]).simplify(0.085)
+
+
+def clear_stalls(network, roads, traced):
+    sh.prepare(roads)
+    pads = []
+    sh.prepare(network)
+    result = []
+    for x, z, a, deck in read("stalls"):
+        if not deck:
+            # Test the entire stall including both stripes, not just its centre.
+            u = np.array([math.sin(a), math.cos(a)]) * 2.72
+            v = np.array([math.cos(a), -math.sin(a)]) * 1.4
+            p = np.array([x, z])
+            pad = Polygon([p + u + v, p + u - v, p - u - v, p - u + v])
+            if network.intersects(pad):
+                continue
+            if not roads.contains(pad):
+                # A little clipped asphalt at the end of a genuine parking row
+                # is common under trees. Reject unsupported stripes, then fit
+                # the remaining curb to the complete footprint of each bay.
+                if traced.intersection(pad).area < 0.47 * pad.area:
+                    continue
+                pads.append(pad.buffer(0.22, quad_segs=2))
+        result.append([x, z, a, deck])
+    return result, pads
+
+
+def garage_drives():
+    # All coordinates are north-up game metres. Match each jamb pair to the
+    # adjacent lane, leaving the floors themselves to the 3D garage renderer.
+    drives, footprints = [], []
+    for spec in json.loads((data / "garage-access.json").read_text()).values():
+        west, north, east, south = spec["bounds"]
+        footprints.append(sh.box(west, north, east, south))
+        for face, pos, span, _, path in spec["ports"]:
+            mouth = {
+                "E": (east, pos),
+                "W": (west, pos),
+                "N": (pos, north),
+                "S": (pos, south),
+            }[face]
+            approach = centerline([mouth, *path])
+            drives.append(approach.buffer(span / 2, quad_segs=8))
+        for radius, path in spec.get("feeders", []):
+            drives.append(centerline(path).buffer(radius, quad_segs=8))
+    return sh.union_all(drives), sh.union_all(footprints)
+
+
+def main():
+    lines = list(lanes())
+    save(
+        "lanes",
+        [[n, c, o, t, np.round(l.coords, 2).tolist(), w] for n, c, o, t, l, w in lines],
+    )
+    corridors, tapers = build(lines)
+    save("corridors", corridors)
+    network = sh.union_all(
+        [line.buffer(width, quad_segs=6) for *_, line, width in lines] + tapers
+    )
+    drives, garages = garage_drives()
+    # Strip the old stubs around the facades, including the phantom PG3
+    # entrance into the parking row. Keep the last metre under each portal.
+    network = sh.union_all([network, drives]).difference(garages.buffer(-1.3))
+    traced = sh.union_all([area(p) for p in read("roads")]).difference(
+        garages.buffer(4)
+    )
+    roads = pavement(traced, network)
+
+    # Even minor one-car access aisles need a clear path between rows.
+    aisles = [
+        LineString(p).buffer(1.45)
+        for _, _, _, _, p, kind, _ in json.loads((data / "ways.json").read_text())
+        if kind in {"service", "parking_aisle"}
+    ]
+    stalls, pads = clear_stalls(
+        sh.union_all([network.buffer(0.28), garages, *aisles]), roads, traced
+    )
+    roads = sh.union_all([roads, *pads], grid_size=0.01).simplify(0.07)
+    # Navigate groups both main buildings and the north annex as CSC.
+    # The annex is the only footprint north of the Shops loading apron.
+    source_buildings = [(name, area(r)) for name, r in read("buildings")]
+    annex = next(
+        poly
+        for name, poly in source_buildings
+        if name == "CSC" and poly.centroid.y < 735
+    )
+    # Leave enough clearance for independent centimetre rounding of the two rings.
+    roads = csc.pavement(roads, network).difference(
+        annex.buffer(0.025, join_style="mitre")
+    )
+    surfaces = list(polygons(roads, 22))
+    roads = sh.union_all(surfaces)
+    sh.prepare(roads)
+    stalls = csc.parking(stalls, annex)
+    stalls = [b for b in stalls if b[3] or sh.contains_xy(roads, b[0], b[1])]
+    save("roads", [rings(p) for p in surfaces])
+    save("stalls", stalls)
+    print("Lane segments", len(lines), "Surface bays", sum(b[3] == 0 for b in stalls))
+    # Smooth footpaths and fit a continuous sidewalk to the main curbs.
+    # Interior paths retain the original plaza shapes from Navigate.
+    walks = sh.union_all([area(p) for p in read("walks")])
+    avenues = sh.union_all(
+        [
+            line.buffer(width, quad_segs=4)
+            for name, _, _, _, line, width in lines
+            if name and not name.startswith("PG")
+        ]
+    )
+    avenues = sh.union_all([avenues, *tapers])
+    narrow = avenues.buffer(0.85, quad_segs=3)
+    border = avenues.buffer(2.65, quad_segs=3)
+    walks = sh.union_all([walks, border]).difference(narrow)
+    walks = (
+        walks.buffer(0.45, quad_segs=2)
+        .buffer(-0.95, quad_segs=2)
+        .buffer(0.5, quad_segs=2)
+        .simplify(0.21)
+    )
+    save("walks", [rings(p) for p in polygons(csc.paths(walks), 12)])
+    # Roof silhouettes can span a roadway where there is an elevated walkway.
+    # Keep the passage clear instead of extruding the bridge down to ground.
+    clear = sh.union_all([network.buffer(1.3), garages])
+    buildings = []
+    for name, footprint in source_buildings:
+        if name == "CSC":
+            if footprint is not annex:
+                continue
+            name = "22A"
+        for p in polygons(footprint.difference(clear), 24):
+            buildings.append([name, rings(p)])
+    buildings.extend([code, rings(poly)] for code, poly in csc.buildings())
+    save("buildings", buildings)
+    save(
+        "water",
+        [
+            rings(p)
+            for r in read("water")
+            for p in polygons(area(r).difference(roads), 4)
+        ],
+    )
+
+
+if __name__ == "__main__":
+    main()
