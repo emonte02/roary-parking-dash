@@ -246,5 +246,9 @@ export function garageFloor(scene, g, accent) {
   batch(base)
   batch(shell)
   batch(deck)
+  // An exterior view starts outside. Use the same state as live play
+  // before the first frame, including in the offline campus survey.
+  // The driving cutaway reveals the upper deck on the ramp.
+  deck.visible = !g.y
   return { base, shell, deck, ramps }
 }

@@ -17,3 +17,9 @@ Regenerate the road, footpath and bay data together with the campus road generat
 The [FIU lawn view](https://www.flickr.com/photos/fiu/29100926542/) shows two rows of palm circles, a low lattice sphere and a curved end to the lawn at the link. The [overhead photograph](https://www.flickr.com/photos/fiumedicine/54774549251) confirms the arc. Its edge rail and the sculpture have physical bases. The metalwork, planting heights and concrete treatments are approximate. The playable landing stays level for the through route.
 
 Run `npm run test:medical` to repeat the joint parking, loop, entry, court and bridge approaches. The former isolated AHC2 shoulder sightline now strikes the bridge before the wall. The medical test probes the independent meshes at three heights across the full span, then checks the continuous ceiling in the assembled scene. The nursing gallery connects separately to AHC4. Repeat `npm run test:science` and the tests for building 39 when changing that end.
+
+## Market Station and the clinic
+
+Walk at grade along the shops and underneath the clinic bridge. Enter at the north side of the parking deck to walk the same alignment upstairs. The west ramp moved from the former game turn near z140 to the actual three-lane opening near z151.5. The earlier AHC4 driving trace now meets the verge. The medical route test follows the current turn in both directions. The AHC4 test follows the continuous class route onto the parking level.
+
+Exterior surveys start with the elevated parking deck hidden, matching the live game outside PG5 and PG6. A view from above still shows the complete rooftop stripe layout. The roof paint uses a single upward-facing instance per stripe and disappears below deck height. The bay centers, orientation and clearances stay unchanged.

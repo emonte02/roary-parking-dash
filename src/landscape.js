@@ -456,11 +456,26 @@ function lanePaint(p, plants, stripe) {
       label(p, 'FIU', x + s * 3, 1.8, z, 5.8, 2.7, (s * Math.PI) / 2, null, '#092553', 'Georgia')
   }
 }
-export function stall(p, x, z, a, height = 0, color = 0xf8eed5) {
-  const dx = Math.sin(a),
-    dz = Math.cos(a)
-  for (const s of [-1.335, 1.335])
-    box(p, color, x + s * dz, height + 0.055, z - s * dx, 0.105, 0.018, 5.35).rotation.y = a
+// Parking stripes are flat, upward-facing paint. Share the same two
+// triangles across every stripe and keep a single draw per visible roof.
+const stripePanel = new T.PlaneGeometry(0.105, 5.35).rotateX(-Math.PI / 2)
+const stripePaint = new T.MeshLambertMaterial({ color: 0xf8eed5 })
+export function roofStripes(g, height, spaces) {
+  const bays = spaces.filter(([, , , id]) => id === g.number)
+  const paint = new T.InstancedMesh(stripePanel, stripePaint, bays.length * 2)
+  paint.position.y = height
+  paint.userData.ground = true
+  paint.receiveShadow = true
+  const matrix = new T.Matrix4()
+  let i = 0
+  for (const [x, z, a] of bays) {
+    matrix.makeRotationY(a)
+    for (const s of [-1.335, 1.335]) {
+      matrix.setPosition(x - g.cx + s * Math.cos(a), 0, z - g.cz - s * Math.sin(a))
+      paint.setMatrixAt(i++, matrix)
+    }
+  }
+  return paint
 }
 function signSite(x, z) {
   for (let radius = 0; radius <= 45; radius += 1.5)
@@ -548,7 +563,7 @@ export function roads(scene, plants, multiDraw = true) {
     }
   lanePaint(root, plants, paint.stripe)
   // Share the flat road-paint tiles. A stall stripe needs just its top
-  // face, with the same two endpoints as the 3D garage markings.
+  // face, with the same two endpoints as the rooftop markings.
   const stallEdge = paint.stripe(0xf8eed5, 0.064)
   for (const { x, z, angle, width } of lotSpaces)
     if (!width) {

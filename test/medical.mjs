@@ -217,6 +217,22 @@ pair(
   ],
   'drive',
 )
+// Follow the corrected west curb cut in both directions. The old AHC4
+// approach at z140 now ends on the sidewalk north of the parking ramp.
+pair(
+  'pg5-turn',
+  [
+    [1324, 216],
+    [1331.5, 207],
+    [1331.4, 176],
+    [1331.1, 164],
+    [1331.6, 157],
+    [1335, 152.5],
+    [1339, 151.5],
+    [1343, 151.5],
+  ],
+  'drive',
+)
 const spec = { center: [1441, 385], span: 218, views, routes, targets }
 process.umask(0o077)
 mkdirSync('plans/reviews', { recursive: true })

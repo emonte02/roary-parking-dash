@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
+import { Group, Matrix4, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
 import { lotSpaces, nearby } from '../src/route.js'
-import { floorAt } from '../src/garages.js'
+import { floorAt, garages } from '../src/garages.js'
 import { batch, cyl } from '../src/art.js'
 import { medicineBridge, obscuresPlayer } from '../src/passages.js'
 import { eastWalk, medicalPaths } from '../src/medical-site.js'
-import { onStreet } from '../src/streets.js'
+import { onStreet, stalls } from '../src/streets.js'
 import { trace } from '../scripts/sites/checks.mjs'
 import { walkingMap } from '../src/walking.js'
 
@@ -170,4 +170,27 @@ test('AHC1 shade, hedge and wheel stops leave both parking approaches and all fo
   for (const route of routes)
     for (const points of [route, route.toReversed()])
       assert.deepEqual(trace({ mode: 'walk', points }, floor), null)
+})
+
+test('Market Station keeps every rooftop stripe on the deck with one upward face', async (t) => {
+  mockTextures(t)
+  const { roofStripes } = await import('../src/landscape.js')
+  const g = garages.find((garage) => garage.number === 5)
+  const bays = stalls.filter(([, , , n]) => n === g.number)
+  const paint = roofStripes(g, 19.994, stalls)
+  assert.equal(paint.geometry.index.count, 6)
+  assert.equal(paint.count, 2 * bays.length)
+  assert.equal(paint.geometry.attributes.normal.getY(0), 1)
+  assert.ok(Math.abs(3.82 + paint.position.y - 23.814) < 1e-5)
+  const matrix = new Matrix4()
+  for (const [i, [x, z, angle]] of bays.entries()) {
+    for (const side of [-1, 1]) {
+      paint.getMatrixAt(2 * i + (side + 1) / 2, matrix)
+      const center = new Vector3().setFromMatrixPosition(matrix)
+      assert.ok(Math.abs(center.x + g.cx - x - side * 1.335 * Math.cos(angle)) < 1e-4)
+      assert.ok(Math.abs(center.z + g.cz - z + side * 1.335 * Math.sin(angle)) < 1e-4)
+    }
+  }
+  assert.equal(floorAt(1339, 140, 0), null)
+  assert.equal(floorAt(1339, 151.5, 0), 0)
 })

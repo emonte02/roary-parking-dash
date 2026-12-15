@@ -26,7 +26,7 @@ import { skyline } from './skyline.js'
 import { garageFloor } from './garage-art.js'
 import { garageFacade } from './garage-facades.js'
 import { gateways } from './gateway.js'
-import { garden, roads, stall } from './landscape.js'
+import { garden, roads, roofStripes } from './landscape.js'
 import { landmarks } from './landmarks.js'
 import * as T from 'three'
 import { batch, group, box, cyl, navy, label, labelPanel } from './art.js'
@@ -96,10 +96,11 @@ function garage(scene, g) {
     }
   }
   box(roof, 0x525862, 0, H + 0.28, 0, w - 0.35, 0.22, h - 0.35)
-  for (const [x, z, a, id] of stalls) if (id === g.number) stall(roof, x - g.cx, z - g.cz, a, H + 0.36)
+  const paint = roofStripes(g, H + 0.424, stalls)
+  roof.add(paint)
   garageFacade(roof, g, H, rise)
   batch(roof, exterior)
-  return { roof, ...garageFloor(scene, g, accent) }
+  return { roof, paint, ...garageFloor(scene, g, accent) }
 }
 export function campus(scene, renderer) {
   const plants = garden(),
@@ -194,7 +195,7 @@ export function campus(scene, renderer) {
   // Small signs and flower beds are less than a few pixels at the far
   // end of campus. Keep distant landmarks alive for map flyovers.
   const details = []
-  p.traverse((obj) => {
+  function collectSign(obj) {
     if (!obj.isMesh || !obj.material.map || obj.geometry.type !== 'PlaneGeometry') return
     // Skip draw calls for the backs of flat, upright signs. Curved storefront
     // lettering can face the camera at either end, so keep its distance rule.
@@ -203,12 +204,18 @@ export function campus(scene, renderer) {
     const r = obj.scale.y < 2.8 ? Math.max(62, 130 * obj.scale.y) : Infinity
     if (upright || r < Infinity)
       details.push({ obj, x: m[12], z: m[14], r, nx: upright ? m[8] : 0, nz: upright ? m[10] : 0 })
-  })
+  }
+  p.traverse(collectSign)
+  for (const { roof, shell } of roofs) {
+    roof.traverse(collectSign)
+    shell.traverse(collectSign)
+  }
   for (const obj of foliage.children) {
     const { center, radius } = obj.boundingSphere
     details.push({ obj, x: center.x, z: center.z, r: radius + (obj.material.transparent ? 135 : 239) })
   }
   function cutaway(camera, player, t = 0) {
+    for (const { paint, roof } of roofs) paint.visible = camera.y > roof.position.y + paint.position.y
     updateLake(camera, t)
     updateCourt(camera, t)
     plants.clearCamera(camera, player)
