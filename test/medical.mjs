@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { capture } from '../scripts/sites/capture.mjs'
 import { eastWalk, eastCrossings } from '../src/medical-site.js'
+import { link } from '../src/sites/044-ACC/plan.js'
 import { origin } from '../src/sites/039-AHC3/plan.js'
 
 const views = {
@@ -13,8 +14,8 @@ const views = {
   service: { from: [1463, 3, 360], to: [1452, 3, 350], fov: 53 },
 }
 const routes = []
-function pair(id, points, mode = 'walk') {
-  routes.push({ id, mode, points }, { id: id + '-back', mode, points: points.toReversed() })
+function pair(id, points, mode = 'walk', y = 0) {
+  routes.push({ id, mode, points, y }, { id: id + '-back', mode, points: points.toReversed(), y })
 }
 pair('west-parking', [
   [1387.55, 472.09],
@@ -151,7 +152,72 @@ pair(
   'drive',
 )
 pair('apron', [[1465, 343.7], [1463.9, 346.5], [1456.6, 354.2], [1455, 352.6], nursing(94.44, 25)])
-const spec = { center: [1441, 385], span: 218, views, routes, targets: [] }
+const targets = []
+for (const offset of [-0.92, 0, 0.92]) {
+  const x = link.x + offset
+  pair(
+    'link' + offset,
+    [
+      [x, 98.6],
+      [x, 116],
+    ],
+    'walk',
+    link.y,
+  )
+  pair('grade' + offset, [
+    [x, 103],
+    [x, 78.7],
+  ])
+  for (const z of [104.5, 105.05, 106, 108.9]) {
+    targets.push({
+      id: 'lintel' + offset + '-' + z,
+      ray: [
+        [x, 4.3, z],
+        [x, 7.1, z],
+      ],
+    })
+  }
+}
+pair('entry', [
+  [1462, 108],
+  [1462, 97],
+  [1438, 97],
+  [1435.65, 89],
+  [1435.65, 85],
+  [1431.34, 85],
+])
+pair('shopfront', [
+  [1338.5, 202.1],
+  [1455.5, 202.1],
+  [1455.5, 151],
+  [1462, 151],
+  [1462, 100],
+])
+pair('market', [
+  [1399, 202],
+  [1399, 212],
+])
+pair('west', [
+  [1340, 200],
+  [1340, 100],
+])
+pair(
+  'east-curb',
+  [
+    [1471.3, 185],
+    [1471.3, 95],
+  ],
+  'drive',
+)
+pair(
+  'loading',
+  [
+    [1330, 89],
+    [1367, 89],
+  ],
+  'drive',
+)
+const spec = { center: [1441, 385], span: 218, views, routes, targets }
 process.umask(0o077)
 mkdirSync('plans/reviews', { recursive: true })
 const dir = mkdtempSync('plans/reviews/medical-')
@@ -161,4 +227,8 @@ assert.deepEqual(
   Object.entries(run.blocked).filter(([, hit]) => hit !== null),
   [],
 )
-console.log(routes.length, 'routes clear')
+assert.deepEqual(
+  Object.entries(run.rays).filter(([, hit]) => hit !== null),
+  [],
+)
+console.log(routes.length, 'routes and', targets.length, 'overhead checks clear')

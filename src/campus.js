@@ -1,3 +1,4 @@
+import { marketGrounds } from './sites/PG5-PG5/model.js'
 import { marketWalk } from './market-grounds.js'
 import { link } from './sites/044-ACC/plan.js'
 import { clinic } from './sites/044-ACC/model.js'
@@ -116,6 +117,11 @@ export function campus(scene, renderer) {
   healthCenters(p, plants.plant)
   medicalGrounds(p, plants.surveyed)
   marketWalk(p, plants.surveyed)
+  marketGrounds(
+    p,
+    plants.surveyed,
+    garages.find((g) => g.number === 5),
+  )
   viertesHaus(p, plants.surveyed)
   centralUtilities(p, plants.surveyed)
   owaEhan(p, plants.surveyed)
