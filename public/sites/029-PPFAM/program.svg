@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024">
+  <!-- Two original banner designs share one texture. -->
+  <rect width="1024" height="1024" fill="#f8e1e1"/>
+  <g fill="#563b47" text-anchor="middle" font-family="Georgia,serif" font-weight="bold">
+    <text x="83" y="244" font-size="105">T<tspan x="83" dy="110">E</tspan><tspan x="83" dy="110">S</tspan><tspan x="83" dy="110">O</tspan><tspan x="83" dy="110">R</tspan><tspan x="83" dy="110">O</tspan></text>
+    <text x="164" y="981" font-size="35">FIU · FROST</text>
+  </g>
+  <path fill="#769452" d="M209 37Q141 49 215 161T237 371Q329 232 250 129Q179 45 228 57Z"/>
+  <path fill="#158789" d="M236 312C117 514 310 659 180 880Q319 863 285 669T236 312"/>
+  <path fill="#214065" d="M203 453C253 614 215 706 303 892Q169 850 204 704T203 453"/>
+  <g fill="none" stroke="#d0b35f" stroke-width="10" transform="rotate(-14 238 730)">
+    <ellipse cx="236" cy="692" rx="19" ry="59"/>
+    <ellipse cx="270" cy="823" rx="14" ry="40"/>
+    <ellipse cx="206" cy="790" rx="14" ry="52"/>
+  </g>
+  <svg x="350" y="0" width="674" height="1024" viewBox="0 0 674 1024">
+    <g transform="translate(0 1024) rotate(-90) scale(1 4)">
+      <path fill="#0f3255" d="M0 0H1024V169H0Z"/>
+      <g font-family="Arial,sans-serif" font-weight="bold" fill="#fff">
+        <text x="20" y="57" font-size="30" fill="#ffbf54">SPARKING CURIOSITY</text>
+        <text x="20" y="96" font-size="30">THROUGH ART</text>
+        <text x="840" y="140" font-size="25">FIU · FROST</text>
+      </g>
+      <path fill="#fa7852" d="M465 124L392 56L547 24L645 142Z"/>
+      <circle fill="#efb441" cx="618" cy="78" r="72"/>
+      <path fill="#33a4a3" d="M590 128L799 17L737 139Z"/>
+      <path fill="none" stroke="#fff" stroke-width="5" d="M457 41L662 111L733 41L818 122"/>
+    </g>
+  </svg>
+</svg>
