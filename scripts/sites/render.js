@@ -32,11 +32,15 @@ window.checkSite = async ({ routes, rays }) => {
   for (const {
     id,
     ray: [start, end],
+    ignoreFoliage,
   } of rays) {
     const from = new T.Vector3(...start),
       dir = new T.Vector3(...end).sub(from)
     const far = dir.length()
-    const hit = new T.Raycaster(from, dir.normalize(), 0, far).intersectObject(scene, true)[0]
+    // Camera-facing crowns and ground shadows are billboard quads. Their
+    // transparent corners can hide a whole facade from a CPU raycast.
+    const hits = new T.Raycaster(from, dir.normalize(), 0, far).intersectObject(scene, true)
+    const hit = ignoreFoliage ? hits.find(({ object }) => !object.parent?.userData.garden) : hits[0]
     results[id] = hit?.distance ?? null
   }
   return { blocked, rays: results }

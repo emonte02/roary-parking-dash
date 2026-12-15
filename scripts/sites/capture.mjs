@@ -57,7 +57,10 @@ export async function capture(spec, dir) {
     })
     await page.addScriptTag({ content: bundle })
     const { center, span, routes, views, targets } = spec
-    const probes = { routes, rays: targets.filter((t) => t.ray).map(({ id, ray }) => ({ id, ray })) }
+    const probes = {
+      routes,
+      rays: targets.filter((t) => t.ray).map(({ id, ray, ignoreFoliage }) => ({ id, ray, ignoreFoliage })),
+    }
     const run = await page.evaluate((data) => window.checkSite(data), probes)
     run.cost = {}
     run.images = {}

@@ -43,6 +43,8 @@ export function validate(spec) {
       !(Object.hasOwn(views, t.view) || t.view === 'site')
     )
       throw Error('Invalid target ' + t.id)
+    if (t.ignoreFoliage !== undefined && (typeof t.ignoreFoliage !== 'boolean' || !t.ray))
+      throw Error('Foliage exclusion requires a ray and a boolean flag for ' + t.id)
     if (t.ray && !(Array.isArray(t.ray) && t.ray.length === 2 && t.ray.every((p) => vector(p, 3))))
       throw Error('Expected two 3D points for ' + t.id)
     if (t.ray && (!distance(...t.ray) || t.unit !== 'm')) throw Error('Invalid ray ' + t.id)

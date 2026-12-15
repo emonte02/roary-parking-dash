@@ -278,12 +278,15 @@ def main():
     service_wing = Polygon(
         [(1451.67, 366.01), (1465.67, 380.01), (1457.89, 387.79), (1443.89, 373.79)]
     ).buffer(1, join_style="mitre")
+    # The CU1 loading bay projects into the blind end of the east court.
+    # Preserve the stripe pair of the first space and its full aisle.
+    utility_bay = sh.box(1049.5, 373.2, 1057.18, 384.66)
     surfaces = []
     for surface in polygons(roads, 22):
-        if surface.intersects(service_wing):
-            surfaces.extend(polygons(surface.difference(service_wing), 22))
-        else:
-            surfaces.append(surface)
+        for wing in (service_wing, utility_bay):
+            if surface.intersects(wing):
+                surface = surface.difference(wing)
+        surfaces.extend(polygons(surface, 22))
     roads = sh.union_all(surfaces)
     sh.prepare(roads)
     stalls = csc.parking(stalls, annex)

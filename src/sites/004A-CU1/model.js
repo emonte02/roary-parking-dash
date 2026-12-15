@@ -72,9 +72,9 @@ function hallFront(root) {
   box(door, shadow, 0, 2.17, 0.03, 5.19, 4.31, 0.09)
   box(door, 0x81918c, 0, 2.07, 0.08, 4.91, 4.15, 0.07)
   for (let i = 1; i <= 16; i++) box(door, 0xa1afa7, 0, i * 0.24, 0.126, 4.9, 0.042, 0.051)
-  box(door, edge, 0, 4.36, 0.55, 6.54, 0.24, 1.3)
+  box(door, edge, 0, 4.51, 0.55, 6.54, 0.62, 1.3)
   box(door, edge, 0, 5.58, -3, 9.62, 0.32, 6.36)
-  label(door, 'CENTRAL UTILITIES ONE', 0, 4.99, 0.061, 5.2, 0.58, 0)
+  label(door, 'CENTRAL UTILITIES ONE', 0, 4.51, 1.22, 5.2, 0.58, 0)
   for (const side of [-1, 1]) {
     cyl(door, 0xe8ac2b, 3.02 * side, 0.51, 0.68, 0.115, 1.02)
     cyl(door, shadow, 3.02 * side, 0.81, 0.68, 0.12, 0.093)

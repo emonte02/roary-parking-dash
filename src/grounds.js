@@ -1,3 +1,4 @@
+import { utilityReserve } from './sites/004A-CU1/plan.js'
 import { scienceGardens } from './science-plans.js'
 import * as T from 'three'
 import { box, cyl, group, label, mesh, navy } from './art.js'
@@ -37,6 +38,7 @@ function plantingMask() {
   // they fall outside the map's pedestrian polygons.
   for (const [x, z, w, h] of [
     ...scienceGardens,
+    utilityReserve,
     [672, 936, 188, 137],
     [982, 276, 67, 35],
     [829, 367, 59, 47],

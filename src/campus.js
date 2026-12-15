@@ -1,3 +1,4 @@
+import { centralUtilities } from './sites/004A-CU1/model.js'
 import { foundersCourt } from './founders-court.js'
 import { groundPlans } from './core-plans.js'
 import { computing } from './case.js'
@@ -61,6 +62,10 @@ export function campus(scene) {
   healthCenters(p, plants.plant)
   const mainFaces = new Set()
   for (const [name, poly] of footprints) {
+    if (name === 'CU1') {
+      centralUtilities(p, plants.surveyed)
+      continue
+    }
     if (name === 'VH') {
       viertesHaus(p, plants.surveyed, poly, mainFaces)
       continue

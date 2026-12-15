@@ -1,3 +1,4 @@
+import { utilityReserve } from './sites/004A-CU1/plan.js'
 import * as T from 'three'
 import { roads as surface, circles, onStreet, lanes, labels, scale } from './streets.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -163,6 +164,7 @@ export function garden() {
   }
   function install(scene) {
     const root = group(scene)
+    root.userData.garden = true
     for (const tile of tiles.values())
       tile.forEach((entries, i) => {
         if (!entries.length) return
@@ -440,6 +442,16 @@ export function roads(scene, plants) {
     }),
   )
   // Place vegetation along verges using the road edges, keeping the pavement clear.
+  // These courts have no planted ledge on the roof side of the curb.
+  const reserves = [
+    ...scienceGardens,
+    utilityReserve,
+    [984, 364, 19.5, 44], // west service court
+    [993, 344, 27, 18], // Building Ten
+    [1062.9, 353, 60, 93], // VH
+    [1126, 437, 102, 118], // GL
+    [1240, 315, 55, 128], // OE
+  ]
   const occupied = new Set(),
     paint = paintTiles(root),
     curb = paint.stripe(0xd8cfbb, 0.042)
@@ -457,7 +469,7 @@ export function roads(scene, plants) {
             const x = a + ((c - a) * j + (d - b) * off) / L,
               z = b + ((d - b) * j - (c - a) * off) / L
             if (Math.abs(x / scale - 1088) < 20 && Math.abs(z / scale - 794) < 14) continue
-            if (scienceGardens.some(([u, v, w, d]) => x >= u && x <= u + w && z >= v && z <= v + d)) continue
+            if (reserves.some(([u, v, w, d]) => x >= u && x <= u + w && z >= v && z <= v + d)) continue
             if (!clearForProp(x, z, 2.6)) continue
             const k = Math.floor(x / 12) * 1000 + Math.floor(z / 12)
             if (occupied.has(k)) continue

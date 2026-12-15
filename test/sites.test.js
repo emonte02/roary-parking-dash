@@ -193,6 +193,10 @@ test('Manual observations cannot override a failed ray or bypass invalid toleran
   ]
   run.rays.form = null
   assert.equal(assess(spec, run, notes).result, 'INCOMPLETE')
+  target.ignoreFoliage = 'false'
+  assert.throws(() => validate(spec), /Foliage exclusion/)
+  target.ignoreFoliage = true
+  validate(spec)
   target.tolerance = 0
   assert.throws(() => validate(spec), /Invalid target/)
 })
