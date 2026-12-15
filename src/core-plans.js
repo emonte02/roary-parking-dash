@@ -1,3 +1,7 @@
+import { poolPlan } from './sites/019P-19P/plan.js'
+import { EH, view as viewEH } from './sites/019B-EH/plan.js'
+import { UH, view as viewUH } from './sites/019A-UT/plan.js'
+import { PH, view as viewPH } from './sites/019-PH/plan.js'
 import { W06F } from './sites/W06F-W06F/plan.js'
 import { W06E } from './sites/W06E-W06E/plan.js'
 import { W06C } from './sites/W06C-W06C/plan.js'
@@ -64,6 +68,10 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
 export const groundPlans = {
+  ...(poolPlan && { '19P': poolPlan }),
+  ...(EH && { EH }),
+  ...(UH && { UH }),
+  ...(PH && { PH }),
   ...(W06F && { W06F }),
   ...(W06E && { W06E }),
   ...(W06C && { W06C }),
@@ -125,6 +133,9 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewEH && { EH: viewEH }),
+  ...(viewUH && { UH: viewUH }),
+  ...(viewPH && { PH: viewPH }),
   ...(viewSC && { SC: viewSC }),
   ...(viewBBS && { BBS: viewBBS }),
   PBST: viewPBST,

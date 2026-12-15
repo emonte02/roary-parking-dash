@@ -1,3 +1,7 @@
+import { pantherPool } from './sites/019P-19P/model.js'
+import { evergladesHall } from './sites/019B-EH/model.js'
+import { universityTowers } from './sites/019A-UT/model.js'
+import { pantherHall } from './sites/019-PH/model.js'
 import { softballStoreThree } from './sites/W06F-W06F/model.js'
 import { softballStoreOne } from './sites/W06E-W06E/model.js'
 import { pressBox } from './sites/W06C-W06C/model.js'
@@ -197,6 +201,18 @@ export function campus(scene, renderer) {
     wings.get(name).push(rings)
   }
   for (const [name, poly] of footprints) {
+    if (name === 'PH') {
+      pantherHall(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
+    if (name === 'UH') {
+      universityTowers(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
+    if (name === 'EH') {
+      evergladesHall(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
     if (name === '15A') {
       baseballCage(p, plants.surveyed, poly, mainFaces)
       continue
@@ -225,6 +241,7 @@ export function campus(scene, renderer) {
     building(p, code, poly, mainFaces)
   }
   const passageCutaway = passages(p, scene)
+  pantherPool(p, plants.surveyed)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)
   softballStoreThree(p, plants.surveyed)
