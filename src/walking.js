@@ -1,3 +1,4 @@
+import { marcFloor, walkView as walkViewMARC } from './sites/025-MARC/plan.js'
 import { sascFloor } from './sites/045-SASC/plan.js'
 import { towerFloor, towerStairCamera } from './sites/C01-TWR/plan.js'
 import { link } from './sites/044-ACC/plan.js'
@@ -18,8 +19,18 @@ import { garageAt, garageBays, floorAt, inOpening } from './garages.js'
 import { carLength, carWidth } from './vehicle.js'
 
 // Approaching on foot can use different public entrances from the street reveal.
-const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView }
-const exteriorFloors = [towerFloor, sascFloor, ahc4Floor, ahc5Floor, cbcFloor, tenFloor, pcFloor, caseFloor]
+const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView, MARC: walkViewMARC }
+const exteriorFloors = [
+  marcFloor,
+  towerFloor,
+  sascFloor,
+  ahc4Floor,
+  ahc5Floor,
+  cbcFloor,
+  tenFloor,
+  pcFloor,
+  caseFloor,
+]
 const radius = 0.4
 const tile = (v) => Math.floor(v / 12)
 const key = (x, z) => x * 1000 + z

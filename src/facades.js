@@ -229,9 +229,6 @@ function westRoof(root, code, shell, height) {
   return true
 }
 export function building(root, code, rings, mainFaces) {
-  // MARC's circular auditorium and the glazed neck below its tower are
-  // modeled at their own heights in collegeDetails.
-  if (code === 'MARC') rings = [rings[0].filter(([, z]) => z < 780)]
   const toVec = (ring) => ring.map(([x, z]) => new T.Vector2(x, -z))
   const shape = new T.Shape(toVec(rings[0]))
   shape.holes = rings.slice(1).map((r) => new T.Path(toVec(r)))

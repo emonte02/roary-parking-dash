@@ -183,6 +183,3 @@ export function research(root, plant, wings, mainFaces) {
   pavilion(p)
   approaches(root, plant)
 }
-
-// The old landmark pass is still called after the main campus assembly.
-export function researchCourt() {}

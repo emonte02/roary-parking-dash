@@ -32,11 +32,10 @@ test('MARC office, lake terrace and Dotson Pavilion', async (t) => {
     if (previous === undefined) delete globalThis.document
     else globalThis.document = previous
   })
-  const { research, researchCourt } = await import('../src/sites/025-MARC/model.js')
+  const { research } = await import('../src/sites/025-MARC/model.js')
   const root = new Group(),
     plants = []
   research(root, (...p) => plants.push(p))
-  researchCourt(() => assert.fail('duplicated landmark'))
   batch(root)
   root.updateMatrixWorld(true)
   const walk = walkingMap(root)
@@ -153,10 +152,7 @@ test('MARC office, lake terrace and Dotson Pavilion', async (t) => {
   await t.test('Stair surface matches each tread, disallows side entry and stops at the balcony door', () => {
     const { toe, end, run, count, z, height: h, half } = stair
     const path = [campusPoint([toe + 0.5, z]), campusPoint([end + 0.7, z])]
-    const step = (x, v, y) => {
-      const level = marcFloor(x, v, y, 0.4)
-      return level === undefined ? walk.floor(x, v, y) : level
-    }
+    const step = walk.floor
     assert.equal(trace({ mode: 'walk', points: path }, step), null)
     assert.equal(trace({ mode: 'walk', points: path.toReversed(), y: h }, step), null)
     for (let i = 0; i < count; i++) {
@@ -228,9 +224,7 @@ test('MARC office, lake terrace and Dotson Pavilion', async (t) => {
     assert.equal(floorAt(car.x, car.z), 0)
     const a = walk.landing(0, 0, car, name)
     near(a.x, 1272.25, 0.1)
-    // Before assembly the default landing is at the gallery. After
-    // assembly the walking override uses the next hub on this same path.
-    assert.ok(Math.abs(a.z - 779.17) < 0.1 || Math.abs(a.z - walkView[2]) < 0.1)
+    near(a.z, walkView[2], 0.1)
     const arrival = walk.landing(0, 0, car, undefined, walkView)
     near(arrival.x, 1272.25)
     near(arrival.z, 800)

@@ -4,7 +4,6 @@ import * as T from 'three'
 import { photo } from './facades.js'
 import { glazing } from './materials.js'
 import { box, cyl, group, mesh, navy, white, yellow, label, glass } from './art.js'
-import { researchCourt } from './sites/025-MARC/model.js'
 const pi = Math.PI,
   stone = 0xe4d6bb
 function arch(g, x, z, r, y, c) {
@@ -111,7 +110,6 @@ export function landmarks(p, plant) {
   stadium(stadiumSite, 0, 0)
   photo(stadiumSite, 'PBST', -60.26, 16, 0, 24, 11, pi / 2)
   sportsFields(at)
-  researchCourt(at)
   collegeDetails(at, plant)
   fountain(p, 715, 539)
   const memorial = at(886, 854)
