@@ -174,7 +174,7 @@ test('AHC1 shade, hedge and wheel stops leave both parking approaches and all fo
 
 test('Market Station keeps every rooftop stripe on the deck with one upward face', async (t) => {
   mockTextures(t)
-  const { roofStripes } = await import('../src/landscape.js')
+  const { roofStripes } = await import('../src/roof-stripes.js')
   const g = garages.find((garage) => garage.number === 5)
   const bays = stalls.filter(([, , , n]) => n === g.number)
   const paint = roofStripes(g, 19.994, stalls)

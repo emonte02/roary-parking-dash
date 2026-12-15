@@ -798,7 +798,9 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     // Pull in immediately at a wall, then ease back out. In very tight
     // corners look out from eye level instead of through Roary's head.
     s.cameraDistance = Math.min(clear, T.MathUtils.damp(s.cameraDistance ?? clear, clear, 6, dt))
-    runner.visible = s.cameraDistance > 2.15
+    // In portrait the mascot fills the width of the frame when a low
+    // canopy pulls the high camera in to about 2.4 metres.
+    runner.visible = s.cameraDistance > (cam.aspect < 0.78 ? 2.65 : 2.15)
     const d = runner.visible ? s.cameraDistance : 0
     const eye = runner.visible ? 1.3 + (height - 1.3) * (d / distance) : 1.72
     cam.position.set(p.x - d * sin(a), p.y + eye, p.z - d * cos(a))

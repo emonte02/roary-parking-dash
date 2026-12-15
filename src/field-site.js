@@ -1,3 +1,4 @@
+import { arcadeReserves } from './arcade-site.js'
 import { utilityReserves } from './utilities-site.js'
 import { supportReserves } from './support-site.js'
 import { neighborReserves } from './neighbors-site.js'
@@ -16,6 +17,7 @@ export const fieldReserves = [
   ...housingReserves,
   ...supportReserves,
   ...utilityReserves,
+  ...arcadeReserves,
   ...neighborReserves,
   ...apartmentReserves,
   [257, 436, 148, 47],

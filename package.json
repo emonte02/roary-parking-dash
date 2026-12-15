@@ -13,6 +13,7 @@
     "test:arena": "node test/arena.mjs",
     "test:fields": "node test/fields.mjs",
     "test:diamonds": "node test/diamonds.mjs",
+    "test:arcades": "node test/arcades.mjs",
     "test:utilities": "node test/utilities.mjs",
     "test:support": "node test/support.mjs",
     "test:neighbors": "node test/neighbors.mjs",

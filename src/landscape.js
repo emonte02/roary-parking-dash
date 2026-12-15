@@ -557,27 +557,6 @@ function lanePaint(p, plants, stripe) {
       label(p, 'FIU', x + s * 3, 1.8, z, 5.8, 2.7, (s * Math.PI) / 2, null, '#092553', 'Georgia')
   }
 }
-// Parking stripes are flat, upward-facing paint. Share the same two
-// triangles across every stripe and keep a single draw per visible roof.
-const stripePanel = new T.PlaneGeometry(0.105, 5.35).rotateX(-Math.PI / 2)
-const stripePaint = new T.MeshLambertMaterial({ color: 0xf8eed5 })
-export function roofStripes(g, height, spaces) {
-  const bays = spaces.filter(([, , , id]) => id === g.number)
-  const paint = new T.InstancedMesh(stripePanel, stripePaint, bays.length * 2)
-  paint.position.y = height
-  paint.userData.ground = true
-  paint.receiveShadow = true
-  const matrix = new T.Matrix4()
-  let i = 0
-  for (const [x, z, a] of bays) {
-    matrix.makeRotationY(a)
-    for (const s of [-1.335, 1.335]) {
-      matrix.setPosition(x - g.cx + s * Math.cos(a), 0, z - g.cz - s * Math.sin(a))
-      paint.setMatrixAt(i++, matrix)
-    }
-  }
-  return paint
-}
 function signSite(x, z) {
   for (let radius = 0; radius <= 45; radius += 1.5)
     for (let j = 0; j < 32; j++) {

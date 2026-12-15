@@ -47,7 +47,8 @@ export function approaches(root, plant) {
     const u = 1171.9 + s * 19.22
     box(root, 0xc2b6a3, u, 0.007, 527.55, 19.65, 0.05, 17.02)
     box(root, 0xc2b6a3, 1171.9 + s * 16.45, 0.007, 541.69, 13.6, 0.05, 11.28)
-    for (let j = 0; j < 5; j++) plant(2, 1171.9 + s * 24.95, 542 + j * 2.7, 1.26)
+    // Leave the first east corner clear where the Graham canopy turns.
+    for (let j = s > 0 ? 1 : 0; j < 5; j++) plant(2, 1171.9 + s * 24.95, 542 + j * 2.7, 1.26)
   }
   paving(root, 1171.9, 552.66, 46.27, 10.68)
 }

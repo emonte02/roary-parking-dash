@@ -1,3 +1,4 @@
+import { arcadePaths } from './arcade-site.js'
 import { utilityPaths, canal } from './utilities-site.js'
 import { supportPaths } from './support-site.js'
 import { neighborPaths } from './neighbors-site.js'
@@ -54,6 +55,7 @@ export const paths = [
   ...walks,
   ...supportPaths,
   ...utilityPaths,
+  ...arcadePaths.map((ring) => [ring]),
   ...neighborPaths,
   ...apartmentPaths,
   ...housingPaths,

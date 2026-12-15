@@ -128,7 +128,8 @@ test('Deuxième Maison and its approaches', async (t) => {
       assert.ok(hit([x, 0.4, z], [0, 0, s], arcade) > 1.38)
       cross([1121, z + s * 0.9], [x, z + s * 0.9], [1128, z + s * 0.9])
     }
-    near(hit([x, 1.7, z], [0, 1, 0], arcade), 2.51)
+    // The measured CW1 soffit is 2.94 m above the common walking grade.
+    near(hit([x, 1.7, z], [0, 1, 0], arcade), 2.94 - 1.7)
     assert.equal(hit([x, 1, z], [0, -1, 0]), Infinity)
     cross([1128.5, z], [x, z], [1112.4, z], [1109, 653.6], [1109, 634], [1096.2, 634], [1096.2, 631.7])
     cross([1112, 551.8], [1106, 558], [1104.65, 559.55], [1104.65, 564], [1096.2, 564], [1096.2, 566])

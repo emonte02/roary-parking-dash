@@ -29,6 +29,7 @@ import {
 } from './passages.js'
 import { studioCanopy } from './sites/CW3-CW3/model.js'
 import { studioWalk } from './sites/CW3-CW3/plan.js'
+import { labWalk } from './sites/CW5-CW5/plan.js'
 import { clearForProp } from './route.js'
 
 // All coordinates are in meters. A frontage has its origin on the wall,
@@ -57,98 +58,34 @@ export function arcade(p, w, stone, height = 3.3, depth = 1.8, open = false) {
   }
   box(p, stone, 0, height + 1.86, depth / 2, w + 0.6, 0.46, depth + 1)
 }
-// Reuse the arcade profile without glazing the openings between buildings.
-const builders = new Map([
-  [dmWalk, dmArcade],
-  [libraryWalk, libraryArcade],
-  [grahamWalk, grahamArcade],
-  [goldWalk, goldArcade],
-])
-function originalWalk(root, path, j) {
-  const directions = path.slice(1).map(([x, z], i) => Math.atan2(z - path[i][1], x - path[i][0]))
-  // Miter the rows of piers on the bisector for both square and angled
-  // turns. The incoming leg builds the common post once at each corner.
-  const bend = (i) => (i > 0 && i < directions.length ? Math.tan((directions[i] - directions[i - 1]) / 2) : 0)
-  for (let i = 1; i < path.length; i++) {
-    const [x, z] = path[i - 1],
-      [X, Z] = path[i]
-    const length = Math.hypot(X - x, Z - z)
-    const span = group(root, (x + X) / 2, 0, (z + Z) / 2)
-    span.rotation.y = -directions[i - 1]
-    const arched = j === 0 || j === 5
-    const height = arched ? 4.4 : 3.9
-    const start = bend(i - 1),
-      end = bend(i)
-    // The incoming slab owns the square elbow. Shallow bends need
-    // enough overlap at the outside edge to cover the corner post.
-    function slab(color, y, h, width, extra) {
-      const a = j === 0 && start ? width / 2 : -Math.max(Math.abs(start) * width, extra) / 2
-      const b = Math.max(Math.abs(end) * width, extra) / 2
-      box(span, color, (a + b) / 2, y, 0, length + b - a, h, width)
-    }
-    slab(0xdbcbb5, 0.033, 0.07, 4.12, 0.45)
-    slab(trim, height, 0.38, 4.36, 0.55)
-    slab(0xafa89c, height + 0.22, 0.12, 3.97, 0.26)
-    for (const side of [-1, 1]) {
-      const v = side * 1.69
-      // The DM turn is also a diagonal shortcut across the inside
-      // corner. Carry the arch across a splayed bay between two posts.
-      const splayStart = j === 0 && i === 2 && side === -1
-      const splayEnd = j === 0 && i === 1 && side === -1
-      const setback = 1.56
-      const left = -length / 2 + v * start + (splayStart ? setback : 0)
-      const right = length / 2 - v * end - (splayEnd ? setback : 0)
-      const posts = [left]
-      function bays(to) {
-        const from = posts.at(-1)
-        const count = Math.max(1, Math.round((to - from) / (arched ? 4.85 : 6.25)))
-        for (let n = 1; n <= count; n++) posts.push(from + ((to - from) * n) / count)
-      }
-      // The seam at the middle of CW1 has a pair of opposing piers.
-      if (j === 0 && i === 2) bays(0)
-      bays(right)
-      if (splayStart) {
-        const diagonal = group(span, left - setback / 2, 0, v - setback / 2)
-        diagonal.rotation.y = -Math.PI / 4
-        mesh(diagonal, arch, trim, 0, 2.91, -0.26, Math.SQRT2 * setback + 0.02, 1.23, 0.52)
-        box(diagonal, trim, 0, height, 0, Math.SQRT2 * setback + 0.12, 0.38, 1.82)
-      }
-      for (const [k, u] of posts.entries()) {
-        const a = span.rotation.y
-        if (
-          !(start && !splayStart && k === 0) &&
-          clearForProp(
-            span.position.x + Math.cos(a) * u + Math.sin(a) * v,
-            span.position.z - Math.sin(a) * u + Math.cos(a) * v,
-            0.54,
-          )
-        ) {
-          box(span, trim, u, height / 2, v, 0.52, height, 0.52)
-          box(span, sand, u, 0.41, v, 0.59, 0.82, 0.59)
-        }
-        if (arched && k < posts.length - 1) {
-          const step = posts[k + 1] - u
-          mesh(span, arch, trim, u + step / 2, 2.91, v - 0.26, step + 0.02, 1.23, 0.52)
-        }
-      }
+// CW5 has one straight span between the OE wall and the Chemistry gallery.
+function labCanopy(root, [[x, z], [east]]) {
+  const width = east - x
+  const span = group(root, x + width / 2, 0, z)
+  box(span, 0xdbcbb5, 0, 0.033, 0, width + 0.45, 0.07, 4.12)
+  box(span, trim, 0, 3.9, 0, width + 0.55, 0.38, 4.36)
+  box(span, 0xafa89c, 0, 4.12, 0, width + 0.26, 0.12, 3.97)
+  for (const v of [-1.69, 1.69]) {
+    for (const u of [-width / 2, 0, width / 2]) {
+      if (!clearForProp(span.position.x + u, z + v, 0.54)) continue
+      box(span, trim, u, 1.95, v, 0.52, 3.9, 0.52)
+      box(span, sand, u, 0.41, v, 0.59, 0.82, 0.59)
     }
   }
 }
 
+const builders = new Map([
+  [dmWalk, dmArcade],
+  [libraryWalk, libraryArcade],
+  [studioWalk, studioCanopy],
+  [grahamWalk, grahamArcade],
+  [labWalk, labCanopy],
+  [goldWalk, goldArcade],
+  [ryderWalk, curvingWalk],
+])
+
 export function passages(root, scene) {
-  for (const [j, path] of walks.entries()) {
-    if (path === ryderWalk) {
-      curvingWalk(root)
-      continue
-    }
-    if (path === studioWalk) {
-      studioCanopy(root)
-      continue
-    }
-    const build = builders.get(path)
-    if (build) build(root, path, originalWalk)
-    else originalWalk(root, path, j)
-  }
+  for (const path of walks) builders.get(path)(root, path)
   const spans = bridges.map(([[x, z], [X, Z]], index) => {
     const length = Math.hypot(X - x, Z - z)
     const link = group(scene, (x + X) / 2, deckHeight(bridges[index]), (z + Z) / 2)

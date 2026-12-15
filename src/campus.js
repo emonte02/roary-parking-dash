@@ -1,3 +1,4 @@
+import { arcadeGrounds } from './arcade-grounds.js'
 import { utilityWalls } from './utilities-site.js'
 import { utilitiesTwo } from './sites/031-CU2/model.js'
 import { satelliteChiller } from './sites/031A-SCP/model.js'
@@ -81,7 +82,8 @@ import * as tech from './sites/PG6-PG6/model.js'
 import { garageFloor } from './garage-art.js'
 import { garageFacade } from './garage-facades.js'
 import { gateways } from './gateway.js'
-import { garden, roads, roofStripes } from './landscape.js'
+import { roofStripes } from './roof-stripes.js'
+import { garden, roads } from './landscape.js'
 import { landmarks } from './landmarks.js'
 import * as T from 'three'
 import { batch, group, box, cyl, navy, label, labelPanel } from './art.js'
@@ -188,7 +190,7 @@ function garage(scene, g) {
   const accent = [navy, 0xcd942e, 0x253e82, 0xb77860, 0x984332, 0x285a72, 0x224161][g.number]
   const station = stations[g.number]
   const height = (station?.upper ?? upperGarage)(roof, g, rise, accent)
-  const paint = roofStripes(g, height, stalls)
+  const paint = roofStripes(g, height, stalls, station?.roofProfile)
   roof.add(paint)
   batch(roof, exterior, exteriorFaces)
   return { roof, paint, ...garageFloor(scene, g, accent, station?.front) }
@@ -347,6 +349,7 @@ export function campus(scene, renderer) {
   neighborGrounds(p, plants.surveyed)
   supportGrounds(p, plants.surveyed)
   utilityGrounds(p, plants.surveyed)
+  arcadeGrounds(plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)

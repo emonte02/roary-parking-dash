@@ -1,3 +1,4 @@
+import { lobby as goldLobby } from './sites/PG1-PG1/plan.js'
 import { innovationFloor } from './sites/048-INV1/plan.js'
 import { jelkeFloor, jelkeEye } from './sites/GH2-SPE/plan.js'
 import { greekHouseFloor, greekHouseEye } from './sites/GH1-GH1/plan.js'
@@ -101,7 +102,10 @@ function inCar(x, z, car) {
 // consistent with garage-art.js, even where one route crosses another.
 function garageFloor(g, x, z, previous) {
   if (!garageAt(x, z, -0.85)) {
-    if (!inOpening(g, x, z) || previous > 0.48) return null
+    // The northwest arcade reaches the Gold parking aisle on foot only.
+    const lobby =
+      g.number === 1 && x < g.left + 0.85 && Math.abs(z - goldLobby.z) <= goldLobby.width / 2 - radius
+    if (previous > 0.48 || (!lobby && !inOpening(g, x, z))) return null
     if (!garageAt(x, z)) return 0
   }
   const lane = floorAt(x, z, previous)
@@ -196,7 +200,10 @@ export function walkingMap(architecture, foliage) {
         add(x, z, r, r, { low, top, hit: (u, v, pad) => (x - u) ** 2 + (z - v) ** 2 < (r + pad) ** 2 })
       } else {
         const step = low < 0.1 && top <= 1.2 && width > 5 && depth > 0.3
-        box(x, z, width / 2, depth / 2, Math.atan2(m[8], m[10]), low, top, step)
+        // A float32 instance at x=1222.3 shifts by 0.049 mm. Keep
+        // exact tangencies open after batching, as on the source boxes.
+        const rounding = obj.isInstancedMesh && !step ? 0.0001 : 0
+        box(x, z, width / 2 - rounding, depth / 2 - rounding, Math.atan2(m[8], m[10]), low, top, step)
       }
     }
   }

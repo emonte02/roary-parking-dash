@@ -85,6 +85,11 @@ export const crossings = [
   // The main and service footways between the garages face each other.
   [1319.8 / scale, 789 / scale, 0, 8.9],
   [1319.8 / scale, 811 / scale, 0, 8.9],
+  // East sidewalk across the two entries and the divided approach.
+  [1405.3 / scale, 730.5 / scale, Math.PI / 2, 11.4],
+  [1405.3 / scale, 861 / scale, Math.PI / 2, 11.4],
+  [1405.3 / scale, 795.36 / scale, Math.PI / 2, 8.08],
+  [1405.3 / scale, 807.47 / scale, Math.PI / 2, 8.08],
   [1275.3 / scale, 907.7 / scale, -0.56, 9.1],
   [1306 / scale, 905.6 / scale, 0.1, 8.6],
   // South arts routes from the drop-off, the east aisle and the studio bend.
