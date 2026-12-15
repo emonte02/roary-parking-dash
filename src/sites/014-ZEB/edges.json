@@ -1,0 +1,10 @@
+[
+  {
+    "id": "zeb-cbc",
+    "kind": "sidewalk",
+    "point": [917.5, 0, 342],
+    "width": 3.2,
+    "heading": 180,
+    "owner": "030-CBC"
+  }
+]
