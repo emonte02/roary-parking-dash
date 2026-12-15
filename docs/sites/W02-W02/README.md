@@ -1,0 +1,14 @@
+# W02 · West 2
+
+[FIU’s December 2026 inventory](https://facilities.fiu.edu/documents/planning/FIU_Buildings_GSF_and_Year_Occupied_Revised_12-1-2026.pdf) identifies West 2 as occupied in 1970. The [December campus map](https://facilities.fiu.edu/documents/planning/campus-maps/MMC_12-08-26.pdf) places its long east–west roof south of West 3 and north of the sculpture yard. The detached W02A, W02B and W02C structures and the small W01A building are separate. There is no arrival pin or direct building-to-building connection.
+
+[Miami-Dade’s 2015 survey](https://services1.arcgis.com/6677msI40mnLuuLr/ArcGIS/rest/services/MiamiBuildingFeatures/FeatureServer/0) gives object 31327 a 5.99 m ridge, with the north court stepping from a low west shed through a narrow 2.89 m shade to a taller 5.62 m crest. The low south range turns toward the greenhouse. The higher range ends diagonally alongside the drive. [County imagery](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) and Esri archive releases from [2018](https://www.arcgis.com/home/item.html?id=4ddb842700dd40d1979686244837ae19), [2022](https://www.arcgis.com/home/item.html?id=0c361a688a5a453487021132c878e870) and [2026](https://www.arcgis.com/home/item.html?id=83b1b21c156f4c62a6dc0d90b088879c) show both returns. Sheet coverage varies between images. The game keeps continuous cover. Image acquisition dates and the condition under tree cover are uncertain.
+
+The enclosed hall and short southwest projection form a single walking obstacle with recessed closed doors. The posts under the surrounding roofs are individual obstacles. The east wall turns back beneath the eave to clear the gridded curb. Metal tones come from the aerials. Wall colors, upper lights, jamb and shutter finishes, frame details and some support spacing are estimates. No verified street-level photograph resolved them.
+
+## Integration
+
+- Meet the sheltered slabs from the court south of W03. Preserve the turn from the north aisle near z912 through x359 and the east parking approach. Match the road surface and minimap to the posts on both sides.
+- Keep generated palms and shrubs clear of the roofs and thresholds. Preserve the island east of the court, the trees already placed beside W01D and W01A and the fence ending near (265.36, 948.21).
+- Trim the driving surface beside the southern posts and recheck the W01A turn and chase camera in the combined scene. The previous turn near z935 can aim the camera into the east gable. A turn farther south near z940 clears the roof on the original game surface. Retain the W01 drive near z960 and the walk around the east tip to the W01A doorstep.
+- [Site tests](../../../test/site-W02-W02.test.js) cover the closed wall and threshold setbacks, walking camera clearance under the slopes, phone sight lines, parking, turns and both driving camera distances.
