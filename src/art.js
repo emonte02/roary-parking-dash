@@ -150,10 +150,16 @@ export function batch(p, finish = oceanPaint, faces) {
     // East of the lake, share the museum and concert-hall fixtures
     // across the short frontage that runs along the parking aisles.
     const arts = east >= 9 && east <= 10 && south >= 6 && south <= 7
-    const pack = (east < 7 || (east < 9 && south >= 5) || arts) && !o.material.envMap && !slice
+    // The UA courts straddle two rows and two columns. Frustum checks
+    // use the individual parts, so their trim can share one submission.
+    const apartments = east >= 11 && east <= 12 && (south === 2 || south === 3)
+    const pack = (east < 7 || (east < 9 && south >= 5) || arts || apartments) && !o.material.envMap && !slice
     const row = east < 5 && m[14] < 470 ? 0 : Math.floor(south / 3)
     const key = pack
-      ? 'W:' + o.geometry.uuid + ':' + (arts ? 'arts' : Math.floor(east / 5)) + ':' + row
+      ? 'W:' +
+        o.geometry.uuid +
+        ':' +
+        (apartments ? 'ua' : (arts ? 'arts' : Math.floor(east / 5)) + ':' + row)
       : (o.material.envMap ? o.material.uuid : '') + o.geometry.uuid + ':' + east + ':' + south + slice
     const items = byGeo.get(key) || []
     items.push(o)

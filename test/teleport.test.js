@@ -1,3 +1,4 @@
+import { apartmentArrivals } from '../src/apartments-site.js'
 import { housingArrivals } from '../src/housing-site.js'
 import { residenceArrivals } from '../src/residence-site.js'
 import test from 'node:test'
@@ -93,7 +94,8 @@ test('Named plazas use the public approach while map taps choose nearby pavement
     assert.equal(raw.view, undefined)
     assert.deepEqual(
       [p.x, p.z, p.angle],
-      southArrivals[code] ??
+      apartmentArrivals[code] ??
+        southArrivals[code] ??
         arenaArrivals[code] ??
         residenceArrivals[code] ??
         housingArrivals[code] ?? [raw.x, raw.z, raw.angle],

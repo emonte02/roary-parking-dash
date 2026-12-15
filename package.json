@@ -13,6 +13,7 @@
     "test:arena": "node test/arena.mjs",
     "test:fields": "node test/fields.mjs",
     "test:diamonds": "node test/diamonds.mjs",
+    "test:apartments": "node test/apartments.mjs",
     "test:housing": "node test/housing.mjs",
     "test:residence": "node test/residence.mjs",
     "test:south": "node test/south.mjs",

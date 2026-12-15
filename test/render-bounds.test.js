@@ -288,6 +288,38 @@ test('Camera changes select thin ground strips without changing their survey or 
   }
 })
 
+test('Only distant paint drops out at a low angle, then returns with elevation and zoom', () => {
+  const scene = new Scene()
+  const road = new BatchedMesh(2, 4, 6, new MeshBasicMaterial())
+  road.sortObjects = false
+  road.userData.ground = road.userData.roadPaint = true
+  const lane = road.addGeometry(new PlaneGeometry(1, 1))
+  for (const z of [-40, -145]) {
+    const id = road.addInstance(lane)
+    road.setMatrixAt(id, new Matrix4().makeTranslation(0, 0, z))
+  }
+  scene.add(road)
+  scene.updateMatrixWorld(true)
+  fixedBatches(scene)
+  const camera = new PerspectiveCamera(55, 1, 0.1, 400)
+  for (const [y, zoom, far] of [
+    [2, 1, false],
+    [10, 1, true],
+    [2, 4, true],
+    [2, 1, false],
+  ]) {
+    camera.position.y = y
+    camera.zoom = zoom
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    scene.onBeforeRender(null, scene, camera)
+    assert.equal(road.getVisibleAt(0), true)
+    assert.equal(road.getVisibleAt(1), far)
+    scene.onAfterRender()
+    assert.equal(road.getVisibleAt(1), true)
+  }
+})
+
 test('Foliage range uses horizontal distance to the nearest crown edge across a large tile', () => {
   const scene = new Scene()
   const camera = new OrthographicCamera(-100, 100, 100, -100, 0.1, 500)

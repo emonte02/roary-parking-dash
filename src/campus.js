@@ -1,3 +1,4 @@
+import { apartmentGrounds } from './apartments-grounds.js'
 import { apartmentGazebo } from './sites/GZ8-GZ8/model.js'
 import { apartmentA } from './sites/THA-UAA/model.js'
 import { apartmentB } from './sites/THB-UAB/model.js'
@@ -114,7 +115,6 @@ const eastCourts = {
   UAE: apartmentE,
   UAK: apartmentK,
   UAL: apartmentL,
-  E01: eastOne,
 }
 const complexes = {
   PVH: parkviewHall,
@@ -198,7 +198,7 @@ export function campus(scene, renderer) {
   const plants = garden(),
     p = group(scene)
   const residentDeck = group(scene)
-  roads(scene, plants, renderer?.extensions.has('WEBGL_multi_draw'), residentDeck)
+  const streets = roads(scene, plants, renderer?.extensions.has('WEBGL_multi_draw'), residentDeck)
   const roofs = garages.map((g) => garage(scene, g))
   complex(p, plants.surveyed)
   greenLibrary(p, plants.plant)
@@ -228,7 +228,12 @@ export function campus(scene, renderer) {
     if (!wings.has(name)) wings.set(name, [])
     wings.get(name).push(rings)
   }
+  let eastOneCutaway
   for (const [name, poly] of footprints) {
+    if (name === 'E01') {
+      eastOneCutaway = eastOne(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
     if (eastCourts[name]) {
       eastCourts[name](p, plants.surveyed, poly, mainFaces)
       continue
@@ -304,6 +309,7 @@ export function campus(scene, renderer) {
   fieldGrounds(p, plants.surveyed)
   residenceGrounds(p, plants.surveyed)
   apartmentGazebo(p, plants.surveyed)
+  apartmentGrounds(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
@@ -356,6 +362,7 @@ export function campus(scene, renderer) {
     if (upright || r < Infinity)
       details.push({ obj, x: m[12], z: m[14], r, nx: upright ? m[8] : 0, nz: upright ? m[10] : 0 })
   }
+  streets.traverse(collectSign)
   p.traverse(collectSign)
   residentDeck.traverse(collectSign)
   for (const { roof, shell } of roofs) {
@@ -373,6 +380,7 @@ export function campus(scene, renderer) {
     updateCourt(camera, t)
     plants.clearCamera(camera, player)
     gateCutaway(camera, player)
+    eastOneCutaway?.(camera, player)
     passageCutaway(camera, player)
     residentDeck.visible = !parkviewCutaway(camera, player)
     upperParking.visible = camera.y > 6.96

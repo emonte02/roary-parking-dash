@@ -1,5 +1,5 @@
-import { PlaneGeometry, RingGeometry, TorusGeometry } from 'three'
-import { box, combine, cyl, group, mesh, navy, white } from './art.js'
+import { CircleGeometry, PlaneGeometry, RingGeometry, TorusGeometry } from 'three'
+import { box, combine, combinePanels, cyl, group, mesh, navy, white } from './art.js'
 
 // Court paint, rims and backboards share one static mesh per pair.
 // Keep the uprights separate for the pedestrian collision index.
@@ -25,20 +25,20 @@ function centerMark(root, turn) {
   for (const x of [0.34, 1.1]) bar(x, -0.54, 0.44, 0.14)
 }
 
-function basketball(parent, x, z) {
+export function basketball(parent, x, z, single = false) {
   const apron = group(parent, x, 0, z)
   const pair = group(apron)
-  const depth = 12.65,
+  const depth = single ? 12.28 : 12.65,
     width = 7.5,
-    offset = 9.15
+    offset = single ? 0 : 9.15
   const ink = white
   const center = new RingGeometry(1.72, 1.82, 24)
   const arc = new RingGeometry(5.87, 5.97, 24, 1, Math.PI, Math.PI)
   box(pair, 0xc8bfae, 0, 0.031, 0, width * 2 + offset * 2 + 1.45, 0.045, depth * 2 + 2.99)
-  for (const side of [-1, 1]) {
+  for (const side of single ? [-1] : [-1, 1]) {
     const X = side * offset
     const court = group(pair, X, 0, 0)
-    panel(court, 0x34618a, 0, 0.06, 0, width * 2, depth * 2)
+    panel(court, single ? 0x294e74 : 0x34618a, 0, 0.06, 0, width * 2, depth * 2)
     panel(court, ink, 0, 0.078, 0, width * 2, 0.1)
     mesh(court, center, ink, 0, 0.08, 0).rotation.x = -Math.PI / 2
     centerMark(court, (side * Math.PI) / 2)
@@ -54,6 +54,20 @@ function basketball(parent, x, z) {
       const height = 3.05
       box(apron, navy, X, 1.56, -s * (depth + 0.69), 0.19, 3.12, 0.19)
       box(end, navy, 0, height + 0.03, 0.1, 0.14, 0.15, 1.68)
+      if (single) {
+        // Round fan boards on the housing court, clear rectangles at WRC.
+        box(end, ink, 0, height + 0.06, 0.88, 1.74, 0.26, 0.08)
+        const fan = new CircleGeometry(0.87, 18, 0, Math.PI)
+        for (const face of [-1, 1])
+          mesh(end, fan, ink, 0, height + 0.18, 0.88 + face * 0.038).rotation.y = face < 0 ? Math.PI : 0
+        mesh(end, rim, 0xd64629, 0, height, 1.19).rotation.x = -Math.PI / 2
+        for (let i = 0; i < 8; i++) {
+          const net = group(end, 0, height, 1.19)
+          net.rotation.y = (i * Math.PI) / 4
+          mesh(net, flat, ink, 0, -0.17, 0.176, 0.019, 0.36).rotation.x = 0.3
+        }
+        continue
+      }
       box(end, ink, 0, height + 0.34, 0.88, 1.81, 1.05, 0.082)
       box(end, 0x445963, 0, height + 0.33, 0.931, 1.63, 0.86, 0.024)
       box(end, ink, 0, height + 0.16, 0.945, 0.61, 0.44, 0.028)
@@ -61,7 +75,9 @@ function basketball(parent, x, z) {
       mesh(end, rim, 0xf16a24, 0, height, 1.19).rotation.x = -Math.PI / 2
     }
   }
-  combine(pair)
+  if (single) combinePanels(pair)
+  else combine(pair)
+  return apron
 }
 
 function recreation(root, plant) {

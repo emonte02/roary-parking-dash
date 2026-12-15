@@ -9,11 +9,28 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
+// Keep the painted P and parking prompt when the upright sign would
+// cross the line of sight from the chase camera to the car.
+export function showBayBanner(camera, car, bay) {
+  const dx = camera.x - car.x,
+    dz = camera.z - car.z
+  const length2 = dx * dx + dz * dz
+  if (length2 < 0.01) return true
+  const x = bay.x - car.x,
+    z = bay.z - car.z
+  const t = (x * dx + z * dz) / length2
+  if (t <= 0 || t > 1.12) return true
+  const roof = (car.y ?? 0) + 1.2
+  if (roof + t * (camera.y - roof) > bay.y + 5) return true
+  return (x * dz - z * dx) ** 2 > 2.4 ** 2 * length2
+}
+
 // Between the detailed sedan and the horizon silhouette, keep the
 // curved sides, sloping glass, wheel faces and lights in one draw.
-function shell(sections) {
+function shell(sections, cabin = false) {
   const positions = [],
-    indices = []
+    indices = [],
+    visible = []
   for (const [z, w, b, t] of sections) {
     const n = positions.length / 3
     for (const [x, y] of [
@@ -31,15 +48,23 @@ function shell(sections) {
       for (let i = 0; i < 8; i++) {
         const a = n + i,
           b = n + ((i + 1) % 8)
-        indices.push(a - 8, a, b - 8, b - 8, a, b)
+        const strip = [a - 8, a, b - 8, b - 8, a, b]
+        indices.push(...strip)
+        if (cabin && i !== 7) visible.push(...strip)
       }
   }
   const end = positions.length / 3 - 8
-  for (let i = 1; i < 7; i++) indices.push(0, i, i + 1, end, end + i + 1, end + i)
+  for (let i = 1; i < 7; i++) {
+    indices.push(0, i, i + 1, end, end + i + 1, end + i)
+    if (cabin) visible.push(end, end + i + 1, end + i)
+  }
   const geo = new BufferGeometry()
   geo.setAttribute('position', new Float32BufferAttribute(positions, 3))
   geo.setIndex(indices)
   geo.computeVertexNormals()
+  // Keep the original bevel normals. The cabin floor and rear cap
+  // are entirely inside the body, so only the exposed skin is drawn.
+  if (cabin) geo.setIndex(visible)
   return geo
 }
 
@@ -55,6 +80,15 @@ function layer(geo, color) {
   return geo
 }
 
+// Use the same nine perimeter vertices for a flat tire or hub. A fan
+// from the first rim vertex needs seven triangles instead of nine.
+function wheelFace(radius) {
+  const face = new CircleGeometry(radius, 9)
+  const indices = []
+  for (let i = 2; i < 9; i++) indices.push(1, i, i + 1)
+  return face.setIndex(indices)
+}
+
 export function parkedProfiles(glass) {
   const parts = [
     layer(
@@ -67,12 +101,15 @@ export function parkedProfiles(glass) {
       ]),
     ),
     layer(
-      shell([
-        [-1.69, 0.8, 0.86, 0.98],
-        [-0.97, 0.87, 0.88, 1.47],
-        [0.41, 0.87, 0.9, 1.48],
-        [1.24, 0.82, 0.92, 0.99],
-      ]),
+      shell(
+        [
+          [-1.69, 0.8, 0.86, 0.98],
+          [-0.97, 0.87, 0.88, 1.47],
+          [0.41, 0.87, 0.9, 1.48],
+          [1.24, 0.82, 0.92, 0.99],
+        ],
+        true,
+      ),
       glass,
     ),
     layer(new BoxGeometry(1.4, 0.12, 1.37).translate(0, 1.506, -0.3)),
@@ -94,7 +131,12 @@ export function parkedProfiles(glass) {
         [0.238, 1.054, 0xb5bec6],
       ])
         parts.push(
-          layer(new CircleGeometry(r, 9).rotateY((side * Math.PI) / 2).translate(side * x, 0.4, z), color),
+          layer(
+            wheelFace(r)
+              .rotateY((side * Math.PI) / 2)
+              .translate(side * x, 0.4, z),
+            color,
+          ),
         )
     }
     parts.push(

@@ -1,5 +1,6 @@
 import { storageDriveZoom } from './sites/007A-7A/plan.js'
 import { sipaDriveZoom } from './sites/036-SIPA1/plan.js'
+import { showBayBanner } from './parking-art.js'
 import { daylight } from './render-bounds.js'
 import { sky, contact } from './landscape.js'
 import { areas, traffic, coastAngle, streetAt, extent, scale } from './streets.js'
@@ -869,6 +870,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       }
     })
     spot.paint.rotation.y = a - PI - spot.g.rotation.y
+    spot.banner.visible = !s.free || showBayBanner(cam.position, vehicle, spot.g.position)
     spot.banner.quaternion.copy(spot.g.quaternion).invert().multiply(cam.quaternion)
     spot.banner.position.y = 0.23 * sin(s.t * 4)
     goal.quaternion.copy(cam.quaternion)

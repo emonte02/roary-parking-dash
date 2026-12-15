@@ -1,3 +1,4 @@
+import { apartmentHatch } from './apartments-site.js'
 import { brickStrip, housingHatch } from './housing-site.js'
 import { parkedProfiles } from './parking-art.js'
 import { residenceSigns, residenceHatch } from './residence-site.js'
@@ -141,7 +142,11 @@ export function garden() {
     }
     // Batch each species over a wider area. The renderer still selects
     // individual two-meter cells before submitting the visible instances.
-    const key = Math.floor(x / 440) * 100 + Math.floor(z / 440)
+    // Both halves of the apartment parking loop see across this tile
+    // boundary. Share the plant draws there while keeping cell culling.
+    const column = Math.floor(x / 440)
+    const row = Math.floor(z / 440)
+    const key = column >= 3 && row < 2 ? 300 : column * 100 + row
     if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
     const items = tiles.get(key),
       w = h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
@@ -414,6 +419,7 @@ function paintTiles(parent, tileSize) {
     }
     paint.sortObjects = false
     paint.userData.ground = true
+    paint.userData.roadPaint = true
     paint.receiveShadow = true
     parent.add(paint)
   }
@@ -614,7 +620,8 @@ export function roads(scene, plants, multiDraw = true, deck) {
         )
     }
   for (const bay of lotSpaces) {
-    const hatch = southHatch(bay) ?? arenaHatch(bay) ?? residenceHatch(bay) ?? housingHatch(bay)
+    const hatch =
+      southHatch(bay) ?? arenaHatch(bay) ?? residenceHatch(bay) ?? housingHatch(bay) ?? apartmentHatch(bay)
     if (hatch !== undefined) paintedBay(paint.stripe, bay, hatch)
   }
   paint.install()
@@ -660,6 +667,7 @@ export function roads(scene, plants, multiDraw = true, deck) {
     })
     scene.add(lod, shadows)
   }
+  return root
 }
 
 // Through the perforated walls, keep low silhouettes at a distance.

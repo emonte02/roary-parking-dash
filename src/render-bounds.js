@@ -24,7 +24,7 @@ function sections(obj) {
   const lod = obj.userData.lodRange
   if (
     !lod &&
-    (obj.count < 4 || ((obj.material.transparent || obj.material.map) && !obj.parent?.userData.garden))
+    (obj.count < 2 || ((obj.material.transparent || obj.material.map) && !obj.parent?.userData.garden))
   )
     return
   const cells = new Map()
@@ -285,10 +285,21 @@ export function fixedBatches(scene, partitions = []) {
     for (const { obj, tiles, skipped } of surfaces) {
       if (!obj.visible) continue
       obj.perObjectFrustumCulled = false
+      // At grazing angles the thin curb and stripe strokes vanish
+      // within a pixel. Keep the full markings in aerial views and
+      // extend their range as the player raises or zooms the camera.
+      const eye = camera.matrixWorld.elements
+      const paintRange =
+        obj.userData.roadPaint && !camera.isOrthographicCamera
+          ? 60 * Math.sqrt(Math.max(2, Math.abs(eye[13])) * camera.zoom)
+          : Infinity
       let any = false
       for (let i = 0; i < tiles.length; i++) {
         if (!obj.getVisibleAt(i)) continue
-        if (frustum.intersectsBox(tiles[i])) {
+        if (
+          frustum.intersectsBox(tiles[i]) &&
+          (paintRange === Infinity || inRange(tiles[i], eye[12], eye[14], paintRange))
+        ) {
           any = true
           continue
         }
