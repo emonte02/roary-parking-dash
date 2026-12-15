@@ -3,14 +3,15 @@ import { group, box, mesh } from './art.js'
 import { sky } from './materials.js'
 import { water } from './court-site.js'
 import { bench, lamp } from './grounds.js'
+import { isMuseumLake, museumJet } from './arts-site.js'
 import { isLibraryLake, jets } from './north-site.js'
 
-// Three independent plumes in a single draw call. Phase encodes age within
+// Independent plumes in one draw per lake. Phase encodes age within
 // a complete ballistic flight. Short outer streams fall back more quickly.
-function plumes(seconds) {
+function plumes(seconds, outlets) {
   const position = [],
     velocity = []
-  for (const [x, z, peak] of jets) {
+  for (const [x, z, peak] of outlets) {
     for (let i = 0; i < (peak > 5 ? 4900 : 2800); i++) {
       const a = i * 2.399963
       const u = ((i * 0.754877666) % 1) ** 1.65
@@ -95,8 +96,7 @@ function bank(root, shore) {
   rim.receiveShadow = true
 }
 
-function lakeSurface(root, seconds) {
-  const [shore] = water.find(isLibraryLake)
+function lakeSurface(root, seconds, shore, outlets) {
   bank(root, shore)
   const path = new T.Shape(shore.map(([x, z]) => new T.Vector2(x, -z)))
   const material = new T.MeshPhongMaterial({
@@ -109,8 +109,11 @@ function lakeSurface(root, seconds) {
   })
   material.onBeforeCompile = (s) => {
     s.uniforms.seconds = seconds
-    // Supply the same three world positions to the caustics and the droplets.
-    s.uniforms.outlets = { value: jets.map(([x, z]) => new T.Vector2(x, z)) }
+    // One shader program for both sites. The single outlet at the museum
+    // fills all three slots so there is only one source of radial waves.
+    s.uniforms.outlets = {
+      value: Array.from({ length: 3 }, (_, i) => new T.Vector2(...(outlets[i] ?? outlets[0]))),
+    }
     s.vertexShader =
       'varying vec2 lake;\n' +
       s.vertexShader.replace(
@@ -251,14 +254,25 @@ function wellnessWalk(root, plant) {
   }
 }
 
-export function libraryLake(root, plant) {
+function fountainLake(root, match, outlets) {
   const seconds = { value: 0 }
-  lakeSurface(root, seconds)
-  const spray = plumes(seconds)
+  const [shore] = water.find(match)
+  lakeSurface(root, seconds, shore, outlets)
+  const spray = plumes(seconds, outlets)
   root.add(spray)
-  wellnessWalk(root, plant)
+  const [x, z] = outlets[Math.floor(outlets.length / 2)]
   return (camera, time) => {
     seconds.value = time
-    spray.visible = (camera.x - jets[1][0]) ** 2 + (camera.z - jets[1][1]) ** 2 < 176 ** 2
+    spray.visible = (camera.x - x) ** 2 + (camera.z - z) ** 2 < 176 ** 2
   }
+}
+
+export function libraryLake(root, plant) {
+  const update = fountainLake(root, isLibraryLake, jets)
+  wellnessWalk(root, plant)
+  return update
+}
+
+export function museumLake(root) {
+  return fountainLake(root, isMuseumLake, [museumJet])
 }

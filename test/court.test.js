@@ -1,3 +1,4 @@
+import { isMuseumLake, isChapelLake } from '../src/arts-site.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, Texture, TextureLoader, Vector3 } from 'three'
@@ -10,13 +11,17 @@ import oldWater from '../data/water.json' with { type: 'json' }
 
 import { isLibraryLake } from '../src/north-site.js'
 
-test('Water edits stay at the library lake and Founders Court, where the pool rim matches collision', () => {
+test('Water edits stay at the three surveyed lakes and Founders Court, where the pool rim matches collision', () => {
   const pools = water.filter((r, i) => r !== oldWater[i])
-  assert.equal(pools.length, 2)
+  assert.equal(pools.length, 4)
+  assert.equal(pools.filter(isChapelLake).length, 1)
+  assert.equal(pools.filter(isMuseumLake).length, 1)
   assert.equal(pools.filter(isLibraryLake).length, 1)
   const floor = walkingMap().floor
   assert.equal(floor(fountain.x, fountain.z), null)
-  for (const [x, z] of pools.find((rings) => !isLibraryLake(rings))[0]) {
+  for (const [x, z] of pools.find(
+    (rings) => !isLibraryLake(rings) && !isMuseumLake(rings) && !isChapelLake(rings),
+  )[0]) {
     const d = Math.hypot(x - fountain.x, z - fountain.z)
     assert.ok(Math.abs(d - fountain.radius) < 0.001)
     assert.equal(floor(x, z), null)

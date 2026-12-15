@@ -6,7 +6,7 @@ import { fixedBatches } from './render-bounds.js'
 import { caseYard } from './yard.js'
 import { businessPlanting } from './business-site.js'
 import { informationCenter } from './sites/014A-MMCIC/model.js'
-import { libraryLake } from './library-lake.js'
+import { libraryLake, museumLake } from './library-lake.js'
 import { centralUtilities } from './sites/004A-CU1/model.js'
 import { foundersCourt } from './founders-court.js'
 import { groundPlans } from './core-plans.js'
@@ -53,6 +53,7 @@ import { frostMuseum } from './sites/029-PPFAM/model.js'
 import { studentSuccess } from './sites/045-SASC/model.js'
 import { bellChapel } from './sites/050-TBDC/model.js'
 import { veterans } from './sites/C01-TWR/model.js'
+import { artsWalk } from './arts-walk.js'
 const complexes = {
   MARC: research,
   PPFAM: frostMuseum,
@@ -168,7 +169,9 @@ export function campus(scene, renderer) {
   studioPlanting(plants.surveyed)
   businessPlanting(plants.surveyed)
   informationCenter(p, plants.surveyed)
+  artsWalk(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
+  const updateMuseum = museumLake(p)
   const updateCourt = foundersCourt(p, plants.surveyed)
   const gateCutaway = gateways(scene, p, plants.plant)
   for (let k = 0; k < 280; k++) {
@@ -227,6 +230,7 @@ export function campus(scene, renderer) {
   function cutaway(camera, player, t = 0) {
     for (const { paint, roof } of roofs) paint.visible = camera.y > roof.position.y + paint.position.y
     updateLake(camera, t)
+    updateMuseum(camera, t)
     updateCourt(camera, t)
     plants.clearCamera(camera, player)
     gateCutaway(camera, player)

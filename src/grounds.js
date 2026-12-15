@@ -1,3 +1,4 @@
+import { artsReserves } from './arts-site.js'
 import { businessReserves } from './business-site.js'
 import { islandReserve } from './sites/014A-MMCIC/plan.js'
 import { northReserves } from './north-site.js'
@@ -42,6 +43,7 @@ function plantingMask() {
   // they fall outside the map's pedestrian polygons.
   for (const [x, z, w, h] of [
     ...scienceGardens,
+    ...artsReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,
@@ -64,7 +66,6 @@ function plantingMask() {
     [425, 705, 138, 119],
     [266, 325, 110, 102],
     [1246, 537, 97, 59],
-    [1212, 815, 64, 72],
   ])
     ctx.fillRect(x, z, w, h)
   const mask = ctx.getImageData(0, 0, c.width, c.height).data
@@ -190,7 +191,6 @@ export function grounds(root, plant) {
   for (const [x, z, dx, dz, n] of [
     [732, 496, 0, 9.1, 9],
     [807, 592, 0, 9, 7],
-    [1462, 615, -3.3, 6, 7],
   ])
     for (let i = 0; i < n; i++) {
       const X = x + i * dx,

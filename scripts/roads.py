@@ -333,10 +333,15 @@ def main():
         (1412.7, 464.4), (1413.68, 465.85), (1413.68, 471.05),
         (1446.62, 471.05), (1446.62, 466.05), (1447.6, 464.65),
     ])
+    # The service motor court terminates before the pedestrian slot
+    # between the wings of Student Academic Success.
+    sasc_entry = Polygon([
+        (1403, 599), (1414.5, 604.5), (1394, 622), (1382, 610),
+    ])
     surfaces = []
     touching = []
     for surface in polygons(roads, 22):
-        for wing in (service_wing, utility_bay):
+        for wing in (service_wing, utility_bay, sasc_entry):
             if surface.intersects(wing):
                 surface = surface.difference(wing)
         if surface.intersects(mouths) or surface.intersects(apron):
@@ -378,7 +383,13 @@ def main():
         (1475, 399.2), (1473, 424), (1469, 444), (1462, 468),
         (1462, 473), (1467, 473), (1481, 399.2),
     ])
-    exclusions = sh.union_all([inside_bend, sh.box(1338, 59, 1466.2, 210)])
+    # Keep the two sidewalk landings. The chapel provides the actual
+    # courtyards within this cut, including the north lakeside approach.
+    chapel = sh.box(1472.5, 545, 1569, 597)
+    museum = sh.box(1210, 809, 1270.45, 897)
+    exclusions = sh.union_all([
+        inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum
+    ])
     paths = []
     for p in polygons(csc.paths(walks), 12):
         if p.intersects(exclusions):

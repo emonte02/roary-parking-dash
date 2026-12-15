@@ -102,10 +102,12 @@ export function bookstore(root, plant) {
   paving(root, 1354.83, 664.82, 8.08, 34.9)
   for (const x of [1322, 1328.1, 1334.2]) cafe(root, x, 681.03, 0xe3b749)
   for (const x of [1324.5, 1340.9]) planter(root, plant, x, 687, 1.65)
-  for (let i = 0; i < 4; i++) {
-    const z = 650.8 + 5.28 * i
+  // Stagger the palms around both paths to Student Academic Success.
+  const west = [650.8, 657.1, 661.05, 666.64]
+  const east = [651.75, 657.83, 660.95, 668.39]
+  for (const [i, z] of west.entries()) {
     plant(0, 1354.41, z, 10.27 + 0.31 * i)
-    plant(0, 1358.28, z + 1.75, 10.89)
+    plant(0, 1358.28, east[i], 10.89)
     for (let j = -1; j <= 1; j++) plant(2, 1350.05, z + j * 1.54, 1.27)
   }
 }

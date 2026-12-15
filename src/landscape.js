@@ -1,3 +1,4 @@
+import { artsReserves, isMuseumLake } from './arts-site.js'
 import { businessReserves } from './business-site.js'
 import { islandReserve } from './sites/014A-MMCIC/plan.js'
 import { isLibraryLake, northReserves } from './north-site.js'
@@ -178,6 +179,7 @@ export function garden() {
           i === 4 ? ao : i >= 5 ? shade : leaves,
           entries.length,
         )
+        if (i < 4) obj.userData.billboard = true
         if (i < 2) obj.userData.trunk = i === 0 ? 0.19 : 0.32
         entries.forEach((m, j) => obj.setMatrixAt(j, m))
         obj.computeBoundingSphere()
@@ -510,7 +512,7 @@ export function roads(scene, plants, multiDraw = true) {
   surfaceMesh(root, surface, 0.015, tarmac, tileSize)
   surfaceMesh(
     root,
-    water.filter((rings) => !isLibraryLake(rings)),
+    water.filter((rings) => !isLibraryLake(rings) && !isMuseumLake(rings)),
     0.02,
     new T.MeshPhongMaterial({
       color: 0x417e75,
@@ -524,6 +526,7 @@ export function roads(scene, plants, multiDraw = true) {
   // These courts have no planted ledge on the roof side of the curb.
   const reserves = [
     ...scienceGardens,
+    ...artsReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,

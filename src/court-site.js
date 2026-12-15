@@ -1,3 +1,4 @@
+import { artsPaths, isMuseumLake, museumShore, isChapelLake, chapelShore } from './arts-site.js'
 import { curbWalks, dropOffApron, medicalPaths, servicePaths } from './medical-site.js'
 import { businessPaths } from './business-site.js'
 import { northPaths, isLibraryLake, roundBends } from './north-site.js'
@@ -18,6 +19,8 @@ export function radial(radius, degrees) {
 }
 const pool = Array.from({ length: 64 }, (_, i) => radial(fountain.radius, (i * 360) / 64))
 export const water = original.map((rings) => {
+  if (isChapelLake(rings)) return chapelShore(rings)
+  if (isMuseumLake(rings)) return museumShore(rings)
   if (isLibraryLake(rings)) return [roundBends(rings[0], true)]
   if (rings[0].every(([x, z]) => Math.hypot(x - fountain.x, z - fountain.z) < 10)) return [pool]
   return rings
@@ -27,6 +30,7 @@ export const water = original.map((rings) => {
 // approaches. Keep the map, paving and procedural planting mask in sync.
 export const paths = [
   ...walks,
+  ...artsPaths.map((ring) => [ring]),
   ...curbWalks.map((ring) => [ring]),
   ...servicePaths.map((ring) => [ring]),
   [dropOffApron],
