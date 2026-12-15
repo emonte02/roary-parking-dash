@@ -1,3 +1,5 @@
+import { BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments } from 'three'
+import { mass } from './core-art.js'
 import { box, cyl, white } from './art.js'
 import { lotSpaces } from './route.js'
 
@@ -68,6 +70,7 @@ function serviceBays(root) {
 
 export function medicalGrounds(root, plant) {
   serviceBays(root)
+  medicineCourt(root, plant)
   // Keep an opening under the shade tree for the short connection to
   // the west arcade. The exact hedge ends are hidden in both aerials.
   for (const [x, z, w] of [
@@ -86,4 +89,90 @@ export function medicalGrounds(root, plant) {
   plant(0, 1381.7, 456.87, 6.95)
   plant(0, 1387.77, 456.95, 7.32)
   plant(1, 1433, 474.1, 6.9)
+}
+
+// The court is framed by two different arcades. The palms follow the
+// square piers of AHC1. AHC2 supplies the diagonal row and bench bays.
+function medicineCourt(root, plant) {
+  for (let i = 0; i < 7; i++) {
+    const x = 1395.95 + i * 6.46
+    const z = 417.92 + 0.19 * Math.sin(i)
+    cyl(root, 0x865447, x, 0.017, z, 1.56, 0.048)
+    plant(0, x, z, 7.25 + 0.83 * Math.sin(i * 1.88))
+  }
+  // An arced lip joins the stair plaza and the landing opposite the
+  // recessed lobby. Keep the passage flush and the handrail on the lawn.
+  const arc = Array.from({ length: 10 }, (_, i) => {
+    const angle = 0.891 * (1 - i / 9)
+    return [1445.2 - 9.45 * Math.cos(angle), 417.34 - 9.45 * Math.sin(angle)]
+  })
+  mass(
+    root,
+    [...arc, [1435.75, 421.2], [1436.72, 421.2], [1436.72, 419.45], [1440.06, 419.45], [1440.06, 409.42]],
+    -0.04,
+    0.027,
+    0xded6cb,
+  )
+  for (const [j, [x, z]] of arc.entries()) {
+    if (j % 2 === 0 || j === 9) box(root, 0x849296, x, 0.5, z, 0.057, 1, 0.057)
+    if (!j) continue
+    const [u, v] = arc[j - 1]
+    for (const y of [0.08, 0.995]) {
+      box(
+        root,
+        y < 0.5 ? 0xb4ada0 : 0xbfc7c6,
+        (x + u) / 2,
+        y,
+        (z + v) / 2,
+        y < 0.5 ? 0.22 : 0.064,
+        y < 0.5 ? 0.12 : 0.058,
+        Math.hypot(x - u, z - v) + 0.05,
+      ).rotation.y = Math.atan2(x - u, z - v)
+    }
+  }
+  sculpture(root)
+}
+
+function sculpture(root) {
+  // Finely spaced metal loops around a common centre. Keep the lawn
+  // visible through the sculpture even at the low pedestrian camera.
+  const centerX = 1417,
+    centerZ = 406.05
+  cyl(root, 0x936450, centerX, 0.02, centerZ, 1.86, 0.048)
+  cyl(root, 0x90887b, centerX, 0.17, centerZ, 1.48, 0.28)
+  const strands = [],
+    colors = []
+  for (let i = 0; i < 30; i++) {
+    const a = (i * Math.PI) / 30
+    const point = (j) => {
+      const t = (j * Math.PI) / 18,
+        r = 1.77 * Math.cos(t)
+      // Alternate left and right pitched hoops to form the open lattice.
+      const yaw = a + (i % 2 ? -0.43 : 0.43) * Math.sin(t)
+      strands.push(r * Math.cos(yaw), 1.77 * Math.sin(t), r * Math.sin(yaw))
+      const lum = 0.19 + 0.17 * Math.sin(t) + 0.18 * Math.cos(a * 5 + t)
+      colors.push(0.16 + lum, 0.19 + lum, 0.23 + lum)
+    }
+    for (let j = 0; j < 36; j++) {
+      point(j)
+      point(j + 1)
+    }
+    if (i % 2 === 0)
+      box(
+        root,
+        0x909da3,
+        centerX + 1.15 * Math.cos(2 * a),
+        0.64,
+        centerZ + 1.15 * Math.sin(2 * a),
+        0.052,
+        0.72,
+        0.052,
+      )
+  }
+  const globe = new BufferGeometry()
+  globe.setAttribute('position', new Float32BufferAttribute(strands, 3))
+  globe.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  const ribs = new LineSegments(globe, new LineBasicMaterial({ vertexColors: true }))
+  ribs.position.set(centerX, 2.22, centerZ)
+  root.add(ribs)
 }
