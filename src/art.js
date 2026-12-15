@@ -83,9 +83,23 @@ export function batch(p, finish = oceanPaint) {
     items.push(o)
     byGeo.set(key, items)
   })
+  const solids = new Map()
+  const flat = new Set(mats.values())
   for (const items of byGeo.values()) {
     const geo = items[0].geometry
-    if (items.length < 2) continue
+    if (items.length < 2) {
+      // Different floor outlines can't be instanced. Merge nearby solid
+      // extrusions, preserving custom materials and the boxes and cylinders
+      // that the walking index needs to see as individual obstacles.
+      const m = items[0]
+      if (geo.type === 'ExtrudeGeometry' && flat.has(m.material)) {
+        const e = m.matrixWorld.elements
+        const key = Math.floor(e[12] / 80) * 100 + Math.floor(e[14] / 80)
+        if (!solids.has(key)) solids.set(key, [])
+        solids.get(key).push(m)
+      }
+      continue
+    }
     const material = items[0].material.envMap ? items[0].material : finish
     const batch = new T.InstancedMesh(geo, material, items.length)
     items.forEach((m, i) => {
@@ -95,25 +109,27 @@ export function batch(p, finish = oceanPaint) {
     })
     p.add(batch)
   }
+  for (const items of solids.values()) if (items.length > 1) mergeParts(p, items, inv, basic)
 }
 export function combine(p, material = basic) {
-  const parts = []
+  const items = []
   p.updateWorldMatrix(true, true)
-  const inv = p.matrixWorld.clone().invert()
   p.traverse((o) => {
-    if (!o.isMesh || o.material.map || o.material.transparent) return
+    if (o.isMesh && !o.material.map && !o.material.transparent) items.push(o)
+  })
+  if (items.length) mergeParts(p, items, p.matrixWorld.clone().invert(), material)
+}
+function mergeParts(p, items, inv, material) {
+  const parts = items.map((o) => {
     const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()
     geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, o.matrixWorld))
     const colors = new Float32Array(geo.attributes.position.count * 3)
     for (let i = 0; i < colors.length; i += 3) o.material.color.toArray(colors, i)
     geo.setAttribute('color', new T.BufferAttribute(colors, 3))
-    parts.push([o, geo])
+    return geo
   })
-  if (!parts.length) return
-  p.add(new T.Mesh(mergeGeometries(parts.map((a) => a[1])), material))
-  for (const [o] of parts) {
-    o.removeFromParent()
-  }
+  p.add(new T.Mesh(mergeGeometries(parts), material))
+  for (const o of items) o.removeFromParent()
 }
 export function roary(p, driver) {
   const r = group(p),
