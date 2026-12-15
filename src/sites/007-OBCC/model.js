@@ -1,37 +1,72 @@
-import * as T from 'three'
-import { scale } from '../../streets.js'
-import { glazing } from '../../materials.js'
-import { box, cyl, group, mesh, white, label } from '../../art.js'
-import { building } from '../../facades.js'
+import { plaza } from './plaza.js'
+import { entrance } from './entrance.js'
+import { elevations } from './elevations.js'
+import { box, combine, group } from '../../art.js'
+import { mass } from '../../core-art.js'
+import {
+  hall,
+  upperHall,
+  north,
+  south,
+  west,
+  spur,
+  reflect,
+  office,
+  training,
+  link,
+  lobby,
+  tickets,
+} from './plan.js'
 
-export function convocationCenter(root, plant, wings, mainFaces) {
-  for (const rings of wings) building(root, 'OBCC', rings, mainFaces)
-}
-
-const pi = Math.PI,
-  stone = 0xe4d6bb
-export function arenaDetails(p, plant) {
-  const at = (x, z) => group(p, x * scale, 0, z * scale)
-  const arenaEntry = group(p, 641.5, 0, 510)
-  arenaEntry.rotation.y = -pi / 2
-  box(arenaEntry, stone, 0, 8, 3, 42, 16, 10)
-  box(arenaEntry, glazing, 0, 6.23, -2.19, 39, 12.46, 0.42)
-  for (let j = -16; j <= 16; j++) box(arenaEntry, white, j * 1.16, 6.2, -2.48, 0.087, 12.4, 0.21)
-  for (const y of [3.15, 4.82, 12.57]) box(arenaEntry, white, 0, y, -2.57, 39.63, 0.21, 0.52)
-  for (let j = -11; j <= 11; j++) box(arenaEntry, 0xadaca0, j * 1.57, 8.73, -2.8, 0.19, 7.66, 0.6)
-  box(arenaEntry, 0xd5cdc1, 0, 0.01, -11.91, 42, 0.048, 20.58)
-  for (let j = -10; j <= 10; j++) box(arenaEntry, 0xa89e90, j * 2, 0.039, -11.91, 0.033, 0.012, 20.58)
-  for (let j = 0; j < 10; j++) box(arenaEntry, 0xb5ad9f, 0, 0.039, -2.77 - j * 2, 42, 0.012, 0.03)
-  for (let j = -4; j <= 4; j++) {
-    box(arenaEntry, 0xb6b8b5, j * 4.51, 1.57, -2.68, 3.77, 3.14, 0.18)
-    for (const side of [-1, 1]) {
-      box(arenaEntry, glazing, j * 4.51 + side * 0.9, 1.59, -2.82, 1.71, 2.91, 0.13)
-      box(arenaEntry, white, j * 4.51 + side * 0.9, 1.43, -2.94, 1.77, 0.1, 0.08)
-    }
+const shell = 0xe6e1d9,
+  white = 0xfffbf4,
+  metal = 0x182f5a,
+  gray = 0x918f87
+function volumes(root) {
+  function roof(ring, height, color, deck, low = 0) {
+    mass(root, ring, low, height - 0.18, color)
+    mass(root, ring, height - 0.18, height, deck)
   }
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) plant(0, 649 + i * 6, 510 + s * 16, 10 + i)
-  label(arenaEntry, 'OCEAN BANK CONVOCATION CENTER', 0, 14.1, -2.22, 27, 1.54, pi, null, '#11264a')
-  for (let j = -4; j <= 4; j++) cyl(arenaEntry, white, 4.5 * j, 6, -2.42, 0.2, 12)
-  const arena = at(493, 426)
-  mesh(arena, new T.SphereGeometry(1, 32, 10, 0, 2 * pi, 0, pi / 2), 0xb4bbbf, 0, 16, 0, 43, 6, 34)
+  mass(root, hall, 0, 4.05, shell)
+  box(root, shell, 598.25, 6.18, 513.2, 38.5, 4.26, 82.4)
+  roof(upperHall, 15.62, metal, white, 8.31)
+  for (const z of [503.5, 523]) {
+    box(root, 0xabaca9, 598, 16.48, z, 3.4, 1.72, 6.65)
+    box(root, white, 598, 17.4, z, 3.55, 0.14, 6.8)
+  }
+  for (const ring of [north, south]) roof(ring, 8.3, shell, gray)
+  roof(west, 8.42, 0xd9d3c6, 0x827e75)
+  for (const wing of [spur, reflect(spur)]) roof(wing, 4.17, shell, 0xb7b4ab)
+  roof(office, 9.11, shell, 0xd6d1c1)
+  roof(training, 5.91, 0xded5c5, 0xd1cebe)
+  roof(link, 7.46, shell, gray)
+  box(root, 0x75746d, 552, 7.535, 513.15, 12, 0.15, 13)
+  box(root, shell, 520.4, 6.84, 501.8, 6.4, 1.86, 3.6)
+  roof(lobby, 12.37, white, 0xb8b6b2)
+  mass(root, tickets, 0, 3.15, 0x71999e)
+  box(root, white, 639.45, 11.36, 511.6, 1.5, 1.96, 57.5)
+  box(root, white, 639.45, 6.25, 488.65, 1.5, 8.26, 11.7)
+  box(root, white, 639.45, 5.73, 529.45, 1.5, 9.3, 1.9)
+  box(root, white, 640.05, 6.32, 537.6, 0.3, 8.12, 5.5)
+  box(root, white, 640, 3.3, 511.5, 2.72, 0.28, 34.05)
 }
+
+export function convocationCenter(parent, plant) {
+  const root = group(parent)
+  volumes(root)
+  entrance(root)
+  elevations(root)
+  plaza(root, plant)
+  // Batch the sculpture, irregular shells and surface details together. The walking
+  // index still needs each column, box and trunk as a separate instance.
+  const faces = group(root)
+  const fixed = []
+  root.traverse((o) => {
+    if (o.isMesh && !o.material.map && !['BoxGeometry', 'CylinderGeometry'].includes(o.geometry.type))
+      fixed.push(o)
+  })
+  for (const o of fixed) faces.attach(o)
+  combine(faces)
+}
+
+export function arenaDetails() {}
