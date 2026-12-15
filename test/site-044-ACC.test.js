@@ -61,6 +61,12 @@ test('Ambulatory Care Center and Market Station arrival', async (t) => {
     assert.ok(Math.abs(ray(1360, 4, 72, 1, 0, 0).x - 1373.25) < 0.06)
     assert.ok(Math.abs(ray(1448, 5, stair.z, -1, 0, 0).x - stair.x - stair.radius) < 0.06)
     assert.ok(Math.abs(ray(1433, 30, 92.2, 0, -1, 0).y - 11.7) < 0.2)
+    for (const [x, z, y] of [
+      [1390, 78, 10.51],
+      [1432, 85, 10.21],
+      [1379, 95, 14.02],
+    ])
+      assert.ok(Math.abs(ray(x, 30, z, 0, -1, 0).y - y) < 0.12)
   })
   await t.test('Recessed doors are reachable from the crossing and the sheltered passage', () => {
     clear([

@@ -85,7 +85,7 @@ function drum(root) {
 // past the sliding doorway on the floor above.
 function entry(root) {
   const front = face(root, 1430.5, 82.55, half)
-  windowGrid(front, 0, 6.26, 0.75, 28.12, 3.69, 16, 3, frame, 0.083)
+  windowGrid(front, 0, 6.67, 0.75, 28.12, 4.55, 16, 3, frame, 0.083)
   windowGrid(front, 0, 2, 0.025, 27.84, 3.83, 16, 2, seal, 0.095)
   const lobby = face(root, 1430.62, 85, half)
   for (const s of [-1, 1]) {
@@ -121,8 +121,8 @@ function entry(root) {
 
 function band(root, x, z, yaw, w, n, north = false) {
   const wall = face(root, x, z, yaw)
-  windowGrid(wall, 0, 6.26, 0.33, w, 3.7, n, 3, frame, 0.088)
-  box(wall, seal, 0, 8.14, 0.49, w, 0.09, 0.3)
+  windowGrid(wall, 0, 6.67, 0.33, w, 4.55, n, 3, frame, 0.088)
+  box(wall, seal, 0, 8.98, 0.49, w, 0.09, 0.3)
   const pitch = w / (n / 2)
   for (let j = 0; j < n / 2; j++) {
     const u = pitch * (j + 0.5) - w * 0.5
@@ -132,46 +132,48 @@ function band(root, x, z, yaw, w, n, north = false) {
       box(wall, ivory, u, 3.69, 0.22, pitch * 0.49, 0.105, 0.24)
     }
     box(wall, pearl, u - pitch / 2, 2, 0.23, 0.27, 3.9, 0.48)
-    if (north) box(wall, ivory, u, 6.31, 0.61, 0.095, 3.97, 0.43)
+    if (north) box(wall, ivory, u, 6.67, 0.61, 0.095, 4.81, 0.43)
   }
 }
 
 function bridge(root) {
   const { x, z } = link
-  windowGrid(face(root, x, 97.8), 0, 6.26, 0, 2.84, 4, 2, 2, frame, 0.08)
+  windowGrid(face(root, x, 97.8), 0, 6.67, 0, 2.84, 4.85, 2, 2, frame, 0.08)
   // A continuous lintel, deck and thin open rails over the rear path.
   const run = z - 97.7 + 0.57,
     center = 97.7 + run / 2
   box(root, pearl, x, 4.06, center, 3.53, 0.32, run)
-  box(root, ivory, x, 8.77, center, 3.54, 0.74, run)
+  box(root, ivory, x, 9.65, center, 3.54, 1.12, run)
   for (const s of [-1, 1]) {
     const edge = x + s * 1.48
     box(root, seal, edge, 5.35, center, 0.088, 0.092, run)
     box(root, frame, edge, 4.38, center, 0.075, 0.077, run)
     for (let i = 0; i < 33; i++) box(root, frame, edge, 4.85, 97.83 + i * 0.23, 0.044, 0.99, 0.044)
-    for (const at of [98.1, 103.55]) box(root, ivory, edge, 4.22, at, 0.23, 8.44, 0.23)
+    for (const at of [98.1, 103.55]) box(root, ivory, edge, 4.58, at, 0.23, 9.16, 0.23)
   }
 }
 
 export function clinic(root, plant) {
-  mass(root, ACC[0], 0, 8.66, warm)
-  mass(root, ACC[1], 0, 8.55, pearl)
+  mass(root, ACC[0], 0, 9.35, warm)
+  mass(root, ACC[1], 0, 9.35, pearl)
   for (const [y, h] of [
     [4.1, 0.4],
-    [8.82, 1.13],
+    [9.65, 1.12],
   ]) {
     box(root, ivory, 1403.675, y, 82.55, 60.85, h, 30.5)
     box(root, pearl, 1403.65, y - h / 2 - 0.027, 82.55, 60.6, 0.054, 30.28)
   }
-  box(root, pearl, 1402, 9.39, 82.57, 56.6, 0.07, 29.58)
-  for (let j = 0; j < 7; j++) box(root, ivory, 1380 + j * 7.35, 9.44, 82.57, 0.056, 0.08, 29.48)
+  // The 2015 county model separates the low canopy and the raised
+  // west service head from the main field of the roof.
+  box(root, pearl, 1402, 10.355, 82.57, 56.6, 0.31, 29.58)
+  for (let j = 0; j < 7; j++) box(root, ivory, 1380 + j * 7.35, 10.52, 82.57, 0.056, 0.08, 29.48)
   for (const [x, z, w, d, h] of [
-    [1378, 91, 5.3, 6.8, 2.36],
+    [1379.75, 94.24, 3.7, 6.72, 3.4],
     [1384.3, 94.5, 4.6, 3, 1.05],
     [1412, 93.1, 6.1, 2.7, 0.93],
   ]) {
-    box(root, frame, x, 9.42 + h / 2, z, w, h, d)
-    box(root, pearl, x, 9.47 + h, z, w + 0.19, 0.14, d + 0.19)
+    box(root, frame, x, 10.5 + h / 2, z, w, h, d)
+    box(root, pearl, x, 10.55 + h, z, w + 0.19, 0.14, d + 0.19)
   }
   band(root, 1402.5, 68.5, Math.PI, 56, 32, true)
   band(root, 1402.5, 96.55, 0, 56, 32)

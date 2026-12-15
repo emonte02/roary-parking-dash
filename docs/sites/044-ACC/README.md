@@ -8,6 +8,7 @@ At SW 8th Street the clinic sits north of Market Station. The primary public app
 - [FIU campus inventory, page 49](https://facilities.fiu.edu/Documents/Planning/MasterPlans/MasterPlans15_25/Element_15_DRAFT_Inventory_and_Analysis_Report_8_16_2021_RWG_reduced.pdf#page=49) shows the paired doors, elevated open rails, projecting sign wall and the circular planted island from the east.
 - [FIU Navigate exterior](https://assets.concept3d.com/assets/2317/test_69eb95f2c77ce.png) shows the low monument, north window band and blue wrap from the northeast. The text is a simplified historical treatment.
 - [Miami-Dade imagery](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) and [World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) agree on the separate roof, planted edge, west service drive and eastern motor court. The clinic and garage no longer intersect on the map.
+- [County 3D model](https://services1.arcgis.com/6677msI40mnLuuLr/ArcGIS/rest/services/MiamiBuildingFeatures/FeatureServer/0) object 286791 distinguishes the clinic roof from the lower canopy and taller west service head. The 2015 survey predates the latest planting and signs.
 - [Coreslab's Market Station project](https://www.coreslab.com/projects/florida-international-university-parking-garage-5/) shows the adjoining building. The garage owns its opening and retail supports. The clinic owns the span. Integration owns the garage ramps, shared paving, verge and gate markings.
 
 ## Limits and checks
