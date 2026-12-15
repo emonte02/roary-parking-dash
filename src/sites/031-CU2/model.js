@@ -60,13 +60,13 @@ function enclosure(root, parts) {
   box(root, coping, 986.66, 10.85, 393.31, 1.41, 0.22, 10.68)
 }
 
-function cooling(parts) {
+function cooling(root, parts) {
   // Six dark wells in three paired housings, visible from the open east
   // side. Batch the fine detail separately from walkable surfaces.
   const disc = new CircleGeometry(1.89, 12)
   const hub = new CircleGeometry(0.39, 6)
   for (const z of [384.84, 393.52, 402.2]) {
-    box(parts, 0x899693, middle, 9.28, z, 6.49, 4.92, 8.57)
+    box(root, 0x899693, middle, 9.28, z, 6.49, 4.92, 8.57)
     box(parts, 0xc7c8be, middle, 11.82, z, 6.73, 0.22, 8.48)
     for (const s of [-1, 1]) {
       const fan = group(parts, middle, 11.94, z + s * 2.16)
@@ -293,10 +293,18 @@ export function utilitiesTwo(root, plant, rings, mainFaces) {
   // One shared indexed draw holds the sheltered details and metalwork.
   const parts = group(root)
   enclosure(root, parts)
-  cooling(parts)
+  cooling(root, parts)
   relief(parts)
   for (const door of doors) serviceDoor(parts, door)
   staircase(root, parts)
   equipmentYard(root)
   combinePanels(parts)
+  // The shell and cooling blocks cast the roof shadows. Keep the fine
+  // details shaded without redrawing every panel in the shadow pass.
+  parts.traverse((o) => {
+    if (o.userData.staticPanels) {
+      o.userData.distant = true
+      o.receiveShadow = true
+    }
+  })
 }
