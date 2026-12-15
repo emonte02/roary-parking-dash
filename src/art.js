@@ -76,7 +76,9 @@ export function batch(p, finish = oceanPaint) {
     // behind the camera. Split the dense CASE/VH tile at the north walk.
     const east = Math.floor(m[12] / 135),
       south = Math.floor(m[14] / 135)
-    const split = o.geometry === cube && east === 8 && south === 2
+    // The north gate looks away from Ziff. Avoid submitting the academic
+    // buildings behind it when the short visitor loop enters the view.
+    const split = o.geometry === cube && ((east === 8 && south === 2) || (east === 6 && south === 1))
     const key =
       (o.material.envMap ? o.material.uuid : '') +
       o.geometry.uuid +

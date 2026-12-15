@@ -1,3 +1,4 @@
+import { islandReserve } from './sites/014A-MMCIC/plan.js'
 import { northReserves } from './north-site.js'
 import { garden as tenGarden } from './sites/010-BT/plan.js'
 import { studioReserves } from './studio-site.js'
@@ -45,6 +46,7 @@ function plantingMask() {
     tenGarden,
     ...northReserves,
     ...studioReserves,
+    islandReserve,
     [672, 936, 188, 137],
     [829, 367, 59, 47],
     [1245, 665, 108, 36],

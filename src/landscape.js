@@ -1,3 +1,4 @@
+import { islandReserve } from './sites/014A-MMCIC/plan.js'
 import { isLibraryLake, northReserves } from './north-site.js'
 import { garden as tenGarden } from './sites/010-BT/plan.js'
 import { studioReserves } from './studio-site.js'
@@ -495,6 +496,7 @@ export function roads(scene, plants) {
     tenGarden,
     ...northReserves,
     ...studioReserves,
+    islandReserve,
     [984, 364, 19.5, 44], // west service court
   ]
   const occupied = new Set(),

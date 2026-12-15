@@ -1,3 +1,4 @@
+import { MMCIC } from './sites/014A-MMCIC/plan.js'
 import { RB, view as viewRB } from './sites/011-RB/plan.js'
 import { ZEB, view as viewZEB } from './sites/014-ZEB/plan.js'
 import { CBC, view as viewCBC } from './sites/030-CBC/plan.js'
@@ -22,7 +23,7 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // North is -Z. The campus plan in buildings.json remains the roof survey.
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
-export const groundPlans = { GL, GC, PC, DM, VH, OE, WC, CP, BT, PCA, ...sciencePlans }
+export const groundPlans = { GL, GC, PC, DM, VH, OE, WC, CP, BT, PCA, MMCIC, ...sciencePlans }
 
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.

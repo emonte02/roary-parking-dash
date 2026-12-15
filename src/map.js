@@ -1,3 +1,4 @@
+import { entryApron } from './sites/014A-MMCIC/plan.js'
 import { palmCourt, glassPaths, northWalk, parkingTurn, serviceWalk } from './sites/006A-WC/paths.js'
 import { groundPlans } from './core-plans.js'
 import { walks, bridges } from './passages.js'
@@ -46,7 +47,7 @@ export function mapLayer() {
     m.fill('evenodd')
   }
   for (const poly of paths) fill(poly, '#b2be98')
-  for (const ring of [palmCourt, ...glassPaths, northWalk, serviceWalk, parkingTurn]) fill([ring], '#b2be98')
+  for (const ring of [entryApron, palmCourt, ...glassPaths, northWalk, serviceWalk, parkingTurn]) fill([ring], '#b2be98')
   for (const poly of roads) fill(poly, '#66859a')
   for (const poly of water) fill(poly, '#1784a0')
   m.save()
