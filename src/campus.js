@@ -1,3 +1,6 @@
+import { duplicatingCenter } from './sites/C05-DC/model.js'
+import { innovationOne } from './sites/048-INV1/model.js'
+import { supportCanopy } from './sites/022A-22A/model.js'
 import { neighborWalls } from './neighbors-site.js'
 import { neighborGrounds } from './neighbors-grounds.js'
 import { greekHouse } from './sites/GH1-GH1/model.js'
@@ -113,6 +116,9 @@ import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
 const individualSites = {
+  DC: duplicatingCenter,
+  INV1: innovationOne,
+  '22A': supportCanopy,
   GH1: greekHouse,
   SPE: jelke,
   CCLC: childCenter,

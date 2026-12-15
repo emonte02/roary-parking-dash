@@ -1,3 +1,9 @@
+import { DC, view as viewDC } from './sites/C05-DC/plan.js'
+import { INV1, view as viewINV1 } from './sites/048-INV1/plan.js'
+import { canopyPlan } from './sites/022A-22A/plan.js'
+import { storagePlan } from './sites/022B-22B/plan.js'
+import { CSCS, view as viewCSCS } from './sites/022-CSCS/plan.js'
+import { CSC, view as viewCSC } from './sites/023-CSC/plan.js'
 import { GH1, view as viewGH1 } from './sites/GH1-GH1/plan.js'
 import { SPE, view as viewSPE } from './sites/GH2-SPE/plan.js'
 import { CCLC, view as viewCCLC } from './sites/017-CCLC/plan.js'
@@ -92,6 +98,12 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 export const lakeviewIsNorth = ([rim]) => rim.some(([, z]) => z < 790)
 const lakeview = footprints.filter(([code]) => code === 'LH')
 export const groundPlans = {
+  ...(DC && { DC }),
+  ...(INV1 && { INV1 }),
+  ...(canopyPlan && { '22A': canopyPlan }),
+  ...(storagePlan && { '22B': storagePlan }),
+  ...(CSCS && { CSCS }),
+  ...(CSC && { CSC }),
   ...(GH1 && { GH1 }),
   ...(SPE && { SPE }),
   ...(CCLC && { CCLC }),
@@ -177,6 +189,10 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewDC && { DC: viewDC }),
+  ...(viewINV1 && { INV1: viewINV1 }),
+  ...(viewCSCS && { CSCS: viewCSCS }),
+  ...(viewCSC && { CSC: viewCSC }),
   ...(viewGH1 && { GH1: viewGH1 }),
   ...(viewSPE && { SPE: viewSPE }),
   ...(viewCCLC && { CCLC: viewCCLC }),

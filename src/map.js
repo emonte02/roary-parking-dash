@@ -127,7 +127,6 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
         ? [code, name, admin[0] / scale, admin[1] / scale]
         : [code === 'SIPA2' ? 'SIPA II' : code, name, a, b],
     ),
-    ['CSCS', 'Campus Support Complex Shops', shops[0] / scale, shops[1] / scale],
   ].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }))
   const duplicates = new Map()
   for (const [i, [code, name]] of places.entries()) {

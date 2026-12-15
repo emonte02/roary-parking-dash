@@ -94,10 +94,13 @@ export function revealLift(view, mix) {
 export function landingAt(x, z, name) {
   // Navigate's complex pin falls on the shops roof. Show the public
   // entrance for the named destination. Unlabelled map taps stay local.
-  if (name === 'Campus Support Complex') return { ...areas.find((a) => a.code === 'CSC'), name }
+  if (name === 'Campus Support Complex') {
+    const stop = areas.find((a) => a.code === 'CSC')
+    return { ...stop, name, view: coreViews.CSC ?? stop.view }
+  }
   if (name === 'Campus Support Complex Shops') {
     const [x, z] = cscPoint(-45, 2.44)
-    return { x, z, angle: Math.PI / 2 + site.angle, name }
+    return { x, z, angle: Math.PI / 2 + site.angle, name, view: coreViews.CSCS }
   }
   // These place pins sit near a service wall or in a pedestrian court.
   // Named stops use the public forecourt. Free map taps still pick the

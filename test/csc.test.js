@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { coreViews } from '../src/core-plans.js'
 import { cscPoint, inComplex, site } from '../src/csc-site.js'
 import { onStreet, stalls, areas } from '../src/streets.js'
 import { nearby } from '../src/route.js'
@@ -125,7 +126,7 @@ test('Lot 26 drive-through, east court and Lot 27 remain connected to both avenu
 
 test('Named arrivals for both buildings start in the public lot', () => {
   const csc = landingAt(303, 763, 'Campus Support Complex')
-  assert.deepEqual(csc.view, areas.find((a) => a.code === 'CSC').view)
+  assert.deepEqual(csc.view, coreViews.CSC ?? areas.find((a) => a.code === 'CSC').view)
   const shops = landingAt(277, 765, 'Campus Support Complex Shops')
   for (const { x, z, angle } of [csc, shops]) {
     assert.ok(z > 790 && z < 830)

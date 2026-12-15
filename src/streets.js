@@ -21,7 +21,9 @@ export const apartmentStops = [
   ['UAK', 'University Apartments · K', 1556 / scale, 425 / scale],
   ['UAL', 'University Apartments · L', 1519 / scale, 465 / scale],
 ]
+const shops = cscPoint(-26, -27)
 export const namedPlaces = [
+  ['CSCS', 'Campus Support Complex Shops', shops[0] / scale, shops[1] / scale],
   ...labels,
   ...apartmentStops,
   ['GH1', 'Greek Housing 1', 1589 / scale, 847 / scale],
