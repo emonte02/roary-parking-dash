@@ -1,3 +1,4 @@
+import { housingArrivals } from './housing-site.js'
 import { residenceArrivals } from './residence-site.js'
 import { arenaArrivals } from './arena-site.js'
 import { southArrivals } from './south-site.js'
@@ -82,6 +83,9 @@ const headings = Array.from({ length: 16 }, (_, i) => {
 // Keep both endpoints smooth and reach the same peak before crossing the roof.
 export function revealLift(view, mix) {
   const arc = Math.sin(Math.PI * mix)
+  // Rise above Tamiami's tall east return on the way from the
+  // lakeside entrance to the parking apron on 17th Street.
+  if (coreViews.TAM && view === coreViews.TAM) return 51 * (1 - (1 - arc) ** 4)
   return 32 * (view === coreViews.SASC ? 1 - (1 - arc) ** 5 : arc)
 }
 
@@ -97,7 +101,12 @@ export function landingAt(x, z, name) {
   // Named stops use the public forecourt. Free map taps still pick the
   // nearest clear lane, including in the same parking lots.
   const stop = name && namedPlaces.find(([, title]) => title === name)
-  const pin = stop && (southArrivals[stop[0]] ?? arenaArrivals[stop[0]] ?? residenceArrivals[stop[0]])
+  const pin =
+    stop &&
+    (southArrivals[stop[0]] ??
+      arenaArrivals[stop[0]] ??
+      residenceArrivals[stop[0]] ??
+      housingArrivals[stop[0]])
   if (pin) {
     const [u, v, angle] = pin
     if (clearApproach(u, v, Math.sin(angle), Math.cos(angle), stop[0]))

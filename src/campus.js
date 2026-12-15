@@ -2,6 +2,8 @@ import { tamiamiHall } from './sites/056-TAM/model.js'
 import { parkviewHall } from './sites/055-PVH/model.js'
 import { lakeviewSouth } from './sites/019CS-LHS/model.js'
 import { lakeviewNorth } from './sites/019CN-LHN/model.js'
+import { housingWalls } from './housing-site.js'
+import { housingGrounds } from './housing-grounds.js'
 import { residenceGrounds } from './residence-grounds.js'
 import { pantherPool } from './sites/019P-19P/model.js'
 import { evergladesHall } from './sites/019B-EH/model.js'
@@ -176,7 +178,8 @@ function garage(scene, g) {
 export function campus(scene, renderer) {
   const plants = garden(),
     p = group(scene)
-  roads(scene, plants, renderer?.extensions.has('WEBGL_multi_draw'))
+  const residentDeck = group(scene)
+  roads(scene, plants, renderer?.extensions.has('WEBGL_multi_draw'), residentDeck)
   const roofs = garages.map((g) => garage(scene, g))
   complex(p, plants.surveyed)
   greenLibrary(p, plants.plant)
@@ -277,6 +280,7 @@ export function campus(scene, renderer) {
   arenaGrounds(p, plants.surveyed)
   fieldGrounds(p, plants.surveyed)
   residenceGrounds(p, plants.surveyed)
+  housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
   const updateCourt = foundersCourt(p, plants.surveyed)
@@ -305,7 +309,7 @@ export function campus(scene, renderer) {
   batch(p, exterior, exteriorFaces)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
-  fixedBatches(scene)
+  fixedBatches(scene, housingWalls)
   for (const child of scene.children)
     if (child.isGroup || child.isMesh)
       child.traverse((o) => {
@@ -326,6 +330,7 @@ export function campus(scene, renderer) {
       details.push({ obj, x: m[12], z: m[14], r, nx: upright ? m[8] : 0, nz: upright ? m[10] : 0 })
   }
   p.traverse(collectSign)
+  residentDeck.traverse(collectSign)
   for (const { roof, shell } of roofs) {
     roof.traverse(collectSign)
     shell.traverse(collectSign)

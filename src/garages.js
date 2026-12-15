@@ -234,7 +234,9 @@ const lateral = [-carWidth / 2, 0, carWidth / 2]
 // is still on pavement. Simulation steps move at most 0.4 m in Free Drive.
 export function fitsGarage(x, z, angle, y) {
   const g = garageAt(x, z, 3)
-  if (!g) return true
+  // The resident lot uses street-level bays under the Parkview deck.
+  // Check the whole car at its single entrance and both stair corners.
+  if (!g && (x < 814 || x > 858 || z < 734 || z > 832)) return true
   const dx = Math.sin(angle),
     dz = Math.cos(angle)
   for (const forward of longitudinal) {

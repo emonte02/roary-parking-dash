@@ -7,6 +7,7 @@ import {
   walks,
   bridges,
   greenBridge,
+  parkviewBridge,
   greenDecks,
   greenWidth,
   medicineBridge,
@@ -133,6 +134,11 @@ export function passages(root, scene) {
     const length = Math.hypot(X - x, Z - z)
     const link = group(scene, (x + X) / 2, deckHeight(bridges[index]), (z + Z) / 2)
     link.rotation.y = Math.atan2(z - Z, X - x)
+    if (bridges[index] === parkviewBridge) {
+      parkviewLounge(link, length)
+      batch(link)
+      return link
+    }
     if (bridges[index] === greenBridge) {
       greenSchoolLinks(link, length)
       batch(link)
@@ -171,6 +177,29 @@ export function passages(root, scene) {
   })
   return (camera, player) => {
     for (let i = 0; i < spans.length; i++) spans[i].visible = !obscuresPlayer(bridges[i], camera, player)
+  }
+}
+
+// The walls are recessed behind four pairs of white trusses. Expose
+// the steel along both sides and continue the soffit into the two wings.
+function parkviewLounge(link, length) {
+  const shell = 0xeeeae1
+  // The west end has a hidden bearing inside the deep window return.
+  const step = (length - 1.4) / 8
+  box(link, 0xb5a592, 0, -0.315, 0, length, 0.57, 8.34)
+  box(link, shell, 0, 6.32, 0, length, 0.56, 8.4)
+  box(link, glazing, 0, 3, 0, length, 6.16, 7.4)
+  for (const side of [-1, 1]) {
+    for (const h of [0, 6.01]) box(link, shell, 0, h, side * 4, length, 0.32, 0.4)
+    for (const y of [1.12, 4.79]) box(link, 0x96a5a5, 0, y, side * 3.72, length, 0.06, 0.045)
+    for (let i = 0; i <= 16; i++) {
+      const x = 0.7 + step * (i / 2 - 4)
+      box(link, 0xb8c4c5, x, 3, side * 3.72, 0.073, 5.95, 0.055)
+      if (i % 4 === 0) box(link, shell, x, 3, side * 3.96, 0.24, 5.88, 0.37)
+      if (i < 16 && i % 2 === 0)
+        box(link, 0xe3e2dc, x + step / 2, 3, side * 3.945, 0.23, Math.hypot(5.91, step), 0.28).rotation.z =
+          (i % 4 ? -1 : 1) * Math.atan2(step, 5.91)
+    }
   }
 }
 

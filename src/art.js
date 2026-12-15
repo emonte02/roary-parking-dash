@@ -147,10 +147,13 @@ export function batch(p, finish = oceanPaint, faces) {
     // aisle south of the tennis centre separates them from the soccer field.
     // The residence courtyards and lakes share these untextured
     // components too. Per-instance bounds still trim the far wings.
-    const pack = (east < 7 || (east < 9 && south >= 5)) && !o.material.envMap && !slice
+    // East of the lake, share the museum and concert-hall fixtures
+    // across the short frontage that runs along the parking aisles.
+    const arts = east >= 9 && east <= 10 && south >= 6 && south <= 7
+    const pack = (east < 7 || (east < 9 && south >= 5) || arts) && !o.material.envMap && !slice
     const row = east < 5 && m[14] < 470 ? 0 : Math.floor(south / 3)
     const key = pack
-      ? 'W:' + o.geometry.uuid + ':' + Math.floor(east / 5) + ':' + row
+      ? 'W:' + o.geometry.uuid + ':' + (arts ? 'arts' : Math.floor(east / 5)) + ':' + row
       : (o.material.envMap ? o.material.uuid : '') + o.geometry.uuid + ':' + east + ':' + south + slice
     const items = byGeo.get(key) || []
     items.push(o)
@@ -196,7 +199,15 @@ export function combine(p, material = basic) {
   p.traverse((o) => {
     if (o.isMesh && !o.material.map && !o.material.transparent) items.push(o)
   })
-  if (items.length) mergeParts(p, items, p.matrixWorld.clone().invert(), material)
+  if (items.length) return mergeParts(p, items, p.matrixWorld.clone().invert(), material)
+}
+// The main wings share a material but often only one is in view.
+// Index the unshared triangle soup so fixedBatches can trim its draw.
+export function combinePanels(root) {
+  const panels = combine(root)
+  const { geometry } = panels
+  geometry.setIndex(Array.from({ length: geometry.attributes.position.count }, (_, i) => i))
+  panels.userData.staticPanels = true
 }
 // Keep attached, non-colliding facade parts together only where they
 // are seen together. Use the transformed corner, since many profile
@@ -224,8 +235,10 @@ function mergeParts(p, items, inv, material) {
     geo.setAttribute('color', new T.BufferAttribute(colors, 3))
     return geo
   })
-  p.add(new T.Mesh(mergeGeometries(parts), material))
+  const merged = new T.Mesh(mergeGeometries(parts), material)
+  p.add(merged)
   for (const o of items) o.removeFromParent()
+  return merged
 }
 export function roary(p, driver) {
   const r = group(p),

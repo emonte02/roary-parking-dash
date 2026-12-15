@@ -245,10 +245,15 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
     if (zoom >= 4) {
       text('CSC', ...admin, 68, 'white')
       text('CSCS', ...shops, 68, 'white')
-      if (zoom >= 8) text('SIPA II', ...sipa2, 56, 'white')
+      if (zoom >= 8) {
+        text('SIPA II', ...sipa2, 56, 'white')
+        for (const [code, , a, b] of namedPlaces) {
+          if (code === 'LHN' || code === 'LHS') text(code, a * scale, b * scale, 60, 'white')
+        }
+      }
     }
     for (const [code, , a, b] of labels) {
-      if (code === 'CSC') continue
+      if (code === 'CSC' || (code === 'LH' && zoom >= 8)) continue
       if (code.startsWith('PG')) continue
       const lot = code.startsWith('Lot ')
       if (zoom >= 4 || (zoom >= 2 && lot) || ['GL', 'GC', 'PBST', 'WPAC', 'PPFAM', 'OBCC'].includes(code))

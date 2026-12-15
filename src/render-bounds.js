@@ -1,4 +1,5 @@
-import { Box3, Frustum, Matrix4, Vector3 } from 'three'
+import { wallVisibility } from './wall-visibility.js'
+import { FrontSide, Box3, Frustum, Matrix4, Vector3 } from 'three'
 
 // The sun follows the player, keeping the same direction during flyovers.
 export const daylight = new Vector3(-45, 57, -36)
@@ -45,7 +46,10 @@ function sections(obj) {
     const key = lod ? i : cellKey(box)
     if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0 })
     const cell = cells.get(key)
-    if (lod) cell.origin = new Vector3().setFromMatrixPosition(transform)
+    if (lod) {
+      cell.origin = new Vector3().setFromMatrixPosition(transform)
+      cell.cover = obj.userData.cover?.[i]
+    }
     cell.box.union(box)
     cell.count++
     if (cell !== ranges.at(-1)?.cell) ranges.push({ cell, first: i, end: i + 1 })
@@ -75,18 +79,45 @@ function panels(obj) {
     ranges = []
   const box = new Box3(),
     v = new Vector3()
+  const a = new Vector3(),
+    b = new Vector3()
+  const single = obj.material.side === FrontSide && obj.matrixWorld.determinant() > 0
   for (let i = 0; i < index.count; i += 3) {
     box.makeEmpty()
     for (let j = i; j < i + 3; j++) {
       v.fromBufferAttribute(attributes.position, index.getX(j)).applyMatrix4(obj.matrixWorld)
       box.expandByPoint(v)
+      if (j === i) a.copy(v)
+      if (j === i + 1) b.copy(v)
     }
     // Keep long faces out of small cells at their midpoint.
     const large = box.max.x - box.min.x > 8 || box.max.z - box.min.z > 8
     // Keep edge-on faces out of the same cell as treads and roofs.
     const edge = box.min.x === box.max.x ? 1 : box.min.z === box.max.z ? 2 : 0
-    const key = large ? -i - 1 : cellKey(box) * 3 + edge
-    if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0, edge })
+    // Whole bays of outward-facing glazing can be culled together.
+    // Keep the opposite faces in distinct cells and use the closest
+    // plane to avoid rejecting a visible panel at a recessed window.
+    let face = 0
+    if (single) {
+      b.sub(a).cross(v.sub(a))
+      if (edge === 1) face = Math.sign(b.x)
+      else if (edge === 2) face = 3 * Math.sign(b.z)
+      else if (box.min.y === box.max.y) face = 2 * Math.sign(b.y)
+    }
+    // Oblique exterior returns need an actual normal. The narrow
+    // sloping faces of a single bay usually occur as two triangles.
+    const slanted = single && !face && b.y === 0 && b.lengthSq() > 1e-8
+    // Keep distinct triangle keys separate from the integer grid, including
+    // cells outside the campus on the negative side of the axes.
+    const key = large || slanted ? i + 0.5 : cellKey(box) * 21 + edge * 7 + face + 3
+    if (!cells.has(key)) {
+      const cell = { box: new Box3(), count: 0, edge, face }
+      if (slanted) {
+        b.normalize()
+        cell.plane = [b.x, b.z, b.dot(a)]
+      }
+      cells.set(key, cell)
+    }
     const cell = cells.get(key)
     cell.box.union(box)
     cell.count += 3
@@ -111,7 +142,18 @@ function inRange({ min, max }, x, z, range) {
   return dx * dx + dz * dz <= range * range
 }
 
-function select(obj, parts, frustum, camera) {
+function backFacing({ face, box }, world, ortho) {
+  const axis = Math.abs(face) - 1
+  if (ortho) return face * world[8 + axis] < -1e-7
+  const bound = face > 0 ? box.min : box.max
+  return face * (world[12 + axis] - bound.getComponent(axis)) < -0.001
+}
+
+function behind([nx, nz, d], world, ortho) {
+  return ortho ? nx * world[8] + nz * world[10] < -1e-7 : nx * world[12] + nz * world[14] < d - 0.001
+}
+
+function select(obj, parts, frustum, camera, walls) {
   const world = camera.matrixWorld.elements
   const x = world[12],
     z = world[14]
@@ -129,12 +171,16 @@ function select(obj, parts, frustum, camera) {
       !obj.castShadow &&
       camera.isOrthographicCamera &&
       Math.abs(world[cell.edge === 1 ? 8 : 10]) < 1e-12
-    const d = lod ? (x - cell.origin.x) ** 2 + (world[13] - cell.origin.y) ** 2 + (z - cell.origin.z) ** 2 : 0
+    let d = lod ? (x - cell.origin.x) ** 2 + (world[13] - cell.origin.y) ** 2 + (z - cell.origin.z) ** 2 : 0
+    if (cell.cover) d = cell.cover(cell.origin, world, d)
     const visible =
       (!lod || (d >= min && d < max)) &&
       !edgeOn &&
+      !(cell.plane && !obj.castShadow && behind(cell.plane, world, camera.isOrthographicCamera)) &&
+      !(cell.face && !obj.castShadow && backFacing(cell, world, camera.isOrthographicCamera)) &&
       frustum.intersectsBox(obj.castShadow ? cell.shadow : cell.box) &&
-      (!range || inRange(cell.box, x, z, range))
+      (!range || inRange(cell.box, x, z, range)) &&
+      !walls.hidden(obj.castShadow ? cell.shadow : cell.box)
     if (visible !== cell.visible) changed = true
     cell.visible = visible
     if (visible) count += cell.count
@@ -169,7 +215,8 @@ function select(obj, parts, frustum, camera) {
 
 // The camera and its shadow pass use the same subset. Restore the complete
 // arrays before a collision index, cutaway or survey ray reads the scene.
-export function fixedBatches(scene) {
+export function fixedBatches(scene, partitions = []) {
+  const walls = wallVisibility(partitions)
   const candidates = []
   // Flat tiles have very loose bounding spheres, especially on long drives.
   // Use their actual world extents and skip empty multi-draw submissions.
@@ -194,7 +241,7 @@ export function fixedBatches(scene) {
         obj.geometry.type === 'RingGeometry' ||
         obj.geometry.type === 'ShapeGeometry' ||
         obj.userData.barriers ||
-        (obj.userData.ground && obj.geometry.type === 'PlaneGeometry') ||
+        obj.userData.ground ||
         (obj.geometry.type === 'BufferGeometry' && obj.material.vertexColors && !obj.material.transparent)
       ) {
         if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox()
@@ -226,6 +273,7 @@ export function fixedBatches(scene) {
     frustum.setFromProjectionMatrix(
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
+    walls.update(camera, frustum)
     for (const { obj, tiles, skipped } of surfaces) {
       if (!obj.visible) continue
       obj.perObjectFrustumCulled = false
@@ -249,7 +297,8 @@ export function fixedBatches(scene) {
       if (!obj.visible) continue
       if (
         !frustum.intersectsBox(obj.castShadow ? shadow : box) ||
-        (parts && !select(obj, parts, frustum, camera))
+        walls.hidden(obj.castShadow ? shadow : box) ||
+        (parts && !select(obj, parts, frustum, camera, walls))
       ) {
         hidden.push(obj)
         obj.visible = false

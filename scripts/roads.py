@@ -8,6 +8,7 @@ from pathlib import Path
 import arena
 import fields
 import diamonds
+import housing
 import residence
 import csc
 import south
@@ -405,6 +406,7 @@ def main():
     roads = fields.approaches(roads, stalls, network)
     roads = diamonds.approaches(roads, stalls)
     roads = residence.approaches(roads, stalls)
+    roads = housing.approaches(roads, stalls)
     surfaces = list(polygons(roads, 22))
     sh.prepare(roads)
     stalls = [b for b in stalls if b[3] or sh.contains_xy(roads, b[0], b[1])]
@@ -445,7 +447,8 @@ def main():
     # corner of the arcade. Cut the offset run between the two junctions.
     law_walk = sh.box(833.5, 506.1, 886.2, 511.02)
     exclusions = sh.union_all([
-        arena.walk_cuts(), fields.walk_cuts(), diamonds.walk_cuts(), residence.walk_cuts(), inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum, law_walk,
+        arena.walk_cuts(), fields.walk_cuts(), diamonds.walk_cuts(), residence.walk_cuts(), housing.walk_cuts(),
+        inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum, law_walk,
         sh.box(1230, 921, 1359, 1059), sh.box(413, 925, 458.1, 957.6),
         sh.box(1588, 637, 1659, 756), sh.box(170, 735, 225, 834),
     ])
@@ -472,7 +475,9 @@ def main():
     for code, footprint in exteriors:
         # Keep the original straight edges. Only trim where a driveway or
         # parking row extends under the plan's roofline in the street survey.
-        for p in polygons(footprint.difference(clear), 24):
+        # The playable ground deck is beneath the Parkview roof.
+        roof = footprint if code == "PVH" else footprint.difference(clear)
+        for p in polygons(roof, 24):
             buildings.append([code, rings(p.simplify(0.06))])
     buildings.extend([code, rings(poly)] for code, poly in csc.buildings())
     save("buildings", buildings)

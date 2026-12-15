@@ -18,6 +18,11 @@ for (const row of [218, 223, 237]) {
 // Keep the closest ordinary bays at the residence, recreation and athletics
 // entrances playable when the adjoining lots are resurveyed.
 for (const [x, z] of [
+  [1163.91, 778.38],
+  [1147.95, 857.99],
+  [839.07, 750.38],
+  [1102.91, 957.05],
+  [1007.2, 977.65],
   [895.02, 728.59],
   [1036.58, 900.87],
   [1047.36, 847.12],

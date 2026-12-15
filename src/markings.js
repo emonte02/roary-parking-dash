@@ -6,6 +6,11 @@ import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
+  // Lakeview return lane, the Parkview portal and the Tamiami lake road.
+  [1157.03 / scale, 863.61 / scale, 1.03, 6.69],
+  [845.3 / scale, 728.05 / scale, 1.52, 9.56],
+  [1086.91 / scale, 940.12 / scale, 1.55, 6.66],
+  [1087.06 / scale, 972.2 / scale, 1.55, 7.81],
   // Curb ramps at the residence circles, the Loop and the north lots.
   [1049.98 / scale, 921.98 / scale, 0.52, 8.0],
   [1087.23 / scale, 889.14 / scale, 0.36, 6.58],

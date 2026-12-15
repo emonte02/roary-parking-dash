@@ -56,6 +56,12 @@ export const greenBridge = [
 ]
 export const greenDecks = [4.57, 8.84, 13.11, 17.38]
 export const greenWidth = 1.85
+// Third-floor double-height lounge, across the brick drive at Parkview.
+export const parkviewBridge = [
+  [778.8, 833.1],
+  [801.9, 833.1],
+]
+export const loungeDeck = 7.7
 export const bridges = [
   // West and east ends of the AHC complex, and the link to Chemistry
   medicineBridge,
@@ -65,24 +71,26 @@ export const bridges = [
     [1315, 302],
   ],
   greenBridge,
-  [
-    [778, 830],
-    [803, 830],
-  ], // Parkview, over the drive
+  parkviewBridge,
 ]
 
 // Intersect only the portion of the sight line that is high enough to hit
 // a bridge. Work in its local axes so a diagonal span leaves the corners clear.
 export const bridgeDeck = 5.45
 export function deckHeight(span) {
+  if (span === parkviewBridge) return loungeDeck
   if (span === greenBridge) return greenDecks[0]
   return span === medicineBridge ? medicineDeck : bridgeDeck
 }
 export function obscuresPlayer(span, camera, player) {
   const [[x, z], [X, Z]] = span
-  const low = (span === healthBridge ? galleryDeck : deckHeight(span)) - 0.25
-  const high =
-    span === greenBridge ? greenDecks.at(-1) + 1.1 : deckHeight(span) + (span === medicineBridge ? 5.4 : 4)
+  const lounge = span === parkviewBridge
+  const low = lounge ? loungeDeck - 0.61 : (span === healthBridge ? galleryDeck : deckHeight(span)) - 0.25
+  const high = lounge
+    ? 14.36
+    : span === greenBridge
+      ? greenDecks.at(-1) + 1.1
+      : deckHeight(span) + (span === medicineBridge ? 5.4 : 4)
   if (camera.y < low) return false
   const dx = X - x,
     dz = Z - z
@@ -103,7 +111,7 @@ export function obscuresPlayer(span, camera, player) {
     hi = Math.min(hi, Math.max(a, b))
     return lo <= hi
   }
-  const reach = span === greenBridge ? greenWidth / 2 + 0.35 : 3.5
+  const reach = lounge ? 4.64 : span === greenBridge ? greenWidth / 2 + 0.35 : 3.5
   return (
     overlaps(px * u + pz * v, cx * u + cz * v, -1, len + 1) &&
     overlaps(pz * u - px * v, cz * u - cx * v, -reach, reach)

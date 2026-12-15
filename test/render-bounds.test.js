@@ -11,6 +11,9 @@ import {
   Matrix4,
   MeshBasicMaterial,
   OrthographicCamera,
+  PerspectiveCamera,
+  DoubleSide,
+  FrontSide,
   PlaneGeometry,
   Scene,
   Sphere,
@@ -358,4 +361,72 @@ test('Each parked car selects one profile per camera and retains the full row be
       }
     }
   }
+})
+
+test('Oblique faces keep their winding, two-sided signs and shadow casters in both projections', () => {
+  for (const perspective of [false, true])
+    for (const twoSided of [false, true]) {
+      const scene = new Scene()
+      const geo = new BufferGeometry()
+      // The two sides of the return overlap, with opposite normals.
+      geo.setAttribute('position', new Float32BufferAttribute([-2, -1, 2, 2, -1, -2, 0, 1, 0], 3))
+      geo.setIndex([0, 1, 2, 2, 1, 0])
+      const panel = new Mesh(geo, new MeshBasicMaterial({ side: twoSided ? DoubleSide : FrontSide }))
+      panel.userData.staticPanels = true
+      scene.add(panel)
+      scene.updateMatrixWorld(true)
+      fixedBatches(scene)
+      const camera = perspective
+        ? new PerspectiveCamera(50, 1, 0.1, 90)
+        : new OrthographicCamera(-5, 5, 5, -5, 0.1, 90)
+      const order = geo.index.array
+      for (const sign of [1, -1])
+        for (const caster of [false, true]) {
+          panel.castShadow = caster
+          camera.position.set(0, 0, sign * 10)
+          camera.lookAt(0, 0, 0)
+          camera.updateMatrixWorld()
+          scene.onBeforeRender(null, scene, camera)
+          assert.ok(panel.visible)
+          const expected = twoSided || caster ? [0, 1, 2, 2, 1, 0] : sign > 0 ? [0, 1, 2] : [2, 1, 0]
+          assert.deepEqual(Array.from(geo.index.array.slice(0, geo.drawRange.count)), expected)
+          scene.onAfterRender()
+          assert.equal(geo.index.array, order)
+          assert.equal(geo.drawRange.count, Infinity)
+        }
+    }
+})
+
+test('Only boxes fully behind a wall can be hidden, including projected shadows', () => {
+  const scene = new Scene()
+  const panel = (x, z) => {
+    const m = new Mesh(new PlaneGeometry(1, 2), new MeshBasicMaterial())
+    m.userData.ground = true
+    m.position.set(x, 0, z)
+    scene.add(m)
+    return m
+  }
+  const hidden = panel(0, -3),
+    side = panel(2.4, -3),
+    front = panel(0, 1),
+    caster = panel(0, -3)
+  caster.castShadow = true
+  scene.updateMatrixWorld(true)
+  fixedBatches(scene, [[-2, 0, 2, 0, -1.25, 1.25]])
+  const camera = new PerspectiveCamera(65, 1, 0.1, 100)
+  for (const z of [10, 1, 10]) {
+    camera.position.set(0, 0, z)
+    camera.updateMatrixWorld()
+    scene.onBeforeRender(null, scene, camera)
+    assert.equal(hidden.visible, z === 1)
+    if (z > 1) assert.ok(side.visible && front.visible && caster.visible)
+    scene.onAfterRender()
+    assert.ok(scene.children.every((o) => o.visible))
+  }
+  const ortho = new OrthographicCamera(-5, 5, 5, -5, 0.1, 60)
+  ortho.position.z = 10
+  ortho.updateMatrixWorld()
+  scene.onBeforeRender(null, scene, ortho)
+  assert.ok(hidden.visible)
+  scene.onAfterRender()
 })

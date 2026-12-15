@@ -1,3 +1,4 @@
+import { brickStrip, housingHatch } from './housing-site.js'
 import { parkedProfiles } from './parking-art.js'
 import { residenceSigns, residenceHatch } from './residence-site.js'
 import { fieldReserves } from './field-site.js'
@@ -235,6 +236,14 @@ function grain(color, amount, kind) {
         spot.addColorStop(1, 'rgba(' + tint + ',0)')
         ctx.fillStyle = spot
         ctx.fillRect(u - r, v - r, r * 2, r * 2)
+      }
+  }
+  if (kind === 'brick') {
+    // Stagger the courses and vary individual blocks in the warm pavers.
+    for (let z = 0; z < 256; z += 4)
+      for (let x = z % 8 ? -4 : 0; x < 256; x += 8) {
+        ctx.fillStyle = ['#93645377', '#70493f66', '#ffe6bd49', '#9e705449'][Math.floor(random() * 4)]
+        ctx.fillRect(x, z, 7.6, 3.56)
       }
   }
   if (kind === 'walk') {
@@ -503,7 +512,8 @@ function signSite(x, z) {
       if (clearForProp(X, Z, 1.35)) return [X, Z]
     }
 }
-export function roads(scene, plants, multiDraw = true) {
+export function roads(scene, plants, multiDraw = true, deck) {
+  const underDeck = (origin, view, d) => coveredCar(deck, origin, view, d)
   // On drivers that issue a separate draw for every tile, use coarser
   // groups to bound command overhead. Both paths keep whole triangles.
   const tileSize = multiDraw ? 12 : 300
@@ -525,6 +535,8 @@ export function roads(scene, plants, multiDraw = true) {
   )
   surfaceMesh(root, walks, -0.012, pavement, tileSize)
   surfaceMesh(root, surface, 0.015, tarmac, tileSize)
+  surfaceMesh(root, [[brickStrip(0)]], 0.029, tarmac)
+  surfaceMesh(root, [[brickStrip(0.45)]], 0.036, grain(0xd8b398, 53, 'brick'))
   surfaceMesh(root, [greenCourt(surface)], 0.031, pavement, tileSize)
   surfaceMesh(
     root,
@@ -602,7 +614,7 @@ export function roads(scene, plants, multiDraw = true) {
         )
     }
   for (const bay of lotSpaces) {
-    const hatch = southHatch(bay) ?? arenaHatch(bay) ?? residenceHatch(bay)
+    const hatch = southHatch(bay) ?? arenaHatch(bay) ?? residenceHatch(bay) ?? housingHatch(bay)
     if (hatch !== undefined) paintedBay(paint.stripe, bay, hatch)
   }
   paint.install()
@@ -622,6 +634,7 @@ export function roads(scene, plants, multiDraw = true) {
   parkedCars(
     scene,
     lotSpaces.filter((bay) => bay.use !== 'fleet'),
+    ({ x, z }) => (x > 817.4 && x < 854.8 && z > 738.2 && z < 828.6 ? underDeck : null),
   )
   const fleet = lotSpaces.filter((bay) => bay.use === 'fleet' && !bay.open)
   if (fleet.length) {
@@ -649,9 +662,30 @@ export function roads(scene, plants, multiDraw = true) {
   }
 }
 
+// Through the perforated walls, keep low silhouettes at a distance.
+// When the garage is cut away the aisle uses the usual close-up cars.
+const closeCar = 22,
+  farCar = 106
+function coveredCar(deck, { x, z }, view, d) {
+  if (!deck?.visible) return d
+  if (view[13] > 3.05) {
+    const t = 3.05 / view[13]
+    const u = x + (view[12] - x) * t,
+      v = z + (view[14] - z) * t
+    if (u > 819.9 && u < 852.3 && v > 739.5 && v < 827.3) return Infinity
+  }
+  return d > 100 ** 2
+    ? Infinity
+    : d > 28 ** 2
+      ? Math.max(d, farCar ** 2)
+      : d > 11 ** 2
+        ? Math.max(d, closeCar ** 2)
+        : d
+}
+
 // The lot can extend behind the camera. Pick a level independently per
 // parked car in fixedBatches rather than switching a whole lot at once.
-export function parkedCars(scene, spaces) {
+export function parkedCars(scene, spaces, cover) {
   const occupied = spaces.filter((bay) => !bay.open)
   if (!occupied.length) return
   const template = sedan(new T.Group(), 0xffffff)
@@ -667,8 +701,8 @@ export function parkedCars(scene, spaces) {
   )
   const matrix = new T.Matrix4()
   const shadow = new T.Matrix4().makeRotationX(-Math.PI / 2).scale(new T.Vector3(4.3, 6.9, 1))
-  const close = 22,
-    far = 106
+  const close = closeCar,
+    far = farCar
   for (const [geometry, material, tint, min, max] of [
     [metal, enamel, true, 0, close],
     [trim.geometry, trim.material, false, 0, close],
@@ -678,6 +712,7 @@ export function parkedCars(scene, spaces) {
   ]) {
     const cars = new T.InstancedMesh(geometry, material, occupied.length)
     cars.userData.lodRange = [min, max]
+    if (cover) cars.userData.cover = occupied.map(cover)
     cars.userData.distant = geometry === distant
     occupied.forEach(({ x, z, angle }, i) => {
       const seed = Math.floor(x * 7 + z * 17)
