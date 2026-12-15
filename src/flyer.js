@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { group, roary } from './art.js'
+import { groundBlend } from './flight.js'
 
 function capeFabric() {
   const canvas = document.createElement('canvas')
@@ -45,13 +46,17 @@ export function createFlyer(scene) {
     root.visible = scale > 0
     if (!root.visible) return
     const { point, t, bank, glide } = s
+    const low = groundBlend(point)
     root.position.copy(point)
-    root.position.y += 0.085 * Math.sin(t * 2.8) * scale
+    // Flight pivots at the shoulders. At street level keep the shoes and
+    // trailing cloth clear of the paving and tuck in for narrow entrances.
+    root.position.y += 1.17 * low + (0.085 - 0.055 * low) * Math.sin(t * 2.8) * scale
     root.scale.setScalar(scale)
-    root.rotation.set(0, point.angle, bank * 0.38, 'YXZ')
-    torso.rotation.x = 0.46 + 0.52 * glide
+    root.rotation.set(0, point.angle, bank * (0.38 - 0.26 * low), 'YXZ')
+    torso.rotation.x = 0.46 + 0.52 * glide + 0.18 * low * (1 - glide)
     for (const [i, side] of [-1, 1].entries()) {
-      mascot.arms[i].rotation.set(-0.45, 0, side * (1.3 + 0.4 * glide + 0.055 * Math.sin(3 * t)))
+      const spread = 1.3 + 0.4 * glide + 0.055 * Math.sin(3 * t)
+      mascot.arms[i].rotation.set(-0.45, 0, side * spread * (1 - 0.75 * low))
       mascot.legs[i].rotation.x = 0.28 + side * (0.22 + 0.08 * Math.sin(3 * t))
     }
     // Pin the collar. Let travelling ripples grow towards the flared
@@ -61,7 +66,7 @@ export function createFlyer(scene) {
         v = 1 - uv.getY(i)
       const wave = Math.sin(t * (6 + 3 * glide) - 7 * v + 1.3 * u)
       const folds = 0.05 * Math.cos(8 * u + v * 2) - 0.14 * u * u
-      const x = u * (0.32 + 0.42 * Math.sqrt(v)) + bank * 0.38 * v * v
+      const x = u * (0.32 + (0.42 - 0.23 * low) * Math.sqrt(v)) + bank * (0.38 - 0.3 * low) * v * v
       const y = 0.25 + 0.27 * glide + folds + v * (0.1 * wave - v * (0.69 - 0.37 * glide))
       const z = -0.18 - v * (1.55 + 0.26 * glide + 0.09 * Math.cos(u * 6))
       position.setXYZ(i, x, y, z)

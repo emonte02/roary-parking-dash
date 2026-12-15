@@ -238,9 +238,10 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       s.overhead = false
       for (const m of marks) m.visible = false
       for (const { obj } of crossTraffic) obj.visible = false
-      for (const { roof, shell } of roofs) roof.visible = shell.visible = true
+      showGarages(s.point)
       cutaway(s.point, s.point)
-      floor ??= flightFloor(scene, renderer)
+      walkMap ??= createWalkingMap()
+      floor ??= flightFloor(scene, renderer, walkMap)
       haze ??= flightHaze(scene)
       flyer ??= createFlyer(scene)
       $('score').textContent = 'Altitude'
@@ -604,7 +605,10 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const down = pedal !== null || keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyQ')
     const climb = Number(up) - Number(down)
     if (forward || steer || climb) s.previousView = null
-    fly(s.point, dt, forward, steer, climb, floor)
+    fly(s.point, dt, forward, steer, climb, floor, walkMap)
+    const blocked = climb > 0 && s.point.grounded
+    if (blocked && !s.blocked) toast('Move into the open to climb', 1.6)
+    s.blocked = blocked
     s.bank = T.MathUtils.damp(s.bank, steer, 5, dt)
     s.glide = T.MathUtils.damp(s.glide, Math.abs(forward), 4, dt)
     $('climb').classList.toggle('pressed', up)
@@ -884,17 +888,36 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const aim = runner.visible ? 1.35 + d * court * (0.32 - view * 0.23) : 1.5
     cam.lookAt(p.x + sin(a) * ahead, p.y + aim, p.z + cos(a) * ahead)
   }
+  function showGarages(p, current, incline, behind) {
+    const y = p.y ?? 0
+    roofs.forEach(({ roof, shell, deck, ramps }, i) => {
+      const g = garages[i]
+      const inside = current === g
+      roof.visible = shell.visible = !inside && behind !== g
+      deck.visible = !g.y || (inside && y > 1.05)
+      for (const [j, ramp] of ramps.entries()) {
+        const overpass = inside && !incline && y < 0.5 && Math.abs(g.ramps[j].z - p.z) < 14
+        ramp.visible = !overpass
+      }
+    })
+  }
   function renderFlight(s, dt) {
     const p = s.point
     s.yaw += delta(s.yaw, p.angle) * (1 - Math.exp(-9 * dt))
     s.view = T.MathUtils.damp(s.view, +s.overhead, 9, dt)
-    const size = flightCamera(cam, s, dt, floor)
+    const size = flightCamera(cam, s, dt, floor, walkMap)
     flyer.pose(s, size)
+    footShadow.visible = !!p.grounded && size > 0
+    if (footShadow.visible) footShadow.position.set(p.x, p.y + 0.115, p.z)
     scene.fog.density = 0.0037 / (1 + (p.y / 105) ** 1.5)
     sun.target.position.set(p.x, 0, p.z)
     sun.position.copy(sun.target.position).add(daylight)
     cutaway(cam.position, p, s.t)
-    const altitude = Math.round(p.y) + ' m'
+    if (p.grounded) {
+      const current = garageAt(p.x, p.z)
+      showGarages(p, current, activeRamp(current, p), garageAt(cam.position.x, cam.position.z))
+    } else showGarages(p)
+    const altitude = (p.grounded ? Math.round(p.y) : Math.max(1, Math.round(p.y))) + ' m'
     if ($('time').textContent !== altitude) $('time').textContent = altitude
     const label = s.previousView ? 'Return' : 'Full campus'
     if ($('overviewLabel').textContent !== label) $('overviewLabel').textContent = label
@@ -954,17 +977,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     cutaway(cam.position, p, s.t)
     const current = garageAt(p.x, p.z)
     const incline = activeRamp(current, p)
-    const behind = garageAt(cam.position.x, cam.position.z)
-    roofs.forEach(({ roof, shell, deck, ramps }, i) => {
-      const g = garages[i]
-      const inside = current === g
-      roof.visible = shell.visible = !inside && behind !== g
-      deck.visible = !g.y || (inside && y > 1.05)
-      for (const [j, ramp] of ramps.entries()) {
-        const overpass = inside && !incline && y < 0.5 && Math.abs(g.ramps[j].z - p.z) < 14
-        ramp.visible = !overpass
-      }
-    })
+    showGarages(p, current, incline, garageAt(cam.position.x, cam.position.z))
     spot.paint.rotation.y = a - PI - spot.g.rotation.y
     spot.banner.visible = !s.free || showBayBanner(cam.position, vehicle, spot.g.position)
     spot.banner.quaternion.copy(spot.g.quaternion).invert().multiply(cam.quaternion)
@@ -1062,7 +1075,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     if (!s.free) return
     if (s.phase === 'flight') {
       s.previousView = null
-      flyTo(s.point, destination, floor)
+      flyTo(s.point, destination, floor, walkMap)
+      s.yaw = s.point.angle
       s.clear = null
       hint('', 0)
       toast(destination.name || 'Free Flight', 2)

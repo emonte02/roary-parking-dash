@@ -1,11 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { PerspectiveCamera, Vector3 } from 'three'
+import { Group, PerspectiveCamera, Vector3 } from 'three'
+import { box } from '../src/art.js'
+import { walkingMap } from '../src/walking.js'
+import { garages } from '../src/garages.js'
+import { lobby } from '../src/sites/PG1-PG1/plan.js'
 import { extent, areas } from '../src/streets.js'
 import { bridges, obscuresPlayer } from '../src/passages.js'
 import { campusView, flightCamera, fly, flyTo, takeoff } from '../src/flight.js'
 
-const clear = () => 3
+const clear = () => 0
+const walk = walkingMap()
 const dt = 1 / 60
 const [width, depth] = extent
 
@@ -42,6 +47,93 @@ test('Low flight stops at a wall, clears it on ascent and hovers above the roof 
   assert.equal(p.y, 41)
 })
 
+test('Ground flight fits the Gold Garage pedestrian door but stops at the wall beside it', () => {
+  const roof = (x) => (x >= lobby.x ? 15 : 0)
+  for (const offset of [0, -lobby.width / 2, lobby.width / 2]) {
+    const p = { x: lobby.x - 3, y: 2, z: lobby.z + offset, angle: Math.PI / 2 }
+    const advance = (n, forward, climb) => {
+      for (let i = 0; i < n; i++) fly(p, dt, forward, 0, climb, roof, walk)
+    }
+    advance(60, 0, -1)
+    assert.equal(p.y, 0)
+    advance(96, 1, -1)
+    if (offset) {
+      assert.ok(p.x > lobby.x - 0.5 && p.x <= lobby.x - 0.4)
+      continue
+    }
+    assert.ok(p.x > lobby.x + 4)
+    advance(60, 0, 1)
+    assert.equal(p.y, 0, 'climbing under cover must not snap Roary onto the roof')
+    advance(96, -1, 0)
+    assert.ok(p.x < lobby.x - 2)
+    advance(60, 0, 1)
+    assert.ok(p.y > 4 && !p.grounded)
+  }
+})
+
+test('Roary can glide down a 1.2 metre alley and slide against either wall', () => {
+  const scene = new Group()
+  for (const side of [-1, 1]) box(scene, 0xffffff, 915 + side * 0.7, 1.5, 90, 0.2, 3, 12)
+  scene.updateMatrixWorld(true)
+  const alley = walkingMap(scene)
+  for (const side of [-1, 1]) {
+    const p = { x: 915, y: 0.5, z: 85, angle: side * 0.2 }
+    for (let i = 0; i < 15; i++) fly(p, dt, 0, 0, -1, clear, alley)
+    for (let i = 0; i < 135; i++) fly(p, dt, 1, 0, 0, clear, alley)
+    assert.ok(p.z > 94 && p.y === 0)
+    assert.ok((p.x - 915) * side > 0.18 && Math.abs(p.x - 915) <= 0.2)
+  }
+})
+
+test('Ground flight takes the pedestrian approach and crosses the library breezeway', () => {
+  const p = takeoff()
+  for (let i = 0; i < 240; i++) fly(p, dt, 0, 0, -1, clear, walk)
+  assert.equal(p.y, 0)
+  const library = areas.find((a) => a.code === 'GL')
+  const roof = (x) => (x > 1137 && x < 1207 ? 41 : 0)
+  flyTo(p, library, roof, walk)
+  assert.ok(p.x < 1137 && p.y === 0)
+  for (let i = 0; i < 1250; i++) fly(p, dt, 1, 0, 0, roof, walk)
+  assert.ok(p.x > 1207 && p.y === 0)
+})
+
+test('Ground flight follows the ramp up and back down without crossing the deck', () => {
+  const garage = garages.find((g) => g.name === 'PG6')
+  const ramp = garage.ramps[0]
+  const start = ramp.x - ramp.dx
+  const p = { x: start, y: 0, z: ramp.z, angle: (ramp.dx * Math.PI) / 2, grounded: true }
+  const steps = Math.ceil(Math.abs(ramp.end - start) / (4.5 * dt))
+  for (const dir of [1, -1]) {
+    for (let i = 0; i < steps; i++) fly(p, dt, dir, 0, -1, () => 20, walk)
+    assert.equal(p.y, dir === 1 ? garage.y : 0)
+  }
+})
+
+test('The ground camera stays below cover, switches to eye level at a wall and can look down in the open', () => {
+  const scene = new Group()
+  box(scene, 0xffffff, 915, 1.5, 89, 5, 3, 0.1)
+  scene.updateMatrixWorld(true)
+  const map = walkingMap(scene)
+  const point = { x: 915, z: 90, angle: 0, y: 0, grounded: true }
+  const s = { point, overhead: true, yaw: 0, view: 1 }
+  const camera = new PerspectiveCamera(52, 390 / 844)
+  assert.equal(
+    flightCamera(camera, s, dt, () => 9, map),
+    0,
+  )
+  assert.equal(camera.position.z, point.z)
+  assert.ok(camera.position.y > 1.5 && camera.position.y < 2)
+  point.z += 8
+  for (let i = 0; i < 60; i++) flightCamera(camera, s, dt, () => 9, map)
+  assert.equal(
+    flightCamera(camera, s, dt, () => 9, map),
+    1,
+  )
+  assert.ok(camera.position.y < 3 && camera.position.z < point.z - 5)
+  assert.equal(flightCamera(camera, s, dt, clear, map), 1)
+  assert.ok(camera.position.y > 10 && Math.abs(camera.position.z - point.z) < 0.01)
+})
+
 test('Free Flight travels directly over map points and scenic landmarks and respects campus bounds', () => {
   const p = takeoff()
   const library = areas.find((a) => a.code === 'GL')
@@ -54,8 +146,8 @@ test('Free Flight travels directly over map points and scenic landmarks and resp
   for (let i = 0; i < 900; i++) fly(p, dt, 1, 0, 1, clear)
   assert.deepEqual([p.x, p.y, p.z], [0, 6000, depth])
   flyTo(p, { x: width, z: 0 }, clear)
-  for (let i = 0; i < 900; i++) fly(p, dt, -1, 0, -1, clear)
-  assert.deepEqual([p.x, p.y, p.z], [width, 3, 0])
+  for (let i = 0; i < 900; i++) fly(p, dt, -1, 0, -1, clear, walk)
+  assert.deepEqual([p.x, p.y, p.z], [width, 0, 0])
 })
 
 test('Full campus frames all four corners north-up in phone and desktop views', () => {

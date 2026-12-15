@@ -143,7 +143,7 @@ const modes = {
   class: ['graduation-cap', 'Late to Class', 'Take an early space or head for PG5. Sprint to AHC4.'],
   semester: ['calendar-days', 'Semester', 'Master a new route each day of class.'],
   free: ['compass', 'Free Drive', 'Explore MMC. Tap anywhere on the map to teleport.'],
-  flight: ['plane', 'Free Flight', 'Fly with Roary. Skim the rooftops or see all of MMC from above.'],
+  flight: ['plane', 'Free Flight', 'Glide through alleyways or soar above campus with Roary.'],
 }
 function row(symbol, title, description, action = '') {
   const tag = action ? 'button' : 'div'
@@ -241,7 +241,7 @@ function help() {
       row(
         'plane',
         'Free Flight',
-        'Drag to fly and turn. Hold Up or Down to change altitude. Use the camera to look straight down or tap Full campus to see it all.',
+        'Drag to fly and turn. Hold Down to reach 0 m and glide through open doorways. Hold Up in the open to climb. Tap Full campus to see it all.',
       ) +
       '<p>Flight keys · W/S fly, A/D turn, Space climbs, Shift descends, C switches views, H shows all of MMC.</p>' +
       '<p>Free Drive secret · Look for a paw beside ∞.</p>' +
