@@ -81,6 +81,9 @@ export const northPaths = [
     [1221.06, 433.75],
     [1226.52, 430.15],
   ],
+  // Threshold strips bridge the last bit of turf up to the GL terrace.
+  rect(1123.32, 438.54, 1124.08, 442.28),
+  rect(1222.2, 433.72, 1227.9, 435.08),
   // Pedestrian links from the east and west arcades to the lawn
   rect(1082, 507.65, 1139, 511.55),
   rect(1207, 506.85, 1274, 512.35),

@@ -20,7 +20,7 @@ import { gateways } from './gateway.js'
 import { garden, roads, stall } from './landscape.js'
 import { landmarks } from './landmarks.js'
 import * as T from 'three'
-import { batch, group, box, cyl, navy, label } from './art.js'
+import { batch, group, box, cyl, navy, label, labelPanel } from './art.js'
 import { garages, clearForProp } from './route.js'
 import { scale, stalls } from './streets.js'
 import footprints from '../data/buildings.json' with { type: 'json' }
@@ -61,21 +61,12 @@ export function campus(scene) {
   computing(p, plants.surveyed)
   stocker(p, plants.plant)
   healthCenters(p, plants.plant)
+  viertesHaus(p, plants.surveyed)
+  centralUtilities(p, plants.surveyed)
+  owaEhan(p, plants.surveyed)
   const mainFaces = new Set()
   for (const [name, poly] of footprints) {
-    if (name === 'CU1') {
-      centralUtilities(p, plants.surveyed)
-      continue
-    }
-    if (name === 'VH') {
-      viertesHaus(p, plants.surveyed, poly, mainFaces)
-      continue
-    }
-    if (name === 'OE') {
-      owaEhan(p, plants.surveyed, poly, mainFaces)
-      continue
-    }
-    if (groundPlans[name] || ['CSC', 'CSCS', '22B'].includes(name)) continue
+    if (groundPlans[name] || ['CSC', 'CSCS', '22B', 'CU1'].includes(name)) continue
     const code = { 'LV CIR': 'LH', SHSC: 'SHC', SHC: 'TDBC' }[name] || name
     building(p, code, poly, mainFaces)
   }
@@ -118,10 +109,14 @@ export function campus(scene) {
   // end of campus. Keep distant landmarks alive for map flyovers.
   const details = []
   p.traverse((obj) => {
-    if (obj.isMesh && obj.material.map && obj.geometry.type === 'PlaneGeometry' && obj.scale.y < 2.8) {
-      const { x, z } = obj.getWorldPosition(new T.Vector3())
-      details.push({ obj, x, z, r: Math.max(62, 130 * obj.scale.y) })
-    }
+    if (!obj.isMesh || !obj.material.map || obj.geometry.type !== 'PlaneGeometry') return
+    // Skip draw calls for the backs of flat, upright signs. Curved storefront
+    // lettering can face the camera at either end, so keep its distance rule.
+    const m = obj.matrixWorld.elements
+    const upright = obj.geometry === labelPanel && obj.material.side === T.FrontSide && Math.abs(m[9]) < 1e-6
+    const r = obj.scale.y < 2.8 ? Math.max(62, 130 * obj.scale.y) : Infinity
+    if (upright || r < Infinity)
+      details.push({ obj, x: m[12], z: m[14], r, nx: upright ? m[8] : 0, nz: upright ? m[10] : 0 })
   })
   for (const obj of foliage.children) {
     const { center, radius } = obj.boundingSphere
@@ -133,7 +128,11 @@ export function campus(scene) {
     plants.clearCamera(camera, player)
     gateCutaway(camera, player)
     passageCutaway(camera, player)
-    for (const { obj, x, z, r } of details) obj.visible = (camera.x - x) ** 2 + (camera.z - z) ** 2 < r * r
+    for (const { obj, x, z, r, nx = 0, nz = 0 } of details) {
+      const dx = camera.x - x,
+        dz = camera.z - z
+      obj.visible = dx * dx + dz * dz < r * r && dx * nx + dz * nz >= 0
+    }
   }
   return { roofs, cutaway, createWalkingMap: () => walkingMap(p, foliage) }
 }

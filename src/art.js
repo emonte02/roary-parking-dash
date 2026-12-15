@@ -13,8 +13,8 @@ const mats = new Map(),
   textures = new Map()
 const cube = new T.BoxGeometry(),
   ball = new T.SphereGeometry(1, 12, 8)
-const pipe = new T.CylinderGeometry(1, 1, 1, 12),
-  panel = new T.PlaneGeometry()
+const pipe = new T.CylinderGeometry(1, 1, 1, 12)
+export const labelPanel = new T.PlaneGeometry()
 const oceanPaint = new T.MeshLambertMaterial()
 const basic = new T.MeshLambertMaterial({ vertexColors: true })
 export function group(parent, x = 0, y = 0, z = 0) {
@@ -60,7 +60,7 @@ export function label(p, str, x, y, z, w, h, angle = 0, bg = '#092756', fg = '#f
     tex.anisotropy = 4
     textures.set(key, new T.MeshBasicMaterial({ map: tex, alphaTest: 0.4 }))
   }
-  const m = mesh(p, panel, textures.get(key), x, y, z, w, h, 1)
+  const m = mesh(p, labelPanel, textures.get(key), x, y, z, w, h, 1)
   m.rotation.y = angle
   return m
 }
@@ -72,11 +72,11 @@ export function batch(p, finish = oceanPaint) {
   p.traverse((o) => {
     if (!o.isMesh || o.material.map || o.material.transparent || o.isInstancedMesh) return
     const m = o.matrixWorld.elements
-    // Facing west from the CU1 aisle used to submit most of CASE and GL
-    // behind the camera. Subdivide the two dense tiles at the lake only.
+    // Facing west from the CU1 aisle used to submit most of CASE
+    // behind the camera. Split the dense CASE/VH tile at the north walk.
     const east = Math.floor(m[12] / 135),
       south = Math.floor(m[14] / 135)
-    const split = o.geometry === cube && east === 8 && (south === 2 || south === 3)
+    const split = o.geometry === cube && east === 8 && south === 2
     const key =
       (o.material.envMap ? o.material.uuid : '') +
       o.geometry.uuid +
@@ -84,7 +84,7 @@ export function batch(p, finish = oceanPaint) {
       east +
       ':' +
       south +
-      (split ? ':' + Math.floor(m[12] / 67.5) + ':' + Math.floor(m[14] / 67.5) : '')
+      (split ? ':' + Math.floor(m[14] / 67.5) : '')
     const items = byGeo.get(key) || []
     items.push(o)
     byGeo.set(key, items)
