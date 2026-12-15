@@ -43,7 +43,7 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 
 export const groundPlans = {
   AS,
-  ...(NOAA && { NOAA }),
+  NOAA,
   RH,
   WPAC,
   SIPA2,
@@ -82,7 +82,7 @@ export const groundPlans = {
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
   AS: viewAS,
-  ...(viewNOAA && { NOAA: viewNOAA }),
+  NOAA: viewNOAA,
   RH: viewRH,
   WPAC: viewWPAC,
   SIPA2: viewSIPA2,

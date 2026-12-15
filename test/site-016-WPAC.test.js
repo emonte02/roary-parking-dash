@@ -35,8 +35,7 @@ test('016 · two arcades, open rotunda and performing arts approaches', async (t
     if (kind === 0) palms.push([x, z, h])
     if (kind < 2) cyl(foliage, 0, x, h / 2, z, kind === 0 ? 0.19 : 0.32, h)
   }
-  hallDetails(root, plant)
-  assert.equal(root.children.length, 0)
+  assert.equal(hallDetails, undefined)
   wertheim(root, plant)
   batch(root)
   root.updateMatrixWorld(true)
