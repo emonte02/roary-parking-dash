@@ -1,183 +1,182 @@
-import * as T from 'three'
-import { box, group, label, mesh, white } from '../../art.js'
+import { box, group, label, white } from '../../art.js'
+import { bronze, concrete, face, mass, windowGrid } from '../../core-art.js'
+import { benches, doors } from '../../plazas.js'
 import { glazing } from '../../materials.js'
 import { GL, mallColumns } from './plan.js'
-import { concrete, face, mass, windowGrid } from '../../core-art.js'
-import { benches, doors, paving } from '../../plazas.js'
-import { arcade } from '../../architecture.js'
+import { arch, stone, tower } from './tower.js'
+import { approaches } from './approaches.js'
 
-const stone = 0xe9e3d5,
-  pi = Math.PI
-// Roll the arch down to the spandrel, preserving the real opening below.
-function arch(g, x, y, z, width, rise, depth) {
-  const w = width / 2
-  const shape = new T.Shape()
-  shape.moveTo(-w, 0)
-  shape.bezierCurveTo(-w * 0.75, (rise * 4) / 3, w * 0.75, (rise * 4) / 3, w, 0)
-  shape.lineTo(w, rise + 0.62)
-  shape.lineTo(-w, rise + 0.62)
-  shape.closePath()
-  const geo = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 16 })
-  mesh(g, geo, stone, x, y, z)
-}
-function portal(root, side) {
-  const p = face(root, 1171.9 + side * 34.5, 509.6, (side * pi) / 2)
-  box(p, stone, 0, 24.54, -2.6, 15.2, 34.44, 5.4)
-  windowGrid(p, 0, 11.92, 0.28, 12.5, 9.21, 7, 2, 0x788a8c, 0.115)
-  arch(p, 0, 12, 0.2, 12.5, 4.8, 1.36)
-  box(p, 0xc9bdab, 0, 7.64, 0.9, 12.55, 0.72, 2.77)
-  label(p, 'STEVEN AND DOROTHEA GREEN LIBRARY', 0, 7.65, 2.32, 11.94, 0.58, 0, null, '#242832')
-  for (const sign of [-1, 1]) {
-    const x = sign * 9.27
-    box(p, stone, x, 18.86, -4.23, 6.04, 37.72, 11.61)
-    box(p, white, x, 37.82, -4.25, 6.4, 0.34, 12.04)
-    box(p, stone, sign * 6.52, 9.08, 1.34, 0.65, 18.16, 0.83)
-    for (let j = 0; j < 6; j++) {
-      const y = 5.94 + j * 5.34
-      box(p, glazing, x, y, 1.6, 1.47, 2.58, 0.21)
-      box(p, white, x, y - 1.31, 1.7, 1.78, 0.2, 0.54)
+const pi = Math.PI
+const reveal = 0x81776b
+
+// Repeated openings along the east walk and under the low auditorium.
+// A shared corner needs only one post, especially where CW4 turns in.
+function gallery(g, span, count, start, end) {
+  const pitch = span / count
+  for (let i = 0; i <= count; i++) {
+    const x = (i - count / 2) * pitch
+    if ((i || start) && (i < count || end)) {
+      box(g, stone, x, 3.18, 0, 0.61, 6.36, 0.68)
+      box(g, concrete, x, 0.31, 0, 0.71, 0.62, 0.76)
     }
+    if (i < count) arch(g, x + pitch / 2, 4.82, -0.35, pitch - 0.57, 1.16, 0.7)
   }
-  windowGrid(p, 0, 28.07, 0.4, 12.49, 18.85, 6, 6, white, 0.34)
-  label(p, 'FIU', 0, 39.65, 0.35, 10.49, 4.22, 0, null, '#112950', 'Georgia')
+  box(g, stone, 0, 6.42, 0, span + 0.62, 0.36, 0.72)
 }
-function mall(root, plant) {
+
+function mall(root) {
   const g = group(root, 1171.9, 0, 509.6)
-  paving(g, 0, 0, 145, 12.3)
-  box(g, 0xd4c5af, 0, 0.011, 0, 68.6, 0.068, 20)
-  box(g, 0xba9074, 0, 0.052, 0, 141, 0.016, 7.5)
-  for (let i = -14; i <= 14; i++) box(g, 0xe3d5c2, 4.83 * i, 0.067, 0, 0.18, 0.018, 7.5)
-  // The north and south walls are 18.5 metres apart. The two rows
-  // of freestanding columns flank the central east-west walking route.
-  box(g, 0xb5aa96, 0, 7.32, 0, 69, 0.41, 20.1)
+  // Two rows of columns frame the east-west walk. The central pair of
+  // bays opens up across the full passage between the opposing doors.
+  box(g, 0xb5aa96, 0, 6.75, 0, 57.9, 0.23, 19.3)
   for (const [x, z] of mallColumns) {
     const pier = Math.abs(x - 1171.9) > 32
-    box(root, stone, x, 3.6, z, pier ? 1.38 : 0.74, 7.2, pier ? 0.88 : 0.74)
     box(root, 0xaca491, x, 0.33, z, pier ? 1.45 : 0.82, 0.66, pier ? 0.96 : 0.82)
-    box(root, concrete, x, 6.71, z, 1.19, 0.75, 1.17)
+    // The end positions carry the full-depth arch jambs in portal().
+    if (pier) continue
+    box(root, stone, x, 3.35, z, 0.74, 6.7, 0.74)
+    box(root, concrete, x, 6.34, z, 1.16, 0.65, 1.17)
     if (z < 509) {
-      box(root, stone, x, 7, 509.6, 0.54, 0.63, 19.9)
-      box(root, 0xffeacf, x, 6.65, 509.6, 0.3, 0.063, 2.46)
-    }
-  }
-  for (const s of [-1, 1]) {
-    box(g, stone, 0, 7, s * 4.8, 68, 0.66, 0.59)
-    windowGrid(g, s * 15.85, 3.62, -9.3, 23.97, 5.49, 12, 2, 0x81776b, 0.13)
-
-    for (let j = 0; j < 4; j++) {
-      const x = 1171.9 + s * (41.1 + j * 7.35)
-      for (const f of [-1, 1]) {
-        plant(0, x, 509.6 + f * 7.86, 12.38 + (j % 3))
-        for (let d = -2; d <= 2; d++) plant(f < 0 ? 2 : 3, x + d, 509.6 + f * 7.86, 1.04)
+      box(root, stone, x, 6.53, 509.6, 0.48, 0.45, 19.9)
+      if (x < 1200) {
+        for (const dz of [-2.85, 2.85]) box(root, 0xffedcd, x + 2.38, 6.56, 509.6 + dz, 2.34, 0.16, 0.25)
       }
     }
-    portal(root, s)
   }
-  for (let i = -2; i <= 2; i++) box(g, 0x91624c, 0, 0.068, i * 1.55, 137, 0.01, 0.034)
-  doors(g, 0, -9.25, 2)
+  for (const s of [-1, 1]) {
+    box(g, stone, 0, 6.49, s * 4.8, 58, 0.53, 0.59)
+    windowGrid(g, s * 15.85, 3.26, -9.33, 23.97, 5.52, 12, 2, reveal, 0.13)
+    box(g, bronze, s * 15.85, 0.24, -9.26, 24, 0.47, 0.17)
+    // Return glazing follows the angled entrance walls of the hall.
+    const [a, b] = s < 0 ? GL[1].slice(1, 3) : GL[1].slice(-3, -1)
+    const angle = Math.atan2(a[1] - b[1], b[0] - a[0])
+    const side = face(root, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, angle)
+    windowGrid(side, 0, 3.2, 0.1, 4.27, 5.42, 3, 2, reveal, 0.1)
+  }
+  for (const dz of [-2.85, 2.85]) box(g, 0xffedcd, 2.38, 6.56, dz, 2.34, 0.16, 0.25)
+  windowGrid(g, 0, 3.24, -9.32, 7.65, 6.24, 4, 2, concrete)
+  doors(g, 0, -9.05, 2)
+  label(g, 'GREEN LIBRARY', 0, 4.12, -8.81, 5.27, 0.79)
   const auditorium = face(root, 1171.9, 518.58, pi)
-  windowGrid(auditorium, 0, 3.9, 0, 28.5, 5.94, 15, 2, 0xa79984)
-  doors(auditorium, 0, 0.18, 3)
+  windowGrid(auditorium, 0, 3.21, 0, 28.5, 5.94, 15, 2, 0xa79984)
+  doors(auditorium, 0, 0.21, 3)
   label(auditorium, 'GL 100', 0, 4.24, 0.38, 3.9, 0.87)
-  benches(g, 17, 7.34)
+  benches(g, 18.3, 7.34)
 }
 
-function lakeFront(root, plant) {
-  // The central library rises well above the two lower lakeside wings.
-  const g = face(root, 1171.9, 446, pi)
-  box(g, stone, 0, 15.1, -24.4, 50, 30.2, 42.3)
-  box(g, stone, 0, 22.5, -2.6, 50, 15.2, 5.42)
-  box(g, stone, 0, 30.66, -23, 48.7, 0.98, 42.22)
-  box(g, concrete, 0, 32, -22, 15.2, 2.66, 35)
+function auditorium(root) {
+  box(root, stone, 1171.9, 9.51, 537, 46.1, 5.78, 34.78)
+  box(root, 0xc4beb1, 1171.9, 12.42, 537, 46.25, 0.26, 34.94)
   for (const s of [-1, 1]) {
-    box(g, stone, s * 12.21, 7.52, -1.03, 4.77, 15.04, 7.49)
-    box(g, stone, s * 15.87, 8.9, -2.79, 3.94, 12.08, 9.01)
+    const side = face(root, 1171.9 + s * 22.6, 542, (s * pi) / 2)
+    // At the northeast corner the shared walk already has a post.
+    gallery(side, 24, 3, s < 0, false)
+    for (let j = -1; j <= 1; j++) box(side, glazing, j * 8, 9.41, 0.49, 1.78, 2.24, 0.23)
   }
-  for (const x of [-12.9, 0, 12.9]) {
-    windowGrid(g, x, 22.21, 0.22, 8.88, 14.38, 4, 5, white, 0.35)
-    arch(g, x, 27.55, 0.53, 8.94, 1.74, 0.73)
-    for (const side of [-1, 1]) box(g, stone, x + side * 4.7, 21.46, 0.6, 0.69, 16.61, 1.64)
+  const south = face(root, 1171.9, 554)
+  // Odd bay count puts an opening on axis with the red doors.
+  gallery(south, 45.2, 9, true, true)
+  box(south, 0x704538, 0.7, 4.02, -2.79, 10.61, 0.47, 0.46)
+  box(south, 0x8e3024, 0.7, 1.89, -2.94, 10.53, 3.78, 0.21)
+  for (let i = -3; i <= 3; i++) {
+    const x = 0.7 + i * 1.48
+    box(south, 0xb8412a, x, 1.81, -2.79, 1.39, 3.51, 0.12)
+    box(south, glazing, x, 2.24, -2.7, 0.75, 1.1, 0.09)
+    box(south, 0xc2ad95, x, 1.18, -2.64, 0.85, 0.078, 0.12)
+  }
+  for (let i = -4; i <= 4; i++) box(south, glazing, i * 5.02, 9.43, 0.46, 1.61, 2.07, 0.21)
+}
+
+// Inset upper lights over the sheltered terrace. The wall behind the
+// pillars stops short at each end to leave the side walks open.
+function lakeWing(root, x, width, bays) {
+  const g = face(root, x, 437.54, pi)
+  const pitch = width / bays
+  for (let j = 0; j <= bays; j++) {
+    const u = width / 2 - j * pitch
+    box(g, stone, u, 3.26, -0.38, 0.72, 6.52, 0.8)
+    if (j === bays) continue
+    const mid = u - pitch / 2
+    windowGrid(g, mid, 8.04, 0.24, 5.65, 3.8, 4, 2, 0x9d9c90, 0.12)
+    arch(g, mid, 9.09, 0.35, 5.82, 1.06, 0.34)
+    box(g, stone, u, 9.01, 0.13, 1.86, 3.06, 0.39)
+    box(g, 0x635f54, u, 9.14, 0.36, 0.7, 0.68, 0.11)
+    // Stop the infill and rear supports at the inset ground wall.
+    // The first and last openings turn the corner into the side walks.
+    const worldX = x - mid
+    if (worldX < 1132 || worldX > 1220) continue
+    box(g, 0xa85839, mid, 2, -4.36, 5.85, 4, 0.16)
+    box(g, glazing, mid, 2.14, -4.26, 1.28, 1.4, 0.11)
+    if (x - u > 1129.6 && x - u < 1223) box(g, stone, u, 3.17, -3.98, 0.62, 6.34, 0.64)
+  }
+  box(g, stone, 0, 5.85, 0.12, width, 0.63, 0.88)
+}
+
+function lakeFront(root) {
+  lakeWing(root, 1142.2, 30.5, 3)
+  lakeWing(root, 1208.06, 38.18, 4)
+  const g = face(root, 1171.9, 445.75, pi)
+  // Recess the entrance all the way to the courtyard back wall.
+  windowGrid(g, 0, 7.77, -8.12, 18.56, 15.45, 8, 5, white, 0.19)
+  doors(g, 0, -7.93, 3)
+  label(g, 'STEVEN AND DOROTHEA GREEN LIBRARY', 0, 3.74, -7.61, 8.74, 0.54, 0, null, '#302e2c')
+  arch(g, 0, 13.53, -7.84, 9.2, 2.01, 7.98)
+  box(g, stone, 0, 17.42, -3.82, 10.78, 2.63, 8.04)
+  for (const s of [-1, 1]) {
+    box(g, stone, s * 4.94, 8.34, -3.91, 0.74, 16.68, 8.07)
+    box(g, stone, s * 7.65, 12.33, -3.6, 4.88, 11.81, 4.91)
+    windowGrid(g, s * 7.45, 8.18, -1.07, 4.14, 3.62, 2, 2, 0x9d9c90, 0.12)
+    box(g, stone, s * 9.57, 3.29, -2, 0.69, 6.58, 0.77)
+    box(g, stone, s * 16.9, 14.13, 2.1, 14.5, 8.04, 3.91)
+    for (const dx of [0, 5.2]) box(g, glazing, s * (12.8 + dx), 14.76, 4.1, 1.9, 1.94, 0.16)
+    box(g, glazing, s * 7.44, 13.14, -1.04, 1.88, 1.95, 0.3)
+    windowGrid(g, s * 12.05, 8.18, 3.56, 4.61, 3.65, 2, 2, concrete, 0.12)
+    box(g, stone, s * 12.06, 6.17, 0, 5.14, 0.59, 7.16)
+    box(g, stone, s * 12.06, 8.2, 1.94, 5.14, 3.97, 3.02)
+    box(g, stone, s * 9.95, 5.24, 3.2, 0.74, 10.48, 0.74)
+  }
+}
+
+function podium(root) {
+  for (const [x, z, w, d] of [
+    [1176.9, 475.785, 101.2, 42.59],
+    [1142.1, 445.98, 31.6, 17.02],
+    [1206.85, 445.98, 41.3, 17.02],
+  ]) {
+    box(root, stone, x, 9.42, z, w, 5.99, d)
+    box(root, 0xc9c4b9, x, 12.45, z, w, 0.33, d)
   }
   for (const s of [-1, 1]) {
-    box(g, stone, s * 6.5, 23.55, 1.25, 2.74, 16.38, 3.38)
-    box(g, 0x777c71, s * 6.5, 24.73, 2.99, 2.14, 13.64, 0.16)
-    box(g, stone, s * 21.24, 20.3, 2.93, 6.9, 17.32, 6.79)
-    for (let j = 0; j < 3; j++) box(g, glazing, s * 21.24, 17.1 + 4.23 * j, 6.37, 1.09, 1.6, 0.11)
-    const w = s > 0 ? 31.7 : 41.2
-    const wing = face(root, s > 0 ? 1142.2 : 1206.8, 441.75, pi)
-    windowGrid(wing, 0, 5.43, 0, w, 3.16, Math.round(w / 1.6), 1, 0x8f9b96)
-    for (let j = 0; j < w / 4.8; j++) {
-      const x = w / 2 - 2.4 - j * 4.8
-      box(wing, 0xa06f47, x, 1.94, 0, 4.52, 3.84, 0.18)
-      box(wing, concrete, x, 4.89, 4.2, 0.64, 9.78, 0.67)
-      box(wing, glazing, x, 12.47, 4.44, 1.72, 1.94, 0.17)
+    const wing = face(root, s > 0 ? 1227.15 : 1126.65, 467.32, (s * pi) / 2)
+    if (s > 0) {
+      gallery(wing, 58.35, 10, true, false)
+      windowGrid(wing, 0, 3.19, -3.66, 51, 5.34, 25, 2, reveal, 0.12)
+    } else {
+      windowGrid(wing, 0, 5.2, -2.27, 48, 2.13, 18, 1, concrete, 0.13)
+      for (let j = -3; j <= 3; j++) {
+        if (j > -3) box(wing, stone, j * 9.69, 3.23, -0.39, 0.72, 6.46, 0.74)
+        if (j < 3) {
+          const x = (j + 0.5) * 9.69
+          box(wing, 0x9a553e, x + (j === -3 ? 1.04 : 0), 2, -2.26, j === -3 ? 4.14 : 6.23, 4, 0.25)
+          windowGrid(wing, x, 8.52, 0.45, 5.82, 3.13, 4, 2, 0x969489, 0.13)
+          arch(wing, x, 9.15, 0.54, 5.96, 1.09, 0.35)
+        }
+      }
     }
-    box(wing, stone, 0, 11.76, 2, w, 8.2, 4.72)
-    box(wing, white, 0, 15.9, 2, w + 0.24, 0.39, 5.15)
-    for (let k = 0; k < 4; k++) plant(0, 1171.9 + s * (12 + 6.6 * k), 429, 11.95 + (k % 2))
+    for (let j = -5; j <= 5; j++) {
+      if (s < 0 && j % 2 !== 0) continue
+      box(wing, glazing, 4.85 * j, 9.36, 0.39, 1.53, 2.57, 0.21)
+      box(wing, stone, 4.85 * j, 7.98, 0.4, 1.89, 0.19, 0.55)
+    }
   }
-  // Set the glazed lobby back from the portal, behind the covered terrace.
-  windowGrid(g, 0, 7, -1.86, 13.7, 13.87, 6, 4, white, 0.28)
-  doors(g, 0, -1.56, 3)
-  arch(g, 0, 11.51, -1.18, 13.62, 2.76, 4.82)
-  for (const side of [-1, 1]) {
-    box(g, stone, side * 8.81, 7.47, 1.6, 4.1, 14.94, 4.32)
-    box(g, glazing, side * 8.81, 11.65, 3.84, 1.57, 1.71, 0.22)
-  }
-  paving(g, 0, 4.81, 21, 14)
 }
 
 export function greenLibrary(root, plant) {
-  for (const [i, ring] of GL.entries()) mass(root, ring, 0, i === 0 ? 8.34 : 7.41, stone)
-  // Low wings, cross-axis tower and auditorium have distinct roof heights.
-  // Keep the recess in the lakeside entrance clear above the doors.
-  for (const [x, z, w, d] of [
-    [1176.9, 475.73, 101.2, 42.7],
-    [1141.8, 445.98, 31, 17.02],
-    [1206.85, 445.98, 41.37, 17.02],
-  ]) {
-    box(root, stone, x, 11.95, z, w, 7.8, d)
-    box(root, 0xc9c4b9, x, 15.89, z, w, 0.33, d)
-  }
-  box(root, stone, 1171.9, 15.33, 509.6, 63.1, 16.02, 40.91)
-  box(root, stone, 1171.9, 31.87, 509.6, 62.6, 19.7, 23.8)
-  box(root, concrete, 1171.9, 41.83, 509.6, 63.7, 0.39, 24)
-  box(root, stone, 1171.9, 10.67, 537, 46.1, 6.73, 34.78)
-  for (const s of [-1, 1]) {
-    const tall = face(root, 1171.9, 509.6 + s * 11.9, s < 0 ? pi : 0)
-    windowGrid(tall, 0, 32.34, 0.09, 60, 16.11, 20, 5, concrete, 0.22)
-    for (let i = -6; i <= 6; i++) box(tall, stone, i * 4.91, 32.5, 0.37, 1.54, 18.61, 0.93)
-    const flank = face(root, 1171.9 + s * 25, 466.56, (s * pi) / 2)
-    for (let j = -3; j <= 3; j++) {
-      const x = j * 5.21
-      box(flank, stone, x, 23.26, 0.27, 1.19, 14.19, 0.77)
-      for (let k = 0; k < 3; k++) box(flank, glazing, x + 2.58, 18.53 + k * 4.07, 0.09, 2.01, 2.22, 0.23)
-    }
-    // Smaller punched windows in the set-back shoulders of the tower.
-    const shoulder = face(root, 1171.9 + s * 31.6, 509.6, (s * pi) / 2)
-    for (const j of [-1, 1])
-      for (let k = 0; k < 3; k++) box(shoulder, glazing, j * 16.25, 10.32 + k * 4.57, 0.02, 2.62, 2.32, 0.26)
-    const returnWall = face(root, 1171.9 + s * 23.05, 542, (s * pi) / 2)
-    arcade(returnWall, 22.09, stone, 5.06, 0.21, true)
-    for (let j = -1; j <= 1; j++) box(returnWall, glazing, j * 5.5, 10.67, 0.08, 1.58, 2.22, 0.23)
-    const wing = face(root, s > 0 ? 1227.3 : 1126.39, 467.32, (s * pi) / 2)
-    if (s > 0) {
-      arcade(wing, 58.35, stone, 3.92, 0.12, true)
-      windowGrid(wing, 0, 3.4, -3.81, 51, 4.12, 19, 1, concrete, 0.17)
-    } else windowGrid(wing, 0, 5.89, -2.42, 48, 2.11, 18, 1, concrete, 0.18)
-    for (let j = -5; j <= 5; j++) {
-      box(wing, glazing, 5.15 * j, 12.16, 0.27, 1.53, 2.57, 0.21)
-      box(wing, stone, 5.15 * j, 10.78, 0.4, 1.89, 0.19, 0.55)
-    }
-  }
-  mall(root, plant)
-  lakeFront(root, plant)
-  const south = face(root, 1171.9, 553.4)
-  paving(south, 0, -3, 46, 17)
-  arcade(south, 45.2, stone, 5.06, 0.61, true)
-  box(south, 0xb54129, 0, 2, -2.38, 10.52, 4, 0.32)
-  for (let i = -3; i <= 3; i++) box(south, 0x632f26, i * 1.49, 2, -2.19, 0.091, 4, 0.12)
-  for (let i = -4; i <= 4; i++) box(south, glazing, i * 4.53, 10.57, 1.06, 1.53, 2.07, 0.21)
-  for (const s of [-1, 1])
-    for (let i = 0; i < 3; i++) plant(0, 1171.9 + s * (10.7 + 5 * i), 560.7, 11.7 + (i % 2))
+  for (const [i, ring] of GL.entries()) mass(root, ring, 0, i === 0 ? 6.47 : 6.71, stone)
+  tower(root)
+  podium(root)
+  mall(root)
+  lakeFront(root)
+  auditorium(root)
+  approaches(root, plant)
 }

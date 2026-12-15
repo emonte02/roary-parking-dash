@@ -1,0 +1,4 @@
+[
+  { "id": "vh-gl", "kind": "sidewalk", "point": [1118, 0, 440.43], "width": 3.85, "heading": 270, "owner": "004-VH" },
+  { "id": "gl-oe", "kind": "sidewalk", "point": [1229, 0, 431.12], "width": 5.34, "heading": 90, "owner": "005-GL" }
+]
