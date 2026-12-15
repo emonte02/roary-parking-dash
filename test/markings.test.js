@@ -100,3 +100,18 @@ test('Ziff crossings break the paint on both sides of the median and meet the pa
     }
   }
 })
+
+test('The three east health crossings meet both edges of the driving lanes', () => {
+  for (const [x, z] of [
+    [1480.55, 324.2],
+    [1482.98, 382.1],
+    [1483.48, 398.2],
+  ]) {
+    const crossing = crossings.find((c) => Math.hypot(c.x - x, c.z - z) < 0.1)
+    assert.ok(crossing?.bars.length >= 9)
+    for (const dx of [-3.8, 0, 3.8]) {
+      assert.ok(inCrossing(x + dx, z))
+      assert.ok(onStreet(x + dx, z))
+    }
+  }
+})

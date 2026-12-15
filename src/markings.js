@@ -18,6 +18,10 @@ export const crossings = [
   [927.34 / scale, 331.39 / scale, 1.55, 7.15, 'spaced'],
   [965.39 / scale, 331.39 / scale, 1.55, 7.15, 'spaced'],
   [810.05 / scale, 332.38 / scale, 1.49, 7.15, 'spaced'],
+  // Three curb cuts on the east loop at Nursing and Medicine.
+  [1480.55 / scale, 324.2 / scale, Math.PI / 2, 8.3],
+  [1482.98 / scale, 382.1 / scale, Math.PI / 2, 8.3],
+  [1483.48 / scale, 398.2 / scale, Math.PI / 2, 8.3],
   [760, 204, 0, 15],
   [820, 204, -0.39, 15],
   [793, 177, 1.57, 14],
