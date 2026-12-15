@@ -95,7 +95,7 @@ export function gateways(scene, grounds, plant) {
   // geometry only when the sight line to the player passes through it.
   return (cam, p) => {
     function blocked(y, x, z, w, d) {
-      if (cam.y < y) return false
+      if (cam.y < y || p.y > y) return false
       const t = (y - 1) / (cam.y - 1)
       return Math.abs(p.x + (cam.x - p.x) * t - x) < w && Math.abs(p.z + (cam.z - p.z) * t - z) < d
     }

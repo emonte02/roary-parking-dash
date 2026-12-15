@@ -78,7 +78,7 @@ export function obscuresPlayer(span, camera, player) {
     : span === greenBridge
       ? greenDecks.at(-1) + 1.1
       : deckHeight(span) + (span === medicineBridge ? 5.4 : 4)
-  if (camera.y < low) return false
+  if (camera.y < low || player.y > high) return false
   const dx = X - x,
     dz = Z - z
   const len = Math.hypot(dx, dz)

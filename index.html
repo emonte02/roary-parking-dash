@@ -132,12 +132,16 @@
           <div class="status">
             <div class="clock">
               <i data-lucide="timer"></i><i data-lucide="paw-print"></i><i data-lucide="car-front"></i>
+              <i data-lucide="plane"></i>
               <span id="time"></span>
             </div>
             <div id="score"></div>
             <button id="explore" data-act="explore" aria-keyshortcuts="E" hidden></button>
           </div>
           <div class="goal"><span id="target"></span><b id="distance"></b></div>
+          <button id="overview" data-act="overview" aria-keyshortcuts="H" hidden>
+            <i data-lucide="maximize"></i><span id="overviewLabel">Full campus</span>
+          </button>
           <div class="tools">
             <button class="circle" data-act="camera" aria-label="Switch camera">
               <i data-lucide="camera"></i>
@@ -166,6 +170,14 @@
             </button>
             <button id="walk" class="circle" aria-label="Hold to walk" aria-keyshortcuts="W ArrowUp">
               <i data-lucide="footprints"></i>Walk
+            </button>
+          </div>
+          <div class="controls" id="flightControls" hidden>
+            <button id="descend" class="circle" aria-label="Hold to descend" aria-keyshortcuts="Shift Q">
+              <i data-lucide="chevrons-down"></i>Down
+            </button>
+            <button id="climb" class="circle" aria-label="Hold to climb" aria-keyshortcuts="Space E">
+              <i data-lucide="chevrons-up"></i>Up
             </button>
           </div>
           <button id="park" class="primary" data-act="park">Park</button>

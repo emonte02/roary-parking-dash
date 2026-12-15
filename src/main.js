@@ -15,6 +15,9 @@ import {
   Footprints,
   Octagon,
   ChevronsUp,
+  ChevronsDown,
+  Plane,
+  Maximize,
   X,
   ChevronRight,
   Zap,
@@ -45,6 +48,9 @@ const icons = () =>
       Footprints,
       Octagon,
       ChevronsUp,
+      ChevronsDown,
+      Plane,
+      Maximize,
       X,
       ChevronRight,
       Zap,
@@ -137,6 +143,7 @@ const modes = {
   class: ['graduation-cap', 'Late to Class', 'Take an early space or head for PG5. Sprint to AHC4.'],
   semester: ['calendar-days', 'Semester', 'Master a new route each day of class.'],
   free: ['compass', 'Free Drive', 'Explore MMC. Tap anywhere on the map to teleport.'],
+  flight: ['plane', 'Free Flight', 'Fly with Roary. Skim the rooftops or see all of MMC from above.'],
 }
 function row(symbol, title, description, action = '') {
   const tag = action ? 'button' : 'div'
@@ -188,7 +195,7 @@ function panel(name, title, html, closable = true) {
 function menu() {
   panel(
     'modes',
-    'Choose a drive',
+    'Choose a mode',
     Object.entries(modes)
       .map(([key, [i, name, info]]) =>
         row(i, name + (key === 'semester' ? ' · Day ' + prefs.level : ''), info, key),
@@ -206,7 +213,7 @@ function records() {
     stats('On-time finishes', prefs.wins) +
       stats('Semester progress', 'Day ' + prefs.level) +
       Object.entries(modes)
-        .filter(([k]) => k !== 'free')
+        .filter(([k]) => k !== 'free' && k !== 'flight')
         .map(([k, [, name]]) => stats(name + ' best', prefs.best[k] ? prefs.best[k] + ' pts' : '—'))
         .join('') +
       button('close', 'Done', 'chevron-right', true),
@@ -231,6 +238,12 @@ function help() {
         'Change your view',
         'Tap the camera to switch views. In Free Drive, drag to turn, hold Brake to reverse and tap the minimap to teleport.',
       ) +
+      row(
+        'plane',
+        'Free Flight',
+        'Drag to fly and turn. Hold Up or Down to change altitude. Use the camera to look straight down or tap Full campus to see it all.',
+      ) +
+      '<p>Flight keys · W/S fly, A/D turn, Space climbs, Shift descends, C switches views, H shows all of MMC.</p>' +
       '<p>Free Drive secret · Look for a paw beside ∞.</p>' +
       '<p>Keyboard · ← → steer, ↑ or W for gas, ↓ brake, Space to park or sprint, C for camera, Esc to pause.</p>' +
       button('modes', 'Play', 'play', true),
@@ -240,7 +253,7 @@ function guide() {
   if (scene !== 'drive') return
   game.pause()
   const choices =
-    mode === 'free'
+    mode === 'free' || mode === 'flight'
       ? '<div class="travel">' +
         game.areas
           .map((a, i) => '<button data-act="travel-' + i + '"><b>' + (i + 1) + '</b>' + a.name + '</button>')
@@ -251,16 +264,22 @@ function guide() {
     'guide',
     'Modesto A. Maidique',
     '<div class="mapPicker">' +
-      (game.walking
-        ? '<p>Tap the map to explore on foot. P marks your car. Tap Drive to return to it.</p>'
-        : mode === 'free'
-          ? '<p>Tap a road or garage to teleport. Gold ramps lead to L2 at PG5 and PG6. Pinch to zoom.</p>'
-          : '') +
+      (mode === 'flight'
+        ? '<p>Tap the map to fly there. Pinch to zoom.</p>'
+        : game.walking
+          ? '<p>Tap the map to explore on foot. P marks your car. Tap Drive to return to it.</p>'
+          : mode === 'free'
+            ? '<p>Tap a road or garage to teleport. Gold ramps lead to L2 at PG5 and PG6. Pinch to zoom.</p>'
+            : '') +
       '<div class="chart"><canvas id="atlas" width="1200" height="772" aria-label="Campus parking and buildings"></canvas></div>' +
       '<div class="chartTools"><button aria-label="Zoom out" id="less">−</button><button id="resetMap">Full map</button><button id="aerial" aria-pressed="false">Aerial</button><button aria-label="Zoom in" id="more">+</button></div>' +
       '<select aria-label="Find a building or parking lot" id="findPlace"><option value="">Find a building or lot…</option></select><div id="place" hidden></div></div>' +
       choices +
-      button('resume', game.walking ? 'Back to walk' : 'Back to drive', 'play') +
+      button(
+        'resume',
+        mode === 'flight' ? 'Back to flight' : game.walking ? 'Back to walk' : 'Back to drive',
+        'play',
+      ) +
       '<small>Aerial · <a href="https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer" target="_blank" rel="noopener">Miami-Dade County GIS</a> · Map &amp; photography · <a target="_blank" rel="noopener" href="https://navigate.fiu.edu/?id=2317">FIU Navigate</a> · <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></small>',
   )
   game.guide(sheet, close)
@@ -288,6 +307,8 @@ function close() {
   if (scene === 'end' || loading) return
   sheet.close()
   if (scene === 'pause' || scene === 'guide') {
+    // Space controls altitude again as soon as the flight map closes.
+    if (mode === 'flight' && scene === 'guide') $('map').blur()
     scene = 'drive'
     game.resume()
   } else scene = 'home'
@@ -331,11 +352,18 @@ function finish(won, score, detail) {
 async function start(key) {
   mode = key
   loading = true
-  panel('loading', 'Heading to MMC…', '<p>Getting Roary’s convertible ready.</p>', false)
+  panel(
+    'loading',
+    'Heading to MMC…',
+    key === 'flight' ? '<p>Fastening Roary’s cape.</p>' : '<p>Getting Roary’s convertible ready.</p>',
+    false,
+  )
   try {
-    const { createGame } = await import('./game.js')
+    if (!game) {
+      const { createGame } = await import('./game.js')
+      game = createGame({ $, finish, beep, prefs, engine })
+    }
     $('drive').hidden = false
-    game ??= createGame({ $, finish, beep, prefs, engine })
     game.start(mode)
     $('home').hidden = true
     sheet.close()
@@ -353,6 +381,7 @@ async function start(key) {
   }
 }
 function camera() {
+  if (mode === 'flight') return game.camera()
   prefs.chase = !prefs.chase
   save()
   game.camera()
@@ -384,6 +413,7 @@ document.addEventListener('click', (e) => {
     pause,
     retry: () => start(mode),
     camera,
+    overview: () => game.overview(),
     explore: () => game.explore(),
     park: () => game.action(),
   }
@@ -404,9 +434,10 @@ window.addEventListener('keydown', (e) => {
     pause()
   }
   if (e.code === 'KeyC') camera()
+  if (mode === 'flight' && e.code === 'KeyH') game.overview()
   if (mode === 'free' && e.code === 'KeyE') game.explore(true)
   if (e.code === 'Space') {
     e.preventDefault()
-    game.action()
+    if (mode !== 'flight') game.action()
   }
 })

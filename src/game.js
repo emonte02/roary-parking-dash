@@ -18,6 +18,8 @@ import {
 } from './garages.js'
 import { mapLayer, campusGuide, garageMap, parkedPin } from './map.js'
 import { landingAt, revealLift } from './teleport.js'
+import { flightFloor, flightCamera, flightHaze, campusView, takeoff, fly, flyTo } from './flight.js'
+import { createFlyer } from './flyer.js'
 import * as T from 'three'
 import { campus } from './campus.js'
 import { bridge, caseX, caseZ } from './sites/008-CASE/plan.js'
@@ -126,6 +128,9 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   const map = $('map').getContext('2d')
   let state,
     walkMap,
+    floor,
+    haze,
+    flyer,
     active = false,
     then,
     raf,
@@ -141,6 +146,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75, Math.sqrt(2100000 / (w * h))))
     renderer.setSize(w, h)
     cam.aspect = w / h
+    if (state?.previousView) state.point = campusView(cam.aspect)
     cam.updateProjectionMatrix()
   }
   window.addEventListener('resize', resize)
@@ -155,8 +161,11 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   function start(mode) {
     pause()
     cam.clearViewOffset()
+    cam.near = 0.18
+    cam.far = 420
     $('hud').hidden = false
     resize()
+    const flying = mode === 'flight'
     const day = mode === 'semester' ? prefs.level : 1
     const index = mode === 'semester' ? [4, 3, 5, 1, 2, 0][(day - 1) % 6] : mode === 'class' ? 2 : 0
     const garage = garages[index],
@@ -173,7 +182,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       aim: 2.5,
       score: 0,
       hit: 0,
-      phase: 'drive',
+      phase: flying ? 'flight' : 'drive',
       speed: 0,
       point: path.sample(0, 2.5),
       time:
@@ -190,7 +199,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       boost: 0,
       parking: 0,
       near: false,
-      free: mode === 'free',
+      free: mode === 'free' || flying,
     }
     const s = state
     s.destination = garage
@@ -204,7 +213,9 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       scene.add(o.mesh)
       place(o.mesh, path.sample(o.d, o.side))
     }
-    car.visible = true
+    if (flyer) flyer.root.visible = false
+    if (haze) haze.visible = flying
+    car.visible = !flying
     car.driver.visible = true
     runner.visible = false
     footShadow.visible = false
@@ -215,12 +226,25 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     spot.g.visible = !s.free
     spot.g.position.set(garage.bayX, garage.y, garage.bayZ)
     $('hud').classList.toggle('free', s.free)
-    setFootControls(false)
+    setControls()
     $('park').hidden = true
     $('park').textContent = 'Park'
     $('flash').style.opacity = 0
-    shadow.visible = true
-    if (s.free) {
+    shadow.visible = !flying
+    if (flying) {
+      s.point = takeoff()
+      s.yaw = s.point.angle
+      s.view = s.bank = s.glide = 0
+      s.overhead = false
+      for (const m of marks) m.visible = false
+      for (const { obj } of crossTraffic) obj.visible = false
+      for (const { roof, shell } of roofs) roof.visible = shell.visible = true
+      cutaway(s.point, s.point)
+      floor ??= flightFloor(scene, renderer)
+      haze ??= flightHaze(scene)
+      flyer ??= createFlyer(scene)
+      $('score').textContent = 'Altitude'
+    } else if (s.free) {
       s.point = { ...areas.find((a) => a.code === 'GATE') }
       s.yaw = s.point.angle
       s.reveal = 2.7
@@ -232,7 +256,15 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       }
     })
     toast('', 0)
-    hint(s.free ? 'Drag to turn · Hold Gas to accelerate' : 'Slide to dodge · Hold Gas to accelerate', 3.6)
+    if (flying) {
+      hint(
+        matchMedia('(pointer: coarse)').matches
+          ? 'Drag to fly and turn · Hold Up or Down to change height'
+          : 'W/S fly · A/D turn · Space up · Shift down · C camera',
+        6,
+      )
+    } else
+      hint(s.free ? 'Drag to turn · Hold Gas to accelerate' : 'Slide to dodge · Hold Gas to accelerate', 3.6)
     step(0)
     render(0)
     resume()
@@ -244,6 +276,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     showPedals(false, false)
     $('walk').classList.remove('pressed')
     $('run').classList.remove('pressed')
+    $('climb').classList.remove('pressed')
+    $('descend').classList.remove('pressed')
   }
   function pause() {
     engine(0, false)
@@ -258,14 +292,42 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     raf = requestAnimationFrame(frame)
   }
   function camera() {
+    if (state.phase === 'flight') {
+      state.previousView = null
+      state.overhead = !state.overhead
+      toast(state.overhead ? 'Overhead view' : 'Follow Roary', 0.85)
+      return
+    }
     state.reveal = 0
     toast(prefs.chase ? 'Chase camera' : 'Elevated camera', 0.85)
   }
-  function setFootControls(onFoot) {
+  function overview() {
+    const s = state
+    if (!active || s.phase !== 'flight') return
+    clearControls()
+    if (s.previousView) {
+      Object.assign(s, s.previousView)
+      s.previousView = null
+    } else {
+      s.previousView = { point: s.point, overhead: s.overhead }
+      s.point = campusView(cam.aspect)
+      s.overhead = true
+    }
+    s.view = +s.overhead
+    s.yaw = s.point.angle
+    s.clear = null
+    hint('', 0)
+    toast('', 0)
+  }
+  function setControls() {
+    const onFoot = state.phase === 'walk'
+    const flying = state.phase === 'flight'
+    $('hud').classList.toggle('flying', flying)
     $('hud').classList.toggle('walking', onFoot)
-    $('pedals').hidden = onFoot
+    $('pedals').hidden = onFoot || flying
+    $('flightControls').hidden = $('overview').hidden = !flying
     $('footControls').hidden = !onFoot
-    $('explore').hidden = !state.free
+    $('explore').hidden = state.mode !== 'free'
     const label = onFoot ? 'Return to the car' : 'Get out of the car'
     $('explore').setAttribute('aria-label', label)
     $('explore').title = label + ' (E)'
@@ -297,7 +359,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       hint(keyboard ? 'Hold W to drive' : 'Hold Gas to drive', 2.5)
     }
     clearControls()
-    setFootControls(onFoot)
+    setControls()
     car.visible = true
     car.driver.visible = !onFoot
     car.rotation.z = car.driver.rotation.y = 0
@@ -521,7 +583,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const run = pedal !== null || keys.has('ShiftLeft') || keys.has('ShiftRight')
     const forward = gas !== null || pedal !== null || keys.has('ArrowUp') || keys.has('KeyW')
     const back = keys.has('ArrowDown') || keys.has('KeyS')
-    const input = back ? -1 : forward ? 1 : drag?.walk || 0
+    const input = back ? -1 : forward ? 1 : drag?.forward || 0
     p.angle -= steer * 2.45 * dt
     const x = p.x,
       z = p.z
@@ -532,6 +594,21 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     stride(sin(s.stride) * Math.min(0.86, s.speed * 0.16))
     $('walk').classList.toggle('pressed', !!input && !run)
     $('run').classList.toggle('pressed', !!input && run)
+  }
+  function flightStep(dt, steer) {
+    const s = state
+    const ahead = keys.has('ArrowUp') || keys.has('KeyW')
+    const back = keys.has('ArrowDown') || keys.has('KeyS')
+    const forward = ahead || back ? Number(ahead) - Number(back) : drag?.forward || 0
+    const up = gas !== null || keys.has('Space') || keys.has('KeyE')
+    const down = pedal !== null || keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyQ')
+    const climb = Number(up) - Number(down)
+    if (forward || steer || climb) s.previousView = null
+    fly(s.point, dt, forward, steer, climb, floor)
+    s.bank = T.MathUtils.damp(s.bank, steer, 5, dt)
+    s.glide = T.MathUtils.damp(s.glide, Math.abs(forward), 4, dt)
+    $('climb').classList.toggle('pressed', up)
+    $('descend').classList.toggle('pressed', down)
   }
   function guidedStep(dt, steer, braking, accelerating) {
     const s = state,
@@ -610,7 +687,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         ? drag.turn
         : Number(keys.has('ArrowRight') || keys.has('KeyD')) -
           Number(keys.has('ArrowLeft') || keys.has('KeyA'))
-    if (s.phase === 'walk') walkStep(dt, steer)
+    if (s.phase === 'flight') flightStep(dt, steer)
+    else if (s.phase === 'walk') walkStep(dt, steer)
     else if (s.phase === 'drive') {
       const braking = pedal !== null || keys.has('ArrowDown') || keys.has('KeyS')
       const accelerating = !braking && (gas !== null || keys.has('ArrowUp') || keys.has('KeyW'))
@@ -666,14 +744,16 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       m = map
     m.clearRect(0, 0, 360, 256)
     m.save()
-    const center = s.carPoint ? 105 : 172
+    const flying = s.phase === 'flight'
+    const center = flying ? 128 : s.carPoint ? 105 : 172
     m.translate(180, center)
-    const zoom = s.carPoint ? 3.4 : 1.42
+    const zoom = flying ? clamp(180 / (p.y + 100), 0.18, 1.42) : s.carPoint ? 3.4 : 1.42
     m.scale(zoom, zoom)
     m.rotate(p.angle - PI)
     m.translate(-p.x, -p.z)
     m.drawImage(layer, 0, 0, ...extent)
     for (const [i, g] of garages.entries()) {
+      if (flying) break
       if (Math.hypot(g.x - p.x, g.z - p.z) > 210) continue
       m.fillStyle = i === s.index && !s.surface && !s.carPoint ? '#21bd8a' : '#477598'
       m.fillRect(g.left, g.top, g.w, g.h)
@@ -804,11 +884,29 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const aim = runner.visible ? 1.35 + d * court * (0.32 - view * 0.23) : 1.5
     cam.lookAt(p.x + sin(a) * ahead, p.y + aim, p.z + cos(a) * ahead)
   }
+  function renderFlight(s, dt) {
+    const p = s.point
+    s.yaw += delta(s.yaw, p.angle) * (1 - Math.exp(-9 * dt))
+    s.view = T.MathUtils.damp(s.view, +s.overhead, 9, dt)
+    const size = flightCamera(cam, s, dt, floor)
+    flyer.pose(s, size)
+    scene.fog.density = 0.0037 / (1 + (p.y / 105) ** 1.5)
+    sun.target.position.set(p.x, 0, p.z)
+    sun.position.copy(sun.target.position).add(daylight)
+    cutaway(cam.position, p, s.t)
+    const altitude = Math.round(p.y) + ' m'
+    if ($('time').textContent !== altitude) $('time').textContent = altitude
+    const label = s.previousView ? 'Return' : 'Full campus'
+    if ($('overviewLabel').textContent !== label) $('overviewLabel').textContent = label
+    drawMap()
+    renderer.render(scene, cam)
+  }
   function render(dt) {
     const s = state,
       p = s.point,
       run = s.phase === 'run',
       onFoot = s.phase === 'walk'
+    if (s.phase === 'flight') return renderFlight(s, dt)
     if (s.phase === 'drive') showPedals(s.braking, s.accelerating)
     $('park').classList.toggle('offer', !!s.offer)
     engine(s.speed, s.phase === 'drive')
@@ -922,15 +1020,15 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   world.addEventListener('pointerdown', (e) => {
     if (!active || drag) return
     world.setPointerCapture(e.pointerId)
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, aim: state.aim, turn: 0, walk: 0 }
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, aim: state.aim, turn: 0, forward: 0 }
   })
   world.addEventListener('pointermove', (e) => {
     if (drag?.id !== e.pointerId) return
     const diff = e.clientX - drag.x
     drag.turn = clamp(diff / 56, -1, 1)
-    if (state.phase === 'walk') {
+    if (state.phase === 'walk' || state.phase === 'flight') {
       const vertical = drag.y - e.clientY
-      drag.walk = Math.sign(vertical) * clamp((Math.abs(vertical) - 12) / 52, 0, 1)
+      drag.forward = Math.sign(vertical) * clamp((Math.abs(vertical) - 12) / 52, 0, 1)
       return
     }
     state.aim = clamp(drag.aim + diff / Math.min(22, innerWidth / 21), -5.8, 5.8)
@@ -941,10 +1039,10 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const label = accelerating ? Math.round(Math.abs(state.speed) * 2.23694) + ' mph' : 'Gas'
     if ($('speed').textContent !== label) $('speed').textContent = label
   }
-  for (const id of ['gas', 'walk', 'pedal', 'run']) {
+  for (const id of ['gas', 'walk', 'pedal', 'run', 'climb', 'descend']) {
     $(id).addEventListener('pointerdown', (e) => {
       if (!active) return
-      if (id === 'gas' || id === 'walk') gas = e.pointerId
+      if (id === 'gas' || id === 'walk' || id === 'climb') gas = e.pointerId
       else pedal = e.pointerId
       $(id).setPointerCapture(e.pointerId)
     })
@@ -962,6 +1060,15 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   function travel(destination) {
     const s = state
     if (!s.free) return
+    if (s.phase === 'flight') {
+      s.previousView = null
+      flyTo(s.point, destination, floor)
+      s.clear = null
+      hint('', 0)
+      toast(destination.name || 'Free Flight', 2)
+      render(0)
+      return
+    }
     if (s.phase === 'walk') {
       const { x, z, name, view } = destination
       const point = walkMap.landing(x, z, s.carPoint, name, view)
@@ -992,7 +1099,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     s.vacancy = null
     s.phase = 'drive'
     spot.g.visible = false
-    setFootControls(false)
+    setControls()
     $('park').hidden = true
     hint('', 0)
     toast(destination.name, 2.15)
@@ -1004,6 +1111,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     pause,
     resume,
     camera,
+    overview,
     explore,
     get walking() {
       return state.phase === 'walk'
@@ -1013,10 +1121,17 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     areas,
     guide(sheet, close) {
       const teleport = (x, z, name) => {
-        travel(state.phase === 'walk' ? { x, z, name } : landingAt(x, z, name))
+        travel(state.phase === 'drive' || state.phase === 'parking' ? landingAt(x, z, name) : { x, z, name })
         close()
       }
-      campusGuide(sheet, layer, state.point, state.free ? teleport : null, state.carPoint)
+      campusGuide(
+        sheet,
+        layer,
+        state.point,
+        state.free ? teleport : null,
+        state.carPoint,
+        state.phase === 'flight',
+      )
     },
   }
 }

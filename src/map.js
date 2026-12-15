@@ -109,7 +109,7 @@ export function parkedPin(ctx, x, z, radius) {
   ctx.restore()
 }
 let photography
-export function campusGuide(sheet, layer, current, teleport, parked) {
+export function campusGuide(sheet, layer, current, teleport, parked, flying = false) {
   const map = sheet.querySelector('canvas')
   map.height = Math.round((map.width * extent[1]) / extent[0])
   const ctx = map.getContext('2d')
@@ -187,7 +187,8 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
     ctx.textBaseline = 'middle'
     // On foot, leave the whole map tappable down to individual paths.
     // Scenic stops are still available from the buttons below the map.
-    pins = travel && !parked ? areas.map((a) => project(a.x, a.z)) : []
+    pins =
+      travel && !parked ? areas.map((a) => (flying ? project(a.view[3], a.view[5]) : project(a.x, a.z))) : []
     // Offset close pairs at campus-wide zoom, keeping the actual landing
     // positions unchanged. Hit testing uses the visible pin centers.
     for (const [i, a] of pins.entries()) {
@@ -333,7 +334,7 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
     if (teleport) {
       const button = document.createElement('button')
       button.className = 'primary'
-      button.textContent = parked ? 'Explore on foot' : 'Teleport here'
+      button.textContent = flying ? 'Fly here' : parked ? 'Explore on foot' : 'Teleport here'
       button.onclick = () => teleport(a * scale, b * scale, name)
       details.append(button)
     }

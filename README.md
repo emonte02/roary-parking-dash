@@ -6,12 +6,20 @@ A mobile-first Three.js arcade game set across FIU's Modesto A. Maidique Campus.
 
 With Node 22.12+ or 24, run `npm ci` and `npm run dev -- --host 0.0.0.0`. Open the Network URL printed by Vite on a phone on the same trusted network. The default development port is 5197. Run `npm run build` to create a static deployment in `dist/` for a web root.
 
-## Pick a drive
+## Pick a mode
 
 * **Last Spot** gives you 25 seconds to park on Level 2 at PG6.
 * **Late to Class** heads for Level 2 at PG5. You can take a spot at PG4 and run farther to AHC4.
 * **Semester** rotates through the six garages. Start on the east side of campus and head to PG2 for class at the Wertheim. Subsequent days take you to PG1, PG3, PG4, PG5 and PG6. The time allowance gets tighter as you progress.
 * **Free Drive** starts at the FIU arches on SW 112th Avenue. Tap the minimap, then tap anywhere to teleport to nearby clear pavement. Tap a garage to start in its parking aisle on Level 1 at PG1–PG4 or Level 2 at PG5 and PG6. Look for an open space in a surface lot or a green bay inside any garage. Parking earns 200 points, then returns you to the aisle to continue exploring.
+* **Free Flight** starts in the air facing Green Library. Explore the campus with Roary in his blue FIU cape, with no timer or score.
+
+## Flying
+
+* Drag up or down on the campus to fly forward or backward and sideways to turn. Hold **Up** or **Down** to change altitude. Release the controls to hover. On a keyboard, use **W/S** to fly and **A/D** to turn, or use the arrow keys. **Space** or **E** climbs and **Shift** or **Q** descends.
+* The altitude display shows metres above campus ground level. You can fly from 3 m to 6,000 m over open ground. Climb to clear buildings. Rooftop clearance uses an approximate one-metre grid sampled from the game scene.
+* Tap the camera or press **C** to switch between following Roary and looking straight down. **Full campus** or **H** frames the whole campus north-up. Tap **Return** or press **H** again to go back, or start flying from the overview.
+* Tap the minimap to jump to a spot or choose a landmark and tap **Fly here**. Roary keeps his altitude unless the roof requires a higher arrival.
 
 ## Driving
 
@@ -74,6 +82,6 @@ Coordinates in the geometry files are east and south in metres from the northwes
 
 ## Checks
 
-Run `npm test` for lane continuity, crosswalk and structure clearance, street names, parking clearance, traffic paths, Free Drive starts, route checks, surface vacancy reachability, exterior driveway connectivity, wall and door clearance, ramp travel in both directions, parking levels, coordinate conversion and texture validation. The distance test verifies the map projection. Source artwork can contain positional errors.
+Run `npm test` for lane continuity, crosswalk and structure clearance, street names, parking clearance, traffic paths, Free Drive starts, flight controls and camera framing, route checks, surface vacancy reachability, exterior driveway connectivity, wall and door clearance, ramp travel in both directions, parking levels, coordinate conversion and texture validation. The distance test verifies the map projection. Source artwork can contain positional errors.
 
-With Google Chrome installed, run `npm run test:mobile` for the production build and Playwright touch tests. These exercise a 390 × 844 phone viewport, both cameras, parking, sprinting, saved scores, two-thumb acceleration and steering, map panning and pinch zoom, switching aerial imagery on and off, teleporting by map tap and place name, Level 2 parking at PG5 and PG6, arrivals at the four mall buildings, Paul Cejas, the College of Business, SIPA II, CSC and CSCS, Lot 26 parking, scenic stops and landscape rotation. They do not measure frame rate or battery use on a physical phone.
+With Google Chrome installed, run `npm run test:mobile` for the production build and Playwright touch tests. These exercise a 390 × 844 phone viewport, both driving cameras, parking, sprinting, saved scores, two-thumb acceleration and steering, map panning and pinch zoom, switching aerial imagery on and off, teleporting by map tap and place name, Level 2 parking at PG5 and PG6, arrivals at the four mall buildings, Paul Cejas, the College of Business, SIPA II, CSC and CSCS, Lot 26 parking, scenic stops and landscape rotation. Free Flight checks cover climbing while turning, returning from the campus overview after rotation, map travel, pausing, restarting and descending over Green Library. These tests do not measure frame rate or battery use on a physical phone.

@@ -438,6 +438,26 @@ h2 {
   font-size: 20px;
   min-height: 45px;
 }
+/* Keep both exploration modes in sight on a landscape phone. */
+@media (min-width: 700px) and (max-height: 630px) {
+  dialog:has([data-act='flight']) {
+    width: min(94vw, 800px);
+    max-height: 96dvh;
+    padding: 14px 18px;
+  }
+  .stack:has([data-act='flight']) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .stack:has([data-act='flight']) .row {
+    padding: 10px;
+  }
+  .row[data-act='flight'] {
+    grid-column: 1 / -1;
+  }
+}
 .stats {
   display: flex;
   justify-content: space-between;
@@ -467,6 +487,7 @@ h2 {
 #hud .tools,
 .status,
 .goal,
+#overview,
 #toast,
 #map,
 #hint,
@@ -482,6 +503,7 @@ h2 {
 #map,
 .status,
 .goal,
+#overview,
 #hint,
 #toast {
   background: #051c42ed;
@@ -506,11 +528,14 @@ h2 {
 }
 .clock .lucide-paw-print,
 .clock .lucide-car-front,
+.clock .lucide-plane,
+#hud.flying .goal,
 #hud.free .clock .lucide-timer,
 #hud.walking .clock .lucide-paw-print {
   display: none;
 }
-#hud.free:not(.walking) .clock .lucide-paw-print,
+#hud.free:not(.walking, .flying) .clock .lucide-paw-print,
+#hud.flying .clock .lucide-plane,
 #hud.walking .clock .lucide-car-front {
   display: block;
 }
@@ -536,13 +561,31 @@ h2 {
   font-size: 17px;
   letter-spacing: 0.05em;
 }
-.goal {
+.goal,
+#overview {
   left: 50%;
   transform: translateX(-50%);
   top: var(--roof);
   padding: 8px 17px;
   white-space: nowrap;
   gap: 14px;
+  text-transform: uppercase;
+}
+#overview {
+  gap: 8px;
+  min-height: 44px;
+  font-size: 20px;
+}
+#overview svg {
+  width: 18px;
+  color: var(--yellow);
+}
+#hud.flying .clock {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+#hud.flying #score {
+  font-size: 14px;
   text-transform: uppercase;
 }
 #distance {
@@ -568,6 +611,7 @@ h2 {
   font: 600 16px Barlow;
 }
 #toast:empty,
+#hud.flying #toast:not(:empty) ~ #hint,
 #hint:empty {
   display: none;
 }
@@ -591,7 +635,8 @@ h2 {
   line-height: 1;
 }
 .controls #gas,
-.controls #walk {
+.controls #walk,
+.controls #climb {
   width: clamp(76px, 9vw, 105px);
   background: linear-gradient(#ffec66, var(--yellow) 60%, #ffb900);
   border-color: #fff5bc;
@@ -600,15 +645,18 @@ h2 {
 }
 #gas svg,
 #walk svg,
+#flightControls svg,
 #run svg {
   height: 38%;
   stroke-width: 3.4;
 }
-#run svg {
+#run svg,
+#descend svg {
   color: var(--yellow);
 }
 #gas.pressed,
 #walk.pressed,
+#flightControls .pressed,
 #run.pressed {
   box-shadow:
     0 0 0 4px #ffcf1560,
@@ -665,14 +713,44 @@ h2 {
     font-size: 18px;
     line-height: 1.12;
   }
+  #overview {
+    font-size: 16px;
+    padding: 6px 9px;
+    gap: 5px;
+  }
+  #hud.flying .clock {
+    font-size: 18px;
+  }
+  #hud.flying .status {
+    padding-inline: 7px;
+  }
   #hint {
     max-width: 90%;
     bottom: calc(var(--floor) + 92px);
     font-size: 14px;
   }
+  #hud.flying #hint {
+    top: calc(var(--roof) + 70px);
+    bottom: auto;
+  }
   #park {
     bottom: calc(var(--floor) + 86px);
     width: 51vw;
+  }
+}
+@media (max-width: 375px) {
+  #overview {
+    font-size: 14px;
+    padding-inline: 7px;
+  }
+  #overview svg {
+    display: none;
+  }
+  #hud.flying .status {
+    min-width: 65px;
+  }
+  #hud.flying .clock svg {
+    display: none;
   }
 }
 @media (max-height: 500px) {
