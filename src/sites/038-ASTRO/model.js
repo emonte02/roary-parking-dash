@@ -19,11 +19,13 @@ function dome(g) {
   const r = 3.68,
     slit = 1.01
   const drum = group(g, 0, spring, 0)
-  const shell = new T.SphereGeometry(r, 40, 13, 0, Math.PI, 0, Math.acos(slit / r))
+  const shell = new T.SphereGeometry(r, 32, 10, 0, Math.PI, 0, Math.acos(slit / r))
     .rotateX(-half)
     .rotateY(half)
-  const seam = new T.TorusGeometry(Math.sqrt(r * r - slit * slit), 0.071, 6, 36, Math.PI)
-  const inside = new T.SphereGeometry(r - 0.39, 32, 12, 0, Math.PI * 2, 0, half)
+  const seam = new T.TorusGeometry(Math.sqrt(r * r - slit * slit), 0.071, 4, 22, Math.PI)
+  // Only the opening reveals the inside. Follow the slit with a recessed
+  // half-cylinder instead of submitting a whole second dome.
+  const inside = new T.CylinderGeometry(r - 0.39, r - 0.39, slit * 2.4, 22, 1, true, 0, Math.PI).rotateZ(half)
   mesh(drum, inside, 0x121d2b, 0, 0, 0)
   const metal = new T.MeshPhongMaterial({
     color: 0xe3e6e8,
@@ -44,7 +46,12 @@ function dome(g) {
       c = Math.abs(Math.cos(a))
     if (c * r <= slit) continue
     const key = Math.round(c * 100)
-    if (!ribs.has(key)) ribs.set(key, new T.TorusGeometry(r + 0.012, 0.029, 4, 14, Math.acos(slit / (r * c))))
+    if (!ribs.has(key)) {
+      // The visible crown of each rib is a narrow strip on the metal skin.
+      const arc = Math.acos(slit / (r * c))
+      const strip = new T.CylinderGeometry(r + 0.034, r + 0.034, 0.058, 11, 1, true, half - arc, arc)
+      ribs.set(key, strip.rotateX(-half))
+    }
     mesh(hoops, ribs.get(key), 0x8b9ba9, 0, 0, 0).rotation.y = a
   }
   combine(hoops)
@@ -110,7 +117,8 @@ function concrete() {
 
 function tower(root) {
   const t = face(root, x, z)
-  const unit = new T.CylinderGeometry(1, 1, 1, 48)
+  // These bands wrap a solid core. Disc caps would be inside the tower.
+  const unit = new T.CylinderGeometry(1, 1, 1, 44, 1, true)
   const round = (color, y, r, h) => mesh(t, unit, color, 0, y, 0, r, h, r)
   mass(root, drumFoot, 0, 4.09, precast)
   const gap = Math.asin(0.118 / radius)

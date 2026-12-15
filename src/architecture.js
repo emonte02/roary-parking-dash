@@ -3,7 +3,15 @@ import { curvingWalk } from './sites/CW8-CW8/model.js'
 import * as T from 'three'
 import { batch, box, group, cyl, mesh, label, white, navy } from './art.js'
 import { glazing } from './materials.js'
-import { walks, bridges, bridgeDeck, obscuresPlayer } from './passages.js'
+import {
+  walks,
+  bridges,
+  healthBridge,
+  bridgeDeck,
+  galleryDeck,
+  galleryOverlap,
+  obscuresPlayer,
+} from './passages.js'
 import { studioCanopy } from './sites/CW3-CW3/model.js'
 import { studioWalk } from './sites/CW3-CW3/plan.js'
 import { clearForProp } from './route.js'
@@ -119,6 +127,11 @@ export function passages(root, scene) {
     const length = Math.hypot(X - x, Z - z)
     const link = group(scene, (x + X) / 2, bridgeDeck, (z + Z) / 2)
     link.rotation.y = Math.atan2(z - Z, X - x)
+    if (bridges[index] === healthBridge) {
+      healthSpan(link, length)
+      batch(link)
+      return link
+    }
     if (index === 0) {
       // AHC1–2 uses an enclosed concrete link with paired windows.
       box(link, trim, 0, 1.82, 0, length + 1, 4.04, 4.34)
@@ -158,6 +171,73 @@ export function passages(root, scene) {
     for (let i = 0; i < spans.length; i++) spans[i].visible = !obscuresPlayer(bridges[i], camera, player)
   }
 }
+
+// AHC4 meets the open second-storey gallery of AHC3.
+// Level ends seat on the two slabs. Interpolate the measured game grades
+// over the middle of the span and keep all supports above the paths.
+function healthSpan(link, length) {
+  const end = length - galleryOverlap
+  const fall = galleryDeck - bridgeDeck
+  const stations = [
+    [-0.12, 0],
+    [5, 0],
+    [end - 2.7, fall],
+    [end, fall],
+  ]
+  const center = length / 2
+  function member(a, b, y, z, h, d, color) {
+    const rise = b[1] - a[1],
+      run = b[0] - a[0]
+    const beam = box(
+      link,
+      color,
+      (a[0] + b[0]) / 2 - center,
+      y + (a[1] + b[1]) / 2,
+      z,
+      Math.hypot(run, rise) + 0.016,
+      h,
+      d,
+    )
+    beam.rotation.z = Math.atan2(rise, run)
+  }
+  for (let i = 1; i < stations.length; i++) {
+    const a = stations[i - 1],
+      b = stations[i]
+    member(a, b, 0, 0, 0.41, 3.94, trim)
+    for (const side of [-1, 1]) {
+      member(a, b, 0.74, side * 1.78, 1.04, 0.1, 0x79a7ac)
+      member(a, b, 1.3, side * 1.78, 0.084, 0.16, reveal)
+      const count = Math.ceil((b[0] - a[0]) / 1.68)
+      for (let j = 0; j < count; j++) {
+        const t = j / count
+        box(
+          link,
+          cement,
+          a[0] + (b[0] - a[0]) * t - center,
+          0.74 + a[1] + (b[1] - a[1]) * t,
+          side * 1.84,
+          0.071,
+          1.16,
+          0.092,
+        )
+      }
+    }
+  }
+  // The narrow pale roof continues across the garden, resting on paired
+  // columns. Keep an open mouth at the low end so no railing crosses it.
+  const roofA = [0, 0],
+    roofB = [end, -0.36]
+  member(roofA, roofB, 3.61, 0, 0.24, 3.98, trim)
+  for (const side of [-1, 1]) member(roofA, roofB, 3.45, side * 1.81, 0.13, 0.14, cement)
+  for (let j = 0; j <= 5; j++) {
+    const position = 2 + (j * (end - 3)) / 5
+    const y = fall * Math.min(1, Math.max(0, (position - 5) / (end - 7.7)))
+    const top = 3.52 - (0.36 * position) / end
+    for (const side of [-1, 1])
+      box(link, trim, position - center, (top + y) / 2, side * 1.78, 0.19, top - y, 0.19)
+  }
+}
+
 function curtain(p, w, h, bottom = 0, x = 0, z = 0.1) {
   const count = Math.max(1, Math.round(h / 3.7)),
     dy = h / count

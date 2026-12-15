@@ -1,0 +1,9 @@
+# The walk from CASE to the Academic Health Centers
+
+Use `npm run test:science` to trace the shared routes in both directions. The test covers the parking aisle and shed apron, lake promenade, both CASE porticos, Wertheim approach, Stocker terrace, Chemistry grove and the health center stairs. It saves the cameras and route results locally under the ignored review directory.
+
+The [county aerial](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) shows open turf between the two southern approaches to [CASE](008-CASE/README.md). The promenade continues along the water, with the turn toward the lake starting on the south side. The [three sheds](../case.md) share the west approach. Their doors, finishes and clearance under the canopy are estimates.
+
+Between [AHC4](042-AHC4/README.md) and AHC3 the diagonal follows the light canopy visible in the aerial and [FIU construction photograph](https://facilities.fiu.edu/assets/images/projects/bt876/BT_876_Feb2013.jpg). The last part of the route is already covered by the gallery. Its opening and the two slab heights determine the change in grade in the game. The exact slope, railing design and underside details are estimates. The bridge is scenery above the playable ground walk. The two walks below the tree cover northeast of [Chemistry](009-CP/README.md) connect the surviving branches in the campus survey. The curves under the crowns and individual tree positions are approximate.
+
+The shared stairs use the same floor functions as the individual sites. Walk the angled flights and return galleries at AHC4, cross beneath the opposing stairs at [AHC5](043-AHC5/README.md), and approach [Stocker](038-ASTRO/README.md) from the west ramp or front steps. The bridge contact test samples the underside at the center and both shoulders and checks overhead clearance at the open gallery. Recheck it whenever either endpoint changes.

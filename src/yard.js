@@ -1,6 +1,6 @@
 // The three CASE outbuildings have a common construction but separate
 // solids. Keep the two gaps and the open delivery aisle behind the row.
-import { box, label } from './art.js'
+import { box, label, labelPanel, mesh } from './art.js'
 import { face } from './core-art.js'
 import { shedA } from './sites/008A-8A/plan.js'
 import { shedB } from './sites/008B-8B/plan.js'
@@ -15,7 +15,9 @@ function store(root, { x, z, code }) {
   box(g, 0x96968c, 0, 0.134, 0, 3.12, 0.239, 4.31)
   for (const s of [-1, 1]) {
     for (const j of [-1, 1]) box(g, frame, 1.51 * s, 1.34, 2.11 * j, 0.121, 2.48, 0.12)
-    for (let i = -6; i <= 6; i++) box(g, seam, 1.54 * s, 1.32, i * 0.29, 0.029, 2.32, 0.028)
+    // Fine seams sit on the opaque side panels. Instance just the visible faces.
+    for (let i = -6; i <= 6; i++)
+      mesh(g, labelPanel, seam, 1.534 * s, 1.32, i * 0.29, 0.028, 2.32).rotation.y = (s * Math.PI) / 2
     box(g, steel, 1.57 * s, 2.5, 0, 0.089, 0.153, 4.49)
     const roof = box(g, 0xa7b2b8, s * 0.79, 2.62, 0, 1.61, 0.09, 4.51)
     roof.rotation.z = -s * 0.142

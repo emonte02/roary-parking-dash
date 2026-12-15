@@ -1,4 +1,5 @@
-import { box, cyl, label } from '../../art.js'
+import { InstancedMesh, Matrix4 } from 'three'
+import { box, cyl, label, labelPanel } from '../../art.js'
 import { glazing } from '../../materials.js'
 import { mass, windowGrid, face } from '../../core-art.js'
 import { half, along, pearl, silver, alloy } from '../../health-art.js'
@@ -119,6 +120,13 @@ function south(root) {
     [14.42, 19.08, 85.67],
     [19.08, 25.2, 86.03],
   ]
+  // Keep all four tiers together even though the arc crosses a tile edge.
+  const count = 38
+  const panes = new InstancedMesh(labelPanel, glazing, tiers.length * count)
+  root.add(panes)
+  const transform = new Matrix4(),
+    scale = new Matrix4()
+  let index = 0
   for (const [bottom, top, r] of tiers) {
     mass(root, crescent(r, true), bottom, top, chalk)
     // Slim returns leave a line of shadow below each projecting row.
@@ -128,12 +136,13 @@ function south(root) {
       const ledge = face(root, x, z, -a)
       box(ledge, 0xb1b3b1, 0, bottom - 0.045, -0.105, r * 0.036, 0.09, 0.37)
     }
-    const count = 38
     for (let i = 0; i < count; i++) {
       const a = 0.839 - ((0.839 - 0.158) * (i + 0.5)) / count
-      const [x, z] = outside(a, r)
-      const bay = face(root, x, z, -a)
-      box(bay, glazing, 0, (bottom + top) / 2, 0, 0.765, top - bottom - 0.07, 0.084)
+      // Only the exterior glass is exposed. The arc behind it is solid.
+      const [x, z] = outside(a, r + 0.042)
+      scale.makeScale(0.765, top - bottom - 0.07, 1)
+      transform.makeRotationY(-a).multiply(scale)
+      panes.setMatrixAt(index++, transform.setPosition(x, (bottom + top) / 2, z))
     }
   }
   for (let j = 0; j < 5; j++) {

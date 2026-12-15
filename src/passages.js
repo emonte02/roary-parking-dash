@@ -33,16 +33,21 @@ export const walks = [
   ],
   ryderWalk,
 ]
+// The last stretch is the open gallery of AHC3. The roof line on the
+// base map continues over the landing inside the building.
+export const healthBridge = [
+  [1366, 263],
+  [1392.6, 289.6],
+]
+export const galleryDeck = 4.53
+export const galleryOverlap = 5.4
 export const bridges = [
   // West and east ends of the AHC complex, and the link to Chemistry
   [
     [1444, 405],
     [1444, 422],
   ],
-  [
-    [1376, 263],
-    [1399, 289],
-  ],
+  healthBridge,
   [
     [1315, 264],
     [1315, 302],
@@ -60,14 +65,16 @@ export const bridges = [
 // Intersect only the portion of the sight line that is high enough to hit
 // a bridge. Work in its local axes so a diagonal span leaves the corners clear.
 export const bridgeDeck = 5.45
-export function obscuresPlayer([[x, z], [X, Z]], camera, player) {
-  if (camera.y < bridgeDeck - 0.25) return false
+export function obscuresPlayer(span, camera, player) {
+  const [[x, z], [X, Z]] = span
+  const low = (span === healthBridge ? galleryDeck : bridgeDeck) - 0.25
+  if (camera.y < low) return false
   const dx = X - x,
     dz = Z - z
   const len = Math.hypot(dx, dz)
   const u = dx / len,
     v = dz / len
-  let lo = (bridgeDeck - 0.25 - 1) / (camera.y - 1)
+  let lo = (low - 1) / (camera.y - 1)
   let hi = Math.min(1, (bridgeDeck + 4 - 1) / (camera.y - 1))
   const px = player.x - x,
     pz = player.z - z

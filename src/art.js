@@ -92,21 +92,22 @@ export function batch(p, finish = oceanPaint) {
   p.traverse((o) => {
     if (!o.isMesh || o.material.map || o.material.transparent || o.isInstancedMesh) return
     const m = o.matrixWorld.elements
-    // Facing west from the CU1 aisle used to submit most of CASE
-    // behind the camera. Split the dense CASE/VH tile at the north walk.
     const east = Math.floor(m[12] / 135),
       south = Math.floor(m[14] / 135)
-    // The north gate looks away from Ziff. Avoid submitting the academic
-    // buildings behind it when the short visitor loop enters the view.
-    const split = o.geometry === cube && ((east === 8 && south === 2) || (east === 6 && south === 1))
+    // Divide dense tiles at the walk between buildings. A camera looking
+    // away from a facade can then discard its whole bank of windows.
+    let slice = ''
+    if (o.geometry === cube) {
+      if ((east === 8 && south === 2) || (east === 6 && south === 1)) {
+        // CASE / VH and the north gate / Ziff.
+        slice = ':' + Math.floor(m[14] / 67.5)
+      } else if (!o.material.envMap) {
+        if (east === 9 && south === 1) slice = ':' + Math.floor(m[12] / 67.5) // WC / AHC4
+        if (east === 10 && south === 2) slice = ':' + Math.floor(m[14] / 67.5) // AHC3 / AHC2
+      }
+    }
     const key =
-      (o.material.envMap ? o.material.uuid : '') +
-      o.geometry.uuid +
-      ':' +
-      east +
-      ':' +
-      south +
-      (split ? ':' + Math.floor(m[14] / 67.5) : '')
+      (o.material.envMap ? o.material.uuid : '') + o.geometry.uuid + ':' + east + ':' + south + slice
     const items = byGeo.get(key) || []
     items.push(o)
     byGeo.set(key, items)

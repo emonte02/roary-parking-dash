@@ -49,8 +49,8 @@ export function ribbon(width, controls) {
   return left.concat(right.reverse())
 }
 export const northPaths = [
+  // Only the two CASE portico walks meet this promenade. Keep the lawn open.
   rect(1099, 334.23, 1213.3, 337.37),
-  rect(1170.4, 318.9, 1174.9, 337.1),
   ribbon(3.8, [
     [1173.7, 335.1],
     [1165, 345.6],
