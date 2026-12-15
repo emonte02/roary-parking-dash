@@ -1,0 +1,5 @@
+# Building Ten
+
+[FIU’s inventory](https://facilities.fiu.edu/Planning/Documents/FIU_Buildings_GSF_and_Year_Occupied_Revised_8-21-2024.pdf#page=1) lists number 10 at 1101 SW 112 Avenue. The narrow entrance faces west, with the architecture studios to the north and the two utility buildings to the south. The [Navigate photograph](https://assets.concept3d.com/assets/2317/Concept-3D-Photos_BuildingTen_1920x1080_6a5a84258c3e3.jpg) shows a blue gabled awning, paired glazing, an exterior flight, a flared toe, a planted pot and stepped parapet. The [county aerial](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) shows a path to the east door and a palm row facing the studios.
+
+On foot, approach from the boulevard. The stairs and the path under the landing are distinct playable surfaces. Use the path to the side to reach the lower doors. Neither door opens to an interior. The game's rise, side panel rhythm, tree sizes and obscured parts of the east approach remain estimates. There was no fresh Street View confirmation.

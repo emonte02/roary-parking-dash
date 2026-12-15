@@ -1,7 +1,7 @@
 import { box, cyl, label } from '../../art.js'
 import { face, mass } from '../../core-art.js'
 import { glazing } from '../../materials.js'
-import { BT, stair } from './plan.js'
+import { BT, stair, walks } from './plan.js'
 
 const stone = 0xdad2b8,
   cap = 0xe9e6d9,
@@ -16,6 +16,11 @@ function transom(g, x, y, w, h, leaves) {
   for (let i = 0; i <= leaves; i++) box(g, frame, x + w * (i / leaves - 0.5), y, 0.155, 0.074, h, 0.086)
   box(g, frame, x, y + h / 2 - 0.52, 0.15, w, 0.08, 0.1)
   if (leaves === 5) {
+    box(g, frame, 0, y + 0.67, 0.159, w, 0.052, 0.082)
+    for (const s of [-1, 1]) {
+      box(g, frame, s * 1.46, y - 0.46, 0.16, 1.84, 0.05, 0.055)
+      box(g, rail, s * 1.34, y - 0.45, 0.19, 0.68, 0.044, 0.074)
+    }
     for (const k of [-1, 1]) box(g, frame, x + k * 0.46, y - 0.2, 0.157, 0.06, h - 0.37, 0.09)
     box(g, rail, x + 0.29, y - 0.43, 0.2, 0.038, 0.38, 0.068)
   }
@@ -29,14 +34,14 @@ function westDoor(g) {
   box(g, 0xc9c3ac, 7.02, 1.18, 0.134, 1.06, 2.36, 0.07)
   box(g, frame, 6.69, 1.01, 0.19, 0.21, 0.04, 0.05)
   // Folded blue awning with a smaller projecting gable at the center.
-  box(g, 0x2a4768, 0, 6.96, 0.61, 4.98, 0.083, 1.36).rotation.x = 0.49
-  box(g, 0x1d304a, 0, 6.56, 1.19, 4.99, 0.21, 0.09)
+  box(g, 0x2a4768, 0, 6.81, 0.61, 4.98, 0.083, 1.36).rotation.x = 0.49
+  box(g, 0x1d304a, 0, 6.46, 1.19, 4.99, 0.21, 0.09)
   for (const s of [-1, 1]) {
-    box(g, 0x233953, 0.32 * s, 7.01, 0.72, 1.12, 0.099, 1.11).rotation.z = -s * 0.92
+    box(g, 0x233953, 0.32 * s, 6.84, 0.72, 0.949, 0.099, 1.11).rotation.z = -s * 0.92
     box(g, frame, 3.06 * s, 6.32, 0.116, 0.44, 0.29, 0.23)
     box(g, 0xffefc7, 3.06 * s, 6.32, 0.245, 0.34, 0.19, 0.06)
   }
-  for (let i = 0; i < 10; i++) box(g, 0x1b3049, 0, 6.56 + i * 0.088, 1.25, 1.28 - i * 0.125, 0.099, 0.058)
+  for (let i = 0; i < 10; i++) box(g, 0x1b3049, 0, 6.47 + i * 0.078, 1.25, 1.28 - i * 0.125, 0.099, 0.058)
 }
 
 function flight(root) {
@@ -97,6 +102,25 @@ export function buildingTen(root, plant) {
     }
     for (const y of [3.48, 6.78]) box(g, trim, 0, y, 0.014, 16.7, 0.032, 0.034)
   }
+  // Pale slab joints and the widened pad at each door sit over the
+  // continuous walk. Keep their edges aligned to the game's map.
+  for (const [[x, z], , [u, v]] of walks) {
+    box(root, 0xdad2c3, (x + u) / 2, 0.011, (z + v) / 2, u - x, 0.045, v - z)
+    const across = u - x > v - z
+    const cuts = Math.round((across ? u - x : v - z) / 2.35)
+    for (let i = 1; i < cuts; i++) {
+      box(
+        root,
+        0xbab3a5,
+        x + (u - x) * (across ? i / cuts : 0.5),
+        0.035,
+        z + (v - z) * (across ? 0.5 : i / cuts),
+        across ? 0.021 : u - x,
+        0.005,
+        across ? v - z : 0.021,
+      )
+    }
+  }
   westDoor(west)
   flight(root)
   transom(east, 0, 1.49, 3.38, 2.89, 4)
@@ -114,6 +138,8 @@ export function buildingTen(root, plant) {
         box(g, 0xd19d8c, x, 3.46, 0.32, 0.35, 6.92, 0.54)
         cyl(g, cap, x, 6.64, 0.31, 0.61, 0.61).rotation.x = turn
         cyl(g, frame, x, 6.64, 0.632, 0.49, 0.045).rotation.x = turn
+        for (let j = -2; j <= 2; j++)
+          box(g, 0x605851, x, 6.64 + j * 0.154, 0.662, Math.sqrt(0.9 - 0.1 * j * j), 0.047, 0.08)
       }
     }
     for (const y of [1.42, 2.84, 4.26, 5.68]) box(g, trim, 0, y, 0.009, 25.86, 0.039, 0.03)
@@ -122,9 +148,9 @@ export function buildingTen(root, plant) {
   cyl(root, 0xc6b39d, 986.9, 0.64, 351.55, 0.48, 0.135)
   plant(2, 986.9, 351.55, 0.56, 0.69)
   for (const [x, z, h] of [
-    [980.7, 347.6, 9.1],
-    [988.8, 346.2, 7.4],
-    [1021.3, 337.95, 7.7],
+    [981.6, 344.75, 8.4],
+    [990.25, 346.6, 5.5],
+    [1021.3, 340.3, 7.5],
     [1029.2, 353.4, 9.5],
   ])
     plant(1, x, z, h)

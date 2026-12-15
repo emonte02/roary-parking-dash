@@ -4,9 +4,9 @@ import { rect } from '../../plan-ring.js'
 // the short west wall, leaving a separate entrance on the east lawn.
 export const BT = [rect(993.4, 344.75, 1019.34, 361.55)]
 export const view = [977.3, 2.1, 351.3, 993.4, 3.31, 353.1]
-export const garden = [975, 333.1, 49.3, 30.9]
+export const garden = [971, 333.1, 53.3, 30.9]
 export const walks = [
-  rect(975.9, 352.26, 986.1, 354.01),
+  rect(972.52, 352.26, 986.1, 354.01),
   rect(985.9, 350.38, 993.4, 355.72),
   rect(991.3, 335.4, 993.12, 351),
   rect(1019.3, 351.1, 1024.4, 355.04),
