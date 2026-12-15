@@ -1,15 +1,17 @@
 // Building 08. Local metres east and south of the transverse spine.
-// All four sheets have north to the left. Only level 2 reaches the lake
-// parapets. Levels 3 and 4 return to a narrow bar between paired towers.
+// The four levels and roof have north to the left. Only level 2 reaches
+// the lake parapets. Levels 3 and 4 span the gap between paired towers.
 import * as T from 'three'
 import { box, cyl, group, label, mesh } from '../../art.js'
 import { face, mass, windowGrid } from '../../core-art.js'
 import { glazing, membrane } from '../../materials.js'
 import { doors, paving } from '../../plazas.js'
-import { CASE, caseX as X, caseZ as Z, bridge, wingPortal } from './plan.js'
+import { CASE, caseX as X, caseZ as Z, bridge, wingPortal, portico, labBay, bayOutline } from './plan.js'
 
 const stone = 0xccc5b7,
   panel = 0xe9e7e1,
+  limestone = 0xf4f1dc,
+  enamel = 0xdce6ed,
   shadow = 0x827f77,
   roof = 0x948f89
 const dark = 0x26303a,
@@ -63,15 +65,36 @@ function slats(g, x, y, z, w, h, count, finish = metal) {
     box(g, finish, x, y + h * ((i + 0.5) / count - 0.5), z + 0.1, w, 0.055, 0.13).rotation.x = 0.3
 }
 
+function projectingBay(g) {
+  const { face: x, north, south, cheek } = labBay
+  const bay = face(g, x, (north + south) / 2, -half)
+  const width = south - north
+  const opening = width - 2 * cheek
+  for (const side of sides) {
+    box(bay, stone, (side * (width - cheek)) / 2, 2.17, 0.07, cheek, 4.34, 0.16)
+    box(bay, shadow, (side * (opening - 0.06)) / 2, 2.01, 0.075, 0.06, 2.95, 0.14)
+  }
+  box(bay, dark, 0, 2.02, 0.012, opening, 3, 0.04)
+  box(bay, glazing, 0, 2.03, 0.055, opening - 0.2, 2.78, 0.085)
+  for (const u of [-1, 0, 1]) box(bay, metal, u * 0.94, 2.03, 0.12, 0.06, 2.85, 0.08)
+  box(bay, stone, 0, 0.3, 0.1, opening, 0.55, 0.24)
+  box(bay, stone, 0, 3.97, 0.1, width, 0.82, 0.22)
+  box(bay, shadow, 0, 3.49, 0.18, opening, 0.14, 0.36)
+}
+
+// Both the lab roofs and the apron corners follow these unequal setbacks.
+function labLimits(s) {
+  return s < 0 ? { front: -30.1, inner: -19.2 } : { front: -32.8, inner: -16.2 }
+}
+
 // Two unequal, single-storey laboratories flank the north approach.
 // Each roof runs back into the white sunshade at the second floor.
 function laboratory(g, s) {
   const west = s < 0
-  const front = west ? -30.1 : -32.8,
-    setback = west ? -17.6 : -20.6
+  const { front, inner } = labLimits(s)
+  const setback = west ? -17.6 : -20.6
   const outside = west ? 28.55 : 29.05,
     end = west ? 39.55 : 38.21
-  const inner = west ? -19.2 : -16.2
   const top = group(g, 0, 4.36, 0)
   const outline = [
     [13.65, front],
@@ -84,6 +107,7 @@ function laboratory(g, s) {
     [10.65, -11.74],
     [10.65, inner],
     [13.65, inner],
+    ...(west ? [] : bayOutline.slice().reverse()),
   ].map(([x, z]) => [s * x, z])
   mass(top, outline, -0.02, 0.08, membrane)
   parapet(top, outline, 0.08)
@@ -110,7 +134,16 @@ function laboratory(g, s) {
   box(yard, glazing, 0, 2.71, 0.08, end - outside - 1, 1.07, 0.14)
   box(yard, 0x494b4b, 0, 1.32, 0.14, 3.16, 2.64, 0.12)
   const entry = face(g, s * 13.65, (front + inner) / 2, -s * half)
-  box(entry, glazing, 0, 2.63, 0.07, inner - front - 1.7, 1.16, 0.13)
+  if (west) box(entry, glazing, 0, 2.63, 0.07, inner - front - 1.7, 1.16, 0.13)
+  else {
+    projectingBay(g)
+    // Stop the high strip at the returns instead of drawing through them.
+    for (const [a, b] of [
+      [front + 0.85, labBay.north],
+      [labBay.south, inner - 0.85],
+    ])
+      box(entry, glazing, (a + b - front - inner) / 2, 2.63, 0.07, b - a, 1.16, 0.13)
+  }
   doors(entry, s * ((inner - front) / 2 - 2.23), 0.23, 1)
 }
 
@@ -128,16 +161,16 @@ function wingEntrance(g, s) {
   const opening = front - back - pierDepth
   for (const d of sides) {
     const z = d < 0 ? back : front
-    box(g, stone, pierX, soffit / 2, z, width, soffit, pierDepth)
+    box(g, limestone, pierX, soffit / 2, z, width, soffit, pierDepth)
     // The inner returns stay in shade even when mobile shadows are off.
     box(g, shadow, pierX, (height + soffit) / 2, mid + (d * opening) / 2, width, soffit - height, 0.028)
     for (const y of [2.94, height, 6.02, soffit])
       box(g, 0x958c80, pierX, y, z, width + 0.018, 0.025, pierDepth + 0.018)
     const jamb = (s * (outer + halfWidth)) / 2
-    box(g, stone, jamb, height - 0.73, z, halfWidth - outer, 1.46, 0.28)
+    box(g, limestone, jamb, height - 0.73, z, halfWidth - outer, 1.46, 0.28)
     guard(g, jamb, height, z, halfWidth - outer)
   }
-  box(g, stone, center, (soffit + 8.99) / 2, mid, span, 8.99 - soffit, depth)
+  box(g, limestone, center, (soffit + 8.99) / 2, mid, span, 8.99 - soffit, depth)
   box(g, coping, center, 9.07, mid, span + 0.06, 0.19, depth + 0.07)
   box(g, 0x999287, center, soffit - 0.04, mid, span, 0.08, opening)
   cyl(g, dark, pierX, soffit - 0.095, mid, 0.18, 0.04)
@@ -154,6 +187,33 @@ function wingEntrance(g, s) {
   box(entry, metal, 0, 2.4, 0.125, opening, 0.088, 0.09)
 }
 
+// From the lake, turn under the mural at grade. The return glazing stops
+// short of this opening. Leave the full depth of the two side reveals.
+function lowerEntrance(g, s) {
+  const { back, front, recess, wall } = portico
+  const mid = (front + back) / 2
+  const bay = face(g, s * recess, mid, -s * half)
+  const depth = recess - wall
+  const span = front - back
+  box(bay, shadow, 0, 3.57, depth / 2, span, 1.03, depth + 0.04)
+  box(bay, dark, 0, 1.55, 0.06, span, 3.05, 0.13)
+  box(bay, glazing, 0, 2.68, 0.14, 2.12, 0.62, 0.08)
+  box(bay, metal, 0, 2.31, 0.17, 2.17, 0.08, 0.09)
+  for (const d of sides) {
+    box(bay, shadow, d * (span / 2 - 0.12), 1.52, depth / 2, 0.24, 3.04, depth)
+    box(bay, metal, d * 1.06, 1.54, 0.16, 0.065, 3.02, 0.11)
+    box(bay, glazing, d * 0.52, 1.25, 0.14, 0.96, 1.98, 0.08)
+    box(bay, metal, d * 0.52, 0.18, 0.16, 0.97, 0.16, 0.07)
+    box(bay, rail, d * 0.12, 1.14, 0.25, 0.043, 0.55, 0.068)
+  }
+  box(bay, 0x595854, 0, 0.052, 1.18, 2.12, 0.024, 1.98)
+  const glazingRun = 40.56 - front
+  const windows = face(g, s * wall, front + glazingRun / 2, -s * half)
+  windowGrid(windows, 0, 2.06, 0.08, glazingRun - 0.24, 3.4, 6, 1, shadow, 0.1)
+  box(windows, stone, 0, 0.18, 0.15, glazingRun, 0.36, 0.32)
+  box(windows, dark, 0, 3.87, 0.12, glazingRun, 0.17, 0.28)
+}
+
 // Leave the walk below each projecting laboratory wing open.
 function lakeWing(g, s) {
   const front = face(g, 18.43 * s, 43.59)
@@ -166,9 +226,7 @@ function lakeWing(g, s) {
   slats(front, 0, 7.29, 0.1, 12.61, 0.96, 7, 0x3f4547)
   for (let i = -3; i <= 3; i++) box(front, metal, i * 1.59, 7.3, 0.26, 0.042, 0.96, 0.06)
   for (const d of sides) box(front, stone, d * 6.99, 4.45, -0.57, 1.41, 8.9, 1.26)
-  const recess = face(g, 16.85 * s, 34.51, -s * half)
-  windowGrid(recess, 0, 1.92, 0.09, 11.95, 3.78, 7, 1, shadow, 0.13)
-  doors(recess, 0, 0.33, 1)
+  lowerEntrance(g, s)
   wingEntrance(g, s)
   // The return faces the lake stair. A gridded cement screen fills the
   // upper panel, above a deep and shaded ground-floor setback.
@@ -223,29 +281,34 @@ function towers(g, s) {
   box(side, stone, 0, 16.28, 0.84, 14.22, 1.56, 2.26)
   box(side, coping, 0, 17.15, 1.8, 14.33, 0.22, 0.33)
   for (const d of sides) {
-    const z = d === 1 ? 7.71 : -6.8
-    const t = face(g, s * 39.57, z, d === 1 ? 0 : Math.PI)
-    box(t, stone, 0, 7.92, -0.41, 5.11, 15.84, 3.74)
-    box(t, stone, -s * 1.86, 8, 1.84, 1.37, 16, 1.33)
-    if (d === 1) {
+    // The caps have nearly the same inboard edge. Only the southern
+    // pair projects past the gallery by the full width of the reveal.
+    const south = d > 0
+    const z = south ? 7.71 : -7.04
+    const center = south ? 39.57 : 38.72
+    const width = south ? 6.34 : 4.66
+    const t = face(g, s * center, z, south ? 0 : Math.PI)
+    box(t, stone, 0, 7.92, -0.41, south ? 5.11 : 4.45, 15.84, 3.74)
+    box(t, stone, -s * (south ? 1.86 : 1.54), 8, 1.84, 1.37, 16, 1.33)
+    if (south) {
       box(t, dark, s * 1.68, 8.17, 1.52, 1.68, 13.54, 0.22)
       box(t, dark, s * 2.55, 8.17, 0.45, 0.18, 13.54, 2.26)
       box(t, stone, s * 0.25, 7.74, 1.85, 1.29, 15.48, 1.34)
     } else {
-      const slit = face(g, 41.96 * s, z, s * half)
+      const slit = face(g, 40.8 * s, z, s * half)
       for (const y of [4.4, 8.63, 12.8]) {
         box(slit, dark, 0.68 * s, y + 1.63, 0.19, 1.5, 3.24, 0.14)
         box(slit, stone, 0.68 * s, y + 0.15, 0.46, 1.81, 0.32, 0.76)
         box(slit, metal, 0.68 * s, y + 0.89, 0.78, 1.71, 0.07, 0.09)
       }
     }
-    box(t, stone, 0, 16.45, 0, 6.34, 4.31, 5.11)
-    box(t, roof, 0, 18.62, 0, 5.96, 0.06, 4.71)
+    box(t, stone, 0, 16.45, 0, width, 4.31, 5.11)
+    box(t, roof, 0, 18.62, 0, width - 0.38, 0.06, 4.71)
     for (const i of sides) {
-      box(t, metal, 3.1 * i, 18.82, 0, 0.17, 0.57, 5.18)
-      box(t, metal, 0, 18.82, 2.5 * i, 6.32, 0.57, 0.17)
+      box(t, metal, (width / 2 - 0.07) * i, 18.82, 0, 0.17, 0.57, 5.18)
+      box(t, metal, 0, 18.82, 2.5 * i, width - 0.02, 0.57, 0.17)
     }
-    const grille = group(t, s * d * 1.38, 16.68, 2.59)
+    const grille = group(t, s * d * (south ? 1.38 : 0.85), 16.68, 2.59)
     cyl(grille, shadow, 0, 0, 0, 1.06, 0.12).rotation.x = half
     for (let i = -6; i <= 6; i++)
       box(grille, panel, 0, i * 0.147, 0.095, 2 * Math.sqrt(1 - (i * 0.147) ** 2), 0.09, 0.095)
@@ -307,22 +370,30 @@ function spine(g) {
 function northElevation(g) {
   const n = face(g, 0, -7.59, Math.PI)
   // Lower strip, flared sunshade and deep lintel over the open passage.
-  box(n, panel, 0, 5.46, 4.18, 52.42, 2.62, 0.44)
+  box(n, enamel, 0, 5.46, 4.18, 52.42, 2.62, 0.44)
   box(n, glazing, 0, 7.3, 4.24, 51.58, 1.14, 0.14)
   box(n, shadow, 0, 7.94, 4.31, 52.42, 0.23, 0.39)
-  box(n, panel, 0, 8.51, 4.41, 52.71, 0.96, 0.43)
-  box(n, panel, 0, 9.05, 2.24, 52.49, 0.23, 4.62).rotation.x = 0.247
+  box(n, enamel, 0, 8.51, 4.41, 52.71, 0.96, 0.43)
+  box(n, enamel, 0, 9.05, 2.24, 52.49, 0.23, 4.62).rotation.x = 0.247
+  box(n, 0x58656b, 0, 8.01, 4.47, 52.53, 0.086, 0.34)
+  box(n, metal, 0, 6.74, 4.45, 51.68, 0.062, 0.22)
   for (const s of sides) {
     box(n, glazing, s * 16.84, 10.84, 0.08, 18.55, 1.29, 0.17)
     box(n, glazing, s * 18.45, 14.96, 0.08, 21.81, 1.32, 0.17)
-    box(n, panel, s * 18.45, 12.89, 0.33, 21.8, 2.86, 0.89)
+    box(n, enamel, s * 18.45, 12.89, 0.33, 21.8, 2.86, 0.89)
     box(n, shadow, s * 18.45, 11.46, 0.49, 21.81, 0.067, 0.63)
-    box(n, panel, s * 32.51, 11.47, -2.96, 6.43, 5.46, 0.39)
+    box(n, metal, s * 18.45, 14.32, 0.49, 21.81, 0.074, 0.72)
+    box(n, 0x667175, s * 16.84, 10.14, 0.16, 18.55, 0.095, 0.3)
+    box(n, enamel, s * 32.51, 11.47, -2.96, 6.43, 5.46, 0.39)
     box(n, metal, s * 26.11, 9.06, 2.23, 0.13, 0.28, 4.62).rotation.x = 0.247
   }
   windowGrid(n, 0, 13.06, 0.07, 15.19, 6.59, 9, 4, metal, 0.079)
-  box(n, panel, 2.87, 13.09, 0.48, 5.21, 6.61, 0.33)
-  box(n, panel, 0, 16.01, 0.32, 71.53, 0.94, 0.94)
+  // Keep the asymmetric white panel proud of the curtain wall mullions.
+  // The narrow returns make its two edges visible from the crossing.
+  box(n, enamel, 2.87, 13.09, 0.54, 5.21, 6.61, 0.37)
+  for (const x of [0.24, 5.5]) box(n, 0x89949b, x, 12.67, 0.49, 0.06, 5.81, 0.44)
+  box(n, enamel, 0, 16.01, 0.32, 71.53, 0.94, 0.94)
+  box(n, shadow, 0, 15.52, 0.49, 71.45, 0.074, 0.57)
   box(n, 0x20344d, 0, 16.97, 0.37, 71.66, 1.07, 1.1)
   box(n, metal, 0, 17.56, 0.38, 71.71, 0.09, 1.16)
 }
@@ -488,6 +559,61 @@ function bridgeLanding(g) {
 
 // Long planters and slender palms lead from the PG6 crossing to the
 // shaded entrance. Keep both the sprint line and east through-walk clear.
+function forecourt(g) {
+  paving(g, 0, -36.1, 17.2, 29)
+  paving(g, 0, -12.81, 21.3, 17.58)
+  // The paving widens between the low labs, then steps back at two
+  // different depths. Keep the joints clear of the existing central run.
+  for (const s of sides) {
+    const { front: north, inner: south } = labLimits(s)
+    for (const [a, b, edge] of [
+      [north, -21.6, 8.6],
+      [-21.6, south, 10.65],
+    ]) {
+      const x = (s * (edge + 13.65)) / 2
+      box(g, 0xddd3c0, x, 0.005, (a + b) / 2, 13.65 - edge, 0.046, b - a)
+      for (let z = b - 2; z > a; z -= 2) box(g, 0xb5ab9e, x, 0.03, z, 13.65 - edge, 0.009, 0.036)
+    }
+    box(g, 0xa39887, s * 12.67, 0.036, south - 2.23, 1.96, 0.018, 3.41)
+  }
+  // The east colonnade extends beyond the palm court. Carry the shaded
+  // paving right to the glass, including the turn at the north lobby.
+  box(g, 0xbab2a5, 12.15, 0.005, 14.8, 3, 0.046, 27.4)
+  box(g, 0x8d867c, 13.31, 0.031, 14.8, 0.68, 0.014, 27.4)
+  for (let j = 0; j < 15; j++) box(g, 0x978f83, 11.81, 0.03, 2.17 + j * 1.86, 2.32, 0.009, 0.038)
+}
+
+function landingGarden(g, plant) {
+  // The curved seat is also the hard edge of the stair approach.
+  for (let i = -6; i <= 6; i++) {
+    const a = i * 0.208
+    const ledge = face(g, 3.37 * Math.sin(a), 35.74 + 3.37 * Math.cos(a), a)
+    box(ledge, stone, 0, 0.28, 0, 0.78, 0.41, 0.52)
+    box(ledge, shadow, 0, 0.1, 0, 0.74, 0.2, 0.32)
+  }
+  // Keep the full width of the flowering shrubs clear of the two
+  // approaches across the lawn beside the lower flights.
+  for (let i = -4; i <= 4; i++) {
+    const a = i * 0.156
+    const x = 4.1 * Math.sin(a)
+    const z = 37.16 + 4.1 * Math.cos(a)
+    const border = face(g, x, z, a)
+    box(border, 0x70523e, 0, 0.058, -0.27, 0.73, 0.053, 2.1)
+    box(border, 0xbfac8e, 0, 0.082, 0.8, 0.8, 0.096, 0.1)
+    plant(2, X + x, Z + z - 0.76, 1.23 + 0.16 * Math.cos(a * 4))
+    plant(2, X + x, Z + z, 1.04)
+    plant(3, X + x, Z + z + 0.53, 0.68 + 0.12 * Math.cos(i * 3))
+  }
+  for (const s of sides) {
+    for (let j = 0; j < 4; j++) {
+      const x = X + s * (6.24 + j * 0.93)
+      const z = Z + 40.84 - j * 0.16
+      plant(2, x, z, 1.36)
+      plant(3, x, z + 0.62, 0.82)
+    }
+  }
+}
+
 function landscape(g, plant) {
   const palm = (x, z, h) => plant(0, X + x, Z + z, h)
   function bed(x, z, w, d) {
@@ -502,8 +628,7 @@ function landscape(g, plant) {
         0.44,
       )
   }
-  paving(g, 0, -36.1, 17.2, 29)
-  paving(g, 0, -12.81, 21.3, 17.58)
+  forecourt(g)
   paving(g, 0, 12.22, 21.3, 32.48)
   paving(g, 0, 34.51, 33.7, 12.12)
   // Shade under the two spans and the soffits.
@@ -511,8 +636,9 @@ function landscape(g, plant) {
   box(g, stone, -2.05, 3.78, -8.46, 5.53, 0.35, 0.93)
   for (const s of sides) {
     box(g, shadow, 13.77 * s, 0.045, 35.4, 6.1, 0.02, 8.1)
-    box(g, stone, 15.11 * s, 0.22, 30.05, 2.98, 0.44, 3.36)
-    for (let j = 0; j < 3; j++) plant(2, X + s * (14.3 + j * 0.77), Z + 30.63, 1.02, 0.44)
+    // A continuous shaded strip extends past the inner edge of the wing
+    // to the two lower thresholds. The upper link ends much earlier.
+    box(g, 0x99948a, 17.21 * s, 0.041, 29.85, 0.74, 0.012, 2.7)
   }
   box(g, 0xa19d93, 0, 0.041, -4.16, 21.3, 0.012, 15.2)
   box(g, 0x99948a, 0, 0.041, 29.9, 33.7, 0.012, 2.84)
@@ -533,8 +659,11 @@ function landscape(g, plant) {
     for (let j = 0; j < 10; j++) plant(2, X + s * (14.91 + j * 1.36), Z + (s < 0 ? -31.3 : -34), 1.38)
     for (let j = 0; j < 3; j++) palm(s * (16.9 + j * 4.06), s < 0 ? -32.14 : -34.75, 7.76 - j * 0.98)
     for (const z of [14.14, 21.88, 26.53]) {
-      bed(s * 7.56, z, 3.28, z === 14.14 ? 4.51 : 3.48)
-      palm(s * 7.67, z, 10.94 + Math.cos(z + s))
+      // The west glass is flush with the upper wall. Leave a full walking
+      // lane here as well as the wider covered arcade on the east.
+      const center = s < 0 ? -6.97 : 7.56
+      bed(center, z, s < 0 ? 2.62 : 3.28, z === 14.14 ? 4.51 : 3.48)
+      palm(center + s * 0.11, z, 10.94 + Math.cos(z + s))
       if (z < 25) palm(s * 6.53, z - 0.77, 8.36 - s * 0.61)
     }
     for (const z of [-9.7, -3, 2.5]) box(g, stone, s * 7.51, 2.15, z, 0.53, 4.3, 0.55)
@@ -546,13 +675,6 @@ function landscape(g, plant) {
       const x = s * (17.81 + j * 0.99)
       plant(2, X + x, Z + 44.6, 1.65)
       plant(2, X + x + 0.34, Z + 44.21, 1.36)
-      const a = j * 0.18
-      const u = s * (0.61 + 6.6 * Math.sin(a)),
-        v = 42.26 - 3.85 * (1 - Math.cos(a))
-      plant(2, X + u, Z + v, 1.58)
-      plant(2, X + u + 0.36 * s, Z + v - 0.51, 1.74)
-      plant(2, X + u - 0.31 * s, Z + v + 0.37, 1.05)
-      if (j % 3 === 1) plant(3, X + u, Z + v + 0.57, 0.96)
     }
   }
   // Campus identification sits by the path, well below the window band.
@@ -560,13 +682,7 @@ function landscape(g, plant) {
   box(g, 0xe3b453, 14.41, 1.78, -44.19, 3.52, 0.086, 0.4)
   label(g, 'CASE', 14.41, 1.13, -44.39, 2.08, 0.72, Math.PI)
   label(g, 'Computing, Arts, Sciences & Education', 14.41, 0.53, -44.39, 3.25, 0.35, Math.PI)
-  // Clipped hedge around the curved seating ledge in front of the landing.
-  for (let i = -6; i <= 6; i++) {
-    const a = i * 0.208
-    const ledge = face(g, 3.37 * Math.sin(a), 35.74 + 3.37 * Math.cos(a), a)
-    box(ledge, stone, 0, 0.28, 0, 0.78, 0.41, 0.52)
-    box(ledge, shadow, 0, 0.1, 0, 0.74, 0.2, 0.32)
-  }
+  landingGarden(g, plant)
   box(g, 0x213c59, -7.41, 0.64, 42.2, 1.73, 1.28, 0.21)
   label(g, 'CASE', -7.41, 0.79, 42.32, 1.51, 0.62)
   label(g, 'Building 08', -7.41, 0.33, 42.32, 1.31, 0.32)
