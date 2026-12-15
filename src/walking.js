@@ -1,6 +1,7 @@
 import { Matrix4 } from 'three'
 import buildings from '../data/buildings.json' with { type: 'json' }
 import { fountain, fountainView, islands, terraces, water } from './court-site.js'
+import { terraceHeight as stockerHeight } from './sites/038-ASTRO/plan.js'
 import { cbcFloor } from './sites/030-CBC/plan.js'
 import { tenFloor } from './sites/010-BT/plan.js'
 import { caseFloor, lakeView } from './sites/008-CASE/plan.js'
@@ -164,7 +165,7 @@ export function walkingMap(architecture, foliage) {
     if (pc !== undefined) return pc
     const level = caseFloor(x, z, previous, radius)
     if (level !== undefined) return level
-    let y = 0
+    let y = stockerHeight(x, z)
     const nearby = cells.get(key(tile(x), tile(z)))
     if (nearby)
       for (const o of nearby) {
