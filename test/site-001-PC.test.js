@@ -80,6 +80,14 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
   await t.test('stepped roof, three-bay frieze, glazing and camera sight lines', () => {
     const height = (x, z) => ray([x, 35, z], [0, -1, 0]).point.y
     close(height(1165, 667), 22.25)
+    // No second, coplanar surface can compete with the slab in distant views.
+    for (const x of [1165, 1180, 1207]) {
+      const hits = new Raycaster(new Vector3(x, 23, 667), new Vector3(0, -1, 0), 0, 0.85).intersectObject(
+        pc,
+        true,
+      )
+      assert.equal(new Set(hits.map((hit) => hit.object)).size, 1)
+    }
     close(height(1142.5, 657), 25.3)
     close(height(1174, 638.8), 25.3)
     for (const x of [1164, 1203]) assert.ok(height(x, 635) > 25)

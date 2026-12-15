@@ -1,9 +1,9 @@
 import { tamiamiHall } from './sites/056-TAM/model.js'
-import { parkviewHall } from './sites/055-PVH/model.js'
+import { parkviewHall, parkviewDeck } from './sites/055-PVH/model.js'
 import { lakeviewSouth } from './sites/019CS-LHS/model.js'
 import { lakeviewNorth } from './sites/019CN-LHN/model.js'
-import { housingWalls } from './housing-site.js'
-import { housingGrounds } from './housing-grounds.js'
+import { housingWalls, parkviewCutaway } from './housing-site.js'
+import { housingGrounds, garagePaint } from './housing-grounds.js'
 import { residenceGrounds } from './residence-grounds.js'
 import { pantherPool } from './sites/019P-19P/model.js'
 import { evergladesHall } from './sites/019B-EH/model.js'
@@ -306,6 +306,9 @@ export function campus(scene, renderer) {
         label(p, 'FIU', X + 2 + 0.16 * dir, 6, Z + 1.1, 1.9, 1, dir * half, '#082656', '#fff', 'Georgia')
     }
   }
+  parkviewDeck(residentDeck)
+  batch(residentDeck, exterior, exteriorFaces)
+  const upperParking = garagePaint(residentDeck)
   batch(p, exterior, exteriorFaces)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
@@ -347,6 +350,8 @@ export function campus(scene, renderer) {
     plants.clearCamera(camera, player)
     gateCutaway(camera, player)
     passageCutaway(camera, player)
+    residentDeck.visible = !parkviewCutaway(camera, player)
+    upperParking.visible = camera.y > 6.96
     for (const { obj, x, z, r, nx = 0, nz = 0 } of details) {
       const dx = camera.x - x,
         dz = camera.z - z

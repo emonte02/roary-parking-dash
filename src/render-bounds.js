@@ -269,7 +269,15 @@ export function fixedBatches(scene, partitions = []) {
     selections = []
   const matrix = new Matrix4(),
     frustum = new Frustum()
-  scene.onBeforeRender = (_, __, camera) => {
+  // WebGLRenderer projects the main scene, advances its frame counter,
+  // then uploads shadow casters. On the next projection WebGLObjects
+  // can reuse that same counter and skip our new index and instance
+  // buffers. Only advance if the previous shadow pass still owns it.
+  let shadowFrame = -1
+  scene.onBeforeRender = (renderer, __, camera) => {
+    if (renderer?.isWebGLRenderer && renderer.info.render.frame === shadowFrame) {
+      renderer.info.render.frame++
+    }
     frustum.setFromProjectionMatrix(
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
@@ -305,7 +313,8 @@ export function fixedBatches(scene, partitions = []) {
       } else if (parts && (parts.drawRange || obj.count !== parts.count)) selections.push(candidate)
     }
   }
-  scene.onAfterRender = () => {
+  scene.onAfterRender = (renderer) => {
+    shadowFrame = renderer?.isWebGLRenderer && renderer.shadowMap.enabled ? renderer.info.render.frame : -1
     for (const { obj, skipped, cull } of surfaces) {
       obj.perObjectFrustumCulled = cull
       for (const id of skipped) obj.setVisibleAt(id, true)

@@ -33,7 +33,7 @@ test('Lakeview, Tamiami, the brick drive and both Parkview aisles clear a full s
   }
   for (const [x, z] of [
     [1142.86, 849.61],
-    [1164.61, 764.83],
+    [1164.61, 765.84],
     [820, 740],
     [851.8, 826.5],
     [836, 735],

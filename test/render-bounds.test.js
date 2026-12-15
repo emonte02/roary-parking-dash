@@ -430,3 +430,37 @@ test('Only boxes fully behind a wall can be hidden, including projected shadows'
   assert.ok(hidden.visible)
   scene.onAfterRender()
 })
+
+test('A new view cannot reuse the last shadow upload after a camera change', () => {
+  const scene = new Scene()
+  const camera = new OrthographicCamera(-5, 5, 5, -5, 0.1, 100)
+  const renderer = { isWebGLRenderer: true, shadowMap: { enabled: true }, info: { render: { frame: 12 } } }
+  const row = group(scene)
+  for (const x of [20, 40, 60, 80]) box(row, 0xffffff, x, 1, 0, 1, 1, 1)
+  batch(row)
+  scene.updateMatrixWorld(true)
+  const mesh = row.children[0]
+  mesh.castShadow = true
+  fixedBatches(scene)
+  // Model Three's per-frame cache. Projection consumes the current frame
+  // number, then WebGLShadowMap runs after the renderer increments it.
+  let lastUpload, xOnGPU
+  const stats = renderer.info.render
+  function upload() {
+    if (lastUpload === stats.frame) return
+    lastUpload = stats.frame
+    xOnGPU = mesh.instanceMatrix.array[12]
+  }
+  for (const x of [20, 60, 40, 20]) {
+    camera.position.set(x, 0, 20)
+    camera.updateMatrixWorld()
+    scene.onBeforeRender(renderer, scene, camera)
+    upload()
+    stats.frame++
+    // The last caster is outside the shadow camera on the next view.
+    if (x === 20) upload()
+    assert.equal(xOnGPU, x)
+    scene.onAfterRender(renderer)
+    assert.equal(mesh.count, 4)
+  }
+})

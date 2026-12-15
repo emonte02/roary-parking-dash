@@ -1,5 +1,5 @@
 import { elevations, sign } from './elevations.js'
-import { group, combine, box, cyl, labelPanel, mesh } from '../../art.js'
+import { group, combinePanels, box, cyl, labelPanel, mesh } from '../../art.js'
 import { mass, face } from '../../core-art.js'
 import { glazing } from '../../materials.js'
 import { rect } from '../../plan-ring.js'
@@ -156,7 +156,7 @@ export function lakeviewSouth(root, plant) {
   shell(root, solids)
   elevations(root)
   walkways(solids)
-  combine(solids)
+  combinePanels(solids)
   entrances(root)
   // Low planting against the stepped bays. Keep the trunks on the wall
   // side of the curved walk and outside the connectors to the loop.

@@ -21,9 +21,10 @@ def lakeview(roads, stalls):
             (1144.1, 771.55),
         ]
     )
-    roads = roads.difference(box(1139, 762, 1169.4, 790)).union(rounded(court, 1.4))
-    median = drive(2.86, [(1164.6, 764.83), (1176.8, 765.35)])
-    roads = roads.difference(median.union(Point(1164.6, 764.83).buffer(1.43)))
+    roads = roads.difference(box(1139, 765.25, 1169.4, 790)).union(rounded(court, 1.4))
+    # The concrete nose starts below the eastbound edge line.
+    median = drive(1.65, [(1164.6, 765.84), (1169.65, 766.08)])
+    roads = roads.difference(median.union(Point(1164.6, 765.84).buffer(0.825)))
     for i in range(5):
         stalls.append([1164.12 - i * 0.107, 773.04 + 2.67 * i, -math.pi / 2 + 0.04, 0])
     for s in (-1, 1):

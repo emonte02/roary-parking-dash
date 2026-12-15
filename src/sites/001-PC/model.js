@@ -33,7 +33,9 @@ function floors(root) {
       2.1 + Math.min(0, lip),
     )
     if (top) break
-    const h = levels[i + 1] - y
+    // Stop inside the next slab. Otherwise the top faces of the glass
+    // boxes and the roof occupy the same plane in the Lakeview flyover.
+    const h = levels[i + 1] - y - 0.18
     // The second-floor doors open behind the gallery columns.
     const setback = i === 1 ? 1.35 : 0
     box(root, glazing, center, y + h / 2, 661.4 + setback / 2, 75.6, h, 30.2 - setback)
