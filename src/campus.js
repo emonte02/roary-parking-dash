@@ -1,9 +1,9 @@
+import { neighborWalls } from './neighbors-site.js'
+import { neighborGrounds } from './neighbors-grounds.js'
 import { greekHouse } from './sites/GH1-GH1/model.js'
 import { jelke } from './sites/GH2-SPE/model.js'
 import { childCenter } from './sites/017-CCLC/model.js'
 import { centerAnnex } from './sites/M05-M05/model.js'
-import { shedA } from './sites/017A-17A/model.js'
-import { shedB } from './sites/017B-17B/model.js'
 import { apartmentGrounds } from './apartments-grounds.js'
 import { apartmentGazebo } from './sites/GZ8-GZ8/model.js'
 import { apartmentA } from './sites/THA-UAA/model.js'
@@ -68,7 +68,6 @@ import { garageFloor } from './garage-art.js'
 import { garageFacade } from './garage-facades.js'
 import { gateways } from './gateway.js'
 import { garden, roads, roofStripes } from './landscape.js'
-import { skyline } from './skyline.js'
 import { landmarks } from './landmarks.js'
 import * as T from 'three'
 import { batch, group, box, cyl, navy, label, labelPanel } from './art.js'
@@ -307,7 +306,6 @@ export function campus(scene, renderer) {
   thirdDugout(p, plants.surveyed)
   baseballStorage(p, plants.surveyed)
   landmarks(p, plants.plant, plants.surveyed)
-  skyline(p)
   grounds(p, plants.plant)
   studioPlanting(plants.surveyed)
   businessPlanting(plants.surveyed)
@@ -318,10 +316,9 @@ export function campus(scene, renderer) {
   arenaGrounds(p, plants.surveyed)
   fieldGrounds(p, plants.surveyed)
   residenceGrounds(p, plants.surveyed)
-  shedA(p, plants.surveyed)
-  shedB(p, plants.surveyed)
   apartmentGazebo(p, plants.surveyed)
   apartmentGrounds(p, plants.surveyed)
+  neighborGrounds(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
@@ -354,7 +351,7 @@ export function campus(scene, renderer) {
   batch(p, exterior, exteriorFaces)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
-  fixedBatches(scene, housingWalls)
+  fixedBatches(scene, [...housingWalls, ...neighborWalls])
   for (const child of scene.children)
     if (child.isGroup || child.isMesh)
       child.traverse((o) => {

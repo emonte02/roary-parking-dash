@@ -1,3 +1,4 @@
+import { neighborSigns } from './neighbors-site.js'
 import { apartmentHatch } from './apartments-site.js'
 import { brickStrip, housingHatch } from './housing-site.js'
 import { parkedProfiles } from './parking-art.js'
@@ -102,6 +103,34 @@ leaves.onBeforeCompile = (s) => {
     if(canopyFade>0. && fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))<canopyFade)discard;`,
     )
 }
+// Each pair uses the same grid. Keep both sets of vertex coordinates on
+// it so switching between the two atlas crops is exact, including the
+// split below the palm or broadleaf crown in the projected shadows.
+function pairedSprites(kind, first, total) {
+  const geo = sprites[kind].clone()
+  const { position, uv } = sprites[kind + 1].attributes
+  const alternate = new T.Float32BufferAttribute(new Float32Array(uv.count * 3), 3)
+  for (let i = 0; i < uv.count; i++) alternate.setXYZ(i, uv.getX(i), uv.getY(i), position.getY(i))
+  geo.setAttribute('otherSprite', alternate)
+  geo.setAttribute('useOther', new T.InstancedBufferAttribute(new Uint8Array(total).fill(1, first), 1))
+  return geo
+}
+function selectSprite(shader) {
+  shader.vertexShader =
+    'attribute vec3 otherSprite;\nattribute float useOther;\n' +
+    shader.vertexShader
+      .replace('#include <uv_vertex>', 'vMapUv = useOther > .5 ? otherSprite.xy : uv;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nif(useOther > .5) transformed.y = otherSprite.z;',
+      )
+}
+const shrubs = leaves.clone()
+shrubs.onBeforeCompile = (shader) => {
+  leaves.onBeforeCompile(shader)
+  selectSprite(shader)
+}
+shade.onBeforeCompile = selectSprite
 function shadowTexture() {
   const c = document.createElement('canvas')
   c.width = c.height = 96
@@ -142,11 +171,11 @@ export function garden() {
     }
     // Batch each species over a wider area. The renderer still selects
     // individual two-meter cells before submitting the visible instances.
-    // Both halves of the apartment parking loop see across this tile
-    // boundary. Share the plant draws there while keeping cell culling.
+    // Share the east-side plant draws across the apartment lots and
+    // the split through the Greek houses, retaining per-cell culling.
     const column = Math.floor(x / 440)
     const row = Math.floor(z / 440)
-    const key = column >= 3 && row < 2 ? 300 : column * 100 + row
+    const key = column >= 3 && row < 3 ? 300 : column * 100 + row
     if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
     const items = tiles.get(key),
       w = h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
@@ -191,10 +220,13 @@ export function garden() {
     root.userData.garden = true
     for (const tile of tiles.values())
       tile.forEach((entries, i) => {
+        if (i === 3 || i === 6) return
+        const first = entries.length
+        if (i === 2 || i === 5) entries = entries.concat(tile[i + 1])
         if (!entries.length) return
         const obj = new T.InstancedMesh(
-          i === 4 ? plane : sprites[i >= 5 ? i - 5 : i],
-          i === 4 ? ao : i >= 5 ? shade : leaves,
+          i === 4 ? plane : i < 2 ? sprites[i] : pairedSprites(i === 5 ? 0 : 2, first, entries.length),
+          i === 2 ? shrubs : i === 4 ? ao : i >= 5 ? shade : leaves,
           entries.length,
         )
         obj.userData.range = i < 2 ? 239 : 135
@@ -628,7 +660,8 @@ export function roads(scene, plants, multiDraw = true, deck) {
   for (const [code, , x, z] of labels)
     if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
       // The map pin is often in an aisle. Put the physical sign on the verge.
-      const verge = athleticsSigns[code] ?? residenceSigns[code] ?? signSite(x * scale, z * scale)
+      const verge =
+        neighborSigns[code] ?? athleticsSigns[code] ?? residenceSigns[code] ?? signSite(x * scale, z * scale)
       if (!verge) continue
       const [X, Z, angle = 0, size = 1] = verge
       const height = 3.3 * size

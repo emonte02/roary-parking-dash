@@ -1,3 +1,6 @@
+import { jelkeFloor, jelkeEye } from './sites/GH2-SPE/plan.js'
+import { greekHouseFloor, greekHouseEye } from './sites/GH1-GH1/plan.js'
+import { annexFloor } from './sites/M05-M05/plan.js'
 import { apartmentACamera } from './sites/THA-UAA/plan.js'
 import { apartmentBFloor } from './sites/THB-UAB/plan.js'
 import { apartmentCFloor } from './sites/THC-UAC/plan.js'
@@ -34,6 +37,9 @@ import { carLength, carWidth } from './vehicle.js'
 // Approaching on foot can use different public entrances from the street reveal.
 const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView, MARC: walkViewMARC }
 const exteriorFloors = [
+  annexFloor,
+  greekHouseFloor,
+  jelkeFloor,
   apartmentBFloor,
   apartmentCFloor,
   apartmentDFloor,
@@ -316,6 +322,8 @@ export function walkingMap(architecture, foliage) {
     // Narrow stairs and the folded shades leave no room behind Roary.
     if (
       softballEye(p.x, p.z) ||
+      greekHouseEye(p.x, p.z) ||
+      jelkeEye(p.x, p.z) ||
       apartmentACamera(p.x, p.z) ||
       northFieldEye(p.x, p.z) ||
       towerStairCamera(p.x, p.z) ||

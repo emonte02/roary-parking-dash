@@ -10,6 +10,7 @@ import { namedPlaces, point } from '../src/streets.js'
 import { landingAt } from '../src/teleport.js'
 import { walkingMap } from '../src/walking.js'
 import { drive } from './drive.js'
+import { annexApproach, neighborDrives } from './neighbors-drives.js'
 
 const [, name, ...label] = namedPlaces.find(([code]) => code === 'CCLC')
 const pin = point(label)
@@ -38,10 +39,8 @@ test('017 · sweep the visitor lane, southern turn and Lot 10 parking aisle', ()
     [348, 564],
     [394, 564],
   ])
-  both([
-    [376.4, 521.75],
-    [412, 521.75],
-  ])
+  assert.equal(drive(380.55, 521.75, 0, Math.PI / 2), null)
+  both(neighborDrives['visitor-to-lot'])
   // Occupancy can change when other lots are regenerated. Use an open
   // space facing this aisle and check the same scoring radius as Free Drive.
   const bay = lotSpaces.find((b) => b.open && !b.use && b.x > 393 && b.x < 416 && b.z > 514 && b.z < 529)
@@ -202,17 +201,16 @@ test('017 · CCLC exterior', async (t) => {
       ],
       walk.floor,
     )
-    // Leave the approach to the separate M05 stair clear to the shoulder.
-    both(
-      [
-        [346, 518.38],
-        [347.47, 516.62],
-        [347.9, 515.7],
-        [348.36, 515.7],
-      ],
-      walk.floor,
-    )
-    for (const x of [345.95, 347.9])
+    // The east rail closes the old diagonal shortcut beside the annex.
+    assert.equal(walk.floor(347.47, 516.62), null)
+    for (const [points, y] of [
+      [annexApproach, 0],
+      [annexApproach.toReversed(), 0.62],
+    ])
+      assert.equal(trace({ points, mode: 'walk', y }, walk.floor), null)
+    assert.equal(walk.floor(348.36, 516.62), null)
+    assert.equal(walk.floor(348.36, 515.7), 0)
+    for (const x of [345.05, 345.55])
       both(
         [
           [x, 515.3],

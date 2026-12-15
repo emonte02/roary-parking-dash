@@ -6,6 +6,10 @@ import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
+  // Split the Lot 34 crossing around the planted median.
+  [1584.14 / scale, 797.5 / scale, 0, 8.7],
+  [1584.14 / scale, 810.36 / scale, 0, 8.75],
+  [384.55 / scale, 551.59 / scale, Math.PI / 2, 7.3],
   // The south sidewalk crosses the Lot 14 spur, not the diagonal bays.
   [1489.41 / scale, 390.08 / scale, 0.04, 8.25],
   [1518.7 / scale, 388.88 / scale, 1.11, 7.25],

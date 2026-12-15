@@ -1,3 +1,4 @@
+import { neighborPaths } from './neighbors-site.js'
 import { apartmentPaths } from './apartments-site.js'
 import { housingPaths } from './housing-site.js'
 import { poolWater } from './sites/019P-19P/plan.js'
@@ -47,6 +48,7 @@ export const water = original.map((rings) => {
 // approaches. Keep the map, paving and procedural planting mask in sync.
 export const paths = [
   ...walks,
+  ...neighborPaths,
   ...apartmentPaths,
   ...housingPaths,
   ...residencePaths,

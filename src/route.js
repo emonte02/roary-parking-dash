@@ -18,6 +18,7 @@ for (const row of [218, 223, 237]) {
 // Keep the parking approaches open after a resurvey. Reserved spaces stay
 // clear of parked cars and remain excluded from scoring in nearby().
 for (const [x, z] of [
+  [1582.38, 773.68],
   [1499.75, 407.23],
   [1511.99, 443.03],
   [1514.66, 442.95],

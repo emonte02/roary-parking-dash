@@ -125,10 +125,8 @@ function layerPanels(root, distant) {
     geo.setIndex(index)
     geo.computeVertexNormals()
     const house = mesh(root, geo, material, 0, 0, 0)
-    if (!distant) {
-      house.userData.staticPanels = true
-      house.userData.barriers = barriers
-    }
+    house.userData.staticPanels = true
+    if (!distant) house.userData.barriers = barriers
     house.receiveShadow = true
   }
   return { quad, polygon, wall, block, deck, barrier, rail, finish, distant }

@@ -412,6 +412,19 @@ test('Oblique faces keep their winding, two-sided signs and shadow casters in bo
         ? new PerspectiveCamera(50, 1, 0.1, 90)
         : new OrthographicCamera(-5, 5, 5, -5, 0.1, 90)
       const order = geo.index.array
+      if (!perspective) {
+        camera.up.set(0, 0, -1)
+        camera.position.set(0, 10, 0)
+        camera.lookAt(0, 0, 0)
+        camera.updateMatrixWorld()
+        for (const caster of [false, true]) {
+          panel.castShadow = caster
+          scene.onBeforeRender(null, scene, camera)
+          assert.equal(panel.visible, twoSided || caster)
+          scene.onAfterRender()
+        }
+        camera.up.set(0, 1, 0)
+      }
       for (const sign of [1, -1])
         for (const caster of [false, true]) {
           panel.castShadow = caster

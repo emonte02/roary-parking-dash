@@ -150,7 +150,10 @@ function backFacing({ face, box }, world, ortho) {
 }
 
 function behind([nx, nz, d], world, ortho) {
-  return ortho ? nx * world[8] + nz * world[10] < -1e-7 : nx * world[12] + nz * world[14] < d - 0.001
+  if (!ortho) return nx * world[12] + nz * world[14] < d - 0.001
+  // Rotated walls also project to a line when looking straight down.
+  const facing = nx * world[8] + nz * world[10]
+  return facing < -1e-7 || Math.abs(facing) < 1e-12
 }
 
 function select(obj, parts, frustum, camera, walls) {
