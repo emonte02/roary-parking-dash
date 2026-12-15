@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Group, Matrix4, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
+import { Group, Matrix4, Raycaster, Vector3 } from 'three'
 import { lotSpaces, nearby } from '../src/route.js'
 import { floorAt, garages } from '../src/garages.js'
 import { batch, cyl } from '../src/art.js'
@@ -9,27 +9,7 @@ import { eastWalk, medicalPaths } from '../src/medical-site.js'
 import { onStreet, stalls } from '../src/streets.js'
 import { trace } from '../scripts/sites/checks.mjs'
 import { walkingMap } from '../src/walking.js'
-
-function mockTextures(t) {
-  t.mock.method(TextureLoader.prototype, 'load', () => new Texture())
-  const doc = globalThis.document
-  globalThis.document = {
-    createElement: () => ({
-      getContext: () => ({
-        scale() {},
-        fillText() {},
-        fillRect() {},
-        createRadialGradient: () => ({ addColorStop() {} }),
-        createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
-        putImageData() {},
-      }),
-    }),
-  }
-  t.after(() => {
-    if (doc === undefined) delete globalThis.document
-    else globalThis.document = doc
-  })
-}
+import { mockTextures } from './textures.js'
 
 test('The third-floor medicine bridge carries the rooftop walk above the east approach', async (t) => {
   mockTextures(t)

@@ -1,127 +1,11 @@
 import { link } from './sites/044-ACC/plan.js'
-import { streetGrilles } from './garage-facades.js'
-import { batch, box, group, label, navy, white, yellow } from './art.js'
+import { batch, box, group, navy, white, yellow } from './art.js'
 import { parkedCars } from './landscape.js'
 import { garageBays, rampHeight, inAisle } from './garages.js'
 
-const half = Math.PI / 2
 const concrete = 0xb8b9b5
 const pavement = 0x626b76
 const trim = 0xece5d5
-
-// The low wall stays in view during the cutaway. The fascia, columns and all
-// higher stories sit on the same solid spans, never across a vehicle portal.
-export function perimeter(base, shell, g, accent) {
-  for (const [face, x, z, angle, length, sign] of [
-    ['S', g.cx, g.bottom, 0, g.w, 1],
-    ['N', g.cx, g.top, Math.PI, g.w, -1],
-    ['W', g.left, g.cz, -half, g.h, 1],
-    ['E', g.right, g.cz, half, g.h, -1],
-  ]) {
-    const wall = group(base, x, 0, z),
-      front = group(shell, x, 0, z)
-    wall.rotation.y = front.rotation.y = angle
-    function span(a, b) {
-      const w = b - a,
-        center = (a + b) / 2
-      if (w <= 0) return
-      box(wall, concrete, center, 0.53, -0.18, w, 1.06, 0.46)
-      box(wall, trim, center, 1.06, -0.18, w, 0.13, 0.53)
-      box(front, accent, center, 0.64, 0.068, w, 0.32, 0.05)
-      box(front, 0x334352, center, 2.48, -0.29, w, 2.78, 0.32)
-      streetGrilles(front, g, center, w)
-      const n = Math.ceil(w / 6.8)
-      for (let j = 0; j <= n; j++) {
-        const u = a + 0.32 + ((w - 0.64) * j) / n
-        box(front, trim, u, 1.97, -0.04, 0.63, 3.94, 0.78)
-      }
-    }
-    const coordinate = (gate) => sign * (gate.at - (gate.dx ? z : x))
-    let start = -length / 2
-    for (const gate of g.gates.filter((t) => t.face === face).sort((a, b) => coordinate(a) - coordinate(b))) {
-      const w = gate.width,
-        u = coordinate(gate)
-      span(start, u - w / 2)
-      start = u + w / 2
-      const exit = gate.flow === 'out',
-        ramp = gate.flow === 'ramp'
-      const text = exit
-        ? 'EXIT ONLY'
-        : ramp
-          ? '↑  PARKING  L2'
-          : g.y
-            ? 'THRU'
-            : gate.flow === 'in'
-              ? 'ENTER'
-              : 'PARKING'
-      const color = exit ? 0xbf3b35 : ramp ? yellow : 0x00b686
-      const door = group(front, u, 0, 0)
-      if ((g.number === 5 && ramp) || ((g.number === 3 || g.number === 4) && w >= 9)) {
-        // Market Station has a round arch springing just above grade.
-        const spring = g.number === 5 ? 0.65 : 4.37
-        const radius = w / 2 + 1.12
-        const height = g.number === 5 ? radius : 3.52
-        box(door, 0xece1ca, 0, 5.04, 1.04, w + 1.86, 1.52, 0.42)
-        for (let j = 0; j <= 28; j++) {
-          const a = (j * Math.PI) / 28
-          const length = (Math.hypot(radius * Math.cos(a), height * Math.sin(a)) * Math.PI) / 28
-          box(
-            door,
-            0xf3e8ce,
-            radius * Math.sin(a - Math.PI / 2),
-            spring + height * Math.sin(a),
-            1.18,
-            length + 0.16,
-            0.58,
-            0.57,
-          ).rotation.z = Math.atan2(height * Math.cos(a), radius * Math.sin(a))
-        }
-        for (const side of [-1, 1])
-          box(door, 0xe8dcc3, side * radius, spring / 2, 1.18, 0.58, spring + 0.07, 0.57)
-      }
-      const projection = g.number <= 2 && !gate.dx ? 1.28 : 0
-      for (const s of [-1, 1]) {
-        const post = s * (w / 2 + 0.36)
-        box(door, navy, post, 2.15, 0.23 + projection / 2, 0.72, 4.3, 0.86 + projection)
-        box(door, color, post, 1.59, 0.68 + projection, 0.71, 2.67, 0.055)
-        for (let j = 0; j < 3; j++)
-          box(door, navy, post, 0.58 + j * 0.51, 0.72 + projection, 0.69, 0.22, 0.055).rotation.z = s * 0.36
-      }
-      box(door, navy, 0, 4.21, 0.45 + projection / 2, w + 1.44, 1.52, 1.85 + projection)
-      box(door, color, 0, 4.99, 0.45 + projection / 2, w + 1.5, 0.12, 1.96 + projection)
-      box(door, white, 0, 3.51, 1.39 + projection, w + 0.08, 0.087, 0.06)
-      label(
-        door,
-        g.name + '   ' + text,
-        0,
-        4.26,
-        g.number === 5 && ramp ? 1.52 : 1.39 + projection,
-        g.number === 5 && ramp ? w - 1.15 : w + 0.66,
-        1.26,
-        0,
-        exit ? '#ac3028' : '#092756',
-        ramp ? '#ffda45' : '#ffffff',
-      )
-      // In the local frame the driveway points toward -Z.
-      const apron = group(wall, u, 0, 0)
-      for (const s of [-1, 1]) {
-        box(apron, white, s * (w / 2 - 0.32), 0.092, 1.2, 0.12, 0.02, 6.3)
-      }
-      const two = gate.width > 7
-      if (gate.split) box(apron, white, -w / 6, 0.093, 1.1, 0.14, 0.022, 6.6)
-      if (two) box(apron, yellow, gate.split ? w / 6 : 0, 0.093, 1.1, 0.14, 0.022, 6.6)
-      for (const lane of gate.split ? [-1, 0, 1] : two ? [-1, 1] : [exit ? -1 : 1]) {
-        const dir = lane || -1
-        const arrow = group(apron, gate.split ? lane * gate.offset : two ? (lane * w) / 4 : 0, 0.099, 2.49)
-        if (dir < 0) arrow.rotation.y = Math.PI
-        box(arrow, white, 0, 0, 0.05, 0.27, 0.022, 2.35)
-        for (const side of [-1, 1])
-          box(arrow, white, side * 0.34, 0, -0.67, 0.26, 0.022, 1.31).rotation.y = side * 0.65
-      }
-    }
-    span(start, length / 2)
-  }
-}
 
 function incline(scene, r) {
   const p = group(scene)
@@ -229,7 +113,7 @@ function parking(parent, g) {
   parkedCars(parent, bays)
 }
 
-export function garageFloor(scene, g, accent, front = perimeter) {
+export function garageFloor(scene, g, accent, front) {
   const base = group(scene),
     shell = group(scene)
   const deck = group(scene, 0, g.y, 0)

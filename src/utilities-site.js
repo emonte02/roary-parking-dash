@@ -1,3 +1,4 @@
+import { at, shoe, southPier } from './sites/074-74/plan.js'
 import { rect } from './plan-ring.js'
 import { ribbon } from './north-site.js'
 
@@ -274,6 +275,19 @@ export const works = [
 // Stay inside the opaque plant walls. CU2 has a low east parapet
 // and an opening in the west screen. At 31A the roll-up is inset.
 export const utilityWalls = [
+  // The solid tower core, pier and lower cheeks of the leaning pylons
+  // screen the north approaches. Limit their use to 55 m so all three
+  // are still drawn as solids, even with the bridge's distance switch.
+  [1278.37, 78.32, 1278.37, 86.08, 0.08, 12.74, 55],
+  [1275.01, 86.08, 1278.37, 86.08, 0.08, 12.74, 55],
+  [...at(-2.14, southPier + 1.1), ...at(2.14, southPier + 1.1), 0.08, 5.02, 55],
+  ...[-1, 1].map((side) => [
+    ...at((shoe + 0.66) * side, -1.24),
+    ...at((shoe + 0.66) * side, 0.18),
+    0.1,
+    4.4,
+    55,
+  ]),
   // From the east end of SW 8th, the clinic masks the bridge approach
   // up to the roof line. The open gallery stays outside these planes.
   [1430.19, 68.82, 1430.19, 96.28, 0, 9.28],

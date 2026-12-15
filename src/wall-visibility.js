@@ -5,7 +5,7 @@ import { Box3, Plane, Vector3 } from 'three'
 // to be behind the wall. Anything crossing an edge stays in the draw.
 export function wallVisibility(rectangles) {
   const eye = new Vector3()
-  const walls = rectangles.map(([x, z, u, v, bottom, top]) => {
+  const walls = rectangles.map(([x, z, u, v, bottom, top, range = 140]) => {
     const corners = [
       new Vector3(x, bottom, z),
       new Vector3(x, top, z),
@@ -16,7 +16,7 @@ export function wallVisibility(rectangles) {
     const center = box.getCenter(new Vector3())
     const face = new Plane().setFromCoplanarPoints(...corners)
     const planes = Array.from({ length: 5 }, () => new Plane())
-    return { corners, box, center, face, planes }
+    return { corners, box, center, face, planes, range }
   })
   const active = []
   function update(camera, frustum) {
@@ -24,10 +24,10 @@ export function wallVisibility(rectangles) {
     if (camera.isOrthographicCamera) return
     eye.setFromMatrixPosition(camera.matrixWorld)
     if (eye.y > 45) return
-    for (const { corners, box, center, face, planes } of walls) {
+    for (const { corners, box, center, face, planes, range } of walls) {
       if (
         !frustum.intersectsBox(box) ||
-        box.distanceToPoint(eye) > 140 ||
+        box.distanceToPoint(eye) > range ||
         Math.abs(face.distanceToPoint(eye)) < camera.near + 1
       )
         continue

@@ -85,6 +85,9 @@ export const crossings = [
   // The main and service footways between the garages face each other.
   [1319.8 / scale, 789 / scale, 0, 8.9],
   [1319.8 / scale, 811 / scale, 0, 8.9],
+  // Panther beside the main entry, then the walk from Tech Station to Red.
+  [641.03 / scale, 318.34 / scale, 0, 8.58],
+  [1182.27 / scale, 197.4 / scale, 0, 9.35],
   // East sidewalk across the two entries and the divided approach.
   [1405.3 / scale, 730.5 / scale, Math.PI / 2, 11.4],
   [1405.3 / scale, 861 / scale, Math.PI / 2, 11.4],

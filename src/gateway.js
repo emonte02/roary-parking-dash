@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { batch, box, cyl, group, label, mesh, navy, white, yellow } from './art.js'
+import { batch, box, cyl, group, label, mesh, navy, white } from './art.js'
 import { glazing } from './materials.js'
 import { northGate, bridgePiers } from './streets.js'
 
@@ -101,39 +101,5 @@ export function gateways(scene, grounds, plant) {
     }
     gate.visible = !(blocked(6, gateX, gateZ, 16, 5) || blocked(10, gateX, gateZ, 16, 5))
     bridge.visible = !blocked(7.35, 1157, 216, 5, 27)
-  }
-}
-
-export function techStation(roof, w, h, H) {
-  // The two-storey blue podium and recessed shopfronts distinguish Tech
-  // Station from the stucco arcades on the south side of campus.
-  for (const side of [-1, 1]) {
-    const front = group(roof, 0, 0, side * (h / 2 + 0.86))
-    if (side < 0) front.rotation.y = Math.PI
-    box(front, glazing, 0, 2.11, 0, w - 4, 4.21, 0.54)
-    for (let k = -6; k <= 6; k++) {
-      box(front, white, k * 8, 2.16, 1.82, 0.61, 4.32, 0.62)
-      box(front, 0xc9cecc, k * 8 + 1.86, 2, 0.32, 0.17, 4, 0.12)
-    }
-    box(front, white, 0, 4.47, 1, w, 0.42, 3.72)
-    for (let j = 0; j < 4; j++) {
-      const finish = j < 2 ? 0x1b4368 : 0xeee9da
-      box(front, finish, 0, 5.41 + 4.11 * j, 0, w, 1.92, 0.67)
-      for (let k = -5; k <= 5; k++) {
-        box(front, finish, 9.32 * k, 7.07 + 4.11 * j, 0, 1.15, 2.28, 0.67)
-        box(front, j < 2 ? glazing : 0x3a4249, 9.32 * k + 4.64, 7.45 + j * 4.11, 0.07, 8.18, 1.98, 0.23)
-      }
-    }
-    box(front, white, 0, H, 0, w + 0.8, 0.49, 1)
-    for (const s of [-1, 1]) {
-      const stair = group(front, s * (w / 2 - 5.42), 0, 0.36)
-      box(stair, 0xe8e4db, 0, H / 2, 0, 10.88, H + 1.2, 4.75)
-      box(stair, 0x234764, 0, 7.92, 2.42, 10.9, 7.74, 0.43)
-      for (let j = 0; j < 6; j++)
-        for (let k = -1; k <= 1; k++) box(stair, glazing, k * 3.04, 1.95 + j * 3.46, 2.72, 1.88, 2.5, 0.28)
-      box(stair, white, 0, H + 0.66, 0, 11.41, 0.4, 5.26)
-    }
-    label(front, 'PG6   •   TECH STATION', 0, 5.63, 1.12, 24, 2.05, 0, '#092756', '#fff8e8')
-    box(front, yellow, 0, 4.67, 1.09, 24, 0.13, 0.18)
   }
 }

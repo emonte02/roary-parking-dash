@@ -1,3 +1,4 @@
+import { stationGrounds } from './stations-grounds.js'
 import { sculpture } from './sites/W01-W01/model.js'
 import { artAnnex } from './sites/W01A-W01A/model.js'
 import { artCanopy } from './sites/W01B-W01B/model.js'
@@ -59,7 +60,6 @@ import { southGrounds } from './south-grounds.js'
 import { westGrounds } from './west-grounds.js'
 import { marketGrounds } from './sites/PG5-PG5/model.js'
 import { marketWalk } from './market-grounds.js'
-import { link } from './sites/044-ACC/plan.js'
 import { clinic } from './sites/044-ACC/model.js'
 import { fixedBatches } from './render-bounds.js'
 import { caseYard } from './yard.js'
@@ -87,13 +87,13 @@ import * as panther from './sites/PG3-PG3/model.js'
 import * as red from './sites/PG4-PG4/model.js'
 import * as tech from './sites/PG6-PG6/model.js'
 import { garageFloor } from './garage-art.js'
-import { garageFacade } from './garage-facades.js'
+import * as market from './garage-facades.js'
 import { gateways } from './gateway.js'
 import { roofStripes } from './roof-stripes.js'
 import { garden, roads } from './landscape.js'
 import { landmarks } from './landmarks.js'
 import * as T from 'three'
-import { batch, group, box, cyl, navy, label, labelPanel } from './art.js'
+import { batch, group, cyl, navy, label, labelPanel } from './art.js'
 import { garages, clearForProp } from './route.js'
 import { scale, stalls } from './streets.js'
 import footprints from '../data/buildings.json' with { type: 'json' }
@@ -194,52 +194,17 @@ const complexes = {
 const half = Math.PI / 2
 const exterior = masonry()
 const exteriorFaces = masonry(false, true)
-const stations = { 1: gold, 2: blue, 3: panther, 4: red, 6: tech }
+const stations = { 1: gold, 2: blue, 3: panther, 4: red, 5: market, 6: tech }
 function garage(scene, g) {
   const rise = 3.82,
     roof = group(scene, g.cx, rise, g.cz)
   const accent = [navy, 0xcd942e, 0x253e82, 0xb77860, 0x984332, 0x285a72, 0x224161][g.number]
   const station = stations[g.number]
-  const height = (station?.upper ?? upperGarage)(roof, g, rise, accent)
-  const paint = roofStripes(g, height, stalls, station?.roofProfile)
+  const height = station.upper(roof, g, rise, accent)
+  const paint = roofStripes(g, height, stalls, station.roofProfile)
   roof.add(paint)
   batch(roof, exterior, exteriorFaces)
-  return { roof, paint, ...garageFloor(scene, g, accent, station?.front) }
-}
-function upperGarage(roof, g, rise, accent) {
-  const { w, h } = g
-  const floors = g.number >= 5 ? 5 : 4,
-    // County BuildingModel3D 299712 separates the 78 ft roof deck
-    // from the 93 ft caps. Keep the L2 approach at the clinic datum.
-    H = g.number === 5 ? 19.57 : floors * 3.46,
-    pitch = H / floors
-  // In PG5 the open bridge reaches L2 through the north panel.
-  // Recess the core only at the door and leave a 3 m clear opening.
-  const portal = (finish, y, thickness, inset = 0) => {
-    for (const [l, r] of [
-      [g.left + inset, link.x - link.width / 2],
-      [link.x + link.width / 2, g.right - inset],
-    ])
-      box(roof, finish, (l + r) / 2 - g.cx, y, 0, r - l, thickness, h - 2 * inset)
-    box(roof, finish, link.x - g.cx, y, 2, link.width, thickness, h - 4 - 2 * inset)
-  }
-  if (g.number === 5) {
-    portal(accent, 0.26, 0.52)
-    box(roof, accent, link.x - g.cx, 0.19, 2 - h / 2, link.width, 0.38, 4)
-    box(roof, accent, link.x - g.cx, (pitch + 3.68) / 2, 2 - h / 2, link.width, pitch - 3.09, 4)
-  } else box(roof, accent, 0, 0.26, 0, w, 0.52, h)
-  for (let j = 0; j < floors; j++) {
-    if (j === 0 && g.number === 5) {
-      portal(accent, pitch - 0.38, 1.35)
-      portal(0x233247, (pitch - 0.98) / 2, pitch - 1.15, 0.74)
-    } else {
-      box(roof, j < 2 ? accent : 0xe7e2d9, 0, pitch - 0.38 + j * pitch, 0, w, 1.35, h)
-      box(roof, 0x233247, 0, (pitch - 0.98) / 2 + j * pitch, 0, w - 1.48, pitch - 1.15, h - 1.48)
-    }
-  }
-  box(roof, 0x525862, 0, H + 0.28, 0, w - 0.35, 0.22, h - 0.35)
-  garageFacade(roof, g, H, rise)
-  return H + 0.424
+  return { roof, paint, ...garageFloor(scene, g, accent, station.front) }
 }
 export function campus(scene, renderer) {
   const plants = garden(),
@@ -364,6 +329,7 @@ export function campus(scene, renderer) {
   supportGrounds(p, plants.surveyed)
   utilityGrounds(p, plants.surveyed)
   arcadeGrounds(plants.surveyed)
+  stationGrounds(plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)

@@ -1,3 +1,4 @@
+import { walkCamera as techCanopy } from './sites/PG6-PG6/plan.js'
 import { lobby as goldLobby } from './sites/PG1-PG1/plan.js'
 import { innovationFloor } from './sites/048-INV1/plan.js'
 import { jelkeFloor, jelkeEye } from './sites/GH2-SPE/plan.js'
@@ -331,6 +332,7 @@ export function walkingMap(architecture, foliage) {
   function cameraDistance(p, angle, distance, height) {
     // Narrow stairs and the folded shades leave no room behind Roary.
     if (
+      techCanopy(p.x, p.z) ||
       softballEye(p.x, p.z) ||
       greekHouseEye(p.x, p.z) ||
       jelkeEye(p.x, p.z) ||
