@@ -1,0 +1,18 @@
+[
+  {
+    "id": "sc-south-dugout",
+    "kind": "sidewalk",
+    "point": [290.5, 0, 409.5],
+    "width": 2.6,
+    "heading": 180,
+    "owner": "W06H-SC"
+  },
+  {
+    "id": "sc-dugout-rear",
+    "kind": "sidewalk",
+    "point": [305.9, 0, 414.25],
+    "width": 1.9,
+    "heading": 180,
+    "owner": "W06H-SC"
+  }
+]
