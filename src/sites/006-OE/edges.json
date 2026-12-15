@@ -1,0 +1,18 @@
+[
+  {
+    "id": "gl-oe",
+    "kind": "sidewalk",
+    "point": [1229, 0, 431.12],
+    "width": 5.34,
+    "heading": 270,
+    "owner": "005-GL"
+  },
+  {
+    "id": "oe-cp",
+    "kind": "sidewalk",
+    "point": [1298, 0, 359],
+    "width": 4.12,
+    "heading": 90,
+    "owner": "006-OE"
+  }
+]
