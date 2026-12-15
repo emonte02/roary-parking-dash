@@ -1,3 +1,4 @@
+import { ryderWalk } from '../src/sites/CW8-CW8/plan.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -159,6 +160,15 @@ test('Covered paths meet their buildings and stay off the driving surface', () =
     const [a, b] = ends[i]
     // CW3 joins the exterior stair and runs alongside the fabrication
     // shop. Both ends must be outside the solid building footprints.
+    if (link === ryderWalk) {
+      assert.deepEqual([a, b], ['MANGO', 'RB'])
+      assert.ok(at(link[0], a))
+      // The joint is under the open southwest corner. The last short
+      // curved section is built by Ryder, past the covered-walk cut.
+      assert.ok(at([911.6, 469.6], b))
+      assert.ok(Math.hypot(link.at(-1)[0] - 909.35, link.at(-1)[1] - 472.2) < 0.01)
+      continue
+    }
     if (link === studioWalk) {
       assert.equal(a, 'PCA')
       assert.equal(b, 'Annex')

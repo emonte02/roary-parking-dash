@@ -1,11 +1,11 @@
+import { businessReserves } from './business-site.js'
 import { islandReserve } from './sites/014A-MMCIC/plan.js'
 import { northReserves } from './north-site.js'
 import { garden as tenGarden } from './sites/010-BT/plan.js'
 import { studioReserves } from './studio-site.js'
 import { utilityReserve } from './sites/004A-CU1/plan.js'
 import { scienceGardens } from './science-plans.js'
-import * as T from 'three'
-import { box, cyl, group, label, mesh, navy } from './art.js'
+import { box, cyl, group, label, navy } from './art.js'
 import { walks as coveredWalks, bridges } from './passages.js'
 import { inComplex } from './csc-site.js'
 import { extent, labels } from './streets.js'
@@ -47,6 +47,7 @@ function plantingMask() {
     ...northReserves,
     ...studioReserves,
     islandReserve,
+    ...businessReserves,
     [672, 936, 188, 137],
     [829, 367, 59, 47],
     [1245, 665, 108, 36],
@@ -85,22 +86,6 @@ export function bench(g) {
   for (const y of [0.81, 1.04]) box(g, 0x975c3e, 0, y, -0.31, 2.47, 0.18, 0.088)
   for (const x of [-0.91, 0.91]) box(g, pole, x, 0.82, -0.394, 0.1, 0.66, 0.09)
 }
-const umbrella = new T.ConeGeometry(2.21, 0.86, 8)
-function cafe(root, x, z) {
-  if (!clearForProp(x, z, 2.46)) return
-  const g = group(root, x, 0, z)
-  cyl(g, pole, 0, 1.51, 0, 0.068, 3)
-  cyl(g, 0x506564, 0, 0.86, 0, 0.98, 0.14)
-  mesh(g, umbrella, 0xeca932, 0, 3.19, 0)
-  cyl(g, pole, 0, 3.66, 0, 0.082, 0.18)
-  for (let i = 0; i < 4; i++) {
-    const r = group(g)
-    r.rotation.y = (i * Math.PI) / 2
-    box(r, 0x2d5554, 0, 0.48, 1.29, 1.16, 0.12, 0.41)
-    for (const side of [-1, 1]) box(r, pole, side * 0.42, 0.24, 1.29, 0.062, 0.5, 0.22)
-  }
-}
-
 function monument(g, code, title) {
   box(g, 0xb7afa0, 0, 0.14, 0, 3.36, 0.28, 0.74)
   box(g, navy, 0, 1.09, 0, 3.12, 1.73, 0.45)
@@ -202,14 +187,8 @@ export function grounds(root, plant) {
     [801, 443],
   ])
     plant(1, x, z, 11.65)
-  for (const [x, z] of [
-    [917, 482],
-    [924, 482],
-  ])
-    cafe(root, x, z)
   for (const [x, z, dx, dz, n] of [
     [732, 496, 0, 9.1, 9],
-    [928, 425, 8, 0, 6],
     [807, 592, 0, 9, 7],
     [1462, 615, -3.3, 6, 7],
   ])

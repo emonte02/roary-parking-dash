@@ -1,3 +1,4 @@
+import { businessReserves } from './business-site.js'
 import { islandReserve } from './sites/014A-MMCIC/plan.js'
 import { isLibraryLake, northReserves } from './north-site.js'
 import { garden as tenGarden } from './sites/010-BT/plan.js'
@@ -411,11 +412,15 @@ function lanePaint(p, plants, stripe) {
   }
   const studs = stripe(0xffec9c, 0.071)
   paintStreets(gold, whitePaint, studs)
-  for (const { x, z, a, bars } of crossings) {
-    for (const offset of bars) {
+  for (const { x, z, a, bars, style } of crossings) {
+    for (const [i, offset] of bars.entries()) {
       const u = x - offset * Math.sin(a),
         v = z + offset * Math.cos(a)
-      box(p, white, u, 0.084, v, 3.15, 0.02, 0.39).rotation.y = -a
+      if (style === 'spaced') {
+        if (i % 2 === 1 && i < bars.length - 1) box(p, white, u, 0.084, v, 3.15, 0.02, 0.54).rotation.y = -a
+        continue
+      }
+      if (style !== 'outline') box(p, white, u, 0.084, v, 3.15, 0.02, 0.39).rotation.y = -a
       for (const sign of [-1, 1])
         box(
           p,
@@ -497,6 +502,7 @@ export function roads(scene, plants) {
     ...northReserves,
     ...studioReserves,
     islandReserve,
+    ...businessReserves,
     [984, 364, 19.5, 44], // west service court
   ]
   const occupied = new Set(),

@@ -1,3 +1,5 @@
+import { ryderWalk } from './sites/CW8-CW8/plan.js'
+import { curvingWalk } from './sites/CW8-CW8/model.js'
 import * as T from 'three'
 import { batch, box, group, cyl, mesh, label, white, navy } from './art.js'
 import { glazing } from './materials.js'
@@ -35,6 +37,10 @@ export function arcade(p, w, stone, height = 3.3, depth = 1.8, open = false) {
 // Reuse the arcade profile without glazing the openings between buildings.
 export function passages(root, scene) {
   for (const [j, path] of walks.entries()) {
+    if (path === ryderWalk) {
+      curvingWalk(root)
+      continue
+    }
     if (path === studioWalk) {
       studioCanopy(root)
       continue

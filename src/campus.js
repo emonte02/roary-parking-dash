@@ -1,3 +1,4 @@
+import { businessPlanting } from './business-site.js'
 import { informationCenter } from './sites/014A-MMCIC/model.js'
 import { libraryLake } from './library-lake.js'
 import { centralUtilities } from './sites/004A-CU1/model.js'
@@ -116,6 +117,7 @@ export function campus(scene) {
   skyline(p)
   grounds(p, plants.plant)
   studioPlanting(plants.surveyed)
+  businessPlanting(plants.surveyed)
   informationCenter(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateCourt = foundersCourt(p, plants.surveyed)

@@ -10,6 +10,14 @@ export const crossings = [
     const [x, y] = cscPoint(88, z)
     return [x / scale, y / scale, Math.PI / 2 - site.angle, 8.15]
   }),
+  // The west Ziff crossing has two diagonal boundary lines. The east
+  // crossing reaches the pedestrian refuge on each side of the median.
+  [845.13 / scale, 290.21 / scale, 1.296, 6.5, 'outline'],
+  [926.58 / scale, 270.58 / scale, 1.55, 7.15, 'spaced'],
+  [964.38 / scale, 270.58 / scale, 1.55, 7.15, 'spaced'],
+  [927.34 / scale, 331.39 / scale, 1.55, 7.15, 'spaced'],
+  [965.39 / scale, 331.39 / scale, 1.55, 7.15, 'spaced'],
+  [810.05 / scale, 332.38 / scale, 1.49, 7.15, 'spaced'],
   [760, 204, 0, 15],
   [820, 204, -0.39, 15],
   [793, 177, 1.57, 14],
@@ -34,7 +42,7 @@ export const crossings = [
   [730, 784, 1.05, 8],
   [639, 770, 0, 7],
 ]
-  .map(([u, v, a, w]) => {
+  .map(([u, v, a, w, style]) => {
     const x = u * scale,
       z = v * scale,
       c = Math.cos(a),
@@ -43,7 +51,7 @@ export const crossings = [
     for (let j = -w / 2; j < w / 2; j += 0.87) {
       if ([-1.7, 0, 1.7].every((t) => onStreet(x - j * s + t * c, z + j * c + t * s))) bars.push(j)
     }
-    return { x, z, a, c, s, bars }
+    return { x, z, a, c, s, bars, style }
   })
   .filter(({ bars }) => bars.length >= 4)
 

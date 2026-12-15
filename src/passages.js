@@ -1,3 +1,4 @@
+import { ryderWalk } from './sites/CW8-CW8/plan.js'
 import { studioWalk } from './sites/CW3-CW3/plan.js'
 import { labWalk } from './sites/CW5-CW5/plan.js'
 
@@ -30,12 +31,7 @@ export const walks = [
     [1210, 703],
     [1307, 703],
   ],
-  [
-    [895, 464],
-    [902, 464],
-    [905, 459],
-    [912, 459],
-  ],
+  ryderWalk,
 ]
 export const bridges = [
   // West and east ends of the AHC complex, and the link to Chemistry

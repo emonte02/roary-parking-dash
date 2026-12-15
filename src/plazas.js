@@ -125,24 +125,6 @@ export function collegeDetails(at, plant) {
   box(facade, 0xf2f0e9, 0, 17.43, 0.53, 18.24, 2.53, 0.54)
   label(facade, 'FIU Foundation', 0, 17.43, 0.83, 16.2, 1.89, 0, null, '#162d45', 'Georgia')
 
-  // Diagonal reflecting pool and crossed paths between the CBC wings.
-  const quad = group(at(0, 0), 857, 0, 391)
-  for (const angle of [0.74, -0.69]) box(quad, 0xd8c9b5, 0, 0.02, 0, 76, 0.08, 2.74).rotation.y = angle
-  const pool = group(quad, 0, 0, -1.8)
-  pool.rotation.y = -0.34
-  box(pool, 0xbeb6a7, 0, 0.047, 0, 61, 0.12, 4.25)
-  box(pool, 0x54bfc3, 0, 0.114, 0, 60.3, 0.04, 3.76)
-  for (const angle of [0.74, -0.69]) box(quad, 0xe7dccc, 0, 0.13, 0, 19, 0.13, 2.84).rotation.y = angle
-  for (const x of [-15, -7, 7, 15]) for (const z of [-16, 16]) planter(quad, plant, x, z, 1.33)
-  const ryder = group(at(0, 0), 947.34, 0, 439.12)
-  for (const side of [-1, 1]) {
-    const face = group(ryder, 3.95 * side, 0, 3.92)
-    face.rotation.y = Math.PI - (side * Math.PI) / 4
-    box(face, glazing, 0, 6.16, 0.49, 11.45, 12.32, 1.11)
-    for (const y of [0.33, 4.3, 8.16, 12.17]) box(face, 0x326576, 0, y, 1.14, 11.7, 0.29, 0.35)
-    for (let i = -3; i <= 3; i++) box(face, 0x4f747a, i * 1.82, 6.12, 1.14, 0.11, 12.24, 0.27)
-    doors(face, 0, 1.28, 2)
-  }
   const residence = group(at(0, 0), 1621.34, 0, 652.86)
   residence.rotation.y = Math.PI
   box(residence, 0xddad66, 0, 4.54, -2.02, 6, 9.08, 4.5)

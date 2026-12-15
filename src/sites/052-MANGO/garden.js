@@ -1,25 +1,8 @@
 import { box, cyl } from '../../art.js'
 import { mass } from '../../core-art.js'
-import { rect } from '../../plan-ring.js'
-import { ribbon } from '../../north-site.js'
-import { eastWalk } from './plan.js'
+import { paved } from './paths.js'
 
 const limestone = 0xded8c9
-export const paved = [
-  rect(831.62, 474, 896.33, 480.48),
-  rect(890.87, 445.36, 896.41, 479),
-  ribbon(4, eastWalk),
-  rect(829.92, 453.05, 833.02, 481.1),
-  rect(833.41, 441.12, 892.35, 445.51),
-  ribbon(3.32, [
-    [836.47, 502.96],
-    [860.61, 480.09],
-  ]),
-  ribbon(3.25, [
-    [860.75, 480.1],
-    [884.87, 498.6],
-  ]),
-]
 export function lawn(root, plant) {
   for (const ring of paved) mass(root, ring, -0.04, 0.046, limestone)
   for (let i = 0; i < 22; i++) box(root, 0xbab5a8, 833.31 + i * 2.96, 0.053, 477.58, 0.029, 0.011, 5.76)

@@ -164,8 +164,6 @@ export function skyline(root) {
   bronzePanther(root)
   controlTower(root)
   sports(root)
-  rotunda(root, 897.4, 265.2, 8.57, 16.8, cream, 16, 3)
-  rotunda(root, 886.4, 325.6, 9.6, 9.36, 0xe4dbcc, 18, 1)
   const gym = rotunda(root, 721, 601, 9.05, 13.06, 0xad473e, 12, 1)
   mesh(gym, new T.CylinderGeometry(9.6, 9.6, 8.35, 36), 0xac483b, 0, 8.75, 0)
   label(gym, 'WELLNESS & RECREATION', 0, 7.12, -9.81, 9.34, 0.87, Math.PI, null)

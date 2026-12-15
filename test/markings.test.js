@@ -77,3 +77,26 @@ test('The minimap locates the north entrance, PG6 and East Campus Circle', () =>
   assert.equal(streetAt({ x: 1188, z: 214, angle: 1.6 }), 'University Dr')
   assert.equal(streetAt({ x: 1466, z: 513, angle: 0 }), 'E Campus Cir')
 })
+
+test('Ziff crossings break the paint on both sides of the median and meet the parking walk', () => {
+  const island = crossings.filter((c) => c.style === 'spaced')
+  assert.equal(island.length, 5)
+  for (const [x, z] of [
+    [846, 290],
+    [926.6, 270.6],
+    [964, 270.6],
+    [927, 331.4],
+    [965.4, 331.4],
+    [810, 332.4],
+    [904, 243],
+  ]) {
+    assert.ok(inCrossing(x, z))
+    assert.ok(onStreet(x, z))
+  }
+  for (const c of crossings.filter((c) => c.style)) {
+    for (const offset of c.bars) {
+      for (const t of [-1.7, 1.7])
+        assert.ok(onStreet(c.x - offset * c.s + t * c.c, c.z + offset * c.c + t * c.s))
+    }
+  }
+})
