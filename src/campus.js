@@ -1,4 +1,5 @@
 import { soccerStorage } from './sites/018B-18B/model.js'
+import { fieldGrounds } from './field-grounds.js'
 import { arenaGrounds } from './arena-grounds.js'
 import { arenaStorage } from './sites/007A-7A/model.js'
 import { southGrounds } from './south-grounds.js'
@@ -111,6 +112,7 @@ const complexes = {
 }
 const half = Math.PI / 2
 const exterior = masonry()
+const exteriorFaces = masonry(false, true)
 function garage(scene, g) {
   const rise = 3.82,
     roof = group(scene, g.cx, rise, g.cz)
@@ -149,7 +151,7 @@ function garage(scene, g) {
   const paint = roofStripes(g, H + 0.424, stalls)
   roof.add(paint)
   garageFacade(roof, g, H, rise)
-  batch(roof, exterior)
+  batch(roof, exterior, exteriorFaces)
   return { roof, paint, ...garageFloor(scene, g, accent) }
 }
 export function campus(scene, renderer) {
@@ -214,6 +216,7 @@ export function campus(scene, renderer) {
   westGrounds(p, plants.surveyed)
   southGrounds(p, plants.surveyed)
   arenaGrounds(p, plants.surveyed)
+  fieldGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
   const updateCourt = foundersCourt(p, plants.surveyed)
@@ -239,7 +242,7 @@ export function campus(scene, renderer) {
         label(p, 'FIU', X + 2 + 0.16 * dir, 6, Z + 1.1, 1.9, 1, dir * half, '#082656', '#fff', 'Georgia')
     }
   }
-  batch(p, exterior)
+  batch(p, exterior, exteriorFaces)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
   fixedBatches(scene)

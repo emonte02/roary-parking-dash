@@ -1,3 +1,4 @@
+import { fieldReserves } from './field-site.js'
 import { arenaReserves } from './arena-site.js'
 import { southReserves } from './south-site.js'
 import { westReserves } from './west-site.js'
@@ -50,6 +51,7 @@ function plantingMask() {
     ...westReserves,
     ...southReserves,
     ...arenaReserves,
+    ...fieldReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,
@@ -120,6 +122,9 @@ function plantedVerge(root, plant) {
         'SC',
         'BBS',
         'FIUS',
+        'FSB',
+        'WSTC',
+        'PBST',
         'NOAA',
         'WRC',
         'OBCC',

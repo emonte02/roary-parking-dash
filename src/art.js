@@ -84,8 +84,21 @@ function fitBounds(batch) {
   batch.boundingSphere = new T.Sphere(center, Math.sqrt(radiusSq))
 }
 
+// With opaque unit boxes the camera sees at most one face on each axis.
+// Keep the complete index for shadows, survey rays and collisions. Group
+// the positive faces first so only those need drawing in the color pass.
+const solid = new T.BoxGeometry()
+const indices = solid.index.array.slice()
+for (const [i, face] of [0, 2, 4, 1, 3, 5].entries())
+  solid.index.array.set(indices.subarray(face * 6, face * 6 + 6), i * 6)
+function frontFaces() {
+  solid.setDrawRange(0, 18)
+}
+function fullBox() {
+  solid.setDrawRange(0, 36)
+}
 // Batch static shapes by geometry so buildings and props share draw calls.
-export function batch(p, finish = oceanPaint) {
+export function batch(p, finish = oceanPaint, faces) {
   const byGeo = new Map()
   p.updateWorldMatrix(true, true)
   const inv = p.matrixWorld.clone().invert()
@@ -109,8 +122,12 @@ export function batch(p, finish = oceanPaint) {
         if (east === 10 && south === 2) slice = ':' + Math.floor(m[14] / 67.5) // AHC3 / AHC2
       }
     }
-    const key =
-      (o.material.envMap ? o.material.uuid : '') + o.geometry.uuid + ':' + east + ':' + south + slice
+    // Share the box/plane draws across the long open fields in the west.
+    // The four-metre section culling still selects individual clusters.
+    const pack = east < 7 && !o.material.envMap && !slice
+    const key = pack
+      ? 'W:' + o.geometry.uuid + ':' + Math.floor(east / 3) + ':' + Math.floor(south / 3)
+      : (o.material.envMap ? o.material.uuid : '') + o.geometry.uuid + ':' + east + ':' + south + slice
     const items = byGeo.get(key) || []
     items.push(o)
     byGeo.set(key, items)
@@ -133,7 +150,12 @@ export function batch(p, finish = oceanPaint) {
       continue
     }
     const material = items[0].material.envMap ? items[0].material : finish
-    const batch = new T.InstancedMesh(geo, material, items.length)
+    const opaque = faces && geo === cube && material === finish
+    const batch = new T.InstancedMesh(opaque ? solid : geo, opaque ? faces : material, items.length)
+    if (opaque) {
+      batch.onBeforeRender = frontFaces
+      batch.onAfterRender = fullBox
+    }
     items.forEach((m, i) => {
       batch.setMatrixAt(i, new T.Matrix4().multiplyMatrices(inv, m.matrixWorld))
       if (material === finish) batch.setColorAt(i, m.material.color)

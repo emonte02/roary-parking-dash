@@ -1,3 +1,4 @@
+import { fieldReserves } from './field-site.js'
 import { arenaReserves, arenaHatch, athleticsSigns } from './arena-site.js'
 import { paintedBay } from './reserved-bays.js'
 import { southHatch, southReserves } from './south-site.js'
@@ -123,7 +124,8 @@ export function garden() {
     place(i, x, z, h, true, base)
   }
   function place(i, x, z, h, measured, base = 0) {
-    if (Math.abs(x - 644 * scale) < 94 && Math.abs(z - 844 * scale) < 65) return
+    if (!measured && fieldReserves.some(([a, b, w, d]) => x >= a && x <= a + w && z >= b && z <= b + d))
+      return
     if (!measured && i < 2 && x > 642 && x < 688 && Math.abs(z - 509) < 9.5) return
     // Applies to landmark palms, peripheral trees, roundabouts and shrubs.
     // Narrow median islands can carry a trunk with an overhanging crown.
@@ -538,6 +540,7 @@ export function roads(scene, plants, multiDraw = true) {
     ...westReserves,
     ...southReserves,
     ...arenaReserves,
+    ...fieldReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,

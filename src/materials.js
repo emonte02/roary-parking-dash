@@ -83,23 +83,45 @@ grain.minFilter = T.LinearMipMapLinearFilter
 grain.magFilter = T.LinearFilter
 grain.needsUpdate = true
 
-export function masonry(vertexColors = false) {
+export function masonry(vertexColors = false, frontFaces = false) {
   const mat = new T.MeshLambertMaterial({ vertexColors })
+  if (frontFaces) mat.defines = { CAMERA_FACES: 1 }
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.wallGrain = { value: grain }
     shader.vertexShader =
       'varying vec3 wallPosition;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
+      shader.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `
+        #include <beginnormal_vertex>
+        #ifdef CAMERA_FACES
+          // Project the camera direction onto each of the box's local axes.
+          mat4 frame = modelViewMatrix * instanceMatrix;
+          vec3 viewVector = isOrthographic ? vec3(0.,0.,1.) : -frame[3].xyz;
+          bool opposite = dot(mat3(frame)*normal, viewVector) < 0.;
+          if (opposite) objectNormal = -objectNormal;
+        #endif
+      `,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `
       #include <begin_vertex>
-      vec4 pointOnWall=vec4(position,1.);
+      #ifdef CAMERA_FACES
+        // A half turn about a tangent preserves winding on the opposing face.
+        if (opposite) {
+          if (normal.y > 0.) transformed.yz *= -1.;
+          else transformed.xz *= -1.;
+        }
+      #endif
+      vec4 pointOnWall=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         pointOnWall=instanceMatrix*pointOnWall;
       #endif
       wallPosition=(modelMatrix*pointOnWall).xyz;
     `,
-      )
+        )
     shader.fragmentShader =
       'varying vec3 wallPosition;\nuniform sampler2D wallGrain;\n' +
       shader.fragmentShader.replace(

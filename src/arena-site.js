@@ -2,6 +2,7 @@ import { rect } from './plan-ring.js'
 import { ribbon } from './north-site.js'
 
 export const arenaArrivals = {
+  WSTC: [406, 482.5, Math.PI / 2],
   OBCC: [563, 450.5, Math.PI / 2 + 0.548],
   CFES: [389, 232, Math.PI],
   WRC: [833, 642, -Math.PI / 2],
@@ -11,6 +12,7 @@ export const arenaArrivals = {
 // inside a tree crown and the other in the east-west pavement.
 export const athleticsSigns = {
   'Lot 11': [568.17, 456.65, 0.548, 0.52],
+  'Lot 31x': [398.13, 631.46, Math.PI / 2, 0.52],
   'Lot 31': [363.48, 636.43, Math.PI / 2, 0.52],
 }
 export const arenaReserves = [

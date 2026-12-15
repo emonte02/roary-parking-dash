@@ -86,7 +86,10 @@ export function fixedBatches(scene) {
   scene.traverse((obj) => {
     if (!obj.isMesh || obj.isBatchedMesh) return
     if (!obj.isInstancedMesh) {
-      if (obj.geometry.type === 'BufferGeometry' && obj.material.vertexColors && !obj.material.transparent) {
+      if (
+        obj.geometry.type === 'RingGeometry' ||
+        (obj.geometry.type === 'BufferGeometry' && obj.material.vertexColors && !obj.material.transparent)
+      ) {
         if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox()
         candidates.push({ obj, ...bounds(obj.geometry.boundingBox.clone().applyMatrix4(obj.matrixWorld)) })
       }

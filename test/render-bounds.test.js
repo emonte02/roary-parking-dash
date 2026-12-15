@@ -148,3 +148,34 @@ test('A side view keeps the edge of a pivoting crown and restores the complete p
     assert.equal(row.instanceMatrix.array, original)
   }
 })
+
+test('Opaque instancing keeps six complete faces for shadows, contacts and survey rays', () => {
+  const p = new Group()
+  const main = new MeshBasicMaterial()
+  const front = new MeshBasicMaterial()
+  box(p, 0xffffff, 26, 3, 55, 1, 6, 8).rotation.y = 0.54
+  box(p, 0xffffff, 35, 3, 55, 1, 6, 8).rotation.x = -0.11
+  batch(p, main, front)
+  const draw = p.children.find((obj) => obj.isInstancedMesh)
+  assert.equal(draw.material, front)
+  draw.onBeforeRender()
+  const geo = draw.geometry
+  assert.equal(geo.drawRange.count, 18)
+  const normal = new Vector3()
+  const axes = []
+  for (let i = 0; i < 36; i += 6) {
+    const index = geo.index.getX(i)
+    axes.push(normal.fromBufferAttribute(geo.attributes.normal, index).toArray())
+  }
+  assert.deepEqual(axes, [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [-1, 0, 0],
+    [0, -1, 0],
+    [0, 0, -1],
+  ])
+  draw.onAfterRender()
+  assert.equal(geo.drawRange.count, 36)
+  assert.equal(geo.type, 'BoxGeometry')
+})

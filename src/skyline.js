@@ -32,7 +32,6 @@ function sports(root) {
     pi / 2
   label(baseball, 'FIU', 0, 10.11, 4.91, 7.75, 4.26, 0, null, '#f3c455', 'Georgia')
   for (let i = -3; i <= 3; i++) box(baseball, glazing, 4 * i, 4.4, 4.85, 2, 2.66, 0.27)
-  for (const z of [411, 424]) box(root, 0x275a92, 312, 1.09, z, 31, 2.2, 0.18)
 }
 export function skyline(root) {
   sports(root)

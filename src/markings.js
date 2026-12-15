@@ -69,7 +69,11 @@ export const crossings = [
   [548, 348, -0.32, 9],
   [662, 769, 0, 9],
   [730, 784, 1.05, 8],
-  [639, 770, 0, 7],
+  // SW 17th, at the main stadium gates and the west ticket plaza.
+  [758.6 / scale, 910.48 / scale, -0.08, 9.2],
+  [650.07 / scale, 941.43 / scale, -0.28, 9.45],
+  [651.1 / scale, 951.27 / scale, 1.39, 9.36],
+  [889.36 / scale, 968.8 / scale, 1.2, 10.8],
 ]
   .map(([u, v, a, w, style]) => {
     const x = u * scale,

@@ -34,8 +34,19 @@ function basketball(parent, x, z, school = false) {
   const ink = school ? 0xfaf1d3 : white
   const center = new RingGeometry(1.72, 1.82, 24)
   const arc = new RingGeometry(5.87, 5.97, 24, 1, Math.PI, Math.PI)
-  box(pair, 0xc8bfae, 0, 0.031, 0, (width + offset) * 2 + 1.45, 0.045, depth * 2 + 2.99)
-  for (const side of [-1, 1]) {
+  // The third school court borders the north field's west lawn.
+  const last = school ? 3 : 1
+  box(
+    pair,
+    0xc8bfae,
+    ((last - 1) * offset) / 2,
+    0.031,
+    0,
+    width * 2 + offset * (last + 1) + 1.45,
+    0.045,
+    depth * 2 + 2.99,
+  )
+  for (let side = -1; side <= last; side += 2) {
     const X = side * offset
     const court = group(pair, X, 0, 0)
     panel(court, school ? 0x4b89ac : 0x34618a, 0, 0.06, 0, width * 2, depth * 2)

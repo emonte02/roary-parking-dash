@@ -1,3 +1,4 @@
+import { fieldPaths } from './field-site.js'
 import { arenaPaths } from './arena-site.js'
 import { southPaths } from './south-site.js'
 import { westPaths } from './west-site.js'
@@ -33,6 +34,7 @@ export const water = original.map((rings) => {
 // approaches. Keep the map, paving and procedural planting mask in sync.
 export const paths = [
   ...walks,
+  ...fieldPaths.map((ring) => [ring]),
   ...arenaPaths.map((ring) => [ring]),
   ...southPaths.map((ring) => [ring]),
   ...westPaths.map((ring) => [ring]),

@@ -87,10 +87,6 @@ function sportsFields(at) {
     box(stand, white, 0, 9.6, -3, width + 0.5, 0.25, 4.8)
   }
   for (const [x, z] of [
-    [411, 536],
-    [482, 543],
-    [448, 151],
-    [517, 173],
     [567, 1047],
     [626, 1047],
     [686, 1047],
@@ -110,26 +106,5 @@ function sportsFields(at) {
     }
     box(pitch, white, 0, 0.055, 0, w - 2, 0.02, 0.15)
     mesh(pitch, new T.RingGeometry(9, 9.15, 32), white, 0, 0.056, 0).rotation.x = -pi / 2
-  }
-  for (const [x, z, turn] of [
-    [265, 384, false],
-    [343, 329, true],
-  ]) {
-    const courts = at(x, z)
-    if (turn) {
-      courts.rotation.y = pi / 2
-      courts.scale.x = 0.76
-    }
-    box(courts, 0x439778, 0, 0.01, 0, 108, 0.055, 38)
-    for (let j = -2; j <= 2; j++) {
-      const x = j * 20
-      box(courts, 0x337fba, x, 0.06, 0, 14, 0.02, 26)
-      box(courts, navy, x, 0.53, 0, 13, 0.94, 0.075)
-      for (const s of [-1, 1]) {
-        for (const w of [4.12, 5.49]) box(courts, white, x + s * w, 0.08, 0, 0.1, 0.02, 23.8)
-        box(courts, white, x, 0.08, 11.9 * s, 11, 0.02, 0.11)
-        box(courts, white, x, 0.08, 6.4 * s, 8.25, 0.02, 0.11)
-      }
-    }
   }
 }
