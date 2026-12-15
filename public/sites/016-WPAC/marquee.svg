@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="cloth" x2="0" y2="1">
+      <stop stop-color="#363445"/>
+      <stop offset=".58" stop-color="#282b3e"/>
+      <stop offset="1" stop-color="#20263d"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x2=".4" y2="1">
+      <stop stop-color="#dbcfe3"/>
+      <stop offset=".23" stop-color="#e75181"/>
+      <stop offset=".53" stop-color="#f34143"/>
+      <stop offset=".8" stop-color="#ff9434"/>
+      <stop offset="1" stop-color="#8b254d"/>
+    </linearGradient>
+    <path id="hat" d="M-45 3Q-34 -5 -21 0L-16 -17Q-10 -23 1 -19Q21 -23 25 -10L28 1Q43 3 47 11Q43 15 16 10Q-6 2 -45 3" fill="#ee384a"/>
+  </defs>
+  <g text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">
+    <text x="512" y="132" font-family="Apple Chancery,Snell Roundhand,URW Chancery L,cursive" font-style="italic" font-weight="bold" font-size="149" textLength="940" lengthAdjust="spacingAndGlyphs">The Wertheim</text>
+    <use href="#hat" transform="translate(838 34) rotate(28) scale(.88)"/>
+    <path d="M0 176h220v434H0z M229 176h220v434H229z M458 176h220v434H458z M687 176h162v841H687z M858 176h162v841H858z" fill="url(#cloth)"/>
+    <g fill="none" stroke="#ece7da" stroke-width="2" font-weight="900">
+      <text font-size="80" transform="translate(86 394) rotate(90)">MUSIC</text>
+      <text font-size="65" transform="translate(590 394) rotate(-90)">THEATRE</text>
+      <text x="339" y="249" font-size="62" stroke="#b89965">FIU</text>
+    </g>
+    <g font-size="19" font-weight="bold">
+      <text x="339" y="300">HERBERT</text>
+      <text x="339" y="330">AND NICOLE</text>
+      <text x="339" y="360">WERTHEIM</text>
+      <text x="339" y="390">SCHOOL OF</text>
+      <text x="339" y="420">MUSIC</text>
+      <text x="339" y="450">&amp;</text>
+      <text x="339" y="480">PERFORMING</text>
+      <text x="339" y="510">ARTS</text>
+    </g>
+    <path d="M777 968C883 899 807 757 771 627S677 311 740 224C813 124 841 339 781 438S669 597 729 698C758 750 865 699 821 606C796 551 721 558 741 635" fill="none" stroke="url(#ribbon)" stroke-width="30"/>
+    <circle cx="756" cy="955" r="27" fill="#9b2852"/>
+    <g font-weight="bold">
+      <text x="939" y="362" font-size="32">THANK</text>
+      <text x="939" y="403" font-size="42">YOU</text>
+      <use href="#hat" transform="translate(937 474) rotate(26) scale(1.34)"/>
+      <text x="939" y="555" font-size="21">Dr. Herbert</text>
+      <text x="939" y="587" font-size="21">and Nicole</text>
+      <text x="939" y="619" font-size="21">Wertheim</text>
+    </g>
+    <g fill="#555356" font-size="66" font-weight="bold" letter-spacing="4">
+      <text x="338" y="755">FIU MUSIC</text>
+      <text x="338" y="909">FIU THEATRE</text>
+    </g>
+  </g>
+</svg>
