@@ -5,9 +5,6 @@ import { photo } from './facades.js'
 import { glazing } from './materials.js'
 import { box, cyl, group, mesh, navy, white, yellow, label, glass } from './art.js'
 import { researchCourt } from './sites/025-MARC/model.js'
-import { museumCourt } from './sites/029-PPFAM/model.js'
-import { welcomeCourt } from './sites/045-SASC/model.js'
-import { bellTower } from './sites/050-TBDC/model.js'
 const pi = Math.PI,
   stone = 0xe4d6bb
 function arch(g, x, z, r, y, c) {
@@ -117,9 +114,6 @@ export function landmarks(p, plant) {
   researchCourt(at)
   collegeDetails(at, plant)
   fountain(p, 715, 539)
-  bellTower(at)
-  welcomeCourt(at, plant)
-  museumCourt(p, at, plant)
   const memorial = at(886, 854)
   cyl(memorial, 0xe1d9c3, 0, 0.25, 0, 16, 0.5)
   for (let j = 0; j < 16; j++)

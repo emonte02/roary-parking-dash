@@ -91,10 +91,6 @@ export function bellChapel(root, plant, wings, mainFaces) {
   f.finish()
 }
 
-// Superseded scene-order hooks. All three parts now share one world frame.
-export function bellTower() {}
-export function chapelDoor() {}
-
 // The dark lights alternate in height within wide, shallow recessed panels.
 // The top course and the projecting side of each reveal catch the sun.
 function frontage(root, f) {

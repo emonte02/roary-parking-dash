@@ -3,8 +3,6 @@ import * as T from 'three'
 import { box, cyl, group, mesh, label, white, navy, yellow, oval } from './art.js'
 import { glazing } from './materials.js'
 import { clearForProp } from './route.js'
-import { controlTower } from './sites/C01-TWR/model.js'
-import { chapelDoor } from './sites/050-TBDC/model.js'
 
 const steel = 0x829197,
   cream = 0xe8dfcb,
@@ -108,7 +106,6 @@ function bronzePanther(root) {
 }
 export function skyline(root) {
   bronzePanther(root)
-  controlTower(root)
   sports(root)
   const gym = rotunda(root, 721, 601, 9.05, 13.06, 0xad473e, 12, 1)
   mesh(gym, new T.CylinderGeometry(9.6, 9.6, 8.35, 36), 0xac483b, 0, 8.75, 0)
@@ -121,5 +118,4 @@ export function skyline(root) {
   for (const x of [-3.42, 3.42]) cyl(child, 0xbf4634, x, 2.26, 2.87, 0.47, 4.52)
   box(child, 0xf1cc72, 0, 4.05, 1.7, 8.19, 1.34, 3.94)
   mesh(child, new T.ConeGeometry(3.26, 1.98, 4), 0xad3f32, 2.36, 5.65, 2.05).rotation.y = pi / 4
-  chapelDoor(root)
 }

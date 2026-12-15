@@ -6,9 +6,9 @@ import { batch, cyl } from '../src/art.js'
 import { coreViews, groundPlans } from '../src/core-plans.js'
 import { floorAt } from '../src/garages.js'
 import { lotSpaces, nearby } from '../src/route.js'
-import { campusPoint, height, pitch, ramp, sascFloor, SASC, stair, view } from '../src/sites/045-SASC/plan.js'
+import { campusPoint, height, pitch, ramp, SASC, stair, view } from '../src/sites/045-SASC/plan.js'
 import { labels, point } from '../src/streets.js'
-import { landingAt } from '../src/teleport.js'
+import { landingAt, revealLift } from '../src/teleport.js'
 import { carLength, carWidth } from '../src/vehicle.js'
 import { walkingMap } from '../src/walking.js'
 
@@ -28,25 +28,17 @@ test('SASC wings, stair and student approaches', async (t) => {
     if (previous === undefined) delete globalThis.document
     else globalThis.document = previous
   })
-  const { studentSuccess, welcomeCourt } = await import('../src/sites/045-SASC/model.js')
+  const { studentSuccess } = await import('../src/sites/045-SASC/model.js')
   const root = new Group(),
     trees = new Group()
   studentSuccess(root, (i, x, z, h) => {
     if (i < 2) cyl(trees, 0, x, h / 2, z, i === 0 ? 0.19 : 0.32, h)
   })
-  const count = root.children.length
-  welcomeCourt(() => assert.fail('detached west welcome facade'))
-  assert.equal(root.children.length, count)
   batch(root)
   root.updateMatrixWorld(true)
   trees.updateMatrixWorld(true)
   const walk = walkingMap(root, trees)
-  // On the wave base the integrator's walking.js hook is still pending.
-  // Exercise the exact same height transition with ordinary collision fallback.
-  const floor = (x, z, y = 0) => {
-    const custom = sascFloor(x, z, y, 0.4)
-    return custom === undefined ? walk.floor(x, z, y) : custom
-  }
+  const { floor } = walk
   function cross(points, start = 0, end = 0) {
     for (const [path, y] of [
       [points, start],
@@ -300,37 +292,50 @@ test('SASC wings, stair and student approaches', async (t) => {
       assert.equal(obstruction, null)
     }
   })
-  await t.test('Welcome lettering fits the phone reveal and both descent arcs clear the site', () => {
-    const [, name, x, z] = labels.find(([id]) => id === 'SASC')
-    const drop = landingAt(...point([x, z]), name)
-    assert.equal(drop.view, coreViews.SASC)
-    assert.equal(drop.view, view)
-    const landing = walk.landing(...point([x, z]), undefined, name)
-    assert.equal(landing.y, 0)
-    const camera = new PerspectiveCamera(78, 390 / 844, 0.18, 420)
-    camera.position.set(...view.slice(0, 3))
-    camera.lookAt(...view.slice(3))
-    camera.updateMatrixWorld(true)
-    for (const u of [-17.85, -3.35])
-      for (const y of [3.55, 12.3]) {
-        const corner = xyz(u, y, 45.22)
-        const ndc = corner.clone().project(camera)
-        assert.ok(Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1)
-        assert.equal(hit(camera.position, corner)?.distance, undefined)
+  await t.test(
+    'The welcome sign fits the phone reveal and the four chase cameras return to the service lane',
+    () => {
+      const [, name, x, z] = labels.find(([id]) => id === 'SASC')
+      const drop = landingAt(...point([x, z]), name)
+      assert.equal(drop.view, coreViews.SASC)
+      assert.equal(drop.view, view)
+      near(drop.x, 1412.84, 0.35)
+      near(drop.z, 599.7, 0.35)
+      const landing = walk.landing(...point([x, z]), undefined, name)
+      assert.equal(landing.y, 0)
+      const camera = new PerspectiveCamera(78, 390 / 844, 0.18, 420)
+      camera.position.set(...view.slice(0, 3))
+      camera.lookAt(...view.slice(3))
+      camera.updateMatrixWorld(true)
+      for (const u of [-17.85, -3.35])
+        for (const y of [3.55, 12.3]) {
+          const corner = xyz(u, y, 45.22)
+          const ndc = corner.clone().project(camera)
+          assert.ok(Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1)
+          assert.equal(hit(camera.position, corner)?.distance, undefined)
+        }
+      for (const [d, h] of [
+        [13 * 1.62, 11.55 * 1.62],
+        [9.6 * 1.23, 3.53 * 1.23],
+        [13 * 1.08, 11.55 * 1.08],
+        [9.6 * 1.08, 3.53 * 1.08],
+      ]) {
+        const eye = new Vector3(drop.x - Math.sin(drop.angle) * d, h, drop.z - Math.cos(drop.angle) * d)
+        assert.equal(hit(eye, new Vector3(drop.x, 1, drop.z))?.distance, undefined)
+        let previousEye = eye
+        for (let i = 1; i <= 100; i++) {
+          const reveal = (2.8 * i) / 100
+          const t = Math.min(1, reveal / 1.18)
+          const mix = t * t * (3 - 2 * t)
+          const camera = eye.clone().lerp(new Vector3(view[0] - 2 * reveal, view[1] + reveal, view[2]), mix)
+          camera.y += revealLift(drop.view, mix)
+          assert.equal(hit(previousEye, camera)?.distance, undefined)
+          assert.equal(hit(camera, previousEye)?.distance, undefined)
+          previousEye = camera
+        }
       }
-    for (const [d, h] of [
-      [21.06, 18.71],
-      [11.81, 4.34],
-    ]) {
-      const eye = new Vector3(drop.x - Math.sin(drop.angle) * d, h, drop.z - Math.cos(drop.angle) * d)
-      assert.equal(hit(eye, new Vector3(drop.x, 1, drop.z))?.distance, undefined)
-      for (let i = 0; i <= 20; i++) {
-        const camera = eye.clone().lerp(new Vector3(view[0] - 1.9, view[1] + 0.95, view[2]), i / 20)
-        camera.y += 32 * Math.sin((Math.PI * i) / 20)
-        assert.equal(hit(camera, camera.clone().add(new Vector3(0, 5, 0)))?.distance, undefined)
-      }
-    }
-  })
+    },
+  )
 })
 
 test('Lot 3 access leaves room for the full car on both sides of the crossing', () => {

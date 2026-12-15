@@ -211,6 +211,3 @@ export function frostMuseum(root, plant, wings, mainFaces) {
   banners(p)
   planting(p, plant)
 }
-
-// The assembly still calls this hook after the main builder.
-export function museumCourt() {}

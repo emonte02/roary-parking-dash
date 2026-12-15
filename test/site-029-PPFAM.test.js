@@ -31,12 +31,11 @@ test('Frost Art Museum from Blue Garage, MARC and the lake', async (t) => {
     if (previous === undefined) delete globalThis.document
     else globalThis.document = previous
   })
-  const { frostMuseum, museumCourt } = await import('../src/sites/029-PPFAM/model.js')
+  const { frostMuseum } = await import('../src/sites/029-PPFAM/model.js')
   const { garden } = await import('../src/landscape.js')
   const root = new Group(),
     plants = garden()
   frostMuseum(root, plants.surveyed)
-  museumCourt(root)
   batch(root)
   const foliage = plants.install(new Group())
   root.updateMatrixWorld(true)

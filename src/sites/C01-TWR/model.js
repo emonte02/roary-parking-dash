@@ -264,6 +264,3 @@ export function veterans(root, plant, wings, mainFaces) {
   stair(p)
   approach(root, plant)
 }
-
-// Skyline still calls this hook. The complete silhouette now lives above.
-export function controlTower() {}

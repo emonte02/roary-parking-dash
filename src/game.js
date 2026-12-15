@@ -11,7 +11,7 @@ import {
   rampHeight,
 } from './garages.js'
 import { mapLayer, campusGuide, garageMap, parkedPin } from './map.js'
-import { landingAt } from './teleport.js'
+import { landingAt, revealLift } from './teleport.js'
 import * as T from 'three'
 import { campus } from './campus.js'
 import { bridge, caseX, caseZ } from './sites/008-CASE/plan.js'
@@ -772,7 +772,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       const mix = progress * progress * (3 - 2 * progress)
       const roadAim = new T.Vector3(center + sin(a) * ahead, y + 0.35 + v * 0.39, centerZ + cos(a) * ahead)
       cam.position.lerp(new T.Vector3(view[0] - s.reveal * 2, view[1] + s.reveal, view[2]), mix)
-      cam.position.y += Math.sin(mix * Math.PI) * 32
+      cam.position.y += revealLift(view, mix)
       cam.lookAt(roadAim.lerp(new T.Vector3(...view.slice(3)), mix))
     }
   }

@@ -26,13 +26,12 @@ test('C01 retains separate wing, gallery, north returns and cab through batching
     if (old === undefined) delete globalThis.document
     else globalThis.document = old
   })
-  const { veterans, controlTower } = await import('../src/sites/C01-TWR/model.js')
+  const { veterans } = await import('../src/sites/C01-TWR/model.js')
   const { glazing } = await import('../src/materials.js')
   const scene = new Group()
   const shrubs = []
   veterans(scene, (...item) => shrubs.push(item), [], new Set())
   const count = scene.children.length
-  controlTower(scene)
   assert.equal(scene.children.length, count)
   assert.equal(groundPlans.TWR, TWR)
   batch(scene)

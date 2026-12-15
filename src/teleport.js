@@ -63,6 +63,13 @@ const headings = Array.from({ length: 16 }, (_, i) => {
   return [Math.sin(a), Math.cos(a)]
 })
 
+// The Student Success service lane sits under the lip of the north wing.
+// Keep both endpoints smooth and reach the same peak before crossing the roof.
+export function revealLift(view, mix) {
+  const arc = Math.sin(Math.PI * mix)
+  return 32 * (view === coreViews.SASC ? 1 - (1 - arc) ** 5 : arc)
+}
+
 export function landingAt(x, z, name) {
   // Navigate's complex pin falls on the shops roof. Show the public
   // entrance for the named destination. Unlabelled map taps stay local.

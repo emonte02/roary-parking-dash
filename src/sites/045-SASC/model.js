@@ -84,6 +84,3 @@ export function studentSuccess(root, plant, wings, mainFaces) {
   building(p)
   courts(root, p, plant)
 }
-
-// The original landmark hook still runs later in campus assembly.
-export function welcomeCourt() {}
