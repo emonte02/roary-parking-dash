@@ -21,8 +21,9 @@ test('The modeled passages and both Free Drive camera paths stay clear', async (
     else globalThis.document = previous
   })
   const { greenLibrary } = await import('../src/library.js')
-  const { grahamCenter } = await import('../src/graham.js')
-  const { primeraCasa, deuxiemeMaison } = await import('../src/founders.js')
+  const { grahamCenter } = await import('../src/sites/003-GC/model.js')
+  const { primeraCasa } = await import('../src/sites/001-PC/model.js')
+  const { deuxiemeMaison } = await import('../src/sites/002-DM/model.js')
   const { computing } = await import('../src/case.js')
   const { stocker } = await import('../src/science.js')
   const { healthCenters } = await import('../src/health.js')

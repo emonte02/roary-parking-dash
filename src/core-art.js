@@ -53,3 +53,9 @@ export function steps(g, w, count, rails, finish = bronze) {
     )
   }
 }
+
+export function coffers(g, x, z, w, d, y) {
+  box(g, 0xbcb6a9, x, y + 0.098, z, w, 0.2, d)
+  for (let i = 0; i <= w; i += 1.45) box(g, concrete, x - w / 2 + i, y - 0.08, z, 0.14, 0.37, d)
+  for (let j = 0; j <= d; j += 1.45) box(g, concrete, x, y - 0.08, z - d / 2 + j, w, 0.37, 0.14)
+}

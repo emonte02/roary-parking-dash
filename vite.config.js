@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite'
 export default defineConfig({
-  server: { port: 5197 },
+  server: {
+    port: 5197,
+    // Retain Vite's default exclusions and keep local floor plans off the dev server.
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/plans/**'] },
+    watch: { ignored: ['**/plans/**'] },
+  },
   optimizeDeps: {
     include: [
       'three',

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>MMC exterior review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#102543;font:16px system-ui,sans-serif}
+header{background:#082343;color:white;display:flex;align-items:center;gap:18px;padding:16px 4%;flex-wrap:wrap}
+strong{color:#ffca38}main{margin:1rem auto;max-width:1280px;padding:0 1rem}input{accent-color:#ecad0b}
+select,button{font:inherit;border-radius:5px;padding:.4em;background:white;border:1px solid #b1bed0;color:#102543}
+#frame{position:relative;width:fit-content;margin:auto;max-width:100%;background:white;cursor:crosshair}
+img{display:block;max-height:72vh;max-width:100%;width:auto}#under{position:absolute;inset:0;width:100%;height:100%}
+#top{position:relative}nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:center;margin:.75rem 0}
+output{display:block;text-align:center;font-variant-numeric:tabular-nums;min-height:2.7em}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem}
+</style>
+<header><strong id="title"></strong><select aria-label="Camera" id="camera"></select><span id="cost"></span></header>
+<main><div id="frame"><img id="under" alt=""><img id="top" alt="Game capture"></div>
+<nav><select aria-label="Comparison" id="compare"></select><input aria-label="Blend" id="blend" type="range" value="100"><b>Current</b>
+<button id="reset">Reset ruler</button></nav>
+<output id="ruler">Click two points to measure. The overhead view uses game metres.</output>
+<details open><summary>Review</summary><pre id="report"></pre></details></main>
+<script>
+const data=/*DATA*/
+const $=key=>document.getElementById(key)
+let start
+$('title').textContent=data.name
+$('report').textContent=data.report
+for(const name of Object.keys(data.cost))$('camera').add(new Option(name,name))
+function show(){
+ const key=$('camera').value, cost=data.cost[key]
+ $('cost').textContent=cost.calls+' draw calls · '+cost.triangles.toLocaleString()+' triangles'
+ $('top').src=key+'.png'
+ const select=$('compare')
+ select.replaceChildren()
+ if(data.best) select.add(new Option('Compare with '+data.best,'../'+data.best+'/'+key+'.png'))
+ if(key==='site')select.add(new Option('County aerial','aerial.png'))
+ if(!select.length)select.add(new Option('Current only',key+'.png'))
+ select.onchange()
+ $('reset').onclick()
+}
+$('compare').onchange=()=>{$('under').src=$('compare').value}
+$('blend').oninput=()=>{$('top').style.opacity=$('blend').value/100}
+$('reset').onclick=()=>{start=null;$('ruler').textContent='Click two points to measure. The overhead view uses game metres.'}
+$('top').onclick=e=>{
+ const r=e.target.getBoundingClientRect(), x=(e.clientX-r.left)/r.width,z=(e.clientY-r.top)/r.height
+ const site=$('camera').value==='site'
+ const point=site?[data.center[0]+(x-.5)*data.span,data.center[1]+(z-.5)*data.span]:[x*e.target.naturalWidth,z*e.target.naturalHeight]
+ const unit=site?' m':' px'
+ const coord=point.map(n=>n.toFixed(2)).join(', ')+unit
+ $('ruler').textContent=coord+(start?' · distance '+Math.hypot(point[0]-start[0],point[1]-start[1]).toFixed(2)+unit:' · pick the endpoint')
+ start=start?null:point
+}
+$('camera').onchange=show
+show()
+</script>
+</html>

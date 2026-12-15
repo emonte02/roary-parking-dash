@@ -50,6 +50,10 @@ The playable map covers the Modesto A. Maidique Campus (MMC) in Miami. Its 1,928
 * The 3D buildings combine modeled entrances, glazing, rooflines, arches and towers with perspective-corrected photography on selected walls. [FIU’s Campus Photos album](https://www.flickr.com/photos/fiu/albums/72157603681256366/), [PGAL](https://www.pgal.com/portfolio/florida-international-university-parking-garage-6-tech-station/) and [NV2A](https://nv2agroup.com/projects/fiu-parking-garage-no-6-tech-station/) provided additional visual references. Some photos appear only in the guide. Building heights, hidden walls and unnamed annexes are approximations. Historical photos and aerial imagery can differ from the current campus.
 * The Roary model and title illustrations use the supplied references. Sky and foliage use generated artwork. Third-party photography, map content and university marks retain their respective rights. Check redistribution permissions before public release.
 
+## Improving buildings in parallel
+
+Follow the [building reconstruction and integration procedure](docs/reconstruction.md) for evidence, floor alignment, fixed-camera comparisons, route checks and shared boundaries. Run `npm run site -- list` to see available sites and `npm run site -- start 1` for Primera Casa. The workspaces and source plans stay local under the ignored `plans/` folder. The game and its tests run without the private archive.
+
 ## Rebuilding the offline data
 
 The checked-in data and WebP assets are sufficient to build and play. To regenerate the geometry from the same snapshots, use Python 3.12 with `scripts/requirements.txt` installed in a virtual environment. Run the following commands from the repository root. The photo import also needs Poppler's pdfimages and pdftoppm, plus cwebp.

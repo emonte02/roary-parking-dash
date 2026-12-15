@@ -2,5 +2,7 @@ node_modules/
 dist/
 .DS_Store
 artifacts/
+# Local FIU source plans and their download inventory
+/plans/
 __pycache__/
 .ruff_cache/

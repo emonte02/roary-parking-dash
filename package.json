@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
-    "test:mobile": "npm run build && node test/mobile.mjs"
+    "test:mobile": "npm run build && node test/mobile.mjs",
+    "site": "node scripts/sites/cli.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",

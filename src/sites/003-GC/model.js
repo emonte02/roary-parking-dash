@@ -1,11 +1,11 @@
 import * as T from 'three'
-import { box, cyl, group, label, mesh, navy, white } from './art.js'
-import { glazing } from './materials.js'
-import { groundPlans, rotunda } from './core-plans.js'
-import { mass, face, steps, windowGrid, concrete, bronze } from './core-art.js'
-import { benches, doors, paving, planter } from './plazas.js'
-import { photo } from './facades.js'
-import { arcade } from './architecture.js'
+import { box, cyl, group, label, mesh, navy, white } from '../../art.js'
+import { glazing } from '../../materials.js'
+import { GC, rotunda } from './plan.js'
+import { mass, face, steps, windowGrid, concrete, bronze } from '../../core-art.js'
+import { benches, doors, paving, planter } from '../../plazas.js'
+import { photo } from '../../facades.js'
+import { arcade } from '../../architecture.js'
 
 const pi = Math.PI,
   stucco = 0xe8c8b0,
@@ -200,7 +200,7 @@ function bookstore(root, plant) {
 }
 
 export function grahamCenter(root, plant) {
-  const [north, south, store] = groundPlans.GC
+  const [north, south, store] = GC
   mass(root, north, 0, 8.35, stucco)
   mass(root, south, 0, 8.32, stucco)
   mass(root, store, 0, 10.76, concrete)

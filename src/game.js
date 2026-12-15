@@ -57,7 +57,7 @@ function bay(p) {
   label(banner, 'P', 0, 3.2, 0, 2.35, 2.35, 0, '#008755')
   return { g, banner, paint }
 }
-function lighting(scene, renderer) {
+export function lighting(scene, renderer) {
   scene.background = sky
   scene.fog = new T.FogExp2(0xc9e6f0, 0.0037)
   const hemi = new T.HemisphereLight(0xf4faff, 0xbaaf9d, 1.66)
