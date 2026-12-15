@@ -17,6 +17,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (/\/data\/(corridors|lanes|ways|buildings|zones)\.json/.test(id)) return 'survey'
           if (id.endsWith('/data/roads.json')) return 'roads'
           if (/\/data\/(walks|water|stalls)\.json/.test(id)) return 'terrain'
           if (id.endsWith('/three/build/three.core.js')) return 'geometry'

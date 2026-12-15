@@ -18,7 +18,7 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // North is -Z. The campus plan in buildings.json remains the roof survey.
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
-export const groundPlans = { GL, GC, PC, DM, VH, OE, ...sciencePlans }
+export const groundPlans = { GL, GC, PC, DM, VH, OE, WC, CP, BT, PCA, ...sciencePlans }
 
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
@@ -30,12 +30,8 @@ export const coreViews = {
   DM: viewDM,
   VH: viewVH,
   OE: viewOE,
+  WC: viewWC,
+  CP: viewCP,
+  BT: viewBT,
+  PCA: viewPCA,
 }
-if (WC.length) groundPlans.WC = WC
-if (viewWC) coreViews.WC = viewWC
-if (CP.length) groundPlans.CP = CP
-if (viewCP) coreViews.CP = viewCP
-if (BT.length) groundPlans.BT = BT
-if (viewBT) coreViews.BT = viewBT
-if (PCA.length) groundPlans.PCA = PCA
-if (viewPCA) coreViews.PCA = viewPCA

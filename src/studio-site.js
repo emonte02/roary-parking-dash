@@ -1,9 +1,12 @@
+import { eastWalk } from './sites/006A-WC/paths.js'
 import { ribbon } from './north-site.js'
 import { studioWalk } from './sites/CW3-CW3/plan.js'
 import { healthLink, groveLink } from './sites/CW5-CW5/plan.js'
 import { rect } from './plan-ring.js'
 
+export const southWalk = [eastWalk.at(-1), [1243.2, 317.5], [1243.4, 319.45]]
 export const studioPaths = [
+  ribbon(1.6, southWalk),
   // Pale walk at the southern portal of Cejas flares into the promenade.
   [
     [1029.8, 325.15],

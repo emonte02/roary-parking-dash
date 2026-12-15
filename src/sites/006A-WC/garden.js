@@ -1,109 +1,18 @@
+import { palmCourt, glassPaths, northWalk, parkingTurn, serviceWalk } from './paths.js'
 import { box, cyl } from '../../art.js'
 import { mass } from '../../core-art.js'
 import { lamp } from '../../grounds.js'
-import { rect } from '../../plan-ring.js'
 
 const limestone = 0xebeae5,
   trim = 0xd9cdbc,
   mulch = 0x995d41
 
-// The service sidewalk turns south-west above the last angled parking row.
-// Keep the widths perpendicular to the path even at the two tight bends.
-export const eastWalk = [
-  [1272.5, 225.1],
-  [1273, 230],
-  [1272.8, 242],
-  [1271.5, 251],
-  [1269, 258],
-  [1268, 272],
-  [1265.6, 287.6],
-  [1251.8, 296.4],
-  [1245, 301],
-  [1243.2, 304],
-  [1243.2, 310],
-]
-function sidewalk(root) {
-  const east = [],
-    west = []
-  let angle = 0
-  for (const [i, [x, z]] of eastWalk.entries()) {
-    const next = eastWalk[i + 1]
-    const heading = next ? Math.atan2(next[0] - x, next[1] - z) : angle
-    if (!i) angle = heading
-    const half = (heading + angle) / 2
-    const width = 0.8 / Math.cos(heading - half)
-    const dx = width * Math.cos(half),
-      dz = -width * Math.sin(half)
-    east.push([x + dx, z + dz])
-    west.push([x - dx, z - dz])
-    angle = heading
-  }
-  mass(root, [...east, ...west.reverse()], -0.04, 0.019, trim)
-  // Short transition onto the corner of the parking apron, short of paint.
-  mass(
-    root,
-    [
-      [1250.98, 296.48],
-      [1253.93, 300.85],
-      [1255.25, 299.73],
-      [1252.38, 295.65],
-    ],
-    -0.04,
-    0.018,
-    trim,
-  )
-}
-
 function paving(root) {
-  // Meet the existing CASE concourse and northern sidewalk. A single
-  // pale apron runs past the west glass, under the hip and between wings.
-  const paving = [
-    [1220, 249.95],
-    [1223, 249.95],
-    [1223, 225],
-    [1235.4, 225],
-    [1235.4, 230],
-    [1239, 234],
-    [1245.4, 235.9],
-    [1247.55, 237.85],
-    [1247.55, 253.5],
-    [1248.45, 253.5],
-    [1248.45, 256.5],
-    [1264.5, 256.5],
-    [1264.5, 259.5],
-    [1232.45, 259.5],
-    [1232.45, 257.9],
-    [1226.9, 257.9],
-    [1226.9, 259.5],
-    [1220, 259.5],
-  ]
-  mass(root, paving, -0.045, 0.024, limestone)
-  for (const [x, z, u, v] of [
-    [1227.1, 266.8, 1232.45, 269.2],
-    [1259.6, 259.5, 1263.1, 265.2],
-    [1263.1, 259.5, 1264.5, 263.05],
-    [1264.5, 257, 1268.99, 259],
-    [1264.5, 261.1, 1268.45, 262.9],
-  ])
-    mass(root, rect(x, z, u, v), -0.04, 0.024, limestone)
-  // Line up the northern leg with the path from the PG4 crossing.
-  mass(
-    root,
-    [
-      [1235.4, 227.75],
-      [1248, 227],
-      [1267, 225.7],
-      [1273.1, 225.65],
-      [1273.1, 227.67],
-      [1267, 227.7],
-      [1248, 229],
-      [1235.4, 229.75],
-    ],
-    -0.04,
-    0.018,
-    limestone,
-  )
-  sidewalk(root)
+  mass(root, palmCourt, -0.045, 0.024, limestone)
+  for (const ring of glassPaths) mass(root, ring, -0.04, 0.024, limestone)
+  mass(root, northWalk, -0.04, 0.018, limestone)
+  mass(root, serviceWalk, -0.04, 0.019, trim)
+  mass(root, parkingTurn, -0.04, 0.018, trim)
   // Scored plaza slabs and a warmer band across the front of the porch.
   for (let i = 0; i < 8; i++) {
     const x = 1224.5 + i * 3

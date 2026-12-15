@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { capture } from '../scripts/sites/capture.mjs'
 import { studioWalk } from '../src/sites/CW3-CW3/plan.js'
 import { healthLink, groveLink } from '../src/sites/CW5-CW5/plan.js'
+import { southWalk } from '../src/studio-site.js'
 import { stair } from '../src/sites/010-BT/plan.js'
 
 const views = {
@@ -63,6 +64,7 @@ both('conservatory', [
   [1242.08, 305.8],
   [1242.08, 287],
 ])
+both('conservatory-link', [[1243.2, 306], ...southWalk])
 both('health', healthLink)
 both('grove', groveLink)
 both('laboratory-approach', [

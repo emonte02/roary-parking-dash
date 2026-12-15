@@ -27,7 +27,7 @@ test('Wertheim Conservatory and the two sides of the palm court', async (t) => {
     else globalThis.document = previous
   })
   const { conservatory } = await import('../src/sites/006A-WC/model.js')
-  const { eastWalk } = await import('../src/sites/006A-WC/garden.js')
+  const { eastWalk } = await import('../src/sites/006A-WC/paths.js')
   const model = new Group(),
     trunks = new Group()
   conservatory(model, (kind, x, z, h) => {
