@@ -115,6 +115,7 @@ function plantedVerge(root, plant) {
         'CSCS',
         '22B',
         'Annex',
+        '34A',
         'LV CIR',
         'SC',
         'BBS',

@@ -1,3 +1,5 @@
+import { PBST, view as viewPBST } from './sites/032-PBST/plan.js'
+import { storageB } from './sites/018B-18B/plan.js'
 import { storage } from './sites/007A-7A/plan.js'
 import { ACC, view as viewACC } from './sites/044-ACC/plan.js'
 import { footprint as shedA } from './sites/008A-8A/plan.js'
@@ -31,6 +33,10 @@ import { OBCC, view as viewOBCC } from './sites/007-OBCC/plan.js'
 import { WRC, view as viewWRC } from './sites/033-WRC/plan.js'
 import { SAAC, view as viewSAAC } from './sites/020-SAAC/plan.js'
 import { CFES, view as viewCFES } from './sites/026-CFES/plan.js'
+import { FIUS, view as viewFIUS } from './sites/018-18/plan.js'
+import { FSB, view as viewFSB } from './sites/034-FSB/plan.js'
+import { WSTC, view as viewWSTC } from './sites/040-TGC/plan.js'
+import { northField } from './sites/034A-34A/plan.js'
 export { casaColumns } from './sites/001-PC/plan.js'
 import { DM, view as viewDM } from './sites/002-DM/plan.js'
 export { maisonColumns } from './sites/002-DM/plan.js'
@@ -47,6 +53,12 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
 export const groundPlans = {
+  ...(PBST && { PBST }),
+  ...(storageB && { '18B': storageB }),
+  ...(northField && { '34A': northField }),
+  ...(WSTC && { WSTC }),
+  ...(FSB && { FSB }),
+  ...(FIUS && { FIUS }),
   '7A': storage,
   CFES,
   SAAC,
@@ -91,6 +103,10 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewPBST && { PBST: viewPBST }),
+  ...(viewWSTC && { WSTC: viewWSTC }),
+  ...(viewFSB && { FSB: viewFSB }),
+  ...(viewFIUS && { FIUS: viewFIUS }),
   CFES: viewCFES,
   SAAC: viewSAAC,
   WRC: viewWRC,
