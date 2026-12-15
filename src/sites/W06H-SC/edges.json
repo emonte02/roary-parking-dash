@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sc-dugout-rear",
+    "kind": "sidewalk",
+    "point": [305.9, 0, 414.25],
+    "width": 1.9,
+    "heading": 0,
+    "owner": "W06H-SC"
+  },
+  {
+    "id": "sc-south-dugout",
+    "kind": "sidewalk",
+    "point": [290.5, 0, 409.5],
+    "width": 2.6,
+    "heading": 0,
+    "owner": "W06H-SC"
+  },
+  {
+    "id": "felsberg-west-gate",
+    "kind": "gate",
+    "point": [276, 0, 395.5],
+    "width": 2.6,
+    "heading": 270,
+    "owner": "W06H-SC"
+  },
+  {
+    "id": "sc-west-shed",
+    "kind": "sidewalk",
+    "point": [265, 0, 394.4],
+    "width": 1.6,
+    "heading": 90,
+    "owner": "W06H-SC"
+  },
+  {
+    "id": "sc-press-access",
+    "kind": "walk",
+    "point": [273.803, 0, 411.697],
+    "width": 1.5,
+    "heading": 45,
+    "owner": "W06H-SC"
+  }
+]
