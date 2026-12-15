@@ -41,12 +41,16 @@ export const healthBridge = [
 ]
 export const galleryDeck = 4.53
 export const galleryOverlap = 5.4
+// Third-floor link from the southeast chamfer at AHC2 to the
+// turned wing of AHC1. The open roof aligns with the floor above.
+export const medicineBridge = [
+  [1450.35, 399.9],
+  [1450.35, 422],
+]
+export const medicineDeck = 9.1
 export const bridges = [
   // West and east ends of the AHC complex, and the link to Chemistry
-  [
-    [1444, 405],
-    [1444, 422],
-  ],
+  medicineBridge,
   healthBridge,
   [
     [1315, 264],
@@ -65,9 +69,13 @@ export const bridges = [
 // Intersect only the portion of the sight line that is high enough to hit
 // a bridge. Work in its local axes so a diagonal span leaves the corners clear.
 export const bridgeDeck = 5.45
+export function deckHeight(span) {
+  return span === medicineBridge ? medicineDeck : bridgeDeck
+}
 export function obscuresPlayer(span, camera, player) {
   const [[x, z], [X, Z]] = span
-  const low = (span === healthBridge ? galleryDeck : bridgeDeck) - 0.25
+  const low = (span === healthBridge ? galleryDeck : deckHeight(span)) - 0.25
+  const high = deckHeight(span) + (span === medicineBridge ? 5.4 : 4)
   if (camera.y < low) return false
   const dx = X - x,
     dz = Z - z
@@ -75,7 +83,7 @@ export function obscuresPlayer(span, camera, player) {
   const u = dx / len,
     v = dz / len
   let lo = (low - 1) / (camera.y - 1)
-  let hi = Math.min(1, (bridgeDeck + 4 - 1) / (camera.y - 1))
+  let hi = Math.min(1, (high - 1) / (camera.y - 1))
   const px = player.x - x,
     pz = player.z - z
   const cx = camera.x - player.x,

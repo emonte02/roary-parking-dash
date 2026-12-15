@@ -1,3 +1,4 @@
+import { medicalPaths } from './medical-site.js'
 import { businessPaths } from './business-site.js'
 import { northPaths, isLibraryLake, roundBends } from './north-site.js'
 import { walks as tenWalks } from './sites/010-BT/plan.js'
@@ -26,7 +27,9 @@ export const water = original.map((rings) => {
 // approaches. Keep the map, paving and procedural planting mask in sync.
 export const paths = [
   ...walks,
-  ...[...aprons, ...northPaths, ...tenWalks, ...studioPaths, ...businessPaths].map((ring) => [ring]),
+  ...[...aprons, ...northPaths, ...tenWalks, ...studioPaths, ...medicalPaths, ...businessPaths].map(
+    (ring) => [ring],
+  ),
   [rect(1200, 591.4, 1228, 594.8)],
   [rect(1182.1, 605.8, 1192, 615.8)],
   [rect(1205.9, 615.8, 1223.6, 642.5)],

@@ -6,6 +6,9 @@ import { glazing } from './materials.js'
 import {
   walks,
   bridges,
+  medicineBridge,
+  medicineDeck,
+  deckHeight,
   healthBridge,
   bridgeDeck,
   galleryDeck,
@@ -125,24 +128,15 @@ export function passages(root, scene) {
   }
   const spans = bridges.map(([[x, z], [X, Z]], index) => {
     const length = Math.hypot(X - x, Z - z)
-    const link = group(scene, (x + X) / 2, bridgeDeck, (z + Z) / 2)
+    const link = group(scene, (x + X) / 2, deckHeight(bridges[index]), (z + Z) / 2)
     link.rotation.y = Math.atan2(z - Z, X - x)
     if (bridges[index] === healthBridge) {
       healthSpan(link, length)
       batch(link)
       return link
     }
-    if (index === 0) {
-      // AHC1–2 uses an enclosed concrete link with paired windows.
-      box(link, trim, 0, 1.82, 0, length + 1, 4.04, 4.34)
-      for (let i = -3; i <= 3; i++) {
-        box(link, glazing, i * 2.35, 2.05, 0, 1.87, 1.66, 4.4)
-        box(link, trim, i * 2.35, 2.05, 0, 0.14, 1.7, 4.47)
-      }
-      for (const side of [-1, 1]) {
-        for (const y of [3.96, 4.72]) box(link, cement, 0, y, side * 2.11, length, 0.11, 0.11)
-        for (let j = -5; j <= 5; j++) box(link, cement, j * 1.65, 4.23, side * 2.11, 0.075, 0.96, 0.078)
-      }
+    if (bridges[index] === medicineBridge) {
+      medicalSpan(root, link, length)
       batch(link)
       return link
     }
@@ -169,6 +163,35 @@ export function passages(root, scene) {
   })
   return (camera, player) => {
     for (let i = 0; i < spans.length; i++) spans[i].visible = !obscuresPlayer(bridges[i], camera, player)
+  }
+}
+
+// The exposed stretch is shorter than the full bearing at the chamfer.
+// Align the four piers with the window pairs, leaving the east approach
+// open between them. The piers stay in the collision model at grade.
+function medicalSpan(root, link, length) {
+  const [x, north] = medicineBridge[0]
+  const middle = north + length / 2
+  const concrete = 0xd6d6d0
+  box(link, concrete, 0, 1.98, 0, length + 0.52, 4.4, 4)
+  box(link, 0xa2a29c, 0, 4.2, 0, length, 0.05, 3.9)
+  for (const z of [405.84, 410.3, 414.76, 419.22]) {
+    box(root, concrete, x + 1.65, medicineDeck / 2, z, 0.49, medicineDeck, 0.43)
+    box(link, concrete, z - middle, -0.39, 0, 0.43, 0.54, 3.91)
+  }
+  for (const side of [-1, 1]) {
+    // Each pane has an inset frame, a projecting sill and a horizontal
+    // transom. A single last light meets the north stair tower.
+    for (const z of [405.18, 406.99, 409.15, 411.45, 413.61, 415.91, 418.07]) {
+      const u = z - middle
+      box(link, 0xb6b8b6, u, 2, 2.018 * side, 1.77, 1.86, 0.064)
+      box(link, glazing, u, 2, 2.055 * side, 1.57, 1.74, 0.032)
+      box(link, 0x617779, u, 1.71, 2.083 * side, 1.61, 0.074, 0.057)
+      box(link, trim, u, 1.07, 2.052 * side, 1.82, 0.083, 0.21)
+    }
+    for (const y of [4.36, 4.62, 4.87, 5.12, 5.34]) box(link, trim, 0, y, side * 1.92, length, 0.048, 0.061)
+    for (let j = 0; j <= 11; j++)
+      box(link, trim, length * (j / 11 - 0.5), 4.78, side * 1.92, 0.08, 1.18, 0.085)
   }
 }
 
