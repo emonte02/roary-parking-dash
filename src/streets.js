@@ -84,7 +84,7 @@ export const areas = [
   ['Lot 9 · University Dr', 631, 210, 0, [593, 48, 305, 647, 0, 236], 'Lot9'],
   ['Pitbull Stadium', 526, 795, 1.65, [594, 86, 728, 644, 8, 844], 'PBST'],
   ['Frost Art Museum', 1122, 679, 1.57, [995, 14, 706, 1038, 8, 727], 'PPFAM'],
-  ['Arena & PG3', 441.6, 383.6, 2.12, [573, 5.8, 430, 539, 7.8, 429], 'OBCC'],
+  ['Arena & PG3', 441.6, 383.6, 2.12, [685 / scale, 5.8, 502 / scale, 640 / scale, 6.6, 510 / scale], 'OBCC'],
   ['The Wertheim', 1052, 771, 2.04, [1264.4 / scale, 9, 941.3 / scale, 1290 / scale, 5, 995 / scale], 'WPAC'],
   ['Graham Center', 1228, 461, 0, [1069, 4, 588, 1069, 7.5, 562], 'GC'],
   ['Nature Preserve', 625, 599, 0.96, [638, 61, 748, 549, 6, 687], 'Preserve'],

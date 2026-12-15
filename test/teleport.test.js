@@ -77,6 +77,7 @@ test('Green Library arrival keeps the elevated camera outside the west wall', ()
   assert.ok(p.x - Math.sin(p.angle) * 13 * 1.62 < westWall)
 })
 
+import { arenaArrivals } from '../src/arena-site.js'
 import { southArrivals } from '../src/south-site.js'
 import { coreViews } from '../src/core-plans.js'
 
@@ -88,6 +89,9 @@ test('Named plazas use the public approach while map taps choose nearby pavement
     const raw = checkArrival(...coords)
     assert.deepEqual(p.view, view)
     assert.equal(raw.view, undefined)
-    assert.deepEqual([p.x, p.z, p.angle], southArrivals[code] ?? [raw.x, raw.z, raw.angle])
+    assert.deepEqual(
+      [p.x, p.z, p.angle],
+      southArrivals[code] ?? arenaArrivals[code] ?? [raw.x, raw.z, raw.angle],
+    )
   }
 })

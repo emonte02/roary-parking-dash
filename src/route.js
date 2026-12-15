@@ -15,6 +15,9 @@ for (const row of [218, 223, 237]) {
   const closest = lotSpaces.reduce((a, b) => (dist(a) < dist(b) ? a : b))
   if (dist(closest) < 2) closest.open = true
 }
+// Keep a playable space in the three-bay recreation center row.
+const recreationBay = lotSpaces.find((bay) => bay.x === 837.12 && bay.z === 636.56)
+if (recreationBay) recreationBay.open = true
 export const clamp = (v, min, max) => Math.max(min, Math.min(v, max))
 const cells = new Map()
 const key = (x, z) => Math.floor(x / 12) * 1000 + Math.floor(z / 12)

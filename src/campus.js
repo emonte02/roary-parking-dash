@@ -1,3 +1,4 @@
+import { arenaGrounds } from './arena-grounds.js'
 import { arenaStorage } from './sites/007A-7A/model.js'
 import { southGrounds } from './south-grounds.js'
 import { westGrounds } from './west-grounds.js'
@@ -202,6 +203,7 @@ export function campus(scene, renderer) {
   artsWalk(p, plants.surveyed)
   westGrounds(p, plants.surveyed)
   southGrounds(p, plants.surveyed)
+  arenaGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
   const updateCourt = foundersCourt(p, plants.surveyed)

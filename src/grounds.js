@@ -1,3 +1,4 @@
+import { arenaReserves } from './arena-site.js'
 import { southReserves } from './south-site.js'
 import { westReserves } from './west-site.js'
 import { artsReserves } from './arts-site.js'
@@ -48,6 +49,7 @@ function plantingMask() {
     ...artsReserves,
     ...westReserves,
     ...southReserves,
+    ...arenaReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,
@@ -107,7 +109,24 @@ function plantedVerge(root, plant) {
   const occupied = new Set()
   const key = (x, z) => Math.floor(x / 10) * 1000 + Math.floor(z / 10)
   for (const [code, rings] of footprints) {
-    if (['CSC', 'CSCS', '22B', 'Annex', 'LV CIR', 'SC', 'BBS', 'FIUS', 'NOAA'].includes(code)) continue
+    if (
+      [
+        'CSC',
+        'CSCS',
+        '22B',
+        'Annex',
+        'LV CIR',
+        'SC',
+        'BBS',
+        'FIUS',
+        'NOAA',
+        'WRC',
+        'OBCC',
+        'SAAC',
+        'CFES',
+      ].includes(code)
+    )
+      continue
     const ring = rings[0]
     for (let i = 0; i < ring.length; i++) {
       const [x, z] = ring[i],
@@ -190,18 +209,4 @@ export function grounds(root, plant) {
     [801, 443],
   ])
     plant(1, x, z, 11.65)
-  for (let i = 0; i < 7; i++) {
-    const z = 592 + i * 9
-    plant(0, 807, z, 10.87 + 1.14 * Math.sin(i * 1.7))
-    for (let j = -2; j <= 2; j++) plant(2, 807, z + j, 1.17)
-  }
-  for (const [x, z] of [
-    [661, 502],
-    [661, 523],
-  ]) {
-    if (!clearForProp(x, z, 1.66)) continue
-    cyl(root, 0xc3b097, x, 0.29, z, 1.58, 0.58)
-    cyl(root, 0x503c2f, x, 0.59, z, 1.42, 0.05)
-    for (let i = 0; i < 7; i++) plant(i % 4 ? 2 : 3, x + Math.cos(i * 0.9), z + Math.sin(i * 0.9), 1.59)
-  }
 }

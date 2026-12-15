@@ -1,6 +1,6 @@
 // Distinct silhouettes and public entrances. Anchors use the survey frame in metres.
 import * as T from 'three'
-import { box, cyl, group, mesh, label, white, navy, yellow, oval } from './art.js'
+import { box, cyl, group, mesh, label, white, navy, yellow } from './art.js'
 import { glazing } from './materials.js'
 
 const cream = 0xe8dfcb,
@@ -41,54 +41,8 @@ function sports(root) {
   for (let i = -3; i <= 3; i++) box(baseball, glazing, 4 * i, 4.4, 4.85, 2, 2.66, 0.27)
   for (const z of [411, 424]) box(root, 0x275a92, 312, 1.09, z, 31, 2.2, 0.18)
 }
-// The crouched bronze panther on the circular plaza outside the arena.
-function bronzePanther(root) {
-  const base = group(root, 655, 0, 508)
-  cyl(base, 0xb2a89d, 0, 0.17, 0, 4.52, 0.34)
-  cyl(base, cream, 0, 0.36, 0, 4.27, 0.1)
-  const rock = 0x514c46,
-    bronze = 0x3e3932
-  const cat = group(base, 0, 0.41, 0)
-  cat.rotation.y = -1.62
-  cat.scale.setScalar(1.34)
-  for (const [x, y, w, h] of [
-    [-0.37, 0.48, 1.68, 0.63],
-    [0.62, 0.93, 1.07, 0.67],
-    [-0.87, 0.83, 0.78, 0.53],
-  ]) {
-    oval(cat, rock, x, y, 0, w, h, 0.95).rotation.z = 0.15
-  }
-  oval(cat, bronze, 0.13, 1.83, 0, 1.22, 0.5, 0.46).rotation.z = 0.21
-  oval(cat, bronze, -0.76, 1.84, 0, 0.65, 0.5, 0.47)
-  oval(cat, bronze, -1.38, 1.69, 0, 0.53, 0.47, 0.42)
-  oval(cat, 0x655847, -1.79, 1.56, 0, 0.33, 0.24, 0.31)
-  oval(cat, bronze, -2.02, 1.63, 0, 0.13, 0.09, 0.16)
-  for (const side of [-1, 1]) {
-    oval(cat, bronze, -1.26, 2.04, 0.31 * side, 0.14, 0.19, 0.13)
-    oval(cat, 0x17191b, -1.71, 1.81, 0.266 * side, 0.066, 0.042, 0.049)
-    const x = side > 0 ? -1.13 : -0.77
-    oval(cat, bronze, x, 1.36, side * 0.39, 0.2, 0.62, 0.16).rotation.z = -0.34
-    oval(cat, bronze, x - 0.2, 0.88, side * 0.39, 0.26, 0.13, 0.16)
-    oval(cat, bronze, 0.95, 1.83, side * 0.32, 0.46, 0.61, 0.29).rotation.z = -0.44
-    oval(cat, bronze, 1.21, 1.33, side * 0.33, 0.21, 0.42, 0.16).rotation.z = 0.33
-  }
-  const curve = new T.CatmullRomCurve3(
-    [
-      [1, 2.01, 0],
-      [1.57, 1.64, 0.24],
-      [1.93, 0.9, 0.36],
-      [2.18, 0.67, 0.74],
-      [2.28, 0.85, 0.96],
-    ].map((coords) => new T.Vector3(...coords)),
-  )
-  mesh(cat, new T.TubeGeometry(curve, 14, 0.086, 6), bronze, 0, 0, 0)
-}
 export function skyline(root) {
-  bronzePanther(root)
   sports(root)
-  const gym = rotunda(root, 721, 601, 9.05, 13.06, 0xad473e, 12, 1)
-  mesh(gym, new T.CylinderGeometry(9.6, 9.6, 8.35, 36), 0xac483b, 0, 8.75, 0)
-  label(gym, 'WELLNESS & RECREATION', 0, 7.12, -9.81, 9.34, 0.87, Math.PI, null)
   rotunda(root, 918, 878, 7.6, 16.7, cream, 14, 4)
   const child = group(root, 355, 0, 545)
   for (const x of [-3.42, 3.42]) cyl(child, 0xbf4634, x, 2.26, 2.87, 0.47, 4.52)

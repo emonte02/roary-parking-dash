@@ -8,18 +8,9 @@ import { southGrounds } from '../src/south-grounds.js'
 import { southArrivals } from '../src/south-site.js'
 import { namedPlaces, onStreet, point } from '../src/streets.js'
 import { landingAt } from '../src/teleport.js'
-import { carLength, carWidth } from '../src/vehicle.js'
 import { southDrives } from './south-drives.js'
 
-function drive(x, z, y, angle) {
-  const s = Math.sin(angle),
-    c = Math.cos(angle)
-  if (nearby(x, z, false, 2.25)) return null
-  for (const a of [-carLength / 2, 0, carLength / 2])
-    for (const b of [-carWidth / 2, 0, carWidth / 2])
-      if (!onStreet(x + s * a + c * b, z + c * a - s * b)) return null
-  return 0
-}
+import { drive } from './drive.js'
 
 test('South arrivals point down the public drive with room for the whole car', () => {
   for (const [code, [x, z, angle]] of Object.entries(southArrivals)) {

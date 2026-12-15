@@ -6,6 +6,14 @@ import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
+  // Athletics. Angles follow the street and each curb return.
+  [319.65 / scale, 565.4 / scale, -0.018, 8.3],
+  [378.1 / scale, 564.43 / scale, -0.018, 8.3],
+  [385.92 / scale, 568.94 / scale, 1.55, 8.3],
+  [516.2 / scale, 446.5 / scale, 1.02, 8.1],
+  [538.22 / scale, 448.45 / scale, -0.55, 8.1],
+  [604.51 / scale, 461.66 / scale, -1.196, 26.1],
+  [844.92 / scale, 641.99 / scale, 0, 5.91],
   // Lot 26 crossings on SW 115th Avenue, aligned to both curb ramps.
   ...[0.1, 27.12].map((z) => {
     const [x, y] = cscPoint(88, z)
@@ -80,7 +88,7 @@ export function inCrossing(x, z, pad = 0) {
   return crossings.some((cross) => {
     const dx = x - cross.x,
       dz = z - cross.z
-    if (Math.abs(dx) > 12 || Math.abs(dz) > 12) return false
+    if (Math.abs(dx) > 16 || Math.abs(dz) > 16) return false
     const { c, s, bars } = cross
     const along = dx * c + dz * s,
       offset = dz * c - dx * s
@@ -147,7 +155,13 @@ export function paintStreets(gold, white, stud) {
         if (inCrossing(x, z, 1)) continue
         for (const side of [-1, 1]) {
           const probe = side * (w + 2.2)
-          if (!onStreet(x + nx * probe, z + nz * probe)) white.add(a, b, side * a[4], 0.13, side * b[4])
+          // A neighboring crosswalk may clip just the edge of an
+          // intersection, even when the median is well clear of it.
+          if (
+            !onStreet(x + nx * probe, z + nz * probe) &&
+            !inCrossing(x + nx * side * w, z + nz * side * w, 0.8)
+          )
+            white.add(a, b, side * a[4], 0.13, side * b[4])
           if (oneway) continue
           gold.add(a, b, side * a[5], 0.135, side * b[5])
           if (phase < 3 && w - m > 4.95) white.add(a, b, side * (a[4] - 3.18), 0.145, side * (b[4] - 3.18))

@@ -1,3 +1,4 @@
+import { arenaReserves, arenaHatch } from './arena-site.js'
 import { paintedBay } from './reserved-bays.js'
 import { southHatch, southReserves } from './south-site.js'
 import { westReserves, greenCourt } from './west-site.js'
@@ -123,7 +124,7 @@ export function garden() {
   }
   function place(i, x, z, h, measured, base = 0) {
     if (Math.abs(x - 644 * scale) < 94 && Math.abs(z - 844 * scale) < 65) return
-    if (i < 2 && x > 642 && x < 688 && Math.abs(z - 509) < 9.5) return
+    if (!measured && i < 2 && x > 642 && x < 688 && Math.abs(z - 509) < 9.5) return
     // Applies to landmark palms, peripheral trees, roundabouts and shrubs.
     // Narrow median islands can carry a trunk with an overhanging crown.
     // A zero-radius verge test still checks all nine adjacent grid cells.
@@ -133,7 +134,9 @@ export function garden() {
       const garage = garageAt(x, z, 24)
       if (garage?.gates.some((t) => Math.hypot(x - t.x, z - t.z) < t.width / 2 + h * 0.86)) return
     }
-    const key = Math.floor(x / 110) * 100 + Math.floor(z / 110)
+    // Batch each species over a wider area. The renderer still selects
+    // individual four-meter cells before submitting the visible instances.
+    const key = Math.floor(x / 220) * 100 + Math.floor(z / 220)
     if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
     const items = tiles.get(key),
       w = h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
@@ -495,7 +498,7 @@ function signSite(x, z) {
 export function roads(scene, plants, multiDraw = true) {
   // On drivers that issue a separate draw for every tile, use coarser
   // groups to bound command overhead. Both paths keep whole triangles.
-  const tileSize = multiDraw ? 48 : 300
+  const tileSize = multiDraw ? 20 : 300
   const root = group(scene)
   surfaceMesh(
     root,
@@ -534,6 +537,7 @@ export function roads(scene, plants, multiDraw = true) {
     ...artsReserves,
     ...westReserves,
     ...southReserves,
+    ...arenaReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,
@@ -588,7 +592,7 @@ export function roads(scene, plants, multiDraw = true) {
         )
     }
   for (const bay of lotSpaces) {
-    const hatch = southHatch(bay)
+    const hatch = southHatch(bay) ?? arenaHatch(bay)
     if (hatch !== undefined) paintedBay(paint.stripe, bay, hatch)
   }
   paint.install()
@@ -644,14 +648,16 @@ export function parkedCars(scene, spaces) {
       // lot. Looking down the drive should not activate the entire lot.
       const key =
         (Math.floor(bay.x / 82) * 100 + Math.floor(bay.z / 82)) * 2 +
-        (bay.use && southHatch(bay) === undefined ? 1 : 0)
+        (bay.use && (southHatch(bay) ?? arenaHatch(bay)) === undefined ? 1 : 0)
       if (!bins.has(key)) bins.set(key, [])
       bins.get(key).push(bay)
     }
   // Keep detailed rims, glass, lights and contact shadows in the nearby
   // rows. Far lots use a single two-tone instance and no shadow pass.
   const [body, windows, roof] = template.children
-  template.remove(body, windows, roof)
+  // Fixed-color windows can share the vertex-colored trim batch. Only
+  // the two painted panels need a different color on each parked car.
+  template.remove(body, roof)
   combine(template)
   const trim = template.children[0]
   const enamel = new T.MeshPhongMaterial({ shininess: 35, specular: 0x475372 })
@@ -685,7 +691,6 @@ export function parkedCars(scene, spaces) {
       far = new T.Group()
     const components = [
       [near, metal, enamel, true],
-      [near, windows.geometry, windows.material],
       [near, trim.geometry, trim.material],
       [near, plane, ao],
       [far, farCar, distant, true],

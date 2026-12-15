@@ -418,11 +418,9 @@ export function serviceVan(distant = false) {
   return p.children[0]
 }
 
-// Each hubcap is embedded in the tire on one side. The inner cap would
-// add 48 invisible triangles to every nearby car in the parking rows.
-const hubcap = new T.CylinderGeometry(0.238, 0.238, 0.027, 12)
-hubcap.setIndex(new T.BufferAttribute(hubcap.index.array.slice(0, hubcap.groups[2].start), 1))
-hubcap.clearGroups()
+// A flush twelve-sided face lies just outside the tire. Its perimeter
+// follows the wheel exactly, avoiding 96 side triangles per parked sedan.
+const hubcap = new T.CircleGeometry(0.238, 12)
 
 export function sedan(parent, color, x = 0, z = 0, angle = 0) {
   const p = group(parent, x, 0, z)
@@ -438,7 +436,7 @@ export function sedan(parent, color, x = 0, z = 0, angle = 0) {
     box(p, 0xfcfaff, 0.64 * s, 0.696, 2.154, 0.39, 0.127, 0.034)
     for (const f of [-1, 1]) {
       cyl(p, black, s * 0.96, 0.4, 1.36 * f, 0.398, 0.228).rotation.z = 1.571
-      mesh(p, hubcap, 0xb5bec6, s * 1.08, 0.4, 1.36 * f).rotation.z = -s * (Math.PI / 2)
+      mesh(p, hubcap, 0xb5bec6, s * 1.078, 0.4, 1.36 * f).rotation.y = s * (Math.PI / 2)
     }
   }
   return p
