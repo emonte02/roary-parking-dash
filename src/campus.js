@@ -1,3 +1,10 @@
+import { sculpture } from './sites/W01-W01/model.js'
+import { artAnnex } from './sites/W01A-W01A/model.js'
+import { artCanopy } from './sites/W01B-W01B/model.js'
+import { ceramics } from './sites/W01C-W01C/model.js'
+import { glasshouse } from './sites/W01D-W01D/model.js'
+import { painting } from './sites/W09-W09/model.js'
+import { preserveHouse } from './sites/015C-15C/model.js'
 import { arcadeGrounds } from './arcade-grounds.js'
 import { utilityWalls } from './utilities-site.js'
 import { utilitiesTwo } from './sites/031-CU2/model.js'
@@ -129,6 +136,10 @@ import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
 const individualSites = {
+  W01: sculpture,
+  W01C: ceramics,
+  W01D: glasshouse,
+  W9: painting,
   CU2: utilitiesTwo,
   SCP: satelliteChiller,
   DC: duplicatingCenter,
@@ -324,6 +335,9 @@ export function campus(scene, renderer) {
   }
   const passageCutaway = passages(p, scene)
   streetBridge(p, plants.surveyed, exteriorFaces, exterior)
+  artAnnex(p, plants.surveyed)
+  artCanopy(p, plants.surveyed)
+  preserveHouse(p, plants.surveyed)
   pantherPool(p, plants.surveyed)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)

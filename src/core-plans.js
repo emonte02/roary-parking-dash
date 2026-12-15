@@ -1,3 +1,10 @@
+import { W01, view as viewW01 } from './sites/W01-W01/plan.js'
+import { W01A } from './sites/W01A-W01A/plan.js'
+import { W01B } from './sites/W01B-W01B/plan.js'
+import { W01C, view as viewW01C } from './sites/W01C-W01C/plan.js'
+import { W01D } from './sites/W01D-W01D/plan.js'
+import { W9, view as viewW9 } from './sites/W09-W09/plan.js'
+import { preservePlan } from './sites/015C-15C/plan.js'
 import { CU2 } from './sites/031-CU2/plan.js'
 import { SCP } from './sites/031A-SCP/plan.js'
 import { bridgePlan } from './sites/074-74/plan.js'
@@ -101,9 +108,16 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 export const lakeviewIsNorth = ([rim]) => rim.some(([, z]) => z < 790)
 const lakeview = footprints.filter(([code]) => code === 'LH')
 export const groundPlans = {
+  ...(W01 && { W01 }),
+  ...(W01A && { W01A }),
+  ...(W01B && { W01B }),
+  ...(W01C && { W01C }),
+  ...(W01D && { W01D }),
+  ...(W9 && { W9 }),
+  ...(preservePlan && { '15C': preservePlan }),
   ...(CU2 && { CU2 }),
   ...(SCP && { SCP }),
-  ...(bridgePlan && { '74': bridgePlan }),
+  ...(bridgePlan && { 74: bridgePlan }),
   ...(DC && { DC }),
   ...(INV1 && { INV1 }),
   ...(canopyPlan && { '22A': canopyPlan }),
@@ -195,6 +209,9 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewW01 && { W01: viewW01 }),
+  ...(viewW01C && { W01C: viewW01C }),
+  ...(viewW9 && { W9: viewW9 }),
   ...(viewDC && { DC: viewDC }),
   ...(viewINV1 && { INV1: viewINV1 }),
   ...(viewCSCS && { CSCS: viewCSCS }),
