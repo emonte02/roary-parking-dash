@@ -1,1 +1,2 @@
-export const GZ10 = null
+// An open shelter. Only its posts and picnic furniture obstruct walking.
+export const GZ10 = []
