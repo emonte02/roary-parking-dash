@@ -286,3 +286,45 @@ test('The east health crossings reach both sidewalks and the stair apron meets i
     assert.ok(paved(x, 1805.49 - x), `Gap along the angled portico at ${x}`)
   }
 })
+
+test('The AHC1 service crossing reaches the loop and the reserved row reaches both ramps', () => {
+  const paved = (x, z) => onStreet(x, z) || paths.some((rings) => inside([x, z], rings))
+  for (const track of [
+    [
+      [1464, 457.6],
+      [1462, 465.4],
+      [1462.37, 467.15],
+      [1464.25, 472.45],
+      [1464.4, 475],
+    ],
+    [
+      [1464.25, 473.02],
+      [1448.5, 473.02],
+      [1448.5, 457.84],
+    ],
+    [
+      [1414, 471.6],
+      [1448.5, 471.6],
+    ],
+    [
+      [1384.6, 456],
+      [1384.6, 463.9],
+      [1386.1, 468.2],
+      [1387.55, 468.8],
+    ],
+    [
+      [1426.2, 471.6],
+      [1426.2, 475],
+    ],
+  ]) {
+    for (let j = 1; j < track.length; j++) {
+      const [x, z] = track[j - 1],
+        [u, v] = track[j]
+      for (let i = 0; i <= 100; i++) {
+        const a = x + ((u - x) * i) / 100,
+          b = z + ((v - z) * i) / 100
+        assert.ok(paved(a, b), 'Verge at ' + [a, b])
+      }
+    }
+  }
+})

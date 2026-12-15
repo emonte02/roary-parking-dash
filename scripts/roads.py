@@ -230,6 +230,27 @@ def garage_drives():
     return sh.union_all(drives), sh.union_all(footprints)
 
 
+def health_parking(stalls):
+    # The AHC1 apron has a single blue bay with an access aisle beside it.
+    # Across the drive are a service bay and three pairs of blue bays. Reuse
+    # both obsolete indices so occupancy elsewhere on campus stays stable.
+    new = [
+        [1412.82, 454.52, 0, 0, 3.65, "accessible"],
+        [1415.16, 468.04, 0, 0, 2.86, "service"],
+    ]
+    for x in [1418.5, 1423.7, 1429.0, 1434.2, 1439.5, 1444.7]:
+        new.append([x, 468.04, 0, 0, 3.7, "accessible"])
+    old = [
+        i for i, (x, z, _, deck, *_) in enumerate(stalls)
+        if not deck and 1410.5 < x < 1417 and 451 < z < 457.5
+    ]
+    if len(old) != 2:
+        raise ValueError("Recheck the AHC1 loading apron against the source rows")
+    for i, bay in zip(old, new):
+        stalls[i] = bay
+    stalls.extend(new[len(old):])
+
+
 def main():
     lines = list(lanes())
     save(
@@ -284,20 +305,28 @@ def main():
     # The six spaces beside the Cejas workshop lead straight onto the
     # curved aisle. Bridge just their open ends, retaining both grass tips.
     mouths = sh.box(1116.5, 264.88, 1118.3, 281.63)
+    # Carry the service court across the grass sliver, and include the
+    # southern row. Do not join it to the separate lot beyond the hedge.
+    apron = sh.box(1410.6, 456.9, 1416.81, 458.1)
+    south_row = Polygon([
+        (1412.7, 464.4), (1413.68, 465.85), (1413.68, 471.05),
+        (1446.62, 471.05), (1446.62, 466.05), (1447.6, 464.65),
+    ])
     surfaces = []
     touching = []
     for surface in polygons(roads, 22):
         for wing in (service_wing, utility_bay):
             if surface.intersects(wing):
                 surface = surface.difference(wing)
-        if surface.intersects(mouths):
+        if surface.intersects(mouths) or surface.intersects(apron):
             touching.append(surface)
         else:
             surfaces.extend(polygons(surface, 22))
-    surfaces[:0] = polygons(sh.union_all([*touching, mouths]), 22)
+    surfaces[:0] = polygons(sh.union_all([*touching, mouths, apron, south_row]), 22)
     roads = sh.union_all(surfaces)
     sh.prepare(roads)
     stalls = csc.parking(stalls, annex)
+    health_parking(stalls)
     stalls = [b for b in stalls if b[3] or sh.contains_xy(roads, b[0], b[1])]
     save("roads", [rings(p) for p in surfaces])
     save("stalls", stalls)
@@ -322,7 +351,19 @@ def main():
         .buffer(0.5, quad_segs=2)
         .simplify(0.21)
     )
-    save("walks", [rings(p) for p in polygons(csc.paths(walks), 12)])
+    # Only clip the automatic inner verge after smoothing. The surveyed
+    # loop sidewalk bends toward AHC1 and crosses at the zebra instead.
+    inside_bend = Polygon([
+        (1475, 399.2), (1473, 424), (1469, 444), (1462, 468),
+        (1462, 473), (1467, 473), (1481, 399.2),
+    ])
+    paths = []
+    for p in polygons(csc.paths(walks), 12):
+        if p.intersects(inside_bend):
+            paths.extend(rings(q) for q in polygons(p.difference(inside_bend), 12))
+        else:
+            paths.append(rings(p))
+    save("walks", paths)
     # Use the individual MMC exterior traces in place of merged Navigate roofs.
     # Keep surrounding context and the softball stand beyond the traced walls.
     records = json.loads(Path(__file__).with_name("mmc-exteriors.json").read_text())

@@ -1,6 +1,6 @@
 import { cscPoint, site } from './csc-site.js'
 import { garages } from './garages.js'
-import { eastCrossings } from './medical-site.js'
+import { eastCrossings, serviceCrossing } from './medical-site.js'
 import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 
 // The same crosswalk envelope controls both the stripes and the breaks
@@ -21,6 +21,7 @@ export const crossings = [
   [810.05 / scale, 332.38 / scale, 1.49, 7.15, 'spaced'],
   // Three curb cuts on the east loop at Nursing and Medicine.
   ...eastCrossings.map(({ x, z }) => [x / scale, z / scale, Math.PI / 2, 8.3]),
+  [serviceCrossing.x / scale, serviceCrossing.z / scale, serviceCrossing.angle, 7.2, 'spaced'],
   [760, 204, 0, 15],
   [820, 204, -0.39, 15],
   [793, 177, 1.57, 14],

@@ -79,7 +79,7 @@ test('The minimap locates the north entrance, PG6 and East Campus Circle', () =>
 })
 
 test('Ziff crossings break the paint on both sides of the median and meet the parking walk', () => {
-  const island = crossings.filter((c) => c.style === 'spaced')
+  const island = crossings.filter((c) => c.style === 'spaced' && c.x < 1000)
   assert.equal(island.length, 5)
   for (const [x, z] of [
     [846, 290],
@@ -114,4 +114,13 @@ test('The three east health crossings meet both edges of the driving lanes', () 
       assert.ok(onStreet(x + dx, z))
     }
   }
+})
+
+test('The service drive zebra runs diagonally along the inside of the loop', () => {
+  const crossing = crossings.find((c) => Math.abs(c.z - 461.77) < 0.01)
+  assert.equal(crossing.style, 'spaced')
+  assert.equal(crossing.bars.length, 7)
+  assert.ok(inCrossing(1463.53, 459.1))
+  assert.ok(inCrossing(1462.35, 464.2))
+  assert.ok(!inCrossing(1466, 462))
 })

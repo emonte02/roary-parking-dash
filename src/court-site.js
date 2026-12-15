@@ -1,4 +1,4 @@
-import { curbWalks, dropOffApron, medicalPaths } from './medical-site.js'
+import { curbWalks, dropOffApron, medicalPaths, servicePaths } from './medical-site.js'
 import { businessPaths } from './business-site.js'
 import { northPaths, isLibraryLake, roundBends } from './north-site.js'
 import { walks as tenWalks } from './sites/010-BT/plan.js'
@@ -28,6 +28,7 @@ export const water = original.map((rings) => {
 export const paths = [
   ...walks,
   ...curbWalks.map((ring) => [ring]),
+  ...servicePaths.map((ring) => [ring]),
   [dropOffApron],
   ...[...aprons, ...northPaths, ...tenWalks, ...studioPaths, ...medicalPaths, ...businessPaths].map(
     (ring) => [ring],

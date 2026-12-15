@@ -7,6 +7,7 @@ import { foundersCourt } from './founders-court.js'
 import { groundPlans } from './core-plans.js'
 import { computing } from './sites/008-CASE/model.js'
 import { stocker } from './sites/038-ASTRO/model.js'
+import { medicalGrounds } from './medical-grounds.js'
 import { healthCenters } from './health.js'
 import { viertesHaus } from './sites/004-VH/model.js'
 import { owaEhan } from './sites/006-OE/model.js'
@@ -86,6 +87,7 @@ export function campus(scene, renderer) {
   caseYard(p, plants.surveyed)
   stocker(p, plants.plant)
   healthCenters(p, plants.plant)
+  medicalGrounds(p, plants.surveyed)
   viertesHaus(p, plants.surveyed)
   centralUtilities(p, plants.surveyed)
   owaEhan(p, plants.surveyed)

@@ -6,12 +6,49 @@ import { rect } from './plan-ring.js'
 export const eastCrossings = [
   { x: 1480.55, z: 324.2, west: 1475.1, east: 1486.1 },
   { x: 1482.98, z: 382.1, west: 1477.1, east: 1488.55 },
-  { x: 1483.48, z: 398.2, west: 1478.15, east: 1489.2 },
+  { x: 1483.48, z: 398.2, west: 1476.3, east: 1489.2 },
 ]
+// The loop sidewalk bends southwest across the darker end of the spur.
+export const serviceCrossing = { x: 1462.92, z: 461.77, angle: 0.226 }
 export const curbWalks = eastCrossings.flatMap(({ x, z, west, east }) => [
   rect(west, z - 1.7, x - 3.92, z + 1.7),
   rect(x + 3.92, z - 1.7, east, z + 1.7),
 ])
+export const servicePaths = [
+  // Carry the 2.8 m arcade walk through the gap beneath the canopy.
+  [
+    [1383.2, 455.94],
+    [1386, 455.94],
+    [1386, 463.51],
+    [1387.6, 468.45],
+    [1384.63, 468.45],
+    [1383.2, 464.06],
+  ],
+  // Flared landings on both sides of the zebra, then back to the loop.
+  [
+    [1462.94, 456.52],
+    [1465.04, 456.98],
+    [1466.75, 458.51],
+    [1461.44, 458.42],
+  ],
+  [
+    [1459.64, 464.94],
+    [1464.36, 464.99],
+    [1463.44, 467.08],
+    [1465.41, 472.22],
+    [1464.49, 476.61],
+    [1462.46, 476.19],
+    [1463.18, 472.43],
+    [1461.24, 467.92],
+  ],
+  // The second crossing is an unstriped pair of curb ramps in line with
+  // the recessed door. Connect the head of each bay to the lot walk.
+  rect(1445.45, 457.78, 1451.04, 458.4),
+  rect(1447.42, 464.88, 1449.51, 472.26),
+  rect(1413.66, 470.9, 1448.77, 472.42),
+  rect(1425.28, 471.68, 1427.25, 475.4),
+  rect(1448.5, 472.15, 1464.33, 473.92),
+]
 // The end wing of AHC3 faces the angled service court. Follow the
 // curved tip of the drop-off, overlapping the road edge under the curb.
 export const dropOffApron = [

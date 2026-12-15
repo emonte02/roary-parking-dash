@@ -31,4 +31,5 @@ export const scienceGardens = [
   [1390, 347, 74, 63.5],
   [1464, 395, 15, 18], // Clear the sightline to the east entrance across the loop.
   [1373, 410.5, 101, 45.5],
+  [1377, 456, 90, 18], // AHC1 lot hedge, shade tree, access aisles and curb ramps.
 ]

@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
-import { batch } from '../src/art.js'
+import { medicalGrounds } from '../src/medical-grounds.js'
+import { lotSpaces, nearby } from '../src/route.js'
+import { floorAt } from '../src/garages.js'
+import { batch, cyl } from '../src/art.js'
 import { medicineBridge, obscuresPlayer } from '../src/passages.js'
 import { eastWalk, medicalPaths } from '../src/medical-site.js'
 import { onStreet } from '../src/streets.js'
@@ -66,4 +69,67 @@ test('The third-floor medicine bridge carries the rooftop walk above the east ap
       assert.deepEqual(trace({ mode: 'walk', points }, walking.floor), null)
   }
   for (const ring of medicalPaths) for (const [x, z] of ring) assert.ok(!onStreet(x, z))
+})
+
+test('AHC1 reserved rows open onto the aisle without creating playable vacancies', () => {
+  const bays = lotSpaces.filter(({ x, z }) => x > 1410 && x < 1447 && z > 451 && z < 471)
+  assert.equal(bays.length, 8)
+  assert.equal(bays.filter(({ use }) => use === 'accessible').length, 7)
+  assert.equal(bays.filter(({ use }) => use === 'service').length, 1)
+  assert.ok(bays.some(({ open }) => open))
+  for (const bay of bays) {
+    assert.equal(nearby(bay.x, bay.z, true, 3), null)
+    for (let j = 0; j <= 70; j++) {
+      const z = bay.z + ((461.5 - bay.z) * j) / 70
+      for (const dx of [-1.1, 0, 1.1]) assert.equal(floorAt(bay.x + dx, z), 0)
+    }
+  }
+  assert.equal(floorAt(1440, 474), null)
+  assert.ok(nearby(1387.55, 472.09, true, 0.2))
+})
+
+test('AHC1 shade, hedge and wheel stops leave both parking approaches and all four access aisles open', () => {
+  const scene = new Group()
+  medicalGrounds(scene, (type, x, z) => {
+    if (type < 2) cyl(scene, 0, x, 3, z, 0.32, 6)
+    assert.equal(onStreet(x, z), false)
+  })
+  batch(scene)
+  scene.updateMatrixWorld(true)
+  const { floor } = walkingMap(scene)
+  assert.equal(floor(1399, 465.6), null)
+  const routes = [
+    [
+      [1387.55, 472.09],
+      [1387.55, 469],
+      [1384.6, 464],
+      [1384.6, 456],
+    ],
+    [
+      [1380, 468.6],
+      [1373.4, 463.8],
+    ],
+    [
+      [1415.43, 452.3],
+      [1415.43, 461.5],
+    ],
+    [
+      [1414, 471.67],
+      [1448.5, 471.67],
+      [1448.5, 457.89],
+    ],
+    [
+      [1448.5, 472.98],
+      [1464, 472.98],
+      [1462, 465.4],
+      [1464, 457.6],
+    ],
+    ...[1421.1, 1431.6, 1442.1].map((x) => [
+      [x, 461.5],
+      [x, 471.67],
+    ]),
+  ]
+  for (const route of routes)
+    for (const points of [route, route.toReversed()])
+      assert.deepEqual(trace({ mode: 'walk', points }, floor), null)
 })

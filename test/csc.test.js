@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cscPoint, site } from '../src/csc-site.js'
+import { cscPoint, inComplex, site } from '../src/csc-site.js'
 import { onStreet, stalls, areas } from '../src/streets.js'
 import { nearby } from '../src/route.js'
 import { landingAt } from '../src/teleport.js'
@@ -38,8 +38,8 @@ test('Admin faces Lot 26 across the courtyard from the east–west Shops buildin
   }
 })
 
-test('Every surveyed stripe pair has one registered car centre and enough clearance', () => {
-  const bays = stalls.filter((b) => b[4] !== undefined)
+test('Every surveyed CSC stripe pair has one registered car centre and enough clearance', () => {
+  const bays = stalls.filter((b) => b[4] !== undefined && inComplex(b[0], b[1]))
   const used = new Set()
   const counts = { 26: 184, 27: 23, yard: 35 }
   for (const [key, rows] of Object.entries(site.rows)) {

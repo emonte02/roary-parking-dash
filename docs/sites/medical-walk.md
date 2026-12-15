@@ -5,3 +5,9 @@
 The third-floor span joins the angled wing of AHC1 and the southeast chamfer of AHC2. Only the walk below it is playable. The upper walkway is exterior scenery. The four slender piers stay in the ground collision index when the camera hides the upper link. The precise floor heights, column spacing, west side fenestration and path curvature are estimates.
 
 Run `node --test test/medical.test.js` to probe the undersurface, top deck, piers, walk beside the buildings and the crossing through the middle bay. Also test both shoulders against both building models when integrating changes to the facades.
+
+## South service drive
+
+The [Miami-Dade aerial](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) and [Esri image](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) show the continuous access drive, single accessible space on the north apron, paired spaces opposite, striped aisles and the hedge behind the separate student lot. The east sidewalk crosses the dark end of the drive on a diagonal. The landing in front of the glass stair has two ramps without zebra stripes. The blue spaces and the service space are reserved in play. The service designation of the westernmost bay, hedge break and short path to the southwest arcade under the large shade tree are inferred. The two imagery sources obscure the ground there.
+
+Regenerate the road, footpath and bay data together with the campus road generator. The access walk along the south row, flared curb cuts and loop return are in the shared pavement layer. Use the medical, markings and survey tests to verify the drive mask at each mouth, parked-car clearance, hedge opening, painted bars and continuous paved landings.
