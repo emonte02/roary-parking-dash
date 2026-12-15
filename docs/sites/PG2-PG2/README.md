@@ -1,0 +1,13 @@
+# PG2 · Blue Garage
+
+[FIU Parking](https://parking.fiu.edu/space-availability/index.html) and the [campus map](https://campusmaps.fiu.edu/) identify the garage south of Gold, east of the Frost lawn and north of Wertheim. The [building inventory](https://facilities.fiu.edu/Planning/Documents/FIU_Buildings_GSF_and_Year_Occupied_Revised_8-21-2024.pdf#page=2) lists 2002. Older material also uses PGB and Parking Garage II.
+
+[FIU’s 2021 inventory, photo 15.43](https://facilities.fiu.edu/documents/planning/master-plans/masterplans2015-2035/Element_15.pdf#page=34) shows the northeast corner, shaded precast, staggered screens, three entrance arches and taller stair enclosure. The photo date is uncertain. The [county](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) and [Esri](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) aerials show the corner steps and opposite returns on the deck. The orange lettering uses original lines about clouds in the four south-facing bands seen in [FIU Libraries’ rooftop photograph](https://library.fiu.edu/nationalpoetrymonth/poetryinflorida). No source imagery ships with the model.
+
+[Miami-Dade’s 2015 model](https://services1.arcgis.com/6677msI40mnLuuLr/ArcGIS/rest/services/MiamiBuildingFeatures/FeatureServer/0) places the largest surface of feature 302385 at 12.80 m. [April 2021 lidar](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/10338/20210409_319039K.copc.laz) resolves the approximate 12.5 m deck, 13.8 m parapet, 15.75 m stair caps and 17 m southwest lift cap separately. The game approximates the sloping upper rows with shaded paving and raised dividers. Rear bay spacing, lift glazing and gate details are inferred.
+
+## Play and shared edges
+
+- The north opening at (1320, 815) and east opening at (1397, 861) keep their full 12 m width and bidirectional ground access. The arch heads share a clear span. The game uses lane arrows, colored indicators and a sign over the incoming lane. Both the exterior and scenic deck disappear on entry. Only the low wall and threshold markings stay with the base.
+- The game centers the building about 1.5 m west and 4 m north of the surveyed roof. Keep the current alignment with the collision mask, aisles and crosswalks until those can move together. Shared roof paint uses the height returned by the upper model. The east row needs the shared stripe inset.
+- The shared scene owns the palm rows, crossings, lawn diagonals and walk to Wertheim. Check for obstructions near (1405, 871.5) and (1317.1, 898.3) and gaps in the east and south paving when assembling. The [site tests](../../../test/site-PG2-PG2.test.js) cover the garage, access and adjoining walks.
