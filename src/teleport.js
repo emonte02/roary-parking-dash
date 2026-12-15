@@ -1,3 +1,4 @@
+import { yardArrivals } from './yards-site.js'
 import { craftArrivals } from './crafts-site.js'
 import { supportArrivals } from './support-site.js'
 import { neighborArrivals } from './neighbors-site.js'
@@ -110,7 +111,8 @@ export function landingAt(x, z, name) {
   const stop = name && namedPlaces.find(([, title]) => title === name)
   const pin =
     stop &&
-    (craftArrivals[stop[0]] ??
+    (yardArrivals[stop[0]] ??
+      craftArrivals[stop[0]] ??
       supportArrivals[stop[0]] ??
       neighborArrivals[stop[0]] ??
       apartmentArrivals[stop[0]] ??

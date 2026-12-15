@@ -36,7 +36,7 @@ function doorway(g, kind, width) {
     panel(g, 0xd1aa52, -0.21, 1.57, leaf + 0.022, 0.21, 0.21).rotation.z = Math.PI / 4
     box(g, 0x4a4c53, 0, 2.3, 0.045, 1.56, 0.09, 0.23)
     box(g, 0x557181, 0.4, 2.87, 0.04, 1.79, 0.49, 0.09)
-    label(g, 'ROTC', 0.4, 2.87, 0.098, 1.72, 0.43, 0, '#5a6975', '#ece7db')
+    label(g, 'ROTC', 0.4, 2.87, 0.098, 1.72, 0.43, 0, '#5a6975', '#ece7db').userData.detailDistance = 90
     panel(g, 0x465777, 0.95, 1.42, 0.015, 0.17, 0.23)
   } else {
     const color = kind === 'covered' ? 0x72483a : 0xcac8c2
@@ -144,7 +144,7 @@ function frontage(g, skin) {
   panel(skin, 0x2e2e38, mid, 2.88, 1.31, 3.39, 0.09)
   panel(skin, 0xaaa7a0, mid, 2.99, 1.31, 3.42, 0.05)
   for (const x of [0.19, pitch - 0.19]) box(skin, 0x504e56, x, 2.65, 0.52, 0.058, 0.45, 1.34)
-  label(skin, 'W10A', 5.51, 2.21, -0.14, 0.62, 0.26, 0, '#354d77', '#f6f6ed')
+  label(skin, 'W10A', 5.51, 2.21, -0.14, 0.62, 0.26, 0, '#354d77', '#f6f6ed').userData.detailDistance = 90
   for (const x of [2, 8.4]) {
     box(skin, 0x908d86, x, 3.65, -0.062, 0.32, 0.16, 0.22)
     panel(skin, 0xfff5db, x, 3.62, 0.057, 0.27, 0.08)

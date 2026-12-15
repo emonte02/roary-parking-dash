@@ -349,9 +349,9 @@ function envelope(close) {
   const skin = mesh(layer, geo, finish, 0, 0, 0)
   layer.visible = close
   skin.receiveShadow = true
+  skin.userData.staticPanels = true
   if (close) {
     deckShade(layer)
-    skin.userData.staticPanels = true
     skin.userData.barriers = barriers
   } else skin.raycast = () => {}
   return layer

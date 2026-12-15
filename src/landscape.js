@@ -1,3 +1,4 @@
+import { yardAprons, yardSigns, yardHatch } from './yards-site.js'
 import { servicePaving, works, canal, canalTiles } from './utilities-site.js'
 import gravel from '../data/gravel.json' with { type: 'json' }
 import { innovationBank, bankFaces, serviceAprons, supportSigns, printHatch } from './support-site.js'
@@ -604,7 +605,7 @@ export function roads(scene, plants, multiDraw = true, deck) {
   paving.color.setHex(0xffffff)
   surfaceLayers(root, paving, tileSize, [
     [surface, 0.015, tarmac.color],
-    [[...serviceAprons, ...servicePaving], 0.046, tarmac.color],
+    [[...serviceAprons, ...servicePaving, ...yardAprons], 0.046, tarmac.color],
     [[...gravel, ...works], 0.033, 0xc3b9a7],
   ])
   surfaceMesh(root, [[brickStrip(0)]], 0.029, tarmac)
@@ -696,6 +697,7 @@ export function roads(scene, plants, multiDraw = true, deck) {
       arenaHatch(bay) ??
       residenceHatch(bay) ??
       housingHatch(bay) ??
+      yardHatch(bay) ??
       apartmentHatch(bay)
     if (hatch !== undefined) paintedBay(paint.stripe, bay, hatch)
   }
@@ -704,6 +706,7 @@ export function roads(scene, plants, multiDraw = true, deck) {
     if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
       // The map pin is often in an aisle. Put the physical sign on the verge.
       const verge =
+        yardSigns[code] ??
         supportSigns[code] ??
         neighborSigns[code] ??
         athleticsSigns[code] ??
@@ -714,7 +717,8 @@ export function roads(scene, plants, multiDraw = true, deck) {
       const height = 3.3 * size
       for (const side of [Math.PI, 0])
         label(root, code.toUpperCase(), X, height, Z, 5 * size, 1.7 * size, angle + side)
-      cyl(root, navy, X, 1.3 * size, Z, 0.085, 2.6 * size)
+      if (yardSigns[code]) box(root, navy, X, 1.3 * size, Z, 0.14, 2.6 * size, 0.14)
+      else cyl(root, navy, X, 1.3 * size, Z, 0.085, 2.6 * size)
     }
 
   batch(root)

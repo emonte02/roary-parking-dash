@@ -146,6 +146,7 @@ export function westShedB(root, plant) {
   geometry.computeVertexNormals()
   const shed = mesh(root, geometry, finish, center[0], 0, center[1])
   shed.rotation.y = yaw
+  shed.userData.staticPanels = true
   shed.castShadow = shed.receiveShadow = true
   plant(1, 270.05, 614.98, 3.65)
 }

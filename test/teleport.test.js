@@ -1,3 +1,4 @@
+import { yardArrivals } from '../src/yards-site.js'
 import { craftArrivals } from '../src/crafts-site.js'
 import { supportArrivals } from '../src/support-site.js'
 import { neighborArrivals } from '../src/neighbors-site.js'
@@ -104,6 +105,7 @@ test('Named plazas use the public approach while map taps choose nearby pavement
     assert.deepEqual(
       [p.x, p.z, p.angle],
       campusSupport[code] ??
+        yardArrivals[code] ??
         craftArrivals[code] ??
         supportArrivals[code] ??
         neighborArrivals[code] ??

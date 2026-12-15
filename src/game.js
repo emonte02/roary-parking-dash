@@ -1,3 +1,4 @@
+import { parkingPose } from './vehicle.js'
 import { bridgeDriveHeight } from './sites/074-74/plan.js'
 import { storageDriveZoom } from './sites/007A-7A/plan.js'
 import { sipaDriveZoom } from './sites/036-SIPA1/plan.js'
@@ -397,22 +398,14 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   function parkStep(dt) {
     const s = state
     s.parking += dt * 1.38
-    const a = clamp(s.parking, 0, 1),
-      b = a * a * (3 - 2 * a)
-    // Line up in the aisle before driving between the neighboring cars.
-    const turn = s.surface ? b : T.MathUtils.smoothstep(a, 0, 0.55)
-    const pullIn = s.surface ? b : T.MathUtils.smoothstep(a, 0.34, 1)
-    const aimX = s.vacancy?.aimX ?? s.garage.x,
-      aimZ = s.vacancy?.aimZ ?? s.garage.z
-    const x = s.surface ? s.from.x : T.MathUtils.lerp(s.from.x, aimX, turn)
-    const z = s.surface ? s.from.z : T.MathUtils.lerp(s.from.z, aimZ, turn)
-    s.point = {
-      x: T.MathUtils.lerp(x, spot.g.position.x, pullIn),
-      y: spot.g.position.y,
-      z: T.MathUtils.lerp(z, spot.g.position.z, pullIn),
-      angle: s.from.angle + delta(s.from.angle, s.parkingAngle) * turn,
-    }
-    if (a < 1) return
+    const aisle = s.surface
+      ? null
+      : {
+          x: s.vacancy?.aimX ?? s.garage.x,
+          z: s.vacancy?.aimZ ?? s.garage.z,
+        }
+    s.point = parkingPose(s.from, spot.g.position, s.parkingAngle, s.parking, aisle)
+    if (s.parking < 1) return
     if (s.mode === 'quick') {
       end(true)
       return

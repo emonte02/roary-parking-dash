@@ -216,6 +216,7 @@ function skin(root, close) {
   const layer = new Group()
   layer.visible = close
   const body = mesh(layer, geo, finish(), 0, 0, 0)
+  body.userData.staticPanels = true
   body.castShadow = body.receiveShadow = true
   if (!close) body.raycast = () => {}
   return layer

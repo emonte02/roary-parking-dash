@@ -43,8 +43,11 @@ function sections(obj) {
     }
     // Keep the same world origin for all parts of one parked vehicle.
     // The body, wheels and distant silhouette have different extents.
-    const key = lod ? i : cellKey(box)
-    if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0 })
+    // The main steelwork and its secondary braces can share one draw.
+    // Isolate thin trim so it can fall away without losing a post.
+    const detail = obj.userData.detailDistances?.[i]
+    const key = lod ? i : detail ? i + 0.5 : cellKey(box)
+    if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0, detail })
     const cell = cells.get(key)
     if (lod) {
       cell.origin = new Vector3().setFromMatrixPosition(transform)
@@ -156,7 +159,7 @@ function behind([nx, nz, d], world, ortho) {
   return facing < -1e-7 || Math.abs(facing) < 1e-12
 }
 
-function select(obj, parts, frustum, camera, walls) {
+function select(obj, parts, frustum, camera, walls, eyePoint) {
   const world = camera.matrixWorld.elements
   const x = world[12],
     z = world[14]
@@ -179,6 +182,7 @@ function select(obj, parts, frustum, camera, walls) {
     const visible =
       (!lod || (d >= min && d < max)) &&
       !edgeOn &&
+      (!cell.detail || cell.box.distanceToPoint(eyePoint) <= cell.detail * camera.zoom) &&
       !(cell.plane && !obj.castShadow && behind(cell.plane, world, camera.isOrthographicCamera)) &&
       !(cell.face && !obj.castShadow && backFacing(cell, world, camera.isOrthographicCamera)) &&
       frustum.intersectsBox(obj.castShadow ? cell.shadow : cell.box) &&
@@ -241,6 +245,7 @@ export function fixedBatches(scene, partitions = []) {
     if (!obj.isInstancedMesh) {
       if (
         obj.userData.staticPanels ||
+        obj.userData.detailDistance ||
         obj.geometry.type === 'RingGeometry' ||
         obj.geometry.type === 'ShapeGeometry' ||
         obj.userData.barriers ||
@@ -271,7 +276,8 @@ export function fixedBatches(scene, partitions = []) {
   const hidden = [],
     selections = []
   const matrix = new Matrix4(),
-    frustum = new Frustum()
+    frustum = new Frustum(),
+    eyePoint = new Vector3()
   // WebGLRenderer projects the main scene, advances its frame counter,
   // then uploads shadow casters. On the next projection WebGLObjects
   // can reuse that same counter and skip our new index and instance
@@ -285,6 +291,7 @@ export function fixedBatches(scene, partitions = []) {
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
     walls.update(camera, frustum)
+    eyePoint.setFromMatrixPosition(camera.matrixWorld)
     for (const { obj, tiles, skipped } of surfaces) {
       if (!obj.visible) continue
       obj.perObjectFrustumCulled = false
@@ -319,9 +326,11 @@ export function fixedBatches(scene, partitions = []) {
       const { obj, box, shadow, parts } = candidate
       if (!obj.visible) continue
       if (
+        (obj.userData.detailDistance &&
+          box.distanceToPoint(eyePoint) > obj.userData.detailDistance * camera.zoom) ||
         !frustum.intersectsBox(obj.castShadow ? shadow : box) ||
         walls.hidden(obj.castShadow ? shadow : box) ||
-        (parts && !select(obj, parts, frustum, camera, walls))
+        (parts && !select(obj, parts, frustum, camera, walls, eyePoint))
       ) {
         hidden.push(obj)
         obj.visible = false

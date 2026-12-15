@@ -509,3 +509,36 @@ test('A new view cannot reuse the last shadow upload after a camera change', () 
     assert.equal(mesh.count, 4)
   }
 })
+
+test('Trim can drop out of a row without hiding its structural posts or changing the next camera', () => {
+  const scene = new Scene()
+  const rig = new Group()
+  const camera = new PerspectiveCamera(60, 1, 0.1, 100)
+  rig.add(camera)
+  box(scene, 0x1144ff, 0, 0, 0, 0.04, 0.3, 0.3).userData.detailDistance = 10
+  box(scene, 0xffffff, 0, 0, 0, 0.1, 2, 0.1)
+  batch(scene)
+  const row = scene.children.find((o) => o.isInstancedMesh)
+  const sign = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial())
+  sign.userData.detailDistance = 10
+  scene.add(sign)
+  scene.updateMatrixWorld(true)
+  fixedBatches(scene)
+  for (const [distance, zoom, count] of [
+    [15, 1, 1],
+    [8, 1, 2],
+    [15, 2, 2],
+    [16, 1, 1],
+  ]) {
+    rig.position.z = distance
+    rig.updateMatrixWorld(true)
+    camera.zoom = zoom
+    camera.updateProjectionMatrix()
+    scene.onBeforeRender(null, scene, camera)
+    assert.equal(row.count, count)
+    assert.equal(sign.visible, count === 2)
+    scene.onAfterRender()
+    assert.equal(sign.visible, true)
+    assert.equal(row.count, 2)
+  }
+})

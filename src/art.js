@@ -192,6 +192,8 @@ export function batch(p, finish = oceanPaint, faces) {
       batch.onBeforeRender = frontFaces
       batch.onAfterRender = fullBox
     }
+    if (items.some((m) => m.userData.detailDistance))
+      batch.userData.detailDistances = items.map((m) => m.userData.detailDistance)
     items.forEach((m, i) => {
       batch.setMatrixAt(i, new T.Matrix4().multiplyMatrices(inv, m.matrixWorld))
       if (material === finish) batch.setColorAt(i, m.material.color)

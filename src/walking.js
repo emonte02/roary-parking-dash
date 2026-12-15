@@ -4,6 +4,7 @@ import { innovationFloor } from './sites/048-INV1/plan.js'
 import { jelkeFloor, jelkeEye } from './sites/GH2-SPE/plan.js'
 import { greekHouseFloor, greekHouseEye } from './sites/GH1-GH1/plan.js'
 import { bankHeight } from './support-site.js'
+import { systemsFloor } from './sites/W10C-W10C/plan.js'
 import { annexFloor } from './sites/M05-M05/plan.js'
 import { apartmentACamera } from './sites/THA-UAA/plan.js'
 import { apartmentBFloor } from './sites/THB-UAB/plan.js'
@@ -41,6 +42,7 @@ import { carLength, carWidth } from './vehicle.js'
 // Approaching on foot can use different public entrances from the street reveal.
 const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView, MARC: walkViewMARC }
 const exteriorFloors = [
+  systemsFloor,
   annexFloor,
   greekHouseFloor,
   jelkeFloor,

@@ -16,6 +16,8 @@ import { rotcHall } from './sites/W10A-W10A/model.js'
 import { systemsOffice } from './sites/W10C-W10C/model.js'
 import { rotcTrailer } from './sites/W10R-W10R/model.js'
 import { rotcShed } from './sites/W10S-W10S/model.js'
+import { yardWalls } from './yards-site.js'
+import { yardGrounds } from './yards-grounds.js'
 import { craftGrounds } from './crafts-grounds.js'
 import { stationGrounds } from './stations-grounds.js'
 import { sculpture } from './sites/W01-W01/model.js'
@@ -112,6 +114,7 @@ import { roofStripes } from './roof-stripes.js'
 import { garden, roads } from './landscape.js'
 import { landmarks } from './landmarks.js'
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { batch, group, cyl, navy, label, labelPanel } from './art.js'
 import { garages, clearForProp } from './route.js'
 import { scale, stalls } from './streets.js'
@@ -332,8 +335,18 @@ export function campus(scene, renderer) {
   artCanopy(p, plants.surveyed)
   preserveHouse(p, plants.surveyed, exterior, exteriorFaces)
   westShedB(p, plants.surveyed)
-  westShedC(p, plants.surveyed)
-  westShedD(p, plants.surveyed)
+  // The two small gables share an opaque vertex-colour finish. Keep
+  // their separate ground plans and let fixedBatches trim the panels.
+  const sheds = new T.Group()
+  westShedC(sheds, plants.surveyed)
+  westShedD(sheds, plants.surveyed)
+  sheds.updateMatrixWorld()
+  const joined = new T.Mesh(
+    mergeGeometries(sheds.children.map((o) => o.geometry.applyMatrix4(o.matrixWorld))),
+    sheds.children[0].material,
+  )
+  joined.userData.staticPanels = true
+  p.add(joined)
   rotcShed(p, plants.surveyed)
   westTwoA(p, plants.surveyed)
   westTwoB(p, plants.surveyed)
@@ -367,6 +380,7 @@ export function campus(scene, renderer) {
   utilityGrounds(p, plants.surveyed)
   arcadeGrounds(plants.surveyed)
   stationGrounds(plants.surveyed)
+  yardGrounds(plants.surveyed)
   craftGrounds(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
@@ -405,7 +419,7 @@ export function campus(scene, renderer) {
   batch(p, exterior, exteriorFaces)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
-  fixedBatches(scene, [...housingWalls, ...neighborWalls, ...utilityWalls])
+  fixedBatches(scene, [...housingWalls, ...neighborWalls, ...utilityWalls, ...yardWalls])
   for (const child of scene.children)
     if (child.isGroup || child.isMesh)
       child.traverse((o) => {

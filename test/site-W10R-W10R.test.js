@@ -168,9 +168,8 @@ test('Lot 29 permits a swept turn, parking, exit and walks to both W10R doors', 
   const path = [
     [exit.x, exit.z],
     [197.7, bay.z],
-    [198.3, 490.05],
-    [201.85, 490.04],
-    [202.55, 490.85],
+    [198.3, 491.6],
+    [202.58, 491.6],
     [202.73, 498.75],
   ]
   roundTrip([...path, [203.95, 498.75]], bay)

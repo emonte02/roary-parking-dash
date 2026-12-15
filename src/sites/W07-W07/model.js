@@ -122,6 +122,6 @@ export function westSeven(root, plant, rings, mainFaces) {
   opening(face(g, half, east.center, Math.PI / 2), east)
   // Low cluster at the north end of the grass strip. SAAC supplies
   // the taller line to the east. Leave the side door approach clear.
-  plant(0, 317.25, 591.6, 5.4)
-  plant(0, 317.5, 594.4, 4.6)
+  plant(0, 316.88, 591.6, 5.4)
+  plant(0, 317.04, 594.4, 4.6)
 }

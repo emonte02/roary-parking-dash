@@ -18,6 +18,9 @@ for (const row of [218, 223, 237]) {
 // Keep the parking approaches open after a resurvey. Reserved spaces stay
 // clear of parked cars and remain excluded from scoring in nearby().
 for (const [x, z] of [
+  [181.88, 490.61],
+  [187.17, 490.61],
+  [267.89, 543.87],
   [1541.31, 179.07],
   [989.16, 619.04],
   // Lot 15's west row is empty in the survey. Both shared hatches
