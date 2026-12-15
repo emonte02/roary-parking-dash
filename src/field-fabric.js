@@ -163,21 +163,35 @@ export function equipment() {
       350.08,
       210.56,
     )
-    for (const sign of [-1, 1]) {
-      const board = (u, y) => [x + u, 2.72 + y, z + sign * 10.06]
-      panel(
-        board(-0.905, 0.865),
-        board(-0.905, -0.185),
-        board(0.905, -0.185),
-        board(0.905, 0.865),
-        655,
-        614,
-        124,
-        21,
-      )
-      const rim = (u, v) => [x + u, 2.72, z + sign * 9.75 + v]
-      panel(rim(-0.28, -0.28), rim(-0.28, 0.28), rim(0.28, 0.28), rim(0.28, -0.28), 797, 612, 24, 24)
-    }
+    for (const sign of [-1, 1]) hoop(x, z + sign * 10.06, sign, 2.72)
+  }
+  function hoop(x, z, sign, height) {
+    const board = (u, y) => [x + u, height + y, z]
+    panel(
+      board(-0.905, 0.865),
+      board(-0.905, -0.185),
+      board(0.905, -0.185),
+      board(0.905, 0.865),
+      655,
+      614,
+      124,
+      21,
+    )
+    const rim = (u, v) => [x + u, height, z - sign * 0.31 + v]
+    panel(rim(-0.28, -0.28), rim(-0.28, 0.28), rim(0.28, 0.28), rim(0.28, -0.28), 797, 612, 24, 24)
+  }
+  function net(x, z) {
+    panel(
+      [x - 4.88, 2.42, z],
+      [x - 4.88, 1.42, z],
+      [x + 4.88, 1.42, z],
+      [x + 4.88, 2.42, z],
+      6,
+      962,
+      1012,
+      60,
+    )
+    barriers.push([x, z, 9.76, 0, 1.42, 2.46])
   }
   function screen(x, z, length, angle, pro, short = false) {
     const dx = Math.cos(angle),
@@ -220,5 +234,5 @@ export function equipment() {
     parts.userData.barriers = barriers
     parts.receiveShadow = true
   }
-  return { basketball, court, screen, lamps, install }
+  return { basketball, court, hoop, net, screen, lamps, install }
 }

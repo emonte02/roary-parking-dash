@@ -1,9 +1,11 @@
+import { diamondReserves } from './diamond-site.js'
 import { rect } from './plan-ring.js'
 import { ribbon } from './north-site.js'
 
 // Areas with individually placed planting. Keep the public approaches in
 // these limits too, so the generic benches cannot close off a gate.
 export const fieldReserves = [
+  ...diamondReserves,
   [257, 436, 148, 47],
   [373, 350, 68, 90],
   [469, 124, 195, 160],

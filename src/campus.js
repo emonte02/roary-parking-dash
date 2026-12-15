@@ -197,21 +197,15 @@ export function campus(scene, renderer) {
     wings.get(name).push(rings)
   }
   for (const [name, poly] of footprints) {
-    if (name === 'BBS' && poly[0][0][1] < 760) {
+    if (name === '15A') {
       baseballCage(p, plants.surveyed, poly, mainFaces)
       continue
     }
-    if (
-      name === 'Annex' &&
-      poly[0][0][0] > 341 &&
-      poly[0][0][0] < 355 &&
-      poly[0][0][1] > 610 &&
-      poly[0][0][1] < 686
-    ) {
+    if (name === 'W06') {
       westSix(p, plants.surveyed, poly, mainFaces)
       continue
     }
-    if (name === 'SC' && poly[0][0][0] > 330) {
+    if (name === 'W06D') {
       softballCage(p, plants.surveyed, poly, mainFaces)
       continue
     }

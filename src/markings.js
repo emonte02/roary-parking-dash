@@ -19,6 +19,7 @@ export const crossings = [
     const [x, y] = cscPoint(88, z)
     return [x / scale, y / scale, Math.PI / 2 - site.angle, 8.15]
   }),
+  [393.96 / scale, 875.14 / scale, Math.PI / 2 - 0.071, 8.62],
   // The west Ziff crossing has two diagonal boundary lines. The east
   // crossing reaches the pedestrian refuge on each side of the median.
   [845.13 / scale, 290.21 / scale, 1.296, 6.5, 'outline'],

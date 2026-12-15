@@ -2,6 +2,8 @@ import { rect } from './plan-ring.js'
 import { ribbon } from './north-site.js'
 
 export const arenaArrivals = {
+  SC: [421.5, 463.4, Math.PI / 2],
+  BBS: [389.5, 815.5, 0.025],
   WSTC: [406, 482.5, Math.PI / 2],
   OBCC: [563, 450.5, Math.PI / 2 + 0.548],
   CFES: [389, 232, Math.PI],
@@ -232,8 +234,8 @@ const academics = [
     [394.54, 684.8],
     [393.83, 691.17],
   ]),
-  rect(352.5, 666.68, 366.64, 668.83),
-  rect(352.5, 639.84, 366.23, 643.02),
+  rect(354.9, 666.68, 366.64, 668.83),
+  rect(354.2, 639.84, 366.23, 643.02),
 ]
 const finlay = [
   ribbon(2.4, [

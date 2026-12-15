@@ -53,6 +53,45 @@ function sections(obj) {
   return { cells: [...cells.values()], ranges, buffers, count: obj.count }
 }
 
+// An entire stand, its banners and outfield fence can share one draw.
+// Clip its static, unshared index buffer in triangle order. The complete
+// extent matters even when a long roof or net spans several cells.
+function panels(obj) {
+  const { index, attributes, drawRange } = obj.geometry
+  if (!index || !obj.userData.staticPanels || drawRange.start || drawRange.count !== Infinity) return
+  const cells = new Map(),
+    ranges = []
+  const box = new Box3(),
+    v = new Vector3()
+  for (let i = 0; i < index.count; i += 3) {
+    box.makeEmpty()
+    for (let j = i; j < i + 3; j++) {
+      v.fromBufferAttribute(attributes.position, index.getX(j)).applyMatrix4(obj.matrixWorld)
+      box.expandByPoint(v)
+    }
+    // Keep long faces out of small cells at their midpoint.
+    const large = box.max.x - box.min.x > 8 || box.max.z - box.min.z > 8
+    const key = large
+      ? -i - 1
+      : Math.floor((box.min.x + box.max.x) / 8) * 1000 + Math.floor((box.min.z + box.max.z) / 8)
+    if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0 })
+    const cell = cells.get(key)
+    cell.box.union(box)
+    cell.count += 3
+    if (cell !== ranges.at(-1)?.cell) ranges.push({ cell, first: i, end: i + 3 })
+    else ranges.at(-1).end += 3
+  }
+  if (cells.size < 2) return
+  for (const c of cells.values()) c.shadow = bounds(c.box).shadow
+  return {
+    cells: [...cells.values()],
+    ranges,
+    buffers: [{ attr: index, source: index.array }],
+    count: index.count,
+    drawRange,
+  }
+}
+
 function select(obj, parts, frustum) {
   let count = 0,
     changed = false
@@ -63,11 +102,12 @@ function select(obj, parts, frustum) {
     if (visible) count += cell.count
   }
   if (!count) return false
-  obj.count = count
+  if (parts.drawRange) parts.drawRange.count = count
+  else obj.count = count
   for (const buffer of parts.buffers) {
     const { attr, source } = buffer
     if (count !== parts.count) {
-      buffer.compact ??= new Float32Array(source.length)
+      buffer.compact ??= new source.constructor(source.length)
       attr.array = buffer.compact
       if (changed) {
         const stride = attr.itemSize
@@ -91,6 +131,7 @@ export function fixedBatches(scene) {
     if (!obj.isMesh || obj.isBatchedMesh) return
     if (!obj.isInstancedMesh) {
       if (
+        obj.userData.staticPanels ||
         obj.geometry.type === 'RingGeometry' ||
         obj.geometry.type === 'ShapeGeometry' ||
         obj.userData.barriers ||
@@ -98,7 +139,11 @@ export function fixedBatches(scene) {
         (obj.geometry.type === 'BufferGeometry' && obj.material.vertexColors && !obj.material.transparent)
       ) {
         if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox()
-        candidates.push({ obj, ...bounds(obj.geometry.boundingBox.clone().applyMatrix4(obj.matrixWorld)) })
+        candidates.push({
+          obj,
+          ...bounds(obj.geometry.boundingBox.clone().applyMatrix4(obj.matrixWorld)),
+          parts: panels(obj),
+        })
       }
       return
     }
@@ -128,13 +173,14 @@ export function fixedBatches(scene) {
       if (!frustum.intersectsBox(obj.castShadow ? shadow : box) || (parts && !select(obj, parts, frustum))) {
         hidden.push(obj)
         obj.visible = false
-      } else if (parts && obj.count !== parts.count) selections.push(candidate)
+      } else if (parts && (parts.drawRange || obj.count !== parts.count)) selections.push(candidate)
     }
   }
   scene.onAfterRender = () => {
     for (const obj of hidden) obj.visible = true
     for (const { obj, parts } of selections) {
-      obj.count = parts.count
+      if (parts.drawRange) parts.drawRange.count = Infinity
+      else obj.count = parts.count
       for (const { attr, source } of parts.buffers) attr.array = source
     }
     hidden.length = selections.length = 0

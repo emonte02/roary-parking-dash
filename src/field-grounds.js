@@ -1,3 +1,4 @@
+import { diamondGrounds } from './diamond-grounds.js'
 import { equipment } from './field-fabric.js'
 import {
   CanvasTexture,
@@ -343,4 +344,5 @@ export function fieldGrounds(root, plant) {
   northFields(root, plant)
   practice(root)
   gateTrees(plant)
+  diamondGrounds(root, plant)
 }

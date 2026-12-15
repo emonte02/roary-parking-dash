@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   Group,
+  BufferGeometry,
+  Float32BufferAttribute,
+  Mesh,
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
@@ -207,4 +210,46 @@ test('Roof and grille patterns stay with the correct panels when the visible sub
     assert.equal(pattern.array, original)
     assert.equal(panels.count, 4)
   }
+})
+
+test('One stand can cull faces outside either end without losing a long railing or its shadow', () => {
+  const scene = new Scene()
+  const geo = new BufferGeometry()
+  const positions = []
+  for (const x of [-20, 0, 20]) positions.push(x - 1, -1, 0, x + 1, -1, 0, x, 1, 0)
+  geo.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 6, 4]
+  geo.setIndex(order)
+  const original = geo.index.array
+  const stand = new Mesh(geo, new MeshBasicMaterial())
+  stand.position.x = 7
+  stand.userData.staticPanels = true
+  scene.add(stand)
+  scene.updateMatrixWorld(true)
+  fixedBatches(scene)
+  const check = (x, half, expected) => {
+    const camera = new OrthographicCamera(-half, half, 4, -4, 0.1, 100)
+    camera.position.set(x, 0, 20)
+    camera.updateMatrixWorld()
+    scene.onBeforeRender(null, scene, camera)
+    assert.equal(stand.visible, expected.length > 0)
+    if (stand.visible) {
+      assert.ok(geo.index.array instanceof Uint16Array)
+      assert.deepEqual(Array.from(geo.index.array.slice(0, geo.drawRange.count)), expected)
+    }
+    scene.onAfterRender()
+    assert.ok(stand.visible)
+    assert.equal(geo.index.array, original)
+    assert.equal(geo.drawRange.count, Infinity)
+    assert.deepEqual(Array.from(original), order)
+  }
+  check(7, 2, [3, 4, 5, 0, 6, 4])
+  check(7, 2, [3, 4, 5, 0, 6, 4])
+  check(27, 2, [6, 7, 8, 0, 6, 4])
+  check(-55, 3, [])
+  check(7, 30, order)
+  check(-13, 2, [0, 1, 2, 0, 6, 4])
+  check(29, 0.5, [])
+  stand.castShadow = true
+  check(29, 0.5, [6, 7, 8])
 })

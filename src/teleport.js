@@ -10,12 +10,13 @@ import { clamp, nearby, lotSpaces } from './route.js'
 // In portrait the elevated camera sits up to 21 m behind Roary. A clear
 // road can still put a wall between the camera and the convertible.
 const footprints = buildings
-  .map(([, [roof]]) => roof)
-  .concat(Object.values(groundPlans).flat())
-  .map((ring) => {
+  .map(([code, [roof]]) => [code, roof])
+  .concat(Object.entries(groundPlans).flatMap(([code, rings]) => rings.map((ring) => [code, ring])))
+  .map(([code, ring]) => {
     const xs = ring.map(([x]) => x),
       zs = ring.map(([, z]) => z)
     return {
+      code,
       ring,
       left: Math.min(...xs),
       right: Math.max(...xs),
@@ -23,13 +24,17 @@ const footprints = buildings
       bottom: Math.max(...zs),
     }
   })
-function clearView(x, z, dx, dz) {
-  for (const { ring, left, right, top, bottom } of footprints) {
+function clearView(x, z, dx, dz, stop) {
+  for (const { code, ring, left, right, top, bottom } of footprints) {
     if (x < left - 23 || x > right + 23 || z < top - 23 || z > bottom + 23) continue
     for (let i = -22; i <= 12; i += 2) {
       const u = x + i * dx,
         v = z + i * dz
       if (u < left || u > right || v < top || v > bottom) continue
+      // Behind the fixed northbound SAAC stop the camera passes over
+      // West 6. The full chase-to-overhead blend clears the low gable
+      // in both orientations (site-W06). Keep free taps conservative.
+      if (stop === 'SAAC' && code === 'W06' && i <= -12) continue
       let inside = false
       let [a, b] = ring.at(-1)
       for (const [c, d] of ring) {
@@ -47,7 +52,7 @@ function clearView(x, z, dx, dz) {
 const reserved = lotSpaces.filter((b) => b.open && b.use)
 
 // Leave the whole convertible on asphalt with room to roll forward after arrival.
-function clearApproach(x, z, dx, dz) {
+function clearApproach(x, z, dx, dz, stop) {
   for (let i = -2; i <= 10; i++) {
     const u = x + i * 1.1 * dx,
       v = z + i * 1.1 * dz
@@ -64,7 +69,7 @@ function clearApproach(x, z, dx, dz) {
     const t = clamp((b.x - x) * dx + (b.z - z) * dz, -2.2, 11)
     if ((x + t * dx - b.x) ** 2 + (z + t * dz - b.z) ** 2 < 3.65 ** 2) return false
   }
-  return clearView(x, z, dx, dz)
+  return clearView(x, z, dx, dz, stop)
 }
 
 const headings = Array.from({ length: 16 }, (_, i) => {
@@ -94,7 +99,7 @@ export function landingAt(x, z, name) {
   const pin = stop && (southArrivals[stop[0]] ?? arenaArrivals[stop[0]])
   if (pin) {
     const [u, v, angle] = pin
-    if (clearApproach(u, v, Math.sin(angle), Math.cos(angle)))
+    if (clearApproach(u, v, Math.sin(angle), Math.cos(angle), stop[0]))
       return { x: u, z: v, angle, name, view: coreViews[stop[0]] }
   }
   const garage = garageAt(x, z)

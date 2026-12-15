@@ -1,4 +1,5 @@
 import { northPaths as recreationWalks } from './sites/034A-34A/plan.js'
+import { diamondPaths } from './diamond-site.js'
 import { fieldPaths } from './field-site.js'
 import { arenaPaths } from './arena-site.js'
 import { southPaths } from './south-site.js'
@@ -36,6 +37,7 @@ export const water = original.map((rings) => {
 export const paths = [
   ...walks,
   ...recreationWalks.map((ring) => [ring]),
+  ...diamondPaths.map((ring) => [ring]),
   ...fieldPaths.map((ring) => [ring]),
   ...arenaPaths.map((ring) => [ring]),
   ...southPaths.map((ring) => [ring]),
