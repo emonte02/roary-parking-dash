@@ -1,3 +1,4 @@
+import { fixedBatches } from './render-bounds.js'
 import { caseYard } from './yard.js'
 import { businessPlanting } from './business-site.js'
 import { informationCenter } from './sites/014A-MMCIC/model.js'
@@ -148,6 +149,7 @@ export function campus(scene, renderer) {
   batch(p, exterior)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
+  fixedBatches(scene)
   for (const child of scene.children)
     if (child.isGroup || child.isMesh)
       child.traverse((o) => {

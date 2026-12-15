@@ -474,7 +474,7 @@ function signSite(x, z) {
 export function roads(scene, plants, multiDraw = true) {
   // On drivers that issue a separate draw for every tile, use coarser
   // groups to bound command overhead. Both paths keep whole triangles.
-  const tileSize = multiDraw ? 100 : 300
+  const tileSize = multiDraw ? 48 : 300
   const root = group(scene)
   surfaceMesh(
     root,
@@ -547,6 +547,21 @@ export function roads(scene, plants, multiDraw = true) {
       }
     }
   lanePaint(root, plants, paint.stripe)
+  // Share the flat road-paint tiles. A stall stripe needs just its top
+  // face, with the same two endpoints as the 3D garage markings.
+  const stallEdge = paint.stripe(0xf8eed5, 0.064)
+  for (const { x, z, angle, width } of lotSpaces)
+    if (!width) {
+      const u = Math.sin(angle),
+        v = Math.cos(angle)
+      for (const side of [-1.335, 1.335])
+        stallEdge.add(
+          [x - u * 2.675, z - v * 2.675, v, -u],
+          [x + u * 2.675, z + v * 2.675, v, -u],
+          side,
+          0.105,
+        )
+    }
   paint.install()
   for (const [code, , x, z] of labels)
     if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
@@ -558,7 +573,7 @@ export function roads(scene, plants, multiDraw = true) {
       label(root, code.toUpperCase(), X, 3.3, Z, 5, 1.7, 0)
       cyl(root, navy, X, 1.3, Z, 0.085, 2.6)
     }
-  for (const { x, z, angle, width } of lotSpaces) if (!width) stall(root, x, z, angle)
+
   batch(root)
   parkedCars(
     scene,
@@ -596,12 +611,14 @@ export function parkedCars(scene, spaces) {
   const bins = new Map()
   for (const bay of spaces)
     if (!bay.open) {
-      const key = Math.floor(bay.x / 82) * 100 + Math.floor(bay.z / 82)
+      // Reserve a separate cluster for small apron rows beside the main
+      // lot. Looking down the drive should not activate the entire lot.
+      const key = (Math.floor(bay.x / 82) * 100 + Math.floor(bay.z / 82)) * 2 + (bay.use ? 1 : 0)
       if (!bins.has(key)) bins.set(key, [])
       bins.get(key).push(bay)
     }
   // Keep detailed rims, glass, lights and contact shadows in the nearby
-  // rows. Far lots use two low-poly instances per car and no shadow pass.
+  // rows. Far lots use a single two-tone instance and no shadow pass.
   const [body, windows, roof] = template.children
   template.remove(body, windows, roof)
   combine(template)
@@ -610,14 +627,27 @@ export function parkedCars(scene, spaces) {
   const metal = mergeGeometries([body.geometry, roof.geometry])
   const farBody = new T.BoxGeometry(1.92, 0.86, 4.19).translate(0, 0.59, 0)
   const farGlass = new T.BoxGeometry(1.71, 0.61, 2.2).translate(0, 1.18, -0.14)
+  // The mask carries the glass color through the single instanced draw.
+  // Paint still varies per car. No additional textures or per-frame uploads.
+  const farCar = mergeGeometries([farBody, farGlass])
+  const glass = new Float32Array(farCar.attributes.position.count)
+  glass.fill(1, farBody.attributes.position.count)
+  farCar.setAttribute('cabin', new T.BufferAttribute(glass, 1))
+  const distant = new T.MeshLambertMaterial()
+  distant.onBeforeCompile = (shader) => {
+    shader.uniforms.glazing = { value: windows.material.color }
+    shader.vertexShader =
+      'attribute float cabin; uniform vec3 glazing;\n' +
+      shader.vertexShader.replace('#include <color_vertex>', 'vColor = mix(instanceColor, glazing, cabin);')
+  }
   const palette = [0x97b3c0, 0x304865, 0xe4e4de, 0x525561, 0xa82d23, 0x192639, 0xccc3bd].map(
     (c) => new T.Color(c),
   )
   const matrix = new T.Matrix4()
   for (const [key, slice] of bins) {
     const cluster = new T.LOD()
-    const cx = Math.floor(key / 100) * 82 + 41,
-      cz = (key % 100) * 82 + 41
+    const cx = Math.floor(key / 200) * 82 + 41,
+      cz = (Math.floor(key / 2) % 100) * 82 + 41
     cluster.position.set(cx, 0, cz)
     scene.add(cluster)
     const near = new T.Group(),
@@ -627,8 +657,7 @@ export function parkedCars(scene, spaces) {
       [near, windows.geometry, windows.material],
       [near, trim.geometry, trim.material],
       [near, plane, ao],
-      [far, farBody, body.material, true],
-      [far, farGlass, windows.material],
+      [far, farCar, distant, true],
     ]
     for (const [parent, geo, mat, tint] of components) {
       const mesh = new T.InstancedMesh(geo, mat, slice.length)

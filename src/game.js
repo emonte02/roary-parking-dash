@@ -1,3 +1,4 @@
+import { daylight } from './render-bounds.js'
 import { sky, contact } from './landscape.js'
 import { areas, traffic, coastAngle, streetAt, extent, scale } from './streets.js'
 import {
@@ -847,8 +848,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const focus = wide ? s.point.view : null
     const sx = Math.round(T.MathUtils.lerp(p.x + 7 * sin(a), focus?.[3] ?? p.x, wide) * 8) / 8
     const sz = Math.round(T.MathUtils.lerp(p.z + 7 * cos(a), focus?.[5] ?? p.z, wide) * 8) / 8
-    sun.position.set(sx - 45, 57, sz - 36)
     sun.target.position.set(sx, 0, sz)
+    sun.position.copy(sun.target.position).add(daylight)
     cutaway(cam.position, p, s.t)
     const current = garageAt(p.x, p.z)
     const incline = activeRamp(current, p)

@@ -1,6 +1,7 @@
 // Bundled only for the offline survey. Use the same campus, collision index,
 // sun, textures and shadow settings that the player sees.
 import * as T from 'three'
+import { daylight } from '../../src/render-bounds.js'
 import { campus } from '../../src/campus.js'
 import { lighting } from '../../src/game.js'
 import { extent } from '../../src/streets.js'
@@ -78,8 +79,8 @@ window.renderSite = ({ center: [x, z], span, view, kind }) => {
     camera.position.set(...view.from)
     camera.lookAt(...view.to)
   }
-  sun.position.set(x - 45, 57, z - 36)
   sun.target.position.set(x, 0, z)
+  sun.position.copy(sun.target.position).add(daylight)
   cutaway(camera.position, camera.position)
   const fog = scene.fog
   if (overhead) scene.fog = null
