@@ -1,4 +1,3 @@
-import { soccerStand } from './sites/018-18/model.js'
 // Distinct silhouettes and public entrances. Anchors use the survey frame in metres.
 import * as T from 'three'
 import { box, cyl, group, mesh, label, white, navy, yellow } from './art.js'
@@ -24,7 +23,6 @@ function rotunda(p, x, z, r, h, finish, panes, levels) {
   return drum
 }
 function sports(root) {
-  soccerStand(root)
   const baseball = group(root, 446, 0, 839)
   box(baseball, cream, 0, 4.54, 0, 31, 9.08, 7.41)
   box(baseball, navy, 0, 5.52, 0.8, 10.8, 11.04, 8)

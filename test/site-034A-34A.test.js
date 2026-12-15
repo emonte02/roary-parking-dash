@@ -220,6 +220,11 @@ test('a mid-rise map seed reaches the actual level under cover and cannot land i
   ]) {
     assert.ok(northFieldEye(x, z))
     close(walk.floor(x, z, seed), y, 0.06)
+    const stop = walk.landing(x, z)
+    close(stop.x, x)
+    close(stop.z, z)
+    close(stop.y, y, 0.06)
+    assert.equal(walk.cameraDistance(stop, Math.PI, 5.65, 2.55), 0)
   }
   assert.equal(walk.floor(562, 255, seed), null)
 })

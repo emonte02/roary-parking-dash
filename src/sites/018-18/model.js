@@ -189,6 +189,3 @@ export function soccerStadium(root, plant, wings, mainFaces) {
   playingField(root)
   touchline(root)
 }
-
-// Built once with the rest of the complex. Keep the skyline hook for callers.
-export function soccerStand(root) {}

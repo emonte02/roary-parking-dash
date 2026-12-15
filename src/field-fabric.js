@@ -72,6 +72,42 @@ function fabric() {
   ctx.fillRect(651, 279, 373, 94)
   ctx.fillStyle = '#d7e0df'
   for (let i = 0; i < 5; i++) ctx.fillRect(657 + i * 73, 286, 61, 80)
+  // The spare panel next to the tennis court fits Finlay's three
+  // repeated blue courts, with room below for the boards and rims.
+  ctx.save()
+  ctx.translate(834, 497)
+  ctx.scale(16, 16)
+  ctx.fillStyle = '#4b89ac'
+  ctx.fillRect(-11.2, -6.85, 22.4, 13.7)
+  ctx.strokeStyle = '#faf1d3'
+  ctx.lineWidth = 0.1
+  function circle(x) {
+    ctx.beginPath()
+    ctx.arc(x, 0, 1.77, 0, 2 * Math.PI)
+    ctx.stroke()
+  }
+  circle(0)
+  ctx.fillStyle = '#faf1d3'
+  ctx.fillRect(-0.05, -6.58, 0.1, 13.16)
+  for (const sign of [-1, 1]) {
+    ctx.fillStyle = '#b66645'
+    ctx.fillRect(sign * 10.94, -1.82, -sign * 5.28, 3.64)
+    ctx.strokeRect(sign * 10.89, -1.82, -sign * 5.23, 3.64)
+    circle(sign * 5.66)
+  }
+  ctx.strokeRect(-10.89, -6.53, 21.78, 13.06)
+  ctx.restore()
+  ctx.fillStyle = '#445963'
+  ctx.fillRect(655, 614, 124, 21)
+  ctx.strokeStyle = '#faf1d3'
+  ctx.lineWidth = 2
+  ctx.strokeRect(656, 615, 122, 19)
+  ctx.strokeRect(696, 624, 42, 8)
+  ctx.strokeStyle = '#f16a24'
+  ctx.beginPath()
+  ctx.arc(809, 624, 10, 0, 2 * Math.PI)
+  ctx.lineWidth = 2.3
+  ctx.stroke()
   const map = new CanvasTexture(canvas)
   map.colorSpace = SRGBColorSpace
   map.anisotropy = 4
@@ -115,6 +151,34 @@ export function equipment() {
     }
     barriers.push([x, z, 12.78, 0, 0.04, 1.07])
   }
+  function basketball(x, z) {
+    const edge = (u, v) => [x + u, 0.065, z + v]
+    panel(
+      edge(6.58, -10.94),
+      edge(-6.58, -10.94),
+      edge(-6.58, 10.94),
+      edge(6.58, 10.94),
+      658.96,
+      391.72,
+      350.08,
+      210.56,
+    )
+    for (const sign of [-1, 1]) {
+      const board = (u, y) => [x + u, 2.72 + y, z + sign * 10.06]
+      panel(
+        board(-0.905, 0.865),
+        board(-0.905, -0.185),
+        board(0.905, -0.185),
+        board(0.905, 0.865),
+        655,
+        614,
+        124,
+        21,
+      )
+      const rim = (u, v) => [x + u, 2.72, z + sign * 9.75 + v]
+      panel(rim(-0.28, -0.28), rim(-0.28, 0.28), rim(0.28, 0.28), rim(0.28, -0.28), 797, 612, 24, 24)
+    }
+  }
   function screen(x, z, length, angle, pro, short = false) {
     const dx = Math.cos(angle),
       dz = -Math.sin(angle)
@@ -156,5 +220,5 @@ export function equipment() {
     parts.userData.barriers = barriers
     parts.receiveShadow = true
   }
-  return { court, screen, lamps, install }
+  return { basketball, court, screen, lamps, install }
 }

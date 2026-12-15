@@ -25,45 +25,33 @@ function centerMark(root, turn) {
   for (const x of [0.34, 1.1]) bar(x, -0.54, 0.44, 0.14)
 }
 
-function basketball(parent, x, z, school = false) {
+function basketball(parent, x, z) {
   const apron = group(parent, x, 0, z)
   const pair = group(apron)
-  const depth = school ? 10.94 : 12.65,
-    width = school ? 6.58 : 7.5,
-    offset = school ? 7.3 : 9.15
-  const ink = school ? 0xfaf1d3 : white
+  const depth = 12.65,
+    width = 7.5,
+    offset = 9.15
+  const ink = white
   const center = new RingGeometry(1.72, 1.82, 24)
   const arc = new RingGeometry(5.87, 5.97, 24, 1, Math.PI, Math.PI)
-  // The third school court borders the north field's west lawn.
-  const last = school ? 3 : 1
-  box(
-    pair,
-    0xc8bfae,
-    ((last - 1) * offset) / 2,
-    0.031,
-    0,
-    width * 2 + offset * (last + 1) + 1.45,
-    0.045,
-    depth * 2 + 2.99,
-  )
-  for (let side = -1; side <= last; side += 2) {
+  box(pair, 0xc8bfae, 0, 0.031, 0, width * 2 + offset * 2 + 1.45, 0.045, depth * 2 + 2.99)
+  for (const side of [-1, 1]) {
     const X = side * offset
     const court = group(pair, X, 0, 0)
-    panel(court, school ? 0x4b89ac : 0x34618a, 0, 0.06, 0, width * 2, depth * 2)
+    panel(court, 0x34618a, 0, 0.06, 0, width * 2, depth * 2)
     panel(court, ink, 0, 0.078, 0, width * 2, 0.1)
     mesh(court, center, ink, 0, 0.08, 0).rotation.x = -Math.PI / 2
-    if (!school) centerMark(court, (side * Math.PI) / 2)
+    centerMark(court, (side * Math.PI) / 2)
     for (const s of [-1, 1]) {
       const end = group(court, 0, 0, -s * depth)
       if (s < 0) end.rotation.y = Math.PI
       panel(end, ink, 0, 0.08, 0.06, width * 2, 0.1)
       panel(end, ink, width - 0.06, 0.08, depth, 0.1, depth * 2)
-      if (school) panel(end, 0xb66645, 0, 0.07, 2.64, 3.64, 5.28)
-      else mesh(end, arc, ink, 0, 0.08, 1.26).rotation.x = -Math.PI / 2
+      mesh(end, arc, ink, 0, 0.08, 1.26).rotation.x = -Math.PI / 2
       for (const d of [-1, 1]) panel(end, ink, 1.82 * d, 0.08, 2.64, 0.09, 5.28)
       panel(end, ink, 0, 0.08, 5.24, 3.74, 0.1)
       mesh(end, center, ink, 0, 0.08, 5.24).rotation.x = -Math.PI / 2
-      const height = school ? 2.72 : 3.05
+      const height = 3.05
       box(apron, navy, X, 1.56, -s * (depth + 0.69), 0.19, 3.12, 0.19)
       box(end, navy, 0, height + 0.03, 0.1, 0.14, 0.15, 1.68)
       box(end, ink, 0, height + 0.34, 0.88, 1.81, 1.05, 0.082)
@@ -174,7 +162,6 @@ function approaches(root, plant) {
 }
 
 function finlay(root, plant) {
-  basketball(root, 487.73, 252.44, true)
   for (const [x, z] of [
     [346.9, 222.9],
     [353.39, 216.52],

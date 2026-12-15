@@ -6,7 +6,7 @@ import { batch } from '../src/art.js'
 import { coreViews, groundPlans } from '../src/core-plans.js'
 import { floorAt } from '../src/garages.js'
 import { nearby, route } from '../src/route.js'
-import { soccerStadium, soccerStand } from '../src/sites/018-18/model.js'
+import { soccerStadium } from '../src/sites/018-18/model.js'
 import { approaches, FIUS, pitch, view } from '../src/sites/018-18/plan.js'
 import { namedPlaces, onStreet, point } from '../src/streets.js'
 import { landingAt } from '../src/teleport.js'
@@ -72,9 +72,6 @@ test('FIUS assembled ground solids, playable gates and both sides of the pitch',
   const scene = new Group(),
     trees = []
   soccerStadium(scene, (type, x, z) => trees.push({ type, x, z }))
-  const count = scene.children.length
-  soccerStand(scene)
-  assert.equal(scene.children.length, count, 'skyline must not duplicate the stand')
   batch(scene)
   scene.updateMatrixWorld(true)
   const bounds = new Box3().setFromObject(scene)

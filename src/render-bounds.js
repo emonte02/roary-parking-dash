@@ -43,7 +43,11 @@ function sections(obj) {
   // Three otherwise caches a sphere of only the first visible subset.
   if (!obj.boundingSphere) obj.computeBoundingSphere()
   for (const c of cells.values()) c.shadow = bounds(c.box).shadow
-  const buffers = [obj.instanceMatrix, obj.instanceColor]
+  const buffers = [
+    obj.instanceMatrix,
+    obj.instanceColor,
+    ...Object.values(obj.geometry.attributes).filter((a) => a.isInstancedBufferAttribute),
+  ]
     .filter(Boolean)
     .map((attr) => ({ attr, source: attr.array }))
   return { cells: [...cells.values()], ranges, buffers, count: obj.count }
@@ -88,6 +92,9 @@ export function fixedBatches(scene) {
     if (!obj.isInstancedMesh) {
       if (
         obj.geometry.type === 'RingGeometry' ||
+        obj.geometry.type === 'ShapeGeometry' ||
+        obj.userData.barriers ||
+        (obj.userData.ground && obj.geometry.type === 'PlaneGeometry') ||
         (obj.geometry.type === 'BufferGeometry' && obj.material.vertexColors && !obj.material.transparent)
       ) {
         if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox()

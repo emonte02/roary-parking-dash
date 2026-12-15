@@ -1,3 +1,4 @@
+import { northFieldEye, stair as fieldStair } from './sites/034A-34A/plan.js'
 import { studioFloor } from './sites/047-AS/plan.js'
 import { westWingFloor, westWingStairCamera } from './sites/036A-SIPA2/plan.js'
 import { porchHeight } from './west-site.js'
@@ -268,7 +269,10 @@ export function walkingMap(architecture, foliage) {
         const a = (2 * Math.PI * j) / n
         const u = x + Math.sin(a) * r,
           v = z + Math.cos(a) * r
-        const y = floor(u, v, garage?.y, car)
+        // The two ends of the north field pass are at grade, with
+        // three steps up to the sheltered walk in the middle.
+        const seed = northFieldEye(u, v) ? (fieldStair.rise * fieldStair.count) / 2 : 0
+        const y = floor(u, v, garage?.y ?? seed, car)
         if (y === null) continue
         const angle = stop
           ? Math.atan2(stop[3] - u, stop[5] - v)
@@ -292,8 +296,8 @@ export function walkingMap(architecture, foliage) {
   }
 
   function cameraDistance(p, angle, distance, height) {
-    // Stay at eye level on the two tight spiral stairs.
-    if (towerStairCamera(p.x, p.z) || westWingStairCamera(p.x, p.z)) return 0
+    // Narrow stairs and the folded shades leave no room behind Roary.
+    if (northFieldEye(p.x, p.z) || towerStairCamera(p.x, p.z) || westWingStairCamera(p.x, p.z)) return 0
     const dx = Math.sin(angle),
       dz = Math.cos(angle)
     for (let d = 0.25; d <= distance; d += 0.2) {

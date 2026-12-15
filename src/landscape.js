@@ -254,9 +254,9 @@ import { lotSpaces, clearForProp } from './route.js'
 // Keep the original triangulation, including holes and long curb returns.
 // Group whole triangles so the renderer's frustum can reject distant roads
 // and walks without adding seams or changing the driving surface.
-function surfaceMesh(p, polys, y, material, tileSize = 100) {
+function surfaceMesh(p, polys, y, material, tileSize = 0) {
   const tiles = new Map()
-  const split = material === tarmac || material === pavement
+  const split = tileSize > 0
   // Group by centroid. The bounding sphere still covers each full face.
   const size = 3 * tileSize
   for (const rings of polys) {
@@ -283,7 +283,7 @@ function surfaceMesh(p, polys, y, material, tileSize = 100) {
       }
     }
   }
-  // The road and path each use one multi-draw batch. The renderer can
+  // Roads, paths and water each use one multi-draw batch. The renderer can
   // skip hidden tiles without re-uploading vertices as the camera moves.
   const pieces = [...tiles.values()]
   const terrain = split
@@ -311,7 +311,7 @@ function surfaceMesh(p, polys, y, material, tileSize = 100) {
   }
   if (terrain) {
     terrain.sortObjects = false
-    terrain.receiveShadow = true
+    terrain.receiveShadow = !material.envMap
     terrain.userData.ground = true
     p.add(terrain)
   }
@@ -531,6 +531,7 @@ export function roads(scene, plants, multiDraw = true) {
       reflectivity: 0.17,
       combine: T.MixOperation,
     }),
+    multiDraw ? 100 : 0,
   )
   // Place vegetation along verges using the road edges, keeping the pavement clear.
   // These courts have no planted ledge on the roof side of the curb.

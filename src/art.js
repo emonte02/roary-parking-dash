@@ -126,7 +126,7 @@ export function batch(p, finish = oceanPaint, faces) {
     // The four-metre section culling still selects individual clusters.
     const pack = east < 7 && !o.material.envMap && !slice
     const key = pack
-      ? 'W:' + o.geometry.uuid + ':' + Math.floor(east / 3) + ':' + Math.floor(south / 3)
+      ? 'W:' + o.geometry.uuid + ':' + Math.floor(east / 5) + ':' + Math.floor(south / 3)
       : (o.material.envMap ? o.material.uuid : '') + o.geometry.uuid + ':' + east + ':' + south + slice
     const items = byGeo.get(key) || []
     items.push(o)

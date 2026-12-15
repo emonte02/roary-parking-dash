@@ -1,3 +1,11 @@
+import {
+  PlaneGeometry,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  Matrix4,
+  MeshLambertMaterial,
+  DoubleSide,
+} from 'three'
 import { box, group, labelPanel, mesh } from '../../art.js'
 import {
   back,
@@ -31,17 +39,60 @@ function slab(root, color, x1, z1, x2, z2, top, base = -0.06) {
 
 // Flush strips share a single plane batch. Only the metal supports and
 // guardrails need volume in the walking and camera indexes.
-function strip(root, color, x, y, z, w, h) {
-  return mesh(root, labelPanel, color, x, y, z, w, h)
+function strip(root, color, x, y, z, w, h, repeat = 0, shade = 0) {
+  const panel = mesh(root, labelPanel, color, x, y, z, w, h)
+  panel.userData.pattern = [repeat, shade]
+  return panel
 }
 
-function flutes(roof, w, d, z, top) {
-  const n = Math.round(w / 0.34)
-  for (let j = 1; j < n; j++) {
-    const x = w * (j / n - 0.5)
-    strip(roof, 0xbfe4ed, x, top + 0.009, z, 0.067, d).rotation.x = -Math.PI / 2
-    strip(roof, 0x4495ac, x, -top - 0.009, z, 0.106, d).rotation.x = Math.PI / 2
+// The folded roof seams, metal blades and grille slats use one filtered
+// stripe pattern. Negative repetitions run horizontally along the vents.
+function finish(root, parent) {
+  root.updateWorldMatrix(true, true)
+  const inv = new Matrix4().copy(parent.matrixWorld).invert()
+  const faces = []
+  root.traverse((o) => {
+    if (o.userData.pattern) faces.push(o)
+  })
+  const geo = new PlaneGeometry()
+  geo.setAttribute(
+    'pattern',
+    new InstancedBufferAttribute(new Float32Array(faces.flatMap((o) => o.userData.pattern)), 2),
+  )
+  const material = new MeshLambertMaterial({ side: DoubleSide })
+  material.onBeforeCompile = (shader) => {
+    const vary = 'varying vec2 rib;\n'
+    shader.vertexShader =
+      'attribute vec2 pattern;\n' +
+      vary +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      rib = vec2((pattern.x<0.0 ? uv.y : uv.x)*abs(pattern.x),pattern.y);
+    `,
+      )
+    shader.fragmentShader =
+      vary +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      float edge = abs(fract(rib.x)-0.5);
+      float aa = max(fwidth(rib.x)*0.55, 0.001);
+      float band = rib.y > 1.0 ? 0.23 : (rib.y>0.0 ? 0.10 : 0.155);
+      float ridge = mix(1.0-smoothstep(band-aa,band+aa,edge),band*2.0,smoothstep(0.25,0.8,aa));
+      diffuseColor.rgb *= 1.0 + ridge * rib.y;
+    `,
+      )
   }
+  const panels = new InstancedMesh(geo, material, faces.length)
+  faces.forEach((o, i) => {
+    panels.setMatrixAt(i, new Matrix4().multiplyMatrices(inv, o.matrixWorld))
+    panels.setColorAt(i, o.material.color)
+    o.removeFromParent()
+  })
+  parent.add(panels)
 }
 
 function shell(root) {
@@ -78,14 +129,31 @@ function shell(root) {
 // Each butterfly falls towards a central gutter. The canopies at the walls
 // turn at right angles over the crosswalk and stop short of the parapets.
 function roofs(root) {
+  // Eight folded sheets. Repeat the raised seam at its actual pitch on
+  // each face, including the more pronounced shadow on the underside.
+  function sheet(roof, w, d, z, thickness) {
+    const count = Math.round(w / 0.34)
+    box(roof, aqua, 0, 0, z, w, thickness, d)
+    for (const side of [-1, 1])
+      strip(
+        roof,
+        aqua,
+        0,
+        side * (thickness / 2 + 0.009),
+        z,
+        w,
+        d,
+        count,
+        side > 0 ? 0.31 : -0.41,
+      ).rotation.x = (-side * Math.PI) / 2
+  }
   function cover(x, z, u, v, y, across = false) {
     const roof = group(root, (x + u) / 2, y, (z + v) / 2)
     if (across) roof.rotation.y = Math.PI / 2
     const w = across ? v - z : u - x,
       d = across ? u - x : v - z
-    box(roof, aqua, 0, 0, 0, w, 0.12, d)
+    sheet(roof, w, d, 0, 0.12)
     for (const s of [-1, 1]) box(roof, metal, 0, -0.06, (s * d) / 2, w, 0.18, 0.09)
-    flutes(roof, w, d, 0, 0.06)
   }
   cover(passage, back, counter, 249.4, 3.83)
   cover(passage, 249.4, counter, 262.05, 3.76)
@@ -100,10 +168,9 @@ function roofs(root) {
       const roof = group(root, x, 2.96, mid)
       roof.rotation.x = -sign * 0.138
       const d = half / Math.cos(roof.rotation.x)
-      box(roof, aqua, 0, 0, (sign * d) / 2, w, 0.13, d)
+      sheet(roof, w, d, (sign * d) / 2, 0.13)
       box(roof, metal, 0, 0, sign * d, w, 0.15, 0.085)
       box(roof, metal, 0, -0.15, sign * (d - 0.65), w - 0.12, 0.19, 0.14)
-      flutes(roof, w, d, (sign * d) / 2, 0.065)
     }
     box(root, metal, x, 2.82, mid, w, 0.17, 0.18)
     if (start < 245) {
@@ -125,9 +192,11 @@ function paving(root) {
   const shaded = 0xb3b5b7
   for (const [[x, z], , [u, v]] of northPaths) {
     const sheltered = (x === passage && z === back) || (x === counter && z === back)
-    slab(root, sheltered ? shaded : concrete, x, z, u, v, 0.025)
+    strip(root, sheltered ? shaded : concrete, (x + u) / 2, 0.025, (z + v) / 2, u - x, v - z).rotation.x =
+      -Math.PI / 2
   }
-  for (const z of [264, 265.8, 267.6]) box(root, gravel, 558.7, 0.027, z, 3.6, 0.008, 0.023)
+  for (const z of [264, 265.8, 267.6])
+    strip(root, gravel, 558.7, 0.031, z, 3.6, 0.023).rotation.x = -Math.PI / 2
 
   // Rise to the sheltered crossing from both ends. Broad slabs and treads
   // use the walking map's existing step handling, including camera clearance.
@@ -178,7 +247,7 @@ function entrance(root) {
   // The full-height turnstile is shown with the middle lane open for play.
   const z = 260.55
   box(root, frame, 558.325, 3.2, z, 4.25, 0.94, 0.18)
-  for (let i = 0; i < 21; i++) strip(root, metal, passage + 0.12 + 0.2 * i, 3.2, z + 0.1, 0.057, 0.94)
+  strip(root, frame, 558.325, 3.2, z + 0.1, 4.2, 0.94, 21, 2.05)
   for (const [l, r] of [
     [passage, 557.55],
     [560.13, counter],
@@ -191,8 +260,7 @@ function entrance(root) {
       const x = l + (width * i) / count
       if (i === 0 || i === count || i % 4 === 0) box(root, coping, x, 1.38, line, 0.068, 2.76, 0.085)
       else {
-        strip(root, coping, x, 1.38, line + 0.036, 0.068, 2.76)
-        strip(root, coping, x, 1.38, line - 0.036, 0.068, 2.76).rotation.y = Math.PI
+        strip(root, coping, x, 1.38, line, 0.068, 2.76)
       }
     }
     for (const y of [0.12, 1.25, 2.73]) box(root, metal, (l + r) / 2, y, line, width, 0.078, 0.09)
@@ -200,8 +268,18 @@ function entrance(root) {
   box(root, frame, 560.04, 1.28, z, 0.18, 2.56, 0.18)
   for (let j = 0; j < 14; j++) {
     const y = 0.21 + j * 0.15
-    box(root, j === 6 ? 0xb54337 : frame, 559.82, y, z + 0.27, 0.68, 0.055, 0.057).rotation.y = 0.82
-    box(root, frame, 559.82, y, z - 0.27, 0.68, 0.055, 0.057).rotation.y = -0.82
+    for (const side of [-1, 1]) {
+      const blade = group(root, 559.82, y, z + side * 0.27)
+      blade.rotation.y = side * 0.82
+      const ink = side > 0 && j === 6 ? 0xb54337 : frame
+      // Solid arms bound the wicket at ankle, waist and head height.
+      // Show both profiles of the intermediate slats in the trim pass.
+      if (j === 0 || j === 6 || j === 13) box(blade, ink, 0, 0, 0, 0.68, 0.055, 0.057)
+      else {
+        strip(blade, ink, 0, 0, 0, 0.68, 0.055)
+        strip(blade, ink, 0, 0, 0, 0.68, 0.057).rotation.x = -Math.PI / 2
+      }
+    }
   }
   // Twin sliding service windows and corner glazing under a short projecting hood.
   box(root, metal, 561.39, 1.46, 261.44, 1.47, 1.04, 0.085)
@@ -219,8 +297,7 @@ function services(root) {
   function grille(x, z, w, h, y, yaw = 0) {
     const g = group(root, x, y, z)
     g.rotation.y = yaw
-    box(g, louver, 0, 0, 0, w, h, 0.055)
-    for (let j = -2; j <= 2; j++) strip(g, metal, 0, (h * j) / 5, 0.051, w, h / 9).rotation.x = -0.22
+    strip(g, louver, 0, 0, 0.051, w, h, -5, 6)
   }
   grille(548.9, elbow, 1.35, 0.65, 2.65)
   grille(554.06, front, 0.54, 0.59, 2.35)
@@ -261,12 +338,14 @@ function services(root) {
   }
 }
 
-export function northSupport(root, plant, wings, mainFaces) {
+export function northSupport(parent, plant) {
+  const root = group(parent)
   shell(root)
   roofs(root)
   paving(root)
   entrance(root)
   services(root)
+  finish(root, parent)
   for (const [x, z, h] of [
     [529.9, 242.9, 6.5],
     [534.8, 242.4, 6],

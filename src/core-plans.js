@@ -53,12 +53,12 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
 export const groundPlans = {
-  ...(PBST && { PBST }),
-  ...(storageB && { '18B': storageB }),
-  ...(northField && { '34A': northField }),
-  ...(WSTC && { WSTC }),
-  ...(FSB && { FSB }),
-  ...(FIUS && { FIUS }),
+  PBST,
+  '18B': storageB,
+  '34A': northField,
+  WSTC,
+  FSB,
+  FIUS,
   '7A': storage,
   CFES,
   SAAC,
@@ -103,10 +103,10 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
-  ...(viewPBST && { PBST: viewPBST }),
-  ...(viewWSTC && { WSTC: viewWSTC }),
-  ...(viewFSB && { FSB: viewFSB }),
-  ...(viewFIUS && { FIUS: viewFIUS }),
+  PBST: viewPBST,
+  WSTC: viewWSTC,
+  FSB: viewFSB,
+  FIUS: viewFIUS,
   CFES: viewCFES,
   SAAC: viewSAAC,
   WRC: viewWRC,

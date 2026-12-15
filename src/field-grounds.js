@@ -202,6 +202,14 @@ function boundary(root, detail, x, z, u, v, h = 2.9) {
 function northFields(root, plant) {
   const lights = equipment()
   const yard = group(root)
+  box(root, 0xc8bfae, 495.03, 0.031, 252.44, 43.81, 0.045, 24.87)
+  for (const x of [480.43, 495.03, 509.63]) {
+    lights.basketball(x, 252.44)
+    for (const s of [-1, 1]) {
+      box(root, navy, x, 1.56, 252.44 + s * 11.63, 0.19, 3.12, 0.19)
+      box(root, navy, x, 2.75, 252.44 + s * 10.84, 0.14, 0.15, 1.68)
+    }
+  }
   turf(root, 'grass', 533.28, 180.51, 72.46, 108.9)
   turf(root, 'rec', 615.48, 205.9, 75.4, 118.11)
   for (const [x, z, a] of [

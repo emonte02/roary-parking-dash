@@ -153,6 +153,10 @@ export function touchline(root) {
     sheet.face(gold, 534.48, 1.52, z, 0.18, 8)
   }
   scorers(root, sheet)
-  floodlights(root, sheet)
   sheet.install(root)
+  // The four arrays end well before the south storage yard. Combining
+  // the fixtures and the fence faces also submits them from behind it.
+  const lamps = panels()
+  floodlights(root, lamps)
+  lamps.install(root)
 }

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   Group,
+  InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
   MeshBasicMaterial,
@@ -178,4 +179,32 @@ test('Opaque instancing keeps six complete faces for shadows, contacts and surve
   draw.onAfterRender()
   assert.equal(geo.drawRange.count, 36)
   assert.equal(geo.type, 'BoxGeometry')
+})
+
+test('Roof and grille patterns stay with the correct panels when the visible subset changes', () => {
+  const scene = new Scene()
+  const camera = new OrthographicCamera(-3, 3, 4, -4, 0.1, 70)
+  const geometry = new PlaneGeometry()
+  const pattern = new InstancedBufferAttribute(new Float32Array([13, 0.3, -5, 6, 17, 0.3, 0, 0]), 2)
+  geometry.setAttribute('pattern', pattern)
+  const panels = new InstancedMesh(geometry, new MeshBasicMaterial(), 4)
+  for (const [i, x] of [0, 12, 0, 12].entries()) panels.setMatrixAt(i, new Matrix4().makeTranslation(x, i, 0))
+  scene.add(panels)
+  scene.updateMatrixWorld(true)
+  const original = pattern.array
+  fixedBatches(scene)
+  for (const [x, expected] of [
+    [0, [13, 17]],
+    [12, [-5, 0]],
+    [0, [13, 17]],
+  ]) {
+    camera.position.set(x, 1, 10)
+    camera.updateMatrixWorld()
+    scene.onBeforeRender(null, scene, camera)
+    assert.equal(panels.count, 2)
+    assert.deepEqual([pattern.getX(0), pattern.getX(1)], expected)
+    scene.onAfterRender()
+    assert.equal(pattern.array, original)
+    assert.equal(panels.count, 4)
+  }
 })
