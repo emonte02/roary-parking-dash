@@ -1,0 +1,10 @@
+[
+  {
+    "id": "sc-west-shed",
+    "kind": "sidewalk",
+    "point": [265, 0, 394.4],
+    "width": 1.6,
+    "heading": 270,
+    "owner": "W06H-SC"
+  }
+]
