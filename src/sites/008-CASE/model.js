@@ -95,7 +95,10 @@ function laboratory(g, s) {
     // Covered service yard by the pedestrian bridge.
     box(g, 0x49749b, -34, 3.54, -23.74, 10.95, 0.37, 12.3)
     for (let j = 0; j < 8; j++) box(g, 0x7792ae, -29.25 - j * 1.36, 3.75, -23.74, 0.065, 0.055, 12.3)
-    for (const x of [-29, -34, -39]) box(g, metal, x, 1.7, -29.62, 0.18, 3.4, 0.18)
+    // Keep each support in a gap between doors, behind the front walk.
+    for (const x of [-29, -34.58, -38.4]) box(g, metal, x, 1.7, -28.61, 0.18, 3.4, 0.18)
+    box(g, metal, -34, 3.318, -29.33, 10.93, 0.16, 0.17)
+    for (const x of [-29, -34.58, -38.4]) box(g, metal, x, 3.29, -28.91, 0.16, 0.156, 1.12)
   }
   const w = outside - 13.65
   const wall = face(g, s * (13.65 + w / 2), front, Math.PI)

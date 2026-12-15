@@ -29,3 +29,9 @@ Searches included CASE, SCS and ECS. [FIU’s Knight Foundation School](https://
 | [Across the lake](https://www.flickr.com/photos/fiu/8102803762/) and [along the shoreline](https://www.flickr.com/photos/fiu/26819396710/) | Low silhouette of the laboratory roofs relative to the taller central section. |
 
 The game loads no survey PDFs or reference photographs for this model. [Geometry tests](../test/core.test.js) check the roof heights, covered walks, stair routes, guardrails and both class approaches. They also check for open space between the piers below each wing lintel. [Mobile tests](../test/mobile.mjs) exercise the two CASE arrivals.
+
+## Northwest service yard
+
+The [2026 FIU building inventory](https://facilities.fiu.edu/Planning/Documents/FIU_Buildings_GSF_and_Year_Occupied_Revised_1-8-2026.pdf) lists three 142-square-foot CASE sheds occupied in 2018. The [county aerial](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) shows the long service cover, adjacent trees and the return to the parking aisle. The canopy and tree crowns hide parts of the row.
+
+The three sites share the [yard builder](../src/yard.js). The public ground map has one solid per shed. The gaps, front walk and return behind the sheds use the site spacing. The gables, door details, finish and tags are estimates. Run `node --test test/case-yard.test.js` to check both sides of the row with the canopy supports in place.

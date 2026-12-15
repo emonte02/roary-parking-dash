@@ -1,3 +1,4 @@
+import { caseYard } from './yard.js'
 import { businessPlanting } from './business-site.js'
 import { informationCenter } from './sites/014A-MMCIC/model.js'
 import { libraryLake } from './library-lake.js'
@@ -82,6 +83,7 @@ export function campus(scene, renderer) {
   primeraCasa(p, plants.plant)
   deuxiemeMaison(p, plants.plant)
   computing(p, plants.surveyed)
+  caseYard(p, plants.surveyed)
   stocker(p, plants.plant)
   healthCenters(p, plants.plant)
   viertesHaus(p, plants.surveyed)
