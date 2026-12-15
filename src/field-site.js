@@ -1,3 +1,4 @@
+import { residenceReserves } from './residence-site.js'
 import { diamondReserves } from './diamond-site.js'
 import { rect } from './plan-ring.js'
 import { ribbon } from './north-site.js'
@@ -6,6 +7,7 @@ import { ribbon } from './north-site.js'
 // these limits too, so the generic benches cannot close off a gate.
 export const fieldReserves = [
   ...diamondReserves,
+  ...residenceReserves,
   [257, 436, 148, 47],
   [373, 350, 68, 90],
   [469, 124, 195, 160],

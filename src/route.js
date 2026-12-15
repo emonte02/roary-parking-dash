@@ -15,9 +15,14 @@ for (const row of [218, 223, 237]) {
   const closest = lotSpaces.reduce((a, b) => (dist(a) < dist(b) ? a : b))
   if (dist(closest) < 2) closest.open = true
 }
-// Keep the Lot 10 and recreation center arrivals and both approaches to the
-// student-athlete center walk playable when other lots are resurveyed.
+// Keep the closest ordinary bays at the residence, recreation and athletics
+// entrances playable when the adjoining lots are resurveyed.
 for (const [x, z] of [
+  [895.02, 728.59],
+  [1036.58, 900.87],
+  [1047.36, 847.12],
+  [952.85, 717.39],
+  [924.91, 730.13],
   [837.12, 636.56],
   [429.53, 469],
   [346.4, 580.1],

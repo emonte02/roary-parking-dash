@@ -1,3 +1,4 @@
+import { residenceArrivals } from './residence-site.js'
 import { arenaArrivals } from './arena-site.js'
 import { southArrivals } from './south-site.js'
 import { coreViews, groundPlans } from './core-plans.js'
@@ -96,7 +97,7 @@ export function landingAt(x, z, name) {
   // Named stops use the public forecourt. Free map taps still pick the
   // nearest clear lane, including in the same parking lots.
   const stop = name && namedPlaces.find(([, title]) => title === name)
-  const pin = stop && (southArrivals[stop[0]] ?? arenaArrivals[stop[0]])
+  const pin = stop && (southArrivals[stop[0]] ?? arenaArrivals[stop[0]] ?? residenceArrivals[stop[0]])
   if (pin) {
     const [u, v, angle] = pin
     if (clearApproach(u, v, Math.sin(angle), Math.cos(angle), stop[0]))

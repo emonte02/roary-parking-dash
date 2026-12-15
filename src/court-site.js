@@ -1,3 +1,4 @@
+import { residencePaths } from './residence-site.js'
 import { northPaths as recreationWalks } from './sites/034A-34A/plan.js'
 import { diamondPaths } from './diamond-site.js'
 import { fieldPaths } from './field-site.js'
@@ -27,6 +28,9 @@ const pool = Array.from({ length: 64 }, (_, i) => radial(fountain.radius, (i * 3
 export const water = original.map((rings) => {
   if (isChapelLake(rings)) return chapelShore(rings)
   if (isMuseumLake(rings)) return museumShore(rings)
+  // Round the banks on either side of the path south of the quad.
+  if (rings[0].every(([x, z]) => x > 919 && x < 1017 && z > 893 && z < 927))
+    return [roundBends(rings[0], true)]
   if (isLibraryLake(rings)) return [roundBends(rings[0], true)]
   if (rings[0].every(([x, z]) => Math.hypot(x - fountain.x, z - fountain.z) < 10)) return [pool]
   return rings
@@ -36,6 +40,7 @@ export const water = original.map((rings) => {
 // approaches. Keep the map, paving and procedural planting mask in sync.
 export const paths = [
   ...walks,
+  ...residencePaths,
   ...recreationWalks.map((ring) => [ring]),
   ...diamondPaths.map((ring) => [ring]),
   ...fieldPaths.map((ring) => [ring]),

@@ -6,6 +6,12 @@ import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
+  // Curb ramps at the residence circles, the Loop and the north lots.
+  [1049.98 / scale, 921.98 / scale, 0.52, 8.0],
+  [1087.23 / scale, 889.14 / scale, 0.36, 6.58],
+  [1086.33 / scale, 922.16 / scale, -1.5, 6.77],
+  [918.81 / scale, 692.51 / scale, 1.47, 4.93],
+  [888.94 / scale, 697.5 / scale, 1.3, 6.6],
   // Athletics. Angles follow the street and each curb return.
   [319.65 / scale, 565.4 / scale, -0.018, 8.3],
   [378.1 / scale, 564.43 / scale, -0.018, 8.3],

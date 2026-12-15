@@ -1,3 +1,4 @@
+import { residenceArrivals } from '../src/residence-site.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import buildings from '../data/buildings.json' with { type: 'json' }
@@ -91,7 +92,7 @@ test('Named plazas use the public approach while map taps choose nearby pavement
     assert.equal(raw.view, undefined)
     assert.deepEqual(
       [p.x, p.z, p.angle],
-      southArrivals[code] ?? arenaArrivals[code] ?? [raw.x, raw.z, raw.angle],
+      southArrivals[code] ?? arenaArrivals[code] ?? residenceArrivals[code] ?? [raw.x, raw.z, raw.angle],
     )
   }
 })

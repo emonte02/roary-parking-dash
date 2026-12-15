@@ -304,3 +304,58 @@ test('Foliage range uses horizontal distance to the nearest crown edge across a 
   scene.onAfterRender()
   assert.equal(trees.count, 4)
 })
+
+test('Each parked car selects one profile per camera and retains the full row between views', () => {
+  for (const distances of [[22], [106], [12, 22, 42, 106, 109]]) {
+    const scene = new Scene()
+    const camera = new OrthographicCamera(-20, 20, 20, -20, 0.1, 300)
+    const row = group(scene, 0, 0, -4)
+    const tiers = [
+      [0, 22],
+      [22, 106],
+      [106, Infinity],
+    ].map(([min, max]) => {
+      const cars = new InstancedMesh(new PlaneGeometry(), new MeshBasicMaterial(), distances.length)
+      cars.userData.lodRange = [min, max]
+      for (const [i, d] of distances.entries()) {
+        cars.setMatrixAt(i, new Matrix4().makeTranslation(0, 0, 4 - d))
+      }
+      row.add(cars)
+      return cars
+    })
+    scene.updateMatrixWorld(true)
+    fixedBatches(scene)
+    const originals = tiers.map((o) => o.instanceMatrix.array)
+    for (const [z, zoom] of [
+      [0, 1],
+      [0, 2],
+      [0, 2],
+      [99, 1],
+      [0, 1],
+    ]) {
+      camera.position.z = z
+      camera.zoom = zoom
+      camera.updateProjectionMatrix()
+      camera.updateMatrixWorld()
+      scene.onBeforeRender(null, scene, camera)
+      for (const car of tiers) {
+        const [min, max] = car.userData.lodRange
+        const expected = distances.filter((d) => (z + d) / zoom >= min && (z + d) / zoom < max)
+        const seen = []
+        if (car.visible)
+          for (let i = 0; i < car.count; i++) {
+            const m = new Matrix4()
+            car.getMatrixAt(i, m)
+            seen.push(4 - m.elements[14])
+          }
+        assert.deepEqual(seen, expected)
+      }
+      scene.onAfterRender()
+      for (const [i, car] of tiers.entries()) {
+        assert.equal(car.count, distances.length)
+        assert.equal(car.instanceMatrix.array, originals[i])
+        assert.ok(car.visible)
+      }
+    }
+  }
+})

@@ -1,3 +1,5 @@
+import { parkedProfiles } from './parking-art.js'
+import { residenceSigns, residenceHatch } from './residence-site.js'
 import { fieldReserves } from './field-site.js'
 import { arenaReserves, arenaHatch, athleticsSigns } from './arena-site.js'
 import { paintedBay } from './reserved-bays.js'
@@ -600,14 +602,14 @@ export function roads(scene, plants, multiDraw = true) {
         )
     }
   for (const bay of lotSpaces) {
-    const hatch = southHatch(bay) ?? arenaHatch(bay)
+    const hatch = southHatch(bay) ?? arenaHatch(bay) ?? residenceHatch(bay)
     if (hatch !== undefined) paintedBay(paint.stripe, bay, hatch)
   }
   paint.install()
   for (const [code, , x, z] of labels)
     if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
       // The map pin is often in an aisle. Put the physical sign on the verge.
-      const verge = athleticsSigns[code] ?? signSite(x * scale, z * scale)
+      const verge = athleticsSigns[code] ?? residenceSigns[code] ?? signSite(x * scale, z * scale)
       if (!verge) continue
       const [X, Z, angle = 0, size = 1] = verge
       const height = 3.3 * size
@@ -647,77 +649,43 @@ export function roads(scene, plants, multiDraw = true) {
   }
 }
 
-// Use one instance per car per local cluster, sharing geometry across all lots.
+// The lot can extend behind the camera. Pick a level independently per
+// parked car in fixedBatches rather than switching a whole lot at once.
 export function parkedCars(scene, spaces) {
+  const occupied = spaces.filter((bay) => !bay.open)
+  if (!occupied.length) return
   const template = sedan(new T.Group(), 0xffffff)
-  const bins = new Map()
-  for (const bay of spaces)
-    if (!bay.open) {
-      // Reserve a separate cluster for small apron rows beside the main
-      // lot. Looking down the drive should not activate the entire lot.
-      const key =
-        (Math.floor(bay.x / 82) * 100 + Math.floor(bay.z / 82)) * 2 +
-        (bay.use && (southHatch(bay) ?? arenaHatch(bay)) === undefined ? 1 : 0)
-      if (!bins.has(key)) bins.set(key, [])
-      bins.get(key).push(bay)
-    }
-  // Keep detailed rims, glass, lights and contact shadows in the nearby
-  // rows. Far lots use a single two-tone instance and no shadow pass.
   const [body, windows, roof] = template.children
-  // Fixed-color windows can share the vertex-colored trim batch. Only
-  // the two painted panels need a different color on each parked car.
   template.remove(body, roof)
   combine(template)
   const trim = template.children[0]
   const enamel = new T.MeshPhongMaterial({ shininess: 35, specular: 0x475372 })
   const metal = mergeGeometries([body.geometry, roof.geometry])
-  const farBody = new T.BoxGeometry(1.92, 0.86, 4.19).translate(0, 0.59, 0)
-  const farGlass = new T.BoxGeometry(1.71, 0.61, 2.2).translate(0, 1.18, -0.14)
-  // The mask carries the glass color through the single instanced draw.
-  // Paint still varies per car. No additional textures or per-frame uploads.
-  const farCar = mergeGeometries([farBody, farGlass])
-  const glass = new Float32Array(farCar.attributes.position.count)
-  glass.fill(1, farBody.attributes.position.count)
-  farCar.setAttribute('cabin', new T.BufferAttribute(glass, 1))
-  const distant = new T.MeshLambertMaterial()
-  distant.onBeforeCompile = (shader) => {
-    shader.uniforms.glazing = { value: windows.material.color }
-    shader.vertexShader =
-      'attribute float cabin; uniform vec3 glazing;\n' +
-      shader.vertexShader.replace('#include <color_vertex>', 'vColor = mix(instanceColor, glazing, cabin);')
-  }
+  const [street, distant, paint] = parkedProfiles(windows.material.color)
   const palette = [0x97b3c0, 0x304865, 0xe4e4de, 0x525561, 0xa82d23, 0x192639, 0xccc3bd].map(
     (c) => new T.Color(c),
   )
   const matrix = new T.Matrix4()
-  for (const [key, slice] of bins) {
-    const cluster = new T.LOD()
-    const cx = Math.floor(key / 200) * 82 + 41,
-      cz = (Math.floor(key / 2) % 100) * 82 + 41
-    cluster.position.set(cx, 0, cz)
-    scene.add(cluster)
-    const near = new T.Group(),
-      far = new T.Group()
-    const components = [
-      [near, metal, enamel, true],
-      [near, trim.geometry, trim.material],
-      [near, plane, ao],
-      [far, farCar, distant, true],
-    ]
-    for (const [parent, geo, mat, tint] of components) {
-      const mesh = new T.InstancedMesh(geo, mat, slice.length)
-      mesh.userData.distant = parent === far
-      slice.forEach(({ x, z, angle }, i) => {
-        const seed = Math.floor(x * 7 + z * 17)
-        matrix.makeRotationY(angle + (seed % 2) * Math.PI)
-        if (geo === plane)
-          matrix.multiply(new T.Matrix4().makeRotationX(-Math.PI / 2)).scale(new T.Vector3(4.3, 6.9, 1))
-        mesh.setMatrixAt(i, matrix.setPosition(x - cx, geo === plane ? 0.082 : 0.032, z - cz))
-        if (tint) mesh.setColorAt(i, palette[seed % palette.length])
-      })
-      parent.add(mesh)
-    }
-    cluster.addLevel(near, 0)
-    cluster.addLevel(far, 129, 0.09)
+  const shadow = new T.Matrix4().makeRotationX(-Math.PI / 2).scale(new T.Vector3(4.3, 6.9, 1))
+  const close = 22,
+    far = 106
+  for (const [geometry, material, tint, min, max] of [
+    [metal, enamel, true, 0, close],
+    [trim.geometry, trim.material, false, 0, close],
+    [plane, ao, false, 0, far],
+    [street, paint, true, close, far],
+    [distant, paint, true, far, Infinity],
+  ]) {
+    const cars = new T.InstancedMesh(geometry, material, occupied.length)
+    cars.userData.lodRange = [min, max]
+    cars.userData.distant = geometry === distant
+    occupied.forEach(({ x, z, angle }, i) => {
+      const seed = Math.floor(x * 7 + z * 17)
+      matrix.makeRotationY(angle + (seed % 2) * Math.PI)
+      if (geometry === plane) matrix.multiply(shadow)
+      cars.setMatrixAt(i, matrix.setPosition(x, geometry === plane ? 0.082 : 0.032, z))
+      if (tint) cars.setColorAt(i, palette[seed % palette.length])
+    })
+    scene.add(cars)
   }
 }

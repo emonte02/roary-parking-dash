@@ -125,7 +125,9 @@ export function batch(p, finish = oceanPaint, faces) {
     // Share the box/plane draws across the long open fields in the west.
     // Keep both sides of the softball stand and cages in one batch. The
     // aisle south of the tennis centre separates them from the soccer field.
-    const pack = east < 7 && !o.material.envMap && !slice
+    // The residence courtyards and lakes share these untextured
+    // components too. Per-instance bounds still trim the far wings.
+    const pack = (east < 7 || (east < 9 && south >= 5)) && !o.material.envMap && !slice
     const row = east < 5 && m[14] < 470 ? 0 : Math.floor(south / 3)
     const key = pack
       ? 'W:' + o.geometry.uuid + ':' + Math.floor(east / 5) + ':' + row

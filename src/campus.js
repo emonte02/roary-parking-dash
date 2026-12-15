@@ -1,3 +1,4 @@
+import { residenceGrounds } from './residence-grounds.js'
 import { pantherPool } from './sites/019P-19P/model.js'
 import { evergladesHall } from './sites/019B-EH/model.js'
 import { universityTowers } from './sites/019A-UT/model.js'
@@ -261,6 +262,7 @@ export function campus(scene, renderer) {
   southGrounds(p, plants.surveyed)
   arenaGrounds(p, plants.surveyed)
   fieldGrounds(p, plants.surveyed)
+  residenceGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
   const updateCourt = foundersCourt(p, plants.surveyed)

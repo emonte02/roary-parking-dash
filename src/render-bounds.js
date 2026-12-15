@@ -20,7 +20,11 @@ function cellKey({ min, max }) {
 }
 
 function sections(obj) {
-  if (obj.count < 4 || ((obj.material.transparent || obj.material.map) && !obj.parent?.userData.garden))
+  const lod = obj.userData.lodRange
+  if (
+    !lod &&
+    (obj.count < 4 || ((obj.material.transparent || obj.material.map) && !obj.parent?.userData.garden))
+  )
     return
   const cells = new Map()
   const transform = new Matrix4(),
@@ -36,15 +40,18 @@ function sections(obj) {
       box.min.z -= radius
       box.max.z += radius
     }
-    const key = cellKey(box)
+    // Keep the same world origin for all parts of one parked vehicle.
+    // The body, wheels and distant silhouette have different extents.
+    const key = lod ? i : cellKey(box)
     if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0 })
     const cell = cells.get(key)
+    if (lod) cell.origin = new Vector3().setFromMatrixPosition(transform)
     cell.box.union(box)
     cell.count++
     if (cell !== ranges.at(-1)?.cell) ranges.push({ cell, first: i, end: i + 1 })
     else ranges.at(-1).end++
   }
-  if (cells.size < 2) return
+  if (!lod && cells.size < 2) return
   // Three otherwise caches a sphere of only the first visible subset.
   if (!obj.boundingSphere) obj.computeBoundingSphere()
   for (const c of cells.values()) c.shadow = bounds(c.box).shadow
@@ -109,6 +116,9 @@ function select(obj, parts, frustum, camera) {
   const x = world[12],
     z = world[14]
   const range = obj.userData.range
+  const lod = obj.userData.lodRange
+  const min = lod && (lod[0] * camera.zoom) ** 2,
+    max = lod && (lod[1] * camera.zoom) ** 2
   let count = 0,
     changed = false
   for (const cell of parts.cells) {
@@ -119,7 +129,9 @@ function select(obj, parts, frustum, camera) {
       !obj.castShadow &&
       camera.isOrthographicCamera &&
       Math.abs(world[cell.edge === 1 ? 8 : 10]) < 1e-12
+    const d = lod ? (x - cell.origin.x) ** 2 + (world[13] - cell.origin.y) ** 2 + (z - cell.origin.z) ** 2 : 0
     const visible =
+      (!lod || (d >= min && d < max)) &&
       !edgeOn &&
       frustum.intersectsBox(obj.castShadow ? cell.shadow : cell.box) &&
       (!range || inRange(cell.box, x, z, range))
@@ -144,7 +156,13 @@ function select(obj, parts, frustum, camera) {
         }
       }
     }
-    if (changed) attr.needsUpdate = true
+    if (changed) {
+      if (lod) {
+        attr.clearUpdateRanges()
+        attr.addUpdateRange(0, count * attr.itemSize)
+      }
+      attr.needsUpdate = true
+    }
   }
   return true
 }
