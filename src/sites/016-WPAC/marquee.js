@@ -5,7 +5,7 @@ import { galleries, radius } from './plan.js'
 // One original atlas for the two end signs, script fascia and five drops.
 // The long drops wrap the fronts of the two innermost piers. Three short
 // panels span the bays with enough headroom for a clear walk underneath.
-const map = new T.TextureLoader().load('/sites/016-WPAC/marquee.svg')
+const map = new T.TextureLoader().load('./sites/016-WPAC/marquee.svg')
 map.colorSpace = T.SRGBColorSpace
 map.anisotropy = 4
 const paint = new T.MeshBasicMaterial({ map, alphaTest: 0.4 })

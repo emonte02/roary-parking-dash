@@ -139,7 +139,7 @@ export function campusGuide(sheet, layer, current, teleport, parked, flying = fa
   aerial.onclick = async () => {
     if (!photography) {
       photography = new Image()
-      photography.src = '/photos/MMC.webp'
+      photography.src = './photos/MMC.webp'
     }
     if (!photography.naturalWidth) {
       aerial.disabled = true
@@ -341,7 +341,7 @@ export function campusGuide(sheet, layer, current, teleport, parked, flying = fa
     if (photos[key]) {
       const img = new Image()
       img.alt = name
-      img.src = '/photos/' + key + '.webp'
+      img.src = './photos/' + key + '.webp'
       const source = document.createElement('a')
       source.href = photos[key][0] ? 'https://navigate.fiu.edu/?id=2317#!m/' + photos[key][0] : photos[key][1]
       source.rel = 'noopener'

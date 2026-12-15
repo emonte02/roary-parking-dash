@@ -31,7 +31,7 @@ import { inComplex } from './csc-site.js'
 import { garageAt } from './garages.js'
 import { sky } from './materials.js'
 export { sky }
-const atlas = new T.TextureLoader().load('/garden.webp')
+const atlas = new T.TextureLoader().load('./garden.webp')
 atlas.colorSpace = T.SRGBColorSpace
 atlas.anisotropy = 4
 const crops = [

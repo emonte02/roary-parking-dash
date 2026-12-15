@@ -464,7 +464,7 @@ function guard(g, x, y, z, width) {
   for (let j = 1; j <= 5; j++) box(g, rail, x, y + j * 0.22, z, width, 0.045, 0.05)
 }
 
-const tiles = new T.TextureLoader().load('/case-tiles.svg')
+const tiles = new T.TextureLoader().load('./case-tiles.svg')
 tiles.colorSpace = T.SRGBColorSpace
 tiles.anisotropy = 4
 const painted = new T.MeshLambertMaterial({ map: tiles })

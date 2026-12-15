@@ -2,7 +2,9 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 
-const server = await preview({ preview: { port: 0, host: '127.0.0.1', open: false } })
+// A project site on GitHub Pages serves every game asset below its repository name.
+const base = '/roary-parking-dash/'
+const server = await preview({ base, preview: { port: 0, host: '127.0.0.1', open: false } })
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || 'chrome',
   args: ['--enable-unsafe-swiftshader'],
@@ -14,9 +16,15 @@ try {
     isMobile: true,
   })
   const errors = []
+  const location = new URL(base, server.resolvedUrls.local[0])
   page.on('pageerror', (e) => errors.push(e.message))
+  page.on('response', (response) => {
+    const url = new URL(response.url())
+    if (url.origin === location.origin && (!url.pathname.startsWith(base) || response.status() >= 400))
+      errors.push(response.status() + ' ' + url.pathname)
+  })
   page.setDefaultTimeout(8000)
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(location.href)
   const tap = (k) => page.tap('[data-act=' + k + ']:visible')
   const wait = (selector, ms = 5000) => page.waitForSelector(selector, { state: 'visible', timeout: ms })
   const cdp = await page.context().newCDPSession(page)

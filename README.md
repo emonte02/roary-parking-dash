@@ -1,10 +1,16 @@
 # Roary’s Parking Dash
 
+**[Play on GitHub Pages](https://emonte02.github.io/roary-parking-dash/)** · Available after the first deployment.
+
 A mobile-first Three.js arcade game set across FIU's Modesto A. Maidique Campus. The game runs in a browser with WebGL 2. No account, location permission or external game service is needed.
 
 ## Run locally
 
-With Node 22.12+ or 24, run `npm ci` and `npm run dev -- --host 0.0.0.0`. Open the Network URL printed by Vite on a phone on the same trusted network. The default development port is 5197. Run `npm run build` to create a static deployment in `dist/` for a web root.
+With Node 22.12+ or 24, run `npm ci` and `npm run dev -- --host 0.0.0.0`. Open the Network URL printed by Vite on a phone on the same trusted network. The default development port is 5197. Run `npm run build` to create a static deployment in `dist/` for a web root or subdirectory.
+
+## Publish to GitHub Pages
+
+When ready to publish, choose **GitHub Actions** as the source in [Settings → Pages](https://github.com/emonte02/roary-parking-dash/settings/pages). Open [Publish game to GitHub Pages](https://github.com/emonte02/roary-parking-dash/actions/workflows/pages.yml) and select **Run workflow** on `main`. Each manual run tests the game, builds it and publishes only `dist/`. Pushing commits does not deploy the game.
 
 ## Pick a mode
 

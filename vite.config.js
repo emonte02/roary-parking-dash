@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite'
 export default defineConfig({
+  // Keep the built game portable between a domain root and a GitHub Pages project path.
+  base: './',
   server: {
     port: 5197,
     // Retain Vite's default exclusions and keep local floor plans off the dev server.

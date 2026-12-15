@@ -21,7 +21,7 @@ export function photo(p, code, x, y, z, w, h, angle = 0) {
   const [, , iw, ih] = photos[code],
     q = corners[code]
   if (!mats.has(code)) {
-    const tex = new T.TextureLoader().load('/photos/' + code + '.webp')
+    const tex = new T.TextureLoader().load('./photos/' + code + '.webp')
     tex.colorSpace = T.SRGBColorSpace
     tex.anisotropy = 4
     mats.set(code, new T.MeshBasicMaterial({ map: tex }))

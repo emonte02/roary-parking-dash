@@ -1,7 +1,7 @@
 import { MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
 import { box, label, labelPanel, mesh } from '../../art.js'
 
-const seal = new TextureLoader().load('/sites/041-NOAA/badge.svg')
+const seal = new TextureLoader().load('./sites/041-NOAA/badge.svg')
 seal.colorSpace = SRGBColorSpace
 const badge = new MeshBasicMaterial({ map: seal, alphaTest: 0.45 })
 

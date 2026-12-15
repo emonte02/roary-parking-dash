@@ -177,7 +177,7 @@ export function artwork(p) {
 // Mount the vertical exhibition banner and the short curved museum banner
 // on the same sheet. Only the bends need vertices between the two ends.
 export function banners(p) {
-  const map = new TextureLoader().load('/sites/029-PPFAM/program.svg')
+  const map = new TextureLoader().load('./sites/029-PPFAM/program.svg')
   map.colorSpace = SRGBColorSpace
   const positions = [],
     uv = [],

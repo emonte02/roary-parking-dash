@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // A short overlap around the equirectangular wrap keeps a hard vertical
 // edge out of the western sky and lake reflections. Bake once at load.
-export const sky = new T.TextureLoader().load('/sky.webp', (texture) => {
+export const sky = new T.TextureLoader().load('./sky.webp', (texture) => {
   const image = texture.image
   const overlap = Math.round(image.width * 0.065)
   const canvas = document.createElement('canvas')

@@ -13,7 +13,7 @@ import { origin, site, yaw } from './plan.js'
 
 // One atlas for the whole house, including the open picket strips.
 // Pixel bounds run from the top left of the artwork.
-const map = new TextureLoader().load('/sites/GH2-SPE/details.svg')
+const map = new TextureLoader().load('./sites/GH2-SPE/details.svg')
 map.colorSpace = SRGBColorSpace
 map.anisotropy = 4
 const material = new MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.32 })
