@@ -1,3 +1,11 @@
+import { solarHouse } from './sites/SH-SH/model.js'
+import { bikeShop } from './sites/M01-BS/model.js'
+import { empowerment } from './sites/M06-SANE/model.js'
+import { boatYard } from './sites/BY1-MMCBY/model.js'
+import { gazeboThree } from './sites/GZ3-GZ3/model.js'
+import { gazeboNine } from './sites/GZ9-GZ9/model.js'
+import { gazeboTen } from './sites/GZ10-GZ10/model.js'
+import { gazeboEleven } from './sites/GZ11-GZ11/model.js'
 import { westTwo } from './sites/W02-W02/model.js'
 import { westTwoA } from './sites/W02A-W02A/model.js'
 import { westTwoB } from './sites/W02B-W02B/model.js'
@@ -158,6 +166,8 @@ import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
 const individualSites = {
+  SH: solarHouse,
+  BS: bikeShop,
   W02: westTwo,
   W03: westThree,
   W7: westSeven,
@@ -353,6 +363,12 @@ export function campus(scene, renderer) {
   westTwoC(p, plants.surveyed)
   westFive(p, plants.surveyed)
   westFiveA(p, plants.surveyed)
+  empowerment(p, plants.surveyed)
+  boatYard(p, plants.surveyed)
+  gazeboThree(p, plants.surveyed)
+  gazeboNine(p, plants.surveyed)
+  gazeboTen(p, plants.surveyed)
+  gazeboEleven(p, plants.surveyed)
   pantherPool(p, plants.surveyed)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)

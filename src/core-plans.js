@@ -1,3 +1,11 @@
+import { SH } from './sites/SH-SH/plan.js'
+import { BS } from './sites/M01-BS/plan.js'
+import { SANE } from './sites/M06-SANE/plan.js'
+import { MMCBY } from './sites/BY1-MMCBY/plan.js'
+import { GZ3 } from './sites/GZ3-GZ3/plan.js'
+import { GZ9 } from './sites/GZ9-GZ9/plan.js'
+import { GZ10 } from './sites/GZ10-GZ10/plan.js'
+import { GZ11 } from './sites/GZ11-GZ11/plan.js'
 import { W02 } from './sites/W02-W02/plan.js'
 import { W02A } from './sites/W02A-W02A/plan.js'
 import { W02B } from './sites/W02B-W02B/plan.js'
@@ -126,6 +134,14 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 export const lakeviewIsNorth = ([rim]) => rim.some(([, z]) => z < 790)
 const lakeview = footprints.filter(([code]) => code === 'LH')
 export const groundPlans = {
+  ...(SH && { SH }),
+  ...(BS && { BS }),
+  ...(SANE && { SANE }),
+  ...(MMCBY && { MMCBY }),
+  ...(GZ3 && { GZ3 }),
+  ...(GZ9 && { GZ9 }),
+  ...(GZ10 && { GZ10 }),
+  ...(GZ11 && { GZ11 }),
   ...(W02 && { W02 }),
   ...(W02A && { W02A }),
   ...(W02B && { W02B }),
