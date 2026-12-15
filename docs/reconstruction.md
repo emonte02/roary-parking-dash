@@ -145,6 +145,8 @@ Use the actual game cross-section center `[x,y,z]`, clear width in metres and ou
 
 Before returning a branch, check the changes against the assigned base. On the first PC branch the command is `npm run site -- scope 1 BASE` with the actual base commit substituted. This catches changes outside the owned paths including staged and untracked files. Keep unrelated work intact. Report the exact local review location, last retained pass, source dates and coverage, measured improvements, worst remaining error, tests, cost and pending shared changes. Preserve and report uncertainty even for a beautiful result.
 
+An integrator can use `npm run site -- scope NUMBER BASE TIP` to check a worker’s committed handoff while the shared checkout has other edits. This form compares only committed files from the merge base to TIP. Keep using the two-argument form inside the worker checkout so unstaged and untracked files are included.
+
 ### Assembly and release
 
 1. Integrate adjacent changes together in building-number order. Remove duplicate generic geometry, trees and paint. Check that route and camera logic consume the same geometry as the visible pavement, walls and openings.

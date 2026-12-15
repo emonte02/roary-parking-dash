@@ -20,7 +20,7 @@ const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const json = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' })
 const [command, number, pass, best] = process.argv.slice(2)
 const help =
-  'npm run site -- list | start NUMBER | fit NUMBER | capture NUMBER PASS | review NUMBER PASS [BEST] | scope NUMBER BASE | seams'
+  'npm run site -- list | start NUMBER | fit NUMBER | capture NUMBER PASS | review NUMBER PASS [BEST] | scope NUMBER BASE [TIP] | seams'
 
 function load(dir) {
   const spec = read(join(dir, 'brief.json'))
@@ -92,11 +92,14 @@ async function main() {
     if (!pass) throw Error(help)
     const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trimEnd()
     const commit = git('rev-parse', '--verify', '--end-of-options', pass + '^{commit}')
-    const base = git('merge-base', 'HEAD', commit)
-    const changes = [
-      git('diff', '--no-renames', '--name-only', '-z', base, '--'),
-      git('ls-files', '--others', '--exclude-standard', '-z'),
-    ].flatMap((list) => list.split('\0').filter(Boolean))
+    // An integrator can audit a committed handoff from the main checkout.
+    // The worker's usual invocation still includes pending and new files.
+    const tip = best && git('rev-parse', '--verify', '--end-of-options', best + '^{commit}')
+    const base = git('merge-base', tip || 'HEAD', commit)
+    const lists = [git('diff', '--no-renames', '--name-only', '-z', base, ...(tip ? [tip] : []), '--')]
+    if (!tip) lists.push(git('ls-files', '--others', '--exclude-standard', '-z'))
+    const changes = lists.flatMap((list) => list.split('\0').filter(Boolean))
+    if (!changes.length) throw Error('No changes to check for ' + site.id)
     const outside = changes.filter(
       (p) =>
         !['src/sites/', 'public/sites/', 'docs/sites/'].some((prefix) =>
