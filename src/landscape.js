@@ -1,4 +1,5 @@
 import { isLibraryLake, northReserves } from './north-site.js'
+import { garden as tenGarden } from './sites/010-BT/plan.js'
 import { utilityReserve } from './sites/004A-CU1/plan.js'
 import * as T from 'three'
 import { roads as surface, circles, onStreet, lanes, labels, scale } from './streets.js'
@@ -447,9 +448,9 @@ export function roads(scene, plants) {
   const reserves = [
     ...scienceGardens,
     utilityReserve,
+    tenGarden,
     ...northReserves,
     [984, 364, 19.5, 44], // west service court
-    [993, 344, 27, 18], // Building Ten
   ]
   const occupied = new Set(),
     paint = paintTiles(root),

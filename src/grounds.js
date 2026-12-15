@@ -1,4 +1,5 @@
 import { northReserves } from './north-site.js'
+import { garden as tenGarden } from './sites/010-BT/plan.js'
 import { utilityReserve } from './sites/004A-CU1/plan.js'
 import { scienceGardens } from './science-plans.js'
 import * as T from 'three'
@@ -40,6 +41,7 @@ function plantingMask() {
   for (const [x, z, w, h] of [
     ...scienceGardens,
     utilityReserve,
+    tenGarden,
     ...northReserves,
     [672, 936, 188, 137],
     [982, 276, 67, 35],

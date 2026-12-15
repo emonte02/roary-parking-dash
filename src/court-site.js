@@ -1,4 +1,5 @@
 import { northPaths, isLibraryLake, roundBends } from './north-site.js'
+import { walks as tenWalks } from './sites/010-BT/plan.js'
 import { aprons } from './sites/004A-CU1/plan.js'
 // Founders Court, registered between DM's east lecture hall, PC and GL.
 // Radii include the outer seat lip for collision. Angles run east to south.
@@ -23,7 +24,7 @@ export const water = original.map((rings) => {
 // approaches. Keep the map, paving and procedural planting mask in sync.
 export const paths = [
   ...walks,
-  ...[...aprons, ...northPaths].map((ring) => [ring]),
+  ...[...aprons, ...northPaths, ...tenWalks].map((ring) => [ring]),
   [rect(1200, 591.4, 1228, 594.8)],
   [rect(1182.1, 605.8, 1192, 615.8)],
   [rect(1205.9, 615.8, 1223.6, 642.5)],

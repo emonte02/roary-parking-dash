@@ -1,6 +1,7 @@
 import { Matrix4 } from 'three'
 import buildings from '../data/buildings.json' with { type: 'json' }
 import { fountain, fountainView, islands, terraces, water } from './court-site.js'
+import { tenFloor } from './sites/010-BT/plan.js'
 import { caseFloor, lakeView } from './case-site.js'
 import { pcFloor, walkView as pcWalkView } from './sites/001-PC/plan.js'
 import { groundPlans, coreViews } from './core-plans.js'
@@ -155,6 +156,8 @@ export function walkingMap(architecture, foliage) {
     if (garage) return garageFloor(garage, x, z, previous)
     // A gallery can be directly above a walkable arcade. Preserve the
     // previous floor through the crossing, including an explicit blocked step.
+    const ten = tenFloor(x, z, previous, radius)
+    if (ten !== undefined) return ten
     const pc = pcFloor(x, z, previous, radius)
     if (pc !== undefined) return pc
     const level = caseFloor(x, z, previous, radius)
