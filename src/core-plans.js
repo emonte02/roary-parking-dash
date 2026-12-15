@@ -1,3 +1,10 @@
+import { W02 } from './sites/W02-W02/plan.js'
+import { W02A } from './sites/W02A-W02A/plan.js'
+import { W02B } from './sites/W02B-W02B/plan.js'
+import { W02C } from './sites/W02C-W02C/plan.js'
+import { W03, view as viewW03 } from './sites/W03-W03/plan.js'
+import { W05 } from './sites/W05-W05/plan.js'
+import { W05A } from './sites/W05A-W05A/plan.js'
 import { W7, view as viewW7 } from './sites/W07-W07/plan.js'
 import { W07A } from './sites/W07A-W07A/plan.js'
 import { W07B } from './sites/W07B-W07B/plan.js'
@@ -119,6 +126,13 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 export const lakeviewIsNorth = ([rim]) => rim.some(([, z]) => z < 790)
 const lakeview = footprints.filter(([code]) => code === 'LH')
 export const groundPlans = {
+  ...(W02 && { W02 }),
+  ...(W02A && { W02A }),
+  ...(W02B && { W02B }),
+  ...(W02C && { W02C }),
+  ...(W03 && { W03 }),
+  ...(W05 && { W05 }),
+  ...(W05A && { W05A }),
   ...(W7 && { W7 }),
   ...(W07A && { W07A }),
   ...(W07B && { W07B }),
@@ -231,6 +245,7 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewW03 && { W03: viewW03 }),
   ...(viewW7 && { W7: viewW7 }),
   ...(viewW10 && { W10: viewW10 }),
   ...(viewW10A && { W10A: viewW10A }),

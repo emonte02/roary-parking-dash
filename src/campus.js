@@ -1,3 +1,10 @@
+import { westTwo } from './sites/W02-W02/model.js'
+import { westTwoA } from './sites/W02A-W02A/model.js'
+import { westTwoB } from './sites/W02B-W02B/model.js'
+import { westTwoC } from './sites/W02C-W02C/model.js'
+import { westThree } from './sites/W03-W03/model.js'
+import { westFive } from './sites/W05-W05/model.js'
+import { westFiveA } from './sites/W05A-W05A/model.js'
 import { westSeven } from './sites/W07-W07/model.js'
 import { westCanopy } from './sites/W07A-W07A/model.js'
 import { westShedB } from './sites/W07B-W07B/model.js'
@@ -148,6 +155,8 @@ import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
 const individualSites = {
+  W02: westTwo,
+  W03: westThree,
   W7: westSeven,
   W07A: westCanopy,
   W07E: westCanopyE,
@@ -326,6 +335,11 @@ export function campus(scene, renderer) {
   westShedC(p, plants.surveyed)
   westShedD(p, plants.surveyed)
   rotcShed(p, plants.surveyed)
+  westTwoA(p, plants.surveyed)
+  westTwoB(p, plants.surveyed)
+  westTwoC(p, plants.surveyed)
+  westFive(p, plants.surveyed)
+  westFiveA(p, plants.surveyed)
   pantherPool(p, plants.surveyed)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)
