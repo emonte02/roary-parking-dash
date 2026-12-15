@@ -1,0 +1,10 @@
+[
+  {
+    "id": "sipa-court",
+    "kind": "sidewalk",
+    "point": [921, 0, 548],
+    "width": 4,
+    "heading": 270,
+    "owner": "036A-SIPA2"
+  }
+]
