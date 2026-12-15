@@ -48,6 +48,8 @@ test('The map includes a photo for every named MMC building and sports venue', (
 import footprints from '../data/buildings.json' with { type: 'json' }
 import exteriors from '../scripts/mmc-exteriors.json' with { type: 'json' }
 import { walks, bridges, obscuresPlayer } from '../src/passages.js'
+import { paths } from '../src/court-site.js'
+import { eastCrossings } from '../src/medical-site.js'
 import { studioWalk, workshop } from '../src/sites/CW3-CW3/plan.js'
 import { garages } from '../src/route.js'
 import { onStreet } from '../src/streets.js'
@@ -262,4 +264,25 @@ test('Ground-level circulation stays open under the library, PC, DM and GC roof 
   for (const [x, z] of mallColumns) assert.ok(!solid('GL', x, z) && Math.abs(z - 509.6) > 4.7)
   for (const [x, z] of maisonColumns) assert.ok(!solid('DM', x, z))
   assert.equal(casaColumns.length, 10)
+})
+
+test('The east health crossings reach both sidewalks and the stair apron meets its portal', () => {
+  const paved = (x, z) => paths.some((rings) => inside([x, z], rings))
+  for (const { x, z } of eastCrossings) {
+    for (const offset of [-1.55, 0, 1.55]) {
+      for (let i = -58; i <= 58; i++) {
+        const u = x + i / 10
+        assert.ok(onStreet(u, z + offset) || paved(u, z + offset), `Verge at ${u}, ${z + offset}`)
+      }
+    }
+  }
+  for (let i = 0; i <= 50; i++) assert.ok(paved(1448 + i / 10, 405))
+  for (const z of [423.55, 424.7, 425.9]) {
+    for (let i = 0; i <= 80; i++) assert.ok(paved(1369 + i / 10, z))
+  }
+  for (const x of [1461.5, 1463.9, 1466.3]) assert.ok(paved(x, 346.5))
+  for (let i = 0; i <= 50; i++) {
+    const x = 1452.1 + i / 10
+    assert.ok(paved(x, 1805.49 - x), `Gap along the angled portico at ${x}`)
+  }
 })

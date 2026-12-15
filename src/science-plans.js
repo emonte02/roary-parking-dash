@@ -28,6 +28,7 @@ export const scienceGardens = [
   [1280, 225, 207, 46],
   [1382, 265, 100, 51],
   [1394, 304, 70, 60],
-  [1390, 347, 74, 63],
+  [1390, 347, 74, 63.5],
+  [1464, 395, 15, 18], // Clear the sightline to the east entrance across the loop.
   [1373, 410.5, 101, 45.5],
 ]
