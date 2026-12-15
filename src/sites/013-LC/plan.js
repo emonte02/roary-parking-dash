@@ -3,8 +3,8 @@ import { rect } from '../../plan-ring.js'
 // Campus metres, with the gallery on the north and the two copper caps
 // looking across the garden. The through route runs behind those caps.
 // Allow for both shoulder lanes on the shared walk past the cantilever.
-export const bay = 5.49
-export const arcade = Array.from({ length: 5 }, (_, i) => 829.36 + bay * i)
+export const bay = 5.43
+export const arcade = Array.from({ length: 5 }, (_, i) => 829.6 + bay * i)
 export const pierWidth = 0.66
 export const hall = [
   [831.1, 544.4],

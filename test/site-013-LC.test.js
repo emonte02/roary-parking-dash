@@ -74,8 +74,8 @@ test('Labor Center and the north gallery', async (t) => {
   })
 
   await t.test('The four arches spring up from solid piers and connect both ends of the arcade', () => {
-    for (const x of [829.36, 834.85, 840.34, 845.83, 851.32]) assert.equal(walk.floor(x, 541.55), null)
-    for (const x of [832.105, 837.595, 843.085, 848.575]) {
+    for (const x of [829.6, 835.03, 840.46, 845.89, 851.32]) assert.equal(walk.floor(x, 541.55), null)
+    for (const x of [832.315, 837.745, 843.175, 848.605]) {
       close(ray([x, 1, 541.52], [0, 1, 0]).point.y, 3.46)
       assert.ok(ray([x - 2.24, 1, 541.52], [0, 1, 0]).point.y < 2.85)
       cross([
@@ -91,7 +91,7 @@ test('Labor Center and the north gallery', async (t) => {
       ])
       clear(new Vector3(827.8, 2.6, z), new Vector3(863.54, 2.6, z))
     }
-    for (const x of [827.16, 827.8, 828.44, 862.9, 863.54, 864.18])
+    for (const x of [827.16, 827.8, 828.44, 828.8, 862.9, 863.54, 864.18])
       cross([
         [x, 532],
         [x, 581.9],
@@ -148,7 +148,10 @@ test('Labor Center and the north gallery', async (t) => {
       [846.45, 569.5],
     ])
     cross([
-      [908.95, 622.28],
+      [909.47, 641.55],
+      [915.4, 641.55],
+      [915.4, 621.6],
+      [908.95, 621.6],
       [907.6, 615],
       [907.6, 592.9],
       [882, 592.9],
@@ -235,11 +238,11 @@ test('LC drive around Student Health and turn into a surface space keep the vehi
     ],
     [
       [915.1, 650],
-      [915.1, 627.23],
-      [914.7, 625.73],
-      [913.6, 624.64],
-      [912.1, 624.23],
-      [908.95, 624.23],
+      [915.1, 644.55],
+      [914.7, 643.05],
+      [913.6, 641.96],
+      [912.1, 641.55],
+      [909.47, 641.55],
     ],
   ]) {
     const path = route(points)
@@ -259,5 +262,6 @@ test('LC drive around Student Health and turn into a surface space keep the vehi
           )
     }
   }
-  assert.ok(nearby(908.95, 624.23, true, 0.25))
+  assert.equal(nearby(908.95, 624.23, true, 0.25), null) // reserved access row
+  assert.ok(nearby(909.47, 641.55, true, 0.25))
 })

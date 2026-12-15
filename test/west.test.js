@@ -118,3 +118,60 @@ test('The north steps, bypass and four independent southern links have real clea
         assert.ok(Math.abs(hit(x, top - 1, z, 1) - (top - 0.28)) < 0.01)
       }
 })
+
+test('Both wings meet each deck and the canopy, and the spiral stair returns to the court', async (t) => {
+  mockTextures(t)
+  const { westWing } = await import('../src/sites/036A-SIPA2/model.js')
+  const { greenSchool } = await import('../src/sites/036-SIPA1/model.js')
+  const { flights, turns } = await import('../src/sites/036A-SIPA2/plan.js')
+  const { westGrounds } = await import('../src/west-grounds.js')
+  const joined = new Group()
+  for (const [build, dx, end] of [
+    [westWing, -1, 921.05],
+    [greenSchool, 1, 923.6],
+  ]) {
+    const shell = new Group()
+    build(shell, () => {})
+    shell.updateMatrixWorld(true)
+    for (const y of greenDecks) {
+      for (const z of [581.02, 581.8, 582.58]) {
+        const p = new Vector3(922.3, y + 0.77, z),
+          v = new Vector3(dx, 0, 0)
+        const hit = new Raycaster(p, v, 0, 2).intersectObject(shell, true)[0]
+        assert.ok(hit && dx * (end - hit.point.x) > 0.03, JSON.stringify([dx, y, z, hit?.point.x]))
+      }
+    }
+    joined.add(shell)
+  }
+  westGrounds(joined, () => {})
+  joined.updateMatrixWorld(true)
+  for (const z of [545.1, 546.3]) {
+    for (const x of [908.55, 909.35, 910, 915, 918, 921, 923.12, 923.32]) {
+      const hit = new Raycaster(new Vector3(x, 3.7, z), new Vector3(0, 1, 0), 0, 1.13)
+      assert.ok(hit.intersectObject(joined, true).length, 'gap at ' + [x, z])
+    }
+  }
+  batch(joined)
+  joined.updateMatrixWorld(true)
+  const walk = walkingMap(joined)
+  const points = [...turns, ...turns, turns[0]]
+  for (const [path, start, end] of [
+    [points, 0, greenDecks[1]],
+    [points.toReversed(), greenDecks[1], 0],
+  ]) {
+    let y = start
+    for (let i = 1; i < path.length; i++) {
+      const [x, z] = path[i - 1],
+        [u, v] = path[i]
+      for (let j = 0; j <= 45; j++) {
+        const a = x + ((u - x) * j) / 45,
+          b = z + ((v - z) * j) / 45
+        y = walk.floor(a, b, y)
+        assert.ok(Number.isFinite(y), 'blocked at ' + [a, b])
+        assert.equal(walk.cameraDistance({ x: a, y, z: b }, 0, 4, 2.6), 0)
+      }
+    }
+    assert.ok(Math.abs(y - end) < 0.02)
+  }
+  assert.equal(flights.length, 6)
+})

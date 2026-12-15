@@ -10,6 +10,7 @@
     "test": "node --test test/*.test.js",
     "test:science": "node test/science.mjs",
     "test:medical": "node test/medical.mjs",
+    "test:west": "node test/west.mjs",
     "test:arts": "node test/arts.mjs",
     "test:business": "node test/business.mjs",
     "test:studio": "node test/studio.mjs",

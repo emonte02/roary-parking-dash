@@ -4,7 +4,7 @@ const blue = 0x387eab
 
 // Positive local Z points to the aisle, regardless of the direction of
 // the parked vehicle. All markings stay in the campus instance batch.
-export function reservedBay(parent, bay, angle, hatch = 0) {
+export function reservedBay(parent, bay, angle, hatch = 0, wheelStop = true) {
   const root = group(parent, bay.x, 0, bay.z)
   root.rotation.y = angle
   const accessible = bay.use === 'accessible'
@@ -14,7 +14,7 @@ export function reservedBay(parent, bay, angle, hatch = 0) {
     box(root, color, side * half, 0.071, 0, 0.108, 0.012, 5.6)
     if (accessible) box(root, white, side * (half + 0.12), 0.071, 0, 0.108, 0.012, 5.6)
   }
-  box(root, color, 0, 0.115, -2.19, 1.8, 0.16, 0.17)
+  if (wheelStop) box(root, color, 0, 0.115, -2.19, 1.8, 0.16, 0.17)
   if (!accessible) return
   function line(x, z, u, v) {
     box(root, white, (x + u) / 2, 0.071, (z + v) / 2, 0.108, 0.012, Math.hypot(u - x, v - z)).rotation.y =

@@ -1,3 +1,4 @@
+import { westWingFloor, westWingStairCamera } from './sites/036A-SIPA2/plan.js'
 import { porchHeight } from './west-site.js'
 import { marcFloor, walkView as walkViewMARC } from './sites/025-MARC/plan.js'
 import { sascFloor } from './sites/045-SASC/plan.js'
@@ -22,6 +23,7 @@ import { carLength, carWidth } from './vehicle.js'
 // Approaching on foot can use different public entrances from the street reveal.
 const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView, MARC: walkViewMARC }
 const exteriorFloors = [
+  westWingFloor,
   marcFloor,
   towerFloor,
   sascFloor,
@@ -284,8 +286,8 @@ export function walkingMap(architecture, foliage) {
   }
 
   function cameraDistance(p, angle, distance, height) {
-    // The tower's open stair spirals past the normal follow camera.
-    if (towerStairCamera(p.x, p.z)) return 0
+    // Stay at eye level on the two tight spiral stairs.
+    if (towerStairCamera(p.x, p.z) || westWingStairCamera(p.x, p.z)) return 0
     const dx = Math.sin(angle),
       dz = Math.cos(angle)
     for (let d = 0.25; d <= distance; d += 0.2) {

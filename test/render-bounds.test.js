@@ -1,6 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Group, Matrix4, OrthographicCamera, Scene, Sphere, Vector3 } from 'three'
+import {
+  Group,
+  InstancedMesh,
+  Matrix4,
+  MeshBasicMaterial,
+  OrthographicCamera,
+  PlaneGeometry,
+  Scene,
+  Sphere,
+  Vector3,
+} from 'three'
 import { batch, box, group } from '../src/art.js'
 import { fixedBatches } from '../src/render-bounds.js'
 
@@ -106,4 +116,35 @@ test('A second camera sees the full row after a narrow first frame, with matchin
   camera.zoom = 0.1
   camera.updateProjectionMatrix()
   show(42, 40)
+})
+
+test('A side view keeps the edge of a pivoting crown and restores the complete planting row', () => {
+  const scene = new Scene()
+  const garden = group(scene)
+  garden.userData.garden = true
+  const row = new InstancedMesh(new PlaneGeometry(), new MeshBasicMaterial({ transparent: true }), 4)
+  row.userData.billboard = true
+  garden.add(row)
+  for (const [i, z] of [5, 17, 23, 40].entries())
+    row.setMatrixAt(i, new Matrix4().makeScale(10, 8, 1).setPosition(0, 4, z))
+  scene.updateMatrixWorld(true)
+  fixedBatches(scene)
+  const camera = new OrthographicCamera(-1, 1, 5, -5, 0.1, 50)
+  const original = row.instanceMatrix.array
+  for (const [offset, expected] of [
+    [0, 5],
+    [12, 17],
+    [45, 40],
+  ]) {
+    camera.position.set(20, 4, offset)
+    camera.lookAt(0, 4, offset)
+    camera.updateMatrixWorld()
+    scene.onBeforeRender(null, scene, camera)
+    assert.equal(row.visible, true)
+    assert.equal(row.count, 1)
+    assert.equal(row.instanceMatrix.array[14], expected)
+    scene.onAfterRender()
+    assert.equal(row.count, 4)
+    assert.equal(row.instanceMatrix.array, original)
+  }
 })

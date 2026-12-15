@@ -71,7 +71,15 @@ export const westPaths = [
 
 // Three risers at the north entrance, followed by the long shallow fall
 // back to courtyard grade. The path to the east is step free.
-export const porch = { west: 915.1, east: 921.2, front: 535.6, run: 0.38, rise: 0.15, landing: 538, end: 544 }
+export const porch = {
+  west: 915.1,
+  east: 921.2,
+  front: 536.74,
+  run: 0.38,
+  rise: 0.15,
+  landing: 538.55,
+  end: 544,
+}
 export function porchHeight(x, z) {
   const p = porch
   if (x < p.west || x > p.east || z < p.front || z >= p.end) return 0

@@ -12,7 +12,7 @@ The named view looks across the plaza toward the inset doors. Both side paths re
 
 | Shared feature | LC contact in campus metres | Combined check |
 | --- | --- | --- |
-| Law walk | West paving ends at x828.5 | Keep x827.8 and both shoulders clear. The two end supports start at x829.03. Turn at z543.1, 557.75 or 574.5. |
+| Law walk | West paving ends at x828.5 | Keep x827.8 and both shoulders clear. The two end supports start at x829.27. Turn at z543.1, 557.75 or 574.5. |
 | West Wing walk | East paving ends at x862.5 | Keep x863.54 clear past SIPA II. Check access at z543.1, 554.25 and 563.25. |
 | Student Health plaza | South paving ends at z582 from x848 to x862.5 | Connect the shared crossing through the walking stop at (853, 589.6) to the apron near x850.2. Retest the drive reveal from the loop. |
 

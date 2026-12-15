@@ -120,8 +120,10 @@ function healthParking(root, plant) {
   for (const bay of lotSpaces) {
     if (bay.use !== 'accessible' || bay.x < 870 || bay.x > 910 || bay.z < 617 || bay.z > 655) continue
     // The angled row faces southwest. The north-south row faces east.
-    if (bay.x < 890) reservedBay(root, bay, bay.angle - Math.PI, bay.x < 878 ? 1 : 0)
-    else reservedBay(root, bay, bay.angle, bay.z < 620 || (bay.z > 627 && bay.z < 629) ? -1 : 0)
+    // The clinic stalls have a flush edge along the walk. Keep the approach
+    // open instead of importing the stops from the Medicine parking lot.
+    if (bay.x < 890) reservedBay(root, bay, bay.angle - Math.PI, bay.x < 878 ? 1 : 0, false)
+    else reservedBay(root, bay, bay.angle, bay.z < 620 || (bay.z > 627 && bay.z < 629) ? -1 : 0, false)
   }
   // Three palms share the small circular island by the clinic.
   cyl(root, 0x886b50, 859.01, 0.008, 642.31, 2.86, 0.051)

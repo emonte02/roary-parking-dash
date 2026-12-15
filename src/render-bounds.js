@@ -15,7 +15,8 @@ function bounds(box) {
 // centers, but use the full transformed extents to reject a group. Preserve
 // the original order even when two walls share a face.
 function sections(obj) {
-  if (obj.count < 32 || obj.material.transparent || obj.material.map) return
+  if (obj.count < 4 || ((obj.material.transparent || obj.material.map) && !obj.parent?.userData.garden))
+    return
   const cells = new Map()
   const transform = new Matrix4(),
     box = new Box3()
@@ -24,7 +25,13 @@ function sections(obj) {
     obj.getMatrixAt(i, transform)
     transform.premultiply(obj.matrixWorld)
     box.copy(obj.geometry.boundingBox).applyMatrix4(transform)
-    const key = Math.floor((box.min.x + box.max.x) / 64) * 1000 + Math.floor((box.min.z + box.max.z) / 64)
+    // Include every horizontal orientation of these camera-facing crowns.
+    if (obj.userData.billboard) {
+      const radius = (box.max.x - box.min.x) / 2
+      box.min.z -= radius
+      box.max.z += radius
+    }
+    const key = Math.floor((box.min.x + box.max.x) / 8) * 1000 + Math.floor((box.min.z + box.max.z) / 8)
     if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0 })
     const cell = cells.get(key)
     cell.box.union(box)

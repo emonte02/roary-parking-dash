@@ -1,3 +1,4 @@
+import { sipaDriveZoom } from './sites/036-SIPA1/plan.js'
 import { daylight } from './render-bounds.js'
 import { sky, contact } from './landscape.js'
 import { areas, traffic, coastAngle, streetAt, extent, scale } from './streets.js'
@@ -755,7 +756,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       : clamp((s.garage.h / 2 + 8 - Math.abs(p.z - s.garage.cz)) / 14, 0, 1) *
         clamp((s.garage.w / 2 + 8 - Math.abs(p.x - s.garage.cx)) / 14, 0, 1)
     const v = s.view * (1 - inGarage)
-    const zoom = (run ? 0.66 : 1) * (cam.aspect < 0.78 ? 1.62 - v * 0.39 : 1.08)
+    const baseZoom = (run ? 0.66 : 1) * (cam.aspect < 0.78 ? 1.62 - v * 0.39 : 1.08)
+    const zoom = sipaDriveZoom(p.x, p.z, baseZoom, v)
     const dist = (13 - v * 3.4) * zoom
     const height = (11.55 - v * 8.02) * zoom
     const y = p.y ?? 0

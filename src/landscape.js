@@ -28,6 +28,8 @@ const crops = [
 const shade = new T.MeshBasicMaterial({
   map: atlas,
   transparent: true,
+  // A tree shadow is one flat quad. Its front and back never overlap.
+  forceSinglePass: true,
   opacity: 0.31,
   depthWrite: false,
   color: 0x09162a,
