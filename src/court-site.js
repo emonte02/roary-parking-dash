@@ -1,3 +1,4 @@
+import { utilityPaths, canal } from './utilities-site.js'
 import { supportPaths } from './support-site.js'
 import { neighborPaths } from './neighbors-site.js'
 import { apartmentPaths } from './apartments-site.js'
@@ -31,25 +32,28 @@ export function radial(radius, degrees) {
 }
 const pool = Array.from({ length: 64 }, (_, i) => radial(fountain.radius, (i * 360) / 64))
 export const isPantherPool = ([ring]) => ring === poolWater
-export const water = original.map((rings) => {
-  // The pavilion supplies its own surface. Use the same outline on the
-  // map and for collision so the curved deck remains accessible.
-  if (rings[0].every(([x, z]) => x > 921 && x < 951 && z > 758 && z < 789)) return [poolWater]
-  if (isChapelLake(rings)) return chapelShore(rings)
-  if (isMuseumLake(rings)) return museumShore(rings)
-  // Round the banks on either side of the path south of the quad.
-  if (rings[0].every(([x, z]) => x > 919 && x < 1017 && z > 893 && z < 927))
-    return [roundBends(rings[0], true)]
-  if (isLibraryLake(rings)) return [roundBends(rings[0], true)]
-  if (rings[0].every(([x, z]) => Math.hypot(x - fountain.x, z - fountain.z) < 10)) return [pool]
-  return rings
-})
+export const water = original
+  .map((rings) => {
+    // The pavilion supplies its own surface. Use the same outline on the
+    // map and for collision so the curved deck remains accessible.
+    if (rings[0].every(([x, z]) => x > 921 && x < 951 && z > 758 && z < 789)) return [poolWater]
+    if (isChapelLake(rings)) return chapelShore(rings)
+    if (isMuseumLake(rings)) return museumShore(rings)
+    // Round the banks on either side of the path south of the quad.
+    if (rings[0].every(([x, z]) => x > 919 && x < 1017 && z > 893 && z < 927))
+      return [roundBends(rings[0], true)]
+    if (isLibraryLake(rings)) return [roundBends(rings[0], true)]
+    if (rings[0].every(([x, z]) => Math.hypot(x - fountain.x, z - fountain.z) < 10)) return [pool]
+    return rings
+  })
+  .concat(canal)
 
 // Continue the limestone walk over the slivers of turf at the four
 // approaches. Keep the map, paving and procedural planting mask in sync.
 export const paths = [
   ...walks,
   ...supportPaths,
+  ...utilityPaths,
   ...neighborPaths,
   ...apartmentPaths,
   ...housingPaths,

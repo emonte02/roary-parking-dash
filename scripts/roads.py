@@ -12,6 +12,7 @@ import housing
 import apartments
 import neighbors
 import support
+import utilities
 import residence
 import csc
 import south
@@ -412,11 +413,13 @@ def main():
     roads = apartments.approaches(roads, stalls)
     roads = neighbors.approaches(roads, stalls)
     roads = support.approaches(roads, stalls)
+    gravel = list(polygons(support.gravel(roads)))
+    roads = utilities.approaches(roads)
     surfaces = list(polygons(roads, 22))
     sh.prepare(roads)
     stalls = [b for b in stalls if b[3] or sh.contains_xy(roads, b[0], b[1])]
     save("roads", [rings(p) for p in surfaces])
-    save("gravel", [rings(p) for p in polygons(support.gravel(roads))])
+    save("gravel", [rings(p) for p in gravel])
     save("stalls", stalls)
     print("Lane segments", len(lines), "Surface bays", sum(b[3] == 0 for b in stalls))
     # Smooth footpaths and fit a continuous sidewalk to the main curbs.
@@ -454,7 +457,7 @@ def main():
     law_walk = sh.box(833.5, 506.1, 886.2, 511.02)
     exclusions = sh.union_all([
         arena.walk_cuts(), fields.walk_cuts(), diamonds.walk_cuts(), residence.walk_cuts(), housing.walk_cuts(),
-        apartments.walk_cuts(), neighbors.walk_cuts(), support.walk_cuts(),
+        apartments.walk_cuts(), neighbors.walk_cuts(), support.walk_cuts(), utilities.walk_cuts(),
         inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum, law_walk,
         sh.box(1230, 921, 1359, 1059), sh.box(413, 925, 458.1, 957.6),
         sh.box(1588, 637, 1659, 756), sh.box(170, 735, 225, 834),

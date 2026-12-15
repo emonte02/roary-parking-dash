@@ -1,3 +1,4 @@
+import { servicePaving, works, canal, canalTiles } from './utilities-site.js'
 import gravel from '../data/gravel.json' with { type: 'json' }
 import { innovationBank, bankFaces, serviceAprons, supportSigns, printHatch } from './support-site.js'
 import { neighborSigns } from './neighbors-site.js'
@@ -177,7 +178,8 @@ export function garden() {
     // the split through the Greek houses, retaining per-cell culling.
     const column = Math.floor(x / 440)
     const row = Math.floor(z / 440)
-    const key = column >= 3 && row < 3 ? 300 : column * 100 + row
+    const north = column === 2 && row <= 0
+    const key = north || (column >= 3 && row < 3) ? 300 : row <= 0 ? 0 : column * 100 + row
     if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
     const items = tiles.get(key),
       w = h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
@@ -309,34 +311,42 @@ import { lotSpaces, clearForProp } from './route.js'
 // Group whole triangles so the renderer's frustum can reject distant roads
 // and walks without adding seams or changing the driving surface.
 function surfaceMesh(p, polys, y, material, tileSize = 0) {
+  surfaceLayers(p, material, tileSize, [[polys, y]])
+}
+
+// Share one material submission across the asphalt, aprons and aggregate.
+// Layer-local vertex maps preserve the original heights and UVs.
+function surfaceLayers(p, material, tileSize, layers) {
   const tiles = new Map()
   const split = tileSize > 0
   // Group by centroid. The bounding sphere still covers each full face.
   const size = 3 * tileSize
-  for (const rings of polys) {
-    const [outer, ...holes] = rings.map((r) => r.map(([x, z]) => new T.Vector2(x, z)))
-    const tris = T.ShapeUtils.triangulateShape(outer, holes)
-    const pts = outer.concat(...holes)
-    for (const face of tris) {
-      const a = pts[face[0]],
-        b = pts[face[1]],
-        c = pts[face[2]]
-      const key = split
-        ? Math.floor((a.x + b.x + c.x) / size) * 1000 + Math.floor((a.y + b.y + c.y) / size)
-        : 0
-      if (!tiles.has(key)) tiles.set(key, { pos: [], uv: [], indices: [], vertices: new Map() })
-      const { pos, uv, indices, vertices } = tiles.get(key)
-      for (const idx of face) {
-        const pt = pts[idx]
-        if (!vertices.has(pt)) {
-          vertices.set(pt, pos.length / 3)
-          pos.push(pt.x, y, pt.y)
-          uv.push(pt.x / 9, pt.y / 9)
+  for (const [polys, y, tint] of layers)
+    for (const rings of polys) {
+      const [outer, ...holes] = rings.map((r) => r.map(([x, z]) => new T.Vector2(x, z)))
+      const tris = T.ShapeUtils.triangulateShape(outer, holes)
+      const pts = outer.concat(...holes)
+      for (const face of tris) {
+        const a = pts[face[0]],
+          b = pts[face[1]],
+          c = pts[face[2]]
+        const tile = split
+          ? Math.floor((a.x + b.x + c.x) / size) * 1000 + Math.floor((a.y + b.y + c.y) / size)
+          : 0
+        const key = layers.length === 1 ? tile : [tile, y, tint].join('/')
+        if (!tiles.has(key)) tiles.set(key, { tint, pos: [], uv: [], indices: [], vertices: new Map() })
+        const { pos, uv, indices, vertices } = tiles.get(key)
+        for (const idx of face) {
+          const pt = pts[idx]
+          if (!vertices.has(pt)) {
+            vertices.set(pt, pos.length / 3)
+            pos.push(pt.x, y, pt.y)
+            uv.push(pt.x / 9, pt.y / 9)
+          }
+          indices.push(vertices.get(pt))
         }
-        indices.push(vertices.get(pt))
       }
     }
-  }
   // Roads, paths and water each use one multi-draw batch. The renderer can
   // skip hidden tiles without re-uploading vertices as the camera moves.
   const pieces = [...tiles.values()]
@@ -348,14 +358,15 @@ function surfaceMesh(p, polys, y, material, tileSize = 0) {
         material,
       )
     : null
-  for (const { pos, uv, indices } of pieces) {
+  for (const { pos, uv, indices, tint } of pieces) {
     const geo = new T.BufferGeometry()
     geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
     geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     geo.setIndex(indices)
     geo.computeVertexNormals()
     if (terrain) {
-      terrain.addInstance(terrain.addGeometry(geo))
+      const instance = terrain.addInstance(terrain.addGeometry(geo))
+      if (tint !== undefined) terrain.setColorAt(instance, new T.Color(tint))
       geo.dispose()
       continue
     }
@@ -406,6 +417,18 @@ function paintTiles(parent, tileSize) {
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   function stripe(color, y) {
     const { r: red, g: green, b: blue } = new T.Color(color)
+    // The lane sampler emits short pieces while it tests junctions.
+    // Consecutive straight pieces in the same tile share one quad.
+    // Keep every dash break, corner and change of width.
+    const tails = new Map()
+    const tip = (x, z) => Math.round(x * 10000) * 100000000 + Math.round(z * 10000)
+    function straight(verts, i, x, z, step = 3) {
+      const dx = verts[i + step] - verts[i],
+        dz = verts[i + step + 2] - verts[i + 2]
+      const u = x - verts[i + step],
+        v = z - verts[i + step + 2]
+      return dx * u + dz * v > 0 && Math.abs(dx * v - dz * u) < 0.00001 * Math.hypot(dx, dz)
+    }
     function add([x, z, a, b], [u, v, c, d], o, width, end = o) {
       const key = Math.floor((x + u) / (2 * tileSize)) * 1000 + Math.floor((z + v) / (2 * tileSize))
       if (!tiles.has(key)) tiles.set(key, { vertices: [], colors: [], indices: [] })
@@ -414,21 +437,33 @@ function paintTiles(parent, tileSize) {
         r = o + width / 2,
         left = end - width / 2,
         right = end + width / 2
+      const x1 = x + l * a,
+        z1 = z + l * b,
+        x2 = x + r * a,
+        z2 = z + r * b
+      const x3 = u + left * c,
+        z3 = v + left * d,
+        x4 = u + right * c,
+        z4 = v + right * d
+      const id = tip(x1, z1)
+      const prev = tails.get(id)
+      if (prev && prev.key === key && prev.right === tip(x2, z2)) {
+        const i = prev.start
+        // The right edge runs in reverse index order.
+        if (straight(vertices, i, x3, z3) && straight(vertices, i + 9, x4, z4, -3)) {
+          vertices[i + 3] = x3
+          vertices[i + 5] = z3
+          vertices[i + 6] = x4
+          vertices[i + 8] = z4
+          tails.delete(id)
+          prev.right = tip(x4, z4)
+          tails.set(tip(x3, z3), prev)
+          return
+        }
+      }
+      tails.set(tip(x3, z3), { key, start: vertices.length, right: tip(x4, z4) })
       const n = vertices.length / 3
-      vertices.push(
-        x + l * a,
-        y,
-        z + l * b,
-        u + left * c,
-        y,
-        v + left * d,
-        u + right * c,
-        y,
-        v + right * d,
-        x + r * a,
-        y,
-        z + r * b,
-      )
+      vertices.push(x1, y, z1, x3, y, z3, x4, y, z4, x2, y, z2)
       indices.push(n, n + 1, n + 2, n, n + 2, n + 3)
       for (let i = 0; i < 4; i++) colors.push(red, green, blue)
     }
@@ -588,17 +623,24 @@ export function roads(scene, plants, multiDraw = true, deck) {
   slope.receiveShadow = true
   slope.userData.ground = true
   surfaceMesh(root, walks, -0.012, pavement, tileSize)
-  surfaceMesh(root, surface, 0.015, tarmac, tileSize)
-  surfaceMesh(root, serviceAprons, 0.046, tarmac, tileSize)
-  const aggregate = tarmac.clone()
-  aggregate.color.setHex(0xc3b9a7)
-  surfaceMesh(root, gravel, 0.033, aggregate, tileSize)
+  const paving = tarmac.clone()
+  paving.color.setHex(0xffffff)
+  surfaceLayers(root, paving, tileSize, [
+    [surface, 0.015, tarmac.color],
+    [[...serviceAprons, ...servicePaving], 0.046, tarmac.color],
+    [[...gravel, ...works], 0.033, 0xc3b9a7],
+  ])
   surfaceMesh(root, [[brickStrip(0)]], 0.029, tarmac)
   surfaceMesh(root, [[brickStrip(0.45)]], 0.036, grain(0xd8b398, 53, 'brick'))
   surfaceMesh(root, [greenCourt(surface)], 0.031, pavement, tileSize)
   surfaceMesh(
     root,
-    water.filter((rings) => !isPantherPool(rings) && !isLibraryLake(rings) && !isMuseumLake(rings)),
+    water
+      .filter(
+        (rings) =>
+          !canal.includes(rings) && !isPantherPool(rings) && !isLibraryLake(rings) && !isMuseumLake(rings),
+      )
+      .concat(canalTiles),
     0.02,
     new T.MeshPhongMaterial({
       color: 0x417e75,
@@ -624,7 +666,6 @@ export function roads(scene, plants, multiDraw = true, deck) {
     ...studioReserves,
     islandReserve,
     ...businessReserves,
-    [984, 364, 19.5, 44], // west service court
   ]
   const occupied = new Set(),
     paint = paintTiles(root, tileSize),

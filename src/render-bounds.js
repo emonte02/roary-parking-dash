@@ -301,6 +301,7 @@ export function fixedBatches(scene, partitions = []) {
         if (!obj.getVisibleAt(i)) continue
         if (
           frustum.intersectsBox(tiles[i]) &&
+          !walls.hidden(tiles[i]) &&
           (paintRange === Infinity || inRange(tiles[i], eye[12], eye[14], paintRange))
         ) {
           any = true

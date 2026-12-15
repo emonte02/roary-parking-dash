@@ -9,10 +9,12 @@ import { walks } from '../src/passages.js'
 import { beds, fountain, radial, water, isPantherPool } from '../src/court-site.js'
 import oldWater from '../data/water.json' with { type: 'json' }
 
+import { canal } from '../src/utilities-site.js'
 import { isLibraryLake } from '../src/north-site.js'
 
-test('Water edits stay at five lakes and two pools with collision at the Founders Court rim', () => {
-  const pools = water.filter((r, i) => r !== oldWater[i])
+test('Water includes five revised lakes, two pools and the canal beside SW 8th', () => {
+  const pools = water.slice(0, oldWater.length).filter((r, i) => r !== oldWater[i])
+  assert.deepEqual(water.slice(oldWater.length), canal)
   assert.equal(pools.length, 7)
   assert.equal(pools.filter(isPantherPool).length, 1)
   const ponds = pools.filter(([bank]) => bank.every(([x, z]) => x > 919 && x < 1017 && z > 893 && z < 927))

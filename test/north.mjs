@@ -127,8 +127,10 @@ both('drive', {
     [1060.5, 416],
     [1060.5, 370],
   ],
+  // The paired plants share a screened compound across the north end.
+  // Stop with the front bumper clear of the closed gate.
   'west-aisle': [
-    [1012, 371],
+    [1012, 377],
     [1012, 417],
     [1007, 424],
     [1007, 440],

@@ -1,3 +1,4 @@
+import { utilityWalls } from './utilities-site.js'
 import { utilitiesTwo } from './sites/031-CU2/model.js'
 import { satelliteChiller } from './sites/031A-SCP/model.js'
 import { streetBridge } from './sites/074-74/model.js'
@@ -5,6 +6,7 @@ import { duplicatingCenter } from './sites/C05-DC/model.js'
 import { innovationOne } from './sites/048-INV1/model.js'
 import { supportCanopy } from './sites/022A-22A/model.js'
 import { neighborWalls } from './neighbors-site.js'
+import { utilityGrounds } from './utilities-grounds.js'
 import { supportGrounds } from './support-grounds.js'
 import { neighborGrounds } from './neighbors-grounds.js'
 import { greekHouse } from './sites/GH1-GH1/model.js'
@@ -308,7 +310,7 @@ export function campus(scene, renderer) {
     building(p, code, poly, mainFaces)
   }
   const passageCutaway = passages(p, scene)
-  streetBridge(p, plants.surveyed)
+  streetBridge(p, plants.surveyed, exteriorFaces, exterior)
   pantherPool(p, plants.surveyed)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)
@@ -333,6 +335,7 @@ export function campus(scene, renderer) {
   apartmentGrounds(p, plants.surveyed)
   neighborGrounds(p, plants.surveyed)
   supportGrounds(p, plants.surveyed)
+  utilityGrounds(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
@@ -340,9 +343,14 @@ export function campus(scene, renderer) {
   const gateCutaway = gateways(scene, p, plants.plant)
   for (let k = 0; k < 280; k++) {
     const x = scale * (92 + 5 * k)
-    for (const z of [-2, 1212]) plants.plant(1, x, scale * z + Math.sin(k) * 11, 12 + 4 * Math.sin(k))
+    // Follow the far canal bank, leaving both bridgeheads clear.
+    if ((x < 1239 || x > 1358) && (x < 1678 || x > 1743)) {
+      plants.plant(1, x, 21 - 0.025 * x + Math.sin(k) * 2.7, 12 + 4 * Math.sin(k))
+    }
+    plants.plant(1, x, scale * 1212 + Math.sin(k) * 11, 12 + 4 * Math.sin(k))
   }
-  for (const x of [75, 1510]) for (let j = 0; j < 161; j++) plants.plant(1, x * scale, j * 9, 15)
+  for (const x of [75, 1510])
+    for (let j = x === 75 ? 5 : 0; j < 161; j++) plants.plant(1, x * scale, j * 9, 15)
   for (let x = 840; x < 1230; x += 18) {
     const z = x > 1010 ? 195 : 211 - (x - 840) * 0.098
     for (const s of [-1, 1]) {
@@ -365,7 +373,7 @@ export function campus(scene, renderer) {
   batch(p, exterior, exteriorFaces)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
-  fixedBatches(scene, [...housingWalls, ...neighborWalls])
+  fixedBatches(scene, [...housingWalls, ...neighborWalls, ...utilityWalls])
   for (const child of scene.children)
     if (child.isGroup || child.isMesh)
       child.traverse((o) => {

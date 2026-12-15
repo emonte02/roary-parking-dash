@@ -6,6 +6,15 @@ import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
+  // The open crossing stays east of the bridge construction area.
+  [1340.9 / scale, 26.7 / scale, 0.021, 18.55],
+  [1341.37 / scale, 49.38 / scale, 0.021, 15.55],
+  [1321.8 / scale, 59.54 / scale, 1.55, 23.3],
+  [1320.28 / scale, 18.6 / scale, 1.55, 17.9],
+  [1335.8 / scale, 89.57 / scale, -0.04, 11.65],
+  // SW 10th Terrace and the service lane beside the chiller plant.
+  [1581.19 / scale, 220.8 / scale, -0.04, 14.3],
+  [1668.91 / scale, 230.26 / scale, 1.57, 7.12],
   // From the accessible row at Duplicating toward Ground Breaking Plaza.
   [987.4 / scale, 631.96 / scale, Math.PI / 2 + 0.282, 15.5],
   [987.25 / scale, 661 / scale, Math.PI / 2 - 0.35, 11.25],
