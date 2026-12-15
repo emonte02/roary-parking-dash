@@ -1,0 +1,10 @@
+[
+  {
+    "id": "gold-arcade",
+    "kind": "sidewalk",
+    "point": [1305, 0, 710],
+    "width": 3,
+    "heading": 270,
+    "owner": "CW7-CW7"
+  }
+]
