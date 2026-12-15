@@ -56,6 +56,11 @@ test('The mall remains traversable with the actual arcade piers, benches, slopes
       assert.deepEqual(trace({ points: route, mode: 'walk' }, floor), null)
   }
 
+  both([
+    [1109, 653.6],
+    [1112.4, 657],
+    [1124, 657],
+  ])
   // Test the actual turns, not just the straight sections between them.
   both([[1109, 642], ...walks[0].slice(1, -1), [1142, 670]])
   both([

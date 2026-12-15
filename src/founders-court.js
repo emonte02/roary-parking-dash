@@ -91,7 +91,7 @@ function courtGarden(root, plant) {
     }
   }
   combine(walls, courtStone)
-  for (const angle of [-108, -71, 30, 48, 69, 131, 150])
+  for (const angle of [-108, -71, 30, 48, 69, 85, 131, 150])
     plant(0, ...radial(13.8, angle), (angle < 0 ? 3.6 : 5.4) + 0.57 * Math.sin(angle))
   for (const angle of [-155, -39, 21, 153]) plant(1, ...radial(16.8, angle), 8.4 + 0.8 * Math.sin(angle))
   // The GL frontage already supplies the tall row along the north walk.
@@ -139,8 +139,37 @@ function courtGarden(root, plant) {
     lamp(root, x, z)
 }
 
+// Two rectangular planted margins flank the PC–GC crossing. The west
+// paths stay flush with the plaza as the tall canopy continues south.
+function crosswalkGarden(root, plant) {
+  for (const [x, z, w, d] of [
+    [1229.9, 623.7, 11.8, 3.3],
+    [1229.6, 639.3, 10.9, 4.6],
+  ]) {
+    box(root, 0x765f49, x, 0.045, z, w, 0.125, d)
+    for (const side of [-1, 1]) {
+      box(root, 0xcfc3af, x, 0.17, z + (side * d) / 2, w + 0.17, 0.39, 0.17)
+      box(root, 0xcfc3af, x + (side * w) / 2, 0.17, z, 0.17, 0.39, d - 0.15)
+    }
+    for (let i = -4; i <= 4; i++) {
+      plant(i % 4 ? 2 : 3, x + i * 1.14, z - 0.55, 1.37 + 0.22 * Math.sin(i))
+      plant(2, x + i * 1.23, z + 0.48, 1.64 + 0.17 * Math.cos(i))
+    }
+  }
+  for (const [x, z, h] of [
+    [1218.3, 617.6, 10.4],
+    [1228.4, 622.75, 9.7],
+    [1232.2, 639.4, 8.9],
+    [1235.4, 655, 10.7],
+    [1234.5, 666.7, 8.6],
+  ])
+    plant(1, x, z, h)
+  lamp(root, 1224.7, 626.28)
+}
+
 export function foundersCourt(root, plant) {
   amphitheater(root, plant)
   courtGarden(root, plant)
+  crosswalkGarden(root, plant)
   return buildFountain(root)
 }

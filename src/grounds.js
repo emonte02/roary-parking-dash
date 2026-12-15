@@ -45,6 +45,7 @@ function plantingMask() {
     [1077, 636, 39, 24],
     [1141, 555, 61, 16],
     [1128, 560, 100, 55],
+    [1205, 612, 35, 60],
     [1363, 646, 53, 49],
     [1090, 499, 165, 22],
     [1157, 601, 53, 44],
@@ -181,24 +182,17 @@ function plantedVerge(root, plant) {
 
 export function grounds(root, plant) {
   plantedVerge(root, plant)
-  // South terrace and umbrellas at the Graham Center.
-  if (clearForProp(1333, 682, 7)) box(root, 0xd9cbbb, 1333, 0.004, 682, 29, 0.043, 10)
   for (const [x, z] of [
     [1042, 657],
     [1032, 677],
     [1098, 669],
     [1359, 679],
-    [1320, 689],
     [863, 581],
     [756, 577],
     [801, 443],
   ])
     plant(1, x, z, 11.65)
   for (const [x, z] of [
-    [1324, 681],
-    [1331, 683],
-    [1338, 683],
-    [1345, 683],
     [1276, 449],
     [1283, 449],
     [917, 482],
@@ -222,8 +216,6 @@ export function grounds(root, plant) {
   for (const [x, z] of [
     [661, 502],
     [661, 523],
-    [1323, 687],
-    [1346, 685],
     [842, 577],
     [862, 576],
   ]) {

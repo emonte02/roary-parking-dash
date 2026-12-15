@@ -60,15 +60,32 @@ export function passages(root, scene) {
       slab(0xafa89c, height + 0.22, 0.12, 3.97, 0.26)
       for (const side of [-1, 1]) {
         const v = side * 1.69
-        const left = -length / 2 + v * start
-        const right = length / 2 - v * end
-        const count = Math.max(1, Math.round((right - left) / (arched ? 4.85 : 6.25)))
-        const step = (right - left) / count
-        for (let k = 0; k <= count; k++) {
-          const u = left + k * step
+        // The DM turn is also a diagonal shortcut across the inside
+        // corner. Carry the arch across a splayed bay between two posts.
+        const splayStart = j === 0 && i === 2 && side === -1
+        const splayEnd = j === 0 && i === 1 && side === -1
+        const setback = 1.56
+        const left = -length / 2 + v * start + (splayStart ? setback : 0)
+        const right = length / 2 - v * end - (splayEnd ? setback : 0)
+        const posts = [left]
+        function bays(to) {
+          const from = posts.at(-1)
+          const count = Math.max(1, Math.round((to - from) / (arched ? 4.85 : 6.25)))
+          for (let n = 1; n <= count; n++) posts.push(from + ((to - from) * n) / count)
+        }
+        // The seam at the middle of CW1 has a pair of opposing piers.
+        if (j === 0 && i === 2) bays(0)
+        bays(right)
+        if (splayStart) {
+          const diagonal = group(span, left - setback / 2, 0, v - setback / 2)
+          diagonal.rotation.y = -Math.PI / 4
+          mesh(diagonal, arch, trim, 0, 2.91, -0.26, Math.SQRT2 * setback + 0.02, 1.23, 0.52)
+          box(diagonal, trim, 0, height, 0, Math.SQRT2 * setback + 0.12, 0.38, 1.82)
+        }
+        for (const [k, u] of posts.entries()) {
           const a = span.rotation.y
           if (
-            !(start && k === 0) &&
+            !(start && !splayStart && k === 0) &&
             clearForProp(
               span.position.x + Math.cos(a) * u + Math.sin(a) * v,
               span.position.z - Math.sin(a) * u + Math.cos(a) * v,
@@ -78,8 +95,10 @@ export function passages(root, scene) {
             box(span, trim, u, height / 2, v, 0.52, height, 0.52)
             box(span, sand, u, 0.41, v, 0.59, 0.82, 0.59)
           }
-          if (arched && k < count)
+          if (arched && k < posts.length - 1) {
+            const step = posts[k + 1] - u
             mesh(span, arch, trim, u + step / 2, 2.91, v - 0.26, step + 0.02, 1.23, 0.52)
+          }
         }
       }
     }
