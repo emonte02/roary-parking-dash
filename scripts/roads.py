@@ -281,12 +281,20 @@ def main():
     # The CU1 loading bay projects into the blind end of the east court.
     # Preserve the stripe pair of the first space and its full aisle.
     utility_bay = sh.box(1049.5, 373.2, 1057.18, 384.66)
+    # The six spaces beside the Cejas workshop lead straight onto the
+    # curved aisle. Bridge just their open ends, retaining both grass tips.
+    mouths = sh.box(1116.5, 264.88, 1118.3, 281.63)
     surfaces = []
+    touching = []
     for surface in polygons(roads, 22):
         for wing in (service_wing, utility_bay):
             if surface.intersects(wing):
                 surface = surface.difference(wing)
-        surfaces.extend(polygons(surface, 22))
+        if surface.intersects(mouths):
+            touching.append(surface)
+        else:
+            surfaces.extend(polygons(surface, 22))
+    surfaces[:0] = polygons(sh.union_all([*touching, mouths]), 22)
     roads = sh.union_all(surfaces)
     sh.prepare(roads)
     stalls = csc.parking(stalls, annex)
