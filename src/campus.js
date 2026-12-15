@@ -75,6 +75,9 @@ import { masonry } from './materials.js'
 import { grounds } from './grounds.js'
 import * as gold from './sites/PG1-PG1/model.js'
 import * as blue from './sites/PG2-PG2/model.js'
+import * as panther from './sites/PG3-PG3/model.js'
+import * as red from './sites/PG4-PG4/model.js'
+import * as tech from './sites/PG6-PG6/model.js'
 import { garageFloor } from './garage-art.js'
 import { garageFacade } from './garage-facades.js'
 import { gateways } from './gateway.js'
@@ -178,7 +181,7 @@ const complexes = {
 const half = Math.PI / 2
 const exterior = masonry()
 const exteriorFaces = masonry(false, true)
-const stations = { 1: gold, 2: blue }
+const stations = { 1: gold, 2: blue, 3: panther, 4: red, 6: tech }
 function garage(scene, g) {
   const rise = 3.82,
     roof = group(scene, g.cx, rise, g.cz)
