@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+  <defs>
+    <linearGradient id="riser" x2="0" y2="1">
+      <stop stop-color="#a9aeb5"/><stop offset=".2" stop-color="#c6cbd1"/>
+      <stop offset=".9" stop-color="#dae0e7"/><stop offset="1" stop-color="#b2b8c0"/>
+    </linearGradient>
+    <linearGradient id="recess" x2="0" y2="1">
+      <stop stop-color="#989999"/><stop offset=".44" stop-color="#cdcbc5"/>
+      <stop offset="1" stop-color="#e4e1d9"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".18" y2="1">
+      <stop stop-color="#0f1b24"/><stop offset=".62" stop-color="#344550"/>
+      <stop offset=".64" stop-color="#1f3038"/><stop offset="1" stop-color="#13222a"/>
+    </linearGradient>
+    <linearGradient id="tile" x2="1" y2="0">
+      <stop stop-color="#746059"/><stop offset=".2" stop-color="#998177"/>
+      <stop offset=".6" stop-color="#87716b"/><stop offset="1" stop-color="#584a46"/>
+    </linearGradient>
+    <pattern id="rows" width="9" height="17" patternUnits="userSpaceOnUse">
+      <path fill="url(#tile)" d="M0 0h9v17H0z"/>
+      <path stroke="#584743" d="M0 16h9"/>
+    </pattern>
+    <pattern id="bars" width="20" height="150" patternUnits="userSpaceOnUse">
+      <path fill="#fff" d="M2 0h5v150H2z"/>
+      <path fill="#cfd4d4" d="M2 0h1v150H2z"/>
+    </pattern>
+    <pattern id="leaves" width="19" height="14" patternUnits="userSpaceOnUse">
+      <path fill="#516833" d="M0 0h19v14H0z"/>
+      <path fill="#829542" d="M0 2l5 2-2-4zM7 6l5 2-1-6zM15 3l4 2V1zM6 12l-3-5-2 4zM16 13l3-3-5-3z"/>
+      <path fill="#3f542c" d="M0 8l6-2-3-2zM10 10l4 2-4 2zM14 4v6l3-4z"/>
+    </pattern>
+  </defs>
+  <path fill="white" d="M0 0h1024v82H0zM0 82h218v58H0zM780 82h244v58H780z"/>
+  <path fill="#537241" d="M365 139Q349 97 310 94Q358 93 378 124L357 82Q389 107 389 124Q401 96 438 88L403 120Q436 93 467 113Q422 113 405 139Z"/>
+  <path fill="#99a451" d="M379 139Q331 108 301 120Q328 96 375 123L346 91L390 123L392 84L398 123Q410 95 433 102L409 133L441 118L408 139Z"/>
+  <path fill="#767d3b" d="M391 139Q354 108 337 130Q350 105 386 129L376 102L399 129L418 115L404 139Z"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" letter-spacing="4">
+    <text fill="#afa99f" x="515" y="69" font-size="68">SIGMA PHI EPSILON</text>
+    <text fill="#12151c" x="512" y="65" font-size="68">SIGMA PHI EPSILON</text>
+    <text fill="#1f1d20" x="104" y="131" font-size="52">10737</text>
+  </g>
+  <path fill="url(#leaves)" d="M479 86h285v49H479z"/>
+  <path fill="#dfdbd0" d="M784 87h156v48H784z"/>
+  <path fill="url(#glass)" d="M791 89h66v44H791zM867 89h66v44H867z"/>
+  <path fill="#bdbbb3" d="M784 87h156v3H784z"/>
+  <path fill="#650e13" d="M2 150h196v250H2z"/>
+  <path fill="#9c2021" stroke="#530e17" stroke-width="3" d="M6 154h188v242H6zM100 156v239"/>
+  <path fill="url(#glass)" stroke="#571216" stroke-width="3" d="M19 167h66v200H19zM115 167h66v200h-66z"/>
+  <path fill="#8293a0" opacity=".2" d="M20 168l64 91v43L20 211zM116 168h23l41 56v33z"/>
+  <path stroke="#decead" stroke-width="4" d="M91 263v37m18-37v37"/>
+  <path fill="#efae00" d="M210 151h236v178H210z"/>
+  <path fill="#061634" d="M219 178h218v151H219z"/>
+  <g font-family="Georgia, serif" text-anchor="middle" fill="#fff">
+    <text x="328" y="172" font-weight="bold" font-size="24" fill="#081531">FIU</text>
+    <text x="328" y="207" font-size="24">Jelke Learning</text>
+    <text x="328" y="232" font-size="24">Community</text>
+    <text x="328" y="258" font-size="18">Home of</text>
+    <text x="328" y="279" font-size="19">Sigma Phi Epsilon</text>
+    <text x="328" y="314" font-size="14">10737 SW 17th St.</text>
+  </g>
+  <path fill="#dfdbd0" d="M459 151h123v169H459z"/>
+  <path fill="url(#glass)" stroke="#c0b9a9" stroke-width="3" d="M465 157h111v157H465z"/>
+  <path fill="url(#riser)" d="M8 414h174v39H8z"/>
+  <path fill="url(#recess)" d="M8 460h174v50H8z"/>
+  <path fill="#bdbbb3" d="M459 151h123v10H459z"/>
+  <path fill="url(#rows)" d="M600 148h424v364H600z"/>
+  <path fill="url(#bars)" d="M200 350h380v150H200z"/>
+  <path fill="#fff" d="M200 350h380v9H200zM200 491h380v9H200z"/>
+</svg>
