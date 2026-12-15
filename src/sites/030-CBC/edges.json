@@ -1,0 +1,5 @@
+[
+  {"id":"zeb-cbc","kind":"sidewalk","point":[917.5,0,342],"width":3.2,"heading":0,"owner":"030-CBC"},
+  {"id":"rb-cbc","kind":"sidewalk","point":[918.5,0,435],"width":3.6,"heading":180,"owner":"030-CBC"},
+  {"id":"cbc-mango","kind":"sidewalk","point":[909,0,435],"width":4,"heading":180,"owner":"052-MANGO"}
+]
