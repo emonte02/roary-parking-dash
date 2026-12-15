@@ -60,3 +60,50 @@ test('Static rows cull outside the view but still cast into it and respect cutaw
   mesh.castShadow = false
   check(true, true)
 })
+
+test('A second camera sees the full row after a narrow first frame, with matching colors and collision data', () => {
+  const scene = new Scene()
+  const camera = new OrthographicCamera(-6, 6, 6, -6, 0.1, 100)
+  // Interleave the groups, like opposite rows in a garage.
+  for (let i = 0; i < 40; i++) box(scene, i % 2 ? 0xff0000 : 0x0000ff, i % 2 ? 75 : 8, 1, i * 0.2, 1, 2, 1)
+  batch(scene)
+  const row = scene.children.find((o) => o.isInstancedMesh)
+  row.boundingSphere = null
+  scene.updateMatrixWorld(true)
+  const original = row.instanceMatrix.array
+  const colors = row.instanceColor.array
+  fixedBatches(scene)
+  const matrix = new Matrix4()
+  function show(x, n) {
+    camera.position.set(x, 1, 30)
+    camera.updateMatrixWorld()
+    scene.onBeforeRender(null, scene, camera)
+    assert.equal(row.visible, n > 0)
+    if (n) {
+      assert.equal(row.count, n)
+      for (let i = 0; i < n; i++) {
+        const side = n === 40 ? i % 2 : Number(x === 75)
+        row.getMatrixAt(i, matrix)
+        assert.equal(matrix.elements[12], side ? 75 : 8)
+        assert.equal(row.instanceColor.getX(i), side)
+        assert.equal(row.instanceColor.getZ(i), 1 - side)
+        assert.ok(row.boundingSphere.containsPoint(new Vector3().setFromMatrixPosition(matrix)))
+      }
+    }
+    scene.onAfterRender()
+    assert.equal(row.count, 40)
+    assert.equal(row.instanceMatrix.array, original)
+    assert.equal(row.instanceColor.array, colors)
+    assert.equal(row.visible, true)
+  }
+  show(8, 20)
+  const version = row.instanceMatrix.version
+  show(8, 20)
+  assert.equal(row.instanceMatrix.version, version)
+  show(42, 0)
+  show(75, 20)
+  show(8, 20)
+  camera.zoom = 0.1
+  camera.updateProjectionMatrix()
+  show(42, 40)
+})
