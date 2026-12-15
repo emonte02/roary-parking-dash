@@ -1,3 +1,4 @@
+import { gazeboPlan } from './sites/GZ8-GZ8/plan.js'
 import { UAA, view as viewUAA } from './sites/THA-UAA/plan.js'
 import { UAB, view as viewUAB } from './sites/THB-UAB/plan.js'
 import { UAC, view as viewUAC } from './sites/THC-UAC/plan.js'
@@ -85,6 +86,7 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 export const lakeviewIsNorth = ([rim]) => rim.some(([, z]) => z < 790)
 const lakeview = footprints.filter(([code]) => code === 'LH')
 export const groundPlans = {
+  GZ8: gazeboPlan,
   ...(UAA && { UAA }),
   ...(UAB && { UAB }),
   ...(UAC && { UAC }),

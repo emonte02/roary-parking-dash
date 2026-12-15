@@ -1,3 +1,4 @@
+import { apartmentGazebo } from './sites/GZ8-GZ8/model.js'
 import { apartmentA } from './sites/THA-UAA/model.js'
 import { apartmentB } from './sites/THB-UAB/model.js'
 import { apartmentC } from './sites/THC-UAC/model.js'
@@ -302,6 +303,7 @@ export function campus(scene, renderer) {
   arenaGrounds(p, plants.surveyed)
   fieldGrounds(p, plants.surveyed)
   residenceGrounds(p, plants.surveyed)
+  apartmentGazebo(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
