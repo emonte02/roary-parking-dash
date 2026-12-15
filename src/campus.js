@@ -1,3 +1,14 @@
+import { westSeven } from './sites/W07-W07/model.js'
+import { westCanopy } from './sites/W07A-W07A/model.js'
+import { westShedB } from './sites/W07B-W07B/model.js'
+import { westShedC } from './sites/W07C-W07C/model.js'
+import { westShedD } from './sites/W07D-W07D/model.js'
+import { westCanopyE } from './sites/W07E-W07E/model.js'
+import { drawingStudios } from './sites/W10-W10/model.js'
+import { rotcHall } from './sites/W10A-W10A/model.js'
+import { systemsOffice } from './sites/W10C-W10C/model.js'
+import { rotcTrailer } from './sites/W10R-W10R/model.js'
+import { rotcShed } from './sites/W10S-W10S/model.js'
 import { stationGrounds } from './stations-grounds.js'
 import { sculpture } from './sites/W01-W01/model.js'
 import { artAnnex } from './sites/W01A-W01A/model.js'
@@ -136,6 +147,13 @@ import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
 const individualSites = {
+  W7: westSeven,
+  W07A: westCanopy,
+  W07E: westCanopyE,
+  W10: drawingStudios,
+  W10A: rotcHall,
+  W10C: systemsOffice,
+  W10R: rotcTrailer,
   W01: sculpture,
   W01C: ceramics,
   W01D: glasshouse,
@@ -303,6 +321,10 @@ export function campus(scene, renderer) {
   artAnnex(p, plants.surveyed)
   artCanopy(p, plants.surveyed)
   preserveHouse(p, plants.surveyed)
+  westShedB(p, plants.surveyed)
+  westShedC(p, plants.surveyed)
+  westShedD(p, plants.surveyed)
+  rotcShed(p, plants.surveyed)
   pantherPool(p, plants.surveyed)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)
