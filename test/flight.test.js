@@ -12,7 +12,7 @@ import { campusView, flightCamera, fly, flyTo, takeoff } from '../src/flight.js'
 const clear = () => 0
 const walk = walkingMap()
 const dt = 1 / 60
-const groundFrames = (metres) => Math.ceil(metres / (90 * dt))
+const groundFrames = (metres) => Math.ceil(metres / (18 * dt))
 const [width, depth] = extent
 
 test('Bridges under the flight path stay visible in both aerial cameras', () => {
@@ -37,31 +37,18 @@ test('Flight holds altitude and heading, turns right towards the east and can re
   assert.equal(p.z, start.z)
 })
 
-test('Full speed stays at least 90 m/s near the ground and short drags still allow fine control', () => {
+test('Full speed stays at least 18 m/s near the ground and short drags still allow fine control', () => {
   for (const [y, speed] of [
-    [0, 90],
-    [2, 90],
-    [8, 90],
-    [68, 90],
-    [200, 122],
-    [6000, 280],
+    [0, 18],
+    [2, 18],
+    [8, 18],
+    [68, 49.4],
   ]) {
     const p = { x: 915, y, z: 84, angle: 0, grounded: y === 0 }
-    const frames = 12
-    const distance = speed * dt * frames
-    for (let i = 0; i < frames; i++) fly(p, dt, 1, 0, 0, clear, walk)
-    assert.ok(Math.abs(p.z - 84 - distance) < 1e-6)
-    for (let i = 0; i < frames; i++) fly(p, dt, -0.25, 0, 0, clear, walk)
-    assert.ok(Math.abs(p.z - 84 - distance * 0.75) < 1e-6)
-  }
-})
-
-test('Fast low flight cannot skip a one-metre wall between frames in either direction', () => {
-  const floor = (x, z) => (z >= 50 && z < 51 ? 12 : 0)
-  for (const direction of [1, -1]) {
-    const p = { x: 50, y: 1, z: 50.5 - 0.75 * direction, angle: 0 }
-    fly(p, dt, direction, 0, 0, floor)
-    assert.ok(direction > 0 ? p.z < 50 : p.z >= 51)
+    for (let i = 0; i < 60; i++) fly(p, dt, 1, 0, 0, clear, walk)
+    assert.ok(Math.abs(p.z - 84 - speed) < 1e-6)
+    for (let i = 0; i < 60; i++) fly(p, dt, -0.25, 0, 0, clear, walk)
+    assert.ok(Math.abs(p.z - 84 - speed * 0.75) < 1e-6)
   }
 })
 

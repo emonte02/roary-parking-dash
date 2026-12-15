@@ -96,7 +96,7 @@ export function fly(p, dt, forward, steer, climb, floor, walk) {
     }
   }
   if (!forward) return
-  const distance = dt * forward * clamp(12 + p.y * 0.55, 90, 280)
+  const distance = dt * forward * clamp(12 + p.y * 0.55, 18, 280)
   if (p.grounded) {
     // Keep the same 7.5 cm clearance checks through doors and on steps,
     // even when flying several times farther in a single frame.
@@ -104,17 +104,11 @@ export function fly(p, dt, forward, steer, climb, floor, walk) {
     for (let i = 0; i < steps; i++) walk.move(p, null, distance / steps)
     return
   }
-  // A frame can span several roof cells. Check along the path so Roary
-  // slides along narrow walls even just after leaving the ground.
-  const steps = Math.max(1, Math.ceil(Math.abs(distance) / 0.3))
-  const dx = Math.sin(p.angle) * (distance / steps)
-  const dz = Math.cos(p.angle) * (distance / steps)
-  for (let i = 0; i < steps; i++) {
-    const x = clamp(p.x + dx, 0, width)
-    const z = clamp(p.z + dz, 0, depth)
-    if (p.y >= floor(x, p.z)) p.x = x
-    if (p.y >= floor(p.x, z)) p.z = z
-  }
+  const x = clamp(p.x + Math.sin(p.angle) * distance, 0, width)
+  const z = clamp(p.z + Math.cos(p.angle) * distance, 0, depth)
+  // Slide along walls instead of snapping to the top of a tall building.
+  if (p.y >= floor(x, p.z)) p.x = x
+  if (p.y >= floor(p.x, z)) p.z = z
 }
 
 export function flightCamera(cam, s, dt, floor, walk) {
