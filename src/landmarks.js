@@ -1,10 +1,13 @@
-import { welcomePlaza, artsCenter, fountain, collegeDetails } from './plazas.js'
+import { fountain, collegeDetails } from './plazas.js'
 import { scale } from './streets.js'
 import * as T from 'three'
 import { photo } from './facades.js'
 import { glazing } from './materials.js'
 import { box, cyl, group, mesh, navy, white, yellow, label, glass } from './art.js'
-import { sky } from './landscape.js'
+import { researchCourt } from './sites/025-MARC/model.js'
+import { museumCourt } from './sites/029-PPFAM/model.js'
+import { welcomeCourt } from './sites/045-SASC/model.js'
+import { bellTower } from './sites/050-TBDC/model.js'
 const pi = Math.PI,
   stone = 0xe4d6bb
 function arch(g, x, z, r, y, c) {
@@ -111,43 +114,12 @@ export function landmarks(p, plant) {
   stadium(stadiumSite, 0, 0)
   photo(stadiumSite, 'PBST', -60.26, 16, 0, 24, 11, pi / 2)
   sportsFields(at)
+  researchCourt(at)
   collegeDetails(at, plant)
   fountain(p, 715, 539)
-  const chapel = at(1286, 487)
-  box(chapel, white, 0, 12, 0, 3.6, 24, 2.4)
-  for (const side of [-1, 1]) box(chapel, stone, side * 2.1, 12, 0, 0.6, 24, 3.4)
-  for (let j = 0; j < 4; j++) box(chapel, navy, 0, 15 + j * 1.9, 1.24, 1.59, 1.29, 0.17)
-  const ss = at(1170, 559)
-  ss.rotation.y = -Math.PI / 4
-  box(ss, stone, 0, 8, -3, 34, 16, 9)
-  const turquoise = new T.MeshPhongMaterial({
-    color: 0x1d807f,
-    envMap: sky,
-    reflectivity: 0.24,
-    combine: T.MixOperation,
-  })
-  box(ss, turquoise, 0, 8, 1.57, 32, 15, 0.16)
-  label(ss, 'W E L C O M E   T O', 0, 14.11, 2.02, 19.6, 1.86, 0, null, '#112c3a')
-  label(ss, 'FIU', 0, 9.2, 2.04, 20.3, 11.66, 0, null, '#ead5a1', 'Georgia')
-  label(ss, 'FIU', 0, 9.2, 2.12, 19.43, 10.82, 0, null, '#0d2e52', 'Georgia')
-  for (let j = -5; j <= 5; j++) box(ss, navy, 3 * j, 8, 1.71, 0.073, 15, 0.13)
-  for (let i = 0; i < 5; i++) box(ss, white, 0, 0.12 + i * 0.2, 6 - i * 0.82, 32, 0.24 + i * 0.4, 0.9)
-  for (const s of [-1, 1]) plant(0, (1176 + s * 15) * scale, (562 + s * 15) * scale, 11)
-  welcomePlaza(ss, plant)
-  const frost = at(1049, 734)
-  cyl(frost, stone, 0, 8, 0, 18, 16)
-  for (let i = 0; i < 21; i++) cyl(frost, white, 18 * Math.cos(0.3 * i), 8, 18 * Math.sin(0.3 * i), 0.22, 16)
-  const entry = group(frost, -12, 0, -11)
-  entry.rotation.y = -2.28
-  box(entry, stone, 0, 9, -1, 30, 18, 8)
-  photo(entry, 'PPFAM', 0, 8.5, 3.1, 29, 17)
-  for (let j = 0; j < 3; j++) cyl(frost, 0xe4dcca, 0, j * 0.27, 0, 24 - j * 1.4, 0.46)
-  for (let j = 0; j < 6; j++) plant(0, 1023 * scale + j * 3, 759 * scale + j * 3, 9)
-
-  artsCenter(entry, plant)
-  fountain(p)
-  const art = at(1011, 748)
-  for (let j = 0; j < 3; j++) box(art, 0xe43623, 0, 5, 0, 1.55, 12, 1.5).rotation.x = j * 1.05
+  bellTower(at)
+  welcomeCourt(at, plant)
+  museumCourt(p, at, plant)
   const memorial = at(886, 854)
   cyl(memorial, 0xe1d9c3, 0, 0.25, 0, 16, 0.5)
   for (let j = 0; j < 16; j++)

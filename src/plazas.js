@@ -41,49 +41,6 @@ export function planter(g, plant, x, z, r) {
       1.61,
     )
 }
-export function welcomePlaza(ss, plant) {
-  paving(ss, 0, 13, 46, 23)
-  // Raised letters and a deep limestone portal surround the glazed entrance.
-  for (const s of [-1, 1]) {
-    box(ss, 0xede5d6, s * 16.69, 8.9, 2.42, 1.46, 17.8, 4.8)
-    box(ss, white, s * 16.69, 9.08, 4.91, 1.57, 18.14, 0.33)
-    planter(ss, plant, s * 18.65, 9.4, 2.12)
-    planter(ss, plant, s * 18.65, 19.4, 2.12)
-    for (let k = 0; k < 4; k++) box(ss, 0xd5c8af, s * 13.98, 0.084, 9.3 + k * 3.9, 5, 0.17, 2.8)
-  }
-  box(ss, 0xf7f4ec, 0, 16.95, 2.8, 34.92, 2.4, 4.61)
-  box(ss, 0xb2a18c, 0, 15.72, 3.14, 32, 0.17, 3.82)
-  for (let i = 0; i < 4; i++) box(ss, 0x718989, 0, 3.76 + i * 2.92, 1.86, 32, 0.094, 0.21)
-  doors(ss, 0, 1.94, 4)
-  for (let i = -3; i <= 3; i++) {
-    cyl(ss, 0xbbb8ad, i * 3.52, 0.54, 7.41, 0.21, 1.08)
-    cyl(ss, white, i * 3.52, 1.04, 7.41, 0.22, 0.1)
-  }
-  benches(ss, 10.7, 13)
-  const wing = group(ss, -26.2, 0, 3.86)
-  wing.rotation.y = 0.35
-  box(wing, glazing, 0, 8.12, 0, 18, 16.24, 0.6)
-  for (let i = -2; i <= 2; i++) box(wing, 0xebe2cd, i * 3.5, 8, 1.61, 1.17, 16, 3.75).rotation.y = 0.31
-  box(wing, white, 0, 16.18, 0.5, 19, 1, 5.7)
-}
-export function artsCenter(entry, plant) {
-  paving(entry, 0, 6.18, 36, 8)
-  box(entry, glazing, -3.12, 7.58, 3.28, 10.19, 14.84, 0.3)
-  for (let i = -3; i <= 3; i++) box(entry, white, -3.12 + i * 1.64, 7.72, 3.52, 0.086, 14.8, 0.15)
-  for (let j = 1; j < 9; j++) box(entry, 0xc9d1cc, -3.12, j * 1.61, 3.59, 10.12, 0.1, 0.1)
-  doors(entry, -3.1, 3.67, 3)
-  for (let j = 0; j < 10; j++) box(entry, 0xd0c4ac, 8.94, 1.7 * j + 1, 3.26, 11.97, 0.048, 0.12)
-  const wing = group(entry, -15.5, 0, 0)
-  wing.rotation.y = 0.54
-  box(wing, 0xece6d5, -6, 9, 0, 15, 18, 8)
-  for (let j = 0; j < 10; j++) box(wing, 0xc8bfae, -6, 1.7 * j + 1, 4.04, 14.92, 0.051, 0.11)
-  box(entry, 0xfaf7ed, -3.15, 14.9, 4.14, 10.7, 0.37, 4.17)
-  box(entry, 0xfaf7ed, -3.15, 14.35, 4.1, 10.7, 0.95, 1.93)
-  label(entry, 'FROST ART MUSEUM', -3.15, 14.35, 5.09, 10.66, 0.94, 0, null, '#202b3e')
-  for (const side of [-1, 1])
-    box(entry, 0xe2ded3, -3.15 + side * 2.75, 15.75, 4.26, 5.8, 0.28, 4.27).rotation.z = -side * 0.31
-  for (const side of [-1, 1]) planter(entry, plant, side * 13, 6, 1.81)
-}
 export function fountain(root, x = 1217, z = 839) {
   const p = group(root, x, 0, z)
   for (const r of [2.2, 4.2, 6.9])
@@ -108,23 +65,6 @@ export function fountain(root, x = 1217, z = 839) {
 }
 
 export function collegeDetails(at, plant) {
-  const marc = group(at(0, 0), 1246.5, 0, 794.9)
-  box(marc, glazing, 1.46, 5.16, -12, 13.8, 10.32, 10.2)
-  box(marc, white, 1.46, 10.44, -12, 14.21, 0.37, 10.8)
-  cyl(marc, 0xf5c370, 0, 6, 0, 12.6, 12)
-  cyl(marc, white, 0, 12, 0, 12.92, 0.33)
-  for (let i = -6; i <= 6; i++) {
-    const a = i * 0.232
-    box(marc, glazing, 12.64 * Math.sin(a), 2.48, 12.64 * Math.cos(a), 2.97, 4.92, 0.27).rotation.y = a
-  }
-  const facade = group(at(0, 0), 1221.46, 0, 779)
-  box(facade, glazing, 0, 5.33, 0.76, 39.1, 10.66, 1.7)
-  for (let i = -10; i <= 10; i++) box(facade, white, i * 1.95, 5.33, 1.65, 0.13, 10.66, 0.21)
-  for (const y of [3.72, 7.44, 10.66]) box(facade, white, 0, y, 1.65, 39.31, 0.36, 0.25)
-  doors(facade, -1.5, 1.77)
-  box(facade, 0xf2f0e9, 0, 17.43, 0.53, 18.24, 2.53, 0.54)
-  label(facade, 'FIU Foundation', 0, 17.43, 0.83, 16.2, 1.89, 0, null, '#162d45', 'Georgia')
-
   const residence = group(at(0, 0), 1621.34, 0, 652.86)
   residence.rotation.y = Math.PI
   box(residence, 0xddad66, 0, 4.54, -2.02, 6, 9.08, 4.5)

@@ -22,11 +22,11 @@ import { primeraCasa } from './sites/001-PC/model.js'
 import { deuxiemeMaison } from './sites/002-DM/model.js'
 import { masonry } from './materials.js'
 import { grounds } from './grounds.js'
-import { skyline } from './skyline.js'
 import { garageFloor } from './garage-art.js'
 import { garageFacade } from './garage-facades.js'
 import { gateways } from './gateway.js'
 import { garden, roads, roofStripes } from './landscape.js'
+import { skyline } from './skyline.js'
 import { landmarks } from './landmarks.js'
 import * as T from 'three'
 import { batch, group, box, cyl, navy, label, labelPanel } from './art.js'
@@ -48,7 +48,17 @@ import { workshop } from './sites/CW3-CW3/plan.js'
 import { fabricationShop } from './sites/CW3-CW3/model.js'
 import { passages } from './architecture.js'
 import { walkingMap } from './walking.js'
+import { research } from './sites/025-MARC/model.js'
+import { frostMuseum } from './sites/029-PPFAM/model.js'
+import { studentSuccess } from './sites/045-SASC/model.js'
+import { bellChapel } from './sites/050-TBDC/model.js'
+import { veterans } from './sites/C01-TWR/model.js'
 const complexes = {
+  MARC: research,
+  PPFAM: frostMuseum,
+  SASC: studentSuccess,
+  SHC: bellChapel,
+  TWR: veterans,
   ACC: clinic,
   WC: conservatory,
   CP: chemistryPhysics,

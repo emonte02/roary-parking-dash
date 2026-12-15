@@ -12,6 +12,11 @@ import { CP, view as viewCP } from './sites/009-CP/plan.js'
 import { BT, view as viewBT } from './sites/010-BT/plan.js'
 import { PCA, view as viewPCA } from './sites/024-PCA/plan.js'
 import { PC, view as viewPC } from './sites/001-PC/plan.js'
+import { MARC, view as viewMARC } from './sites/025-MARC/plan.js'
+import { PPFAM, view as viewPPFAM } from './sites/029-PPFAM/plan.js'
+import { SASC, view as viewSASC } from './sites/045-SASC/plan.js'
+import { SHC, view as viewSHC } from './sites/050-TBDC/plan.js'
+import { TWR, view as viewTWR } from './sites/C01-TWR/plan.js'
 export { casaColumns } from './sites/001-PC/plan.js'
 import { DM, view as viewDM } from './sites/002-DM/plan.js'
 export { maisonColumns } from './sites/002-DM/plan.js'
@@ -28,6 +33,11 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
 export const groundPlans = {
+  ...(MARC && { MARC }),
+  ...(PPFAM && { PPFAM }),
+  ...(SASC && { SASC }),
+  ...(SHC && { SHC }),
+  ...(TWR && { TWR }),
   ACC,
   GL,
   GC,
@@ -53,6 +63,11 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewMARC && { MARC: viewMARC }),
+  ...(viewPPFAM && { PPFAM: viewPPFAM }),
+  ...(viewSASC && { SASC: viewSASC }),
+  ...(viewSHC && { SHC: viewSHC }),
+  ...(viewTWR && { TWR: viewTWR }),
   ACC: viewACC,
   ...scienceViews,
   GL: viewGL,
