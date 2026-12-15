@@ -1,3 +1,4 @@
+import { towerFloor, towerStairCamera } from './sites/C01-TWR/plan.js'
 import { link } from './sites/044-ACC/plan.js'
 import { Matrix4 } from 'three'
 import buildings from '../data/buildings.json' with { type: 'json' }
@@ -17,6 +18,7 @@ import { carLength, carWidth } from './vehicle.js'
 
 // Approaching on foot can use different public entrances from the street reveal.
 const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView }
+const exteriorFloors = [towerFloor, ahc4Floor, ahc5Floor, cbcFloor, tenFloor, pcFloor, caseFloor]
 const radius = 0.4
 const tile = (v) => Math.floor(v / 12)
 const key = (x, z) => x * 1000 + z
@@ -169,18 +171,10 @@ export function walkingMap(architecture, foliage) {
     if (garage) return garageFloor(garage, x, z, previous)
     // A gallery can be directly above a walkable arcade. Preserve the
     // previous floor through the crossing, including an explicit blocked step.
-    const ahc4 = ahc4Floor(x, z, previous, radius)
-    if (ahc4 !== undefined) return ahc4
-    const ahc5 = ahc5Floor(x, z, previous, radius)
-    if (ahc5 !== undefined) return ahc5
-    const cbc = cbcFloor(x, z, previous, radius)
-    if (cbc !== undefined) return cbc
-    const ten = tenFloor(x, z, previous, radius)
-    if (ten !== undefined) return ten
-    const pc = pcFloor(x, z, previous, radius)
-    if (pc !== undefined) return pc
-    const level = caseFloor(x, z, previous, radius)
-    if (level !== undefined) return level
+    for (const sample of exteriorFloors) {
+      const level = sample(x, z, previous, radius)
+      if (level !== undefined) return level
+    }
     let y = stockerHeight(x, z)
     const nearby = cells.get(key(tile(x), tile(z)))
     if (nearby)
@@ -277,6 +271,8 @@ export function walkingMap(architecture, foliage) {
   }
 
   function cameraDistance(p, angle, distance, height) {
+    // The tower's open stair spirals past the normal follow camera.
+    if (towerStairCamera(p.x, p.z)) return 0
     const dx = Math.sin(angle),
       dz = Math.cos(angle)
     for (let d = 0.25; d <= distance; d += 0.2) {

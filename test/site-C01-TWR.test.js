@@ -147,12 +147,7 @@ test('C01 retains separate wing, gallery, north returns and cab through batching
   await t.test(
     'Three north flights, both switchbacks and the high stopping point agree with the mesh',
     () => {
-      // The integration checkout dispatches this hook before the ordinary
-      // ground index. Check its precise contract on the isolated checkout too.
-      function floor(x, z, y) {
-        const h = towerFloor(x, z, y, 0.4)
-        return h === undefined ? map.floor(x, z, y) : h
-      }
+      const { floor } = map
       assert.equal(towerStairCamera(...point(0.76, -3)), false)
       assert.equal(towerStairCamera(...point(8, -0.56)), false)
       assert.equal(towerStairCamera(...point(-1, -1)), false)
@@ -184,7 +179,8 @@ test('C01 retains separate wing, gallery, north returns and cab through batching
               [5.65, 2.55],
             ]) {
               const near = towerStairCamera(a, b)
-              const d = near ? 0 : map.cameraDistance({ x: a, y, z: b }, angle, distance, high)
+              const d = map.cameraDistance({ x: a, y, z: b }, angle, distance, high)
+              if (near) assert.equal(d, 0)
               if (y > 0) assert.ok(near)
               if (d > 2.15) {
                 const eye = [
