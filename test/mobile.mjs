@@ -251,6 +251,10 @@ try {
         ['SHSC', 'Student Health Center'],
         ['SIPA', 'School  of International & Public Affairs'],
         ['SIPA II', 'School of International & Public Affairs II'],
+        ['WPAC', 'Wertheim  Performing Arts Center'],
+        ['AS', 'Digital Art Studio'],
+        ['RH', 'Ronald W. Reagan Presidential House'],
+        ['NOAA', 'National Hurricane Center'],
         ['CSCS', 'Campus Support Complex Shops'],
         ['CSC', 'Campus Support Complex'],
       ]) {

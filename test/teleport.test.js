@@ -77,16 +77,17 @@ test('Green Library arrival keeps the elevated camera outside the west wall', ()
   assert.ok(p.x - Math.sin(p.angle) * 13 * 1.62 < westWall)
 })
 
+import { southArrivals } from '../src/south-site.js'
 import { coreViews } from '../src/core-plans.js'
 
-test('Named core arrivals show their plaza without changing where Roary can drive', () => {
+test('Named plazas use the public approach while map taps choose nearby pavement', () => {
   for (const [code, view] of Object.entries(coreViews)) {
     const [, name, a, b] = namedPlaces.find(([k]) => code === k)
     const coords = point([a, b])
     const p = checkArrival(...coords, name)
-    const raw = landingAt(...coords)
+    const raw = checkArrival(...coords)
     assert.deepEqual(p.view, view)
     assert.equal(raw.view, undefined)
-    assert.deepEqual([p.x, p.z, p.angle], [raw.x, raw.z, raw.angle])
+    assert.deepEqual([p.x, p.z, p.angle], southArrivals[code] ?? [raw.x, raw.z, raw.angle])
   }
 })

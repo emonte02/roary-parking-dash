@@ -1,3 +1,4 @@
+import { southArrivals } from './south-site.js'
 import { coreViews, groundPlans } from './core-plans.js'
 import { cscPoint, site } from './csc-site.js'
 import { areas, driveSegments, namedPlaces, onStreet } from './streets.js'
@@ -85,6 +86,16 @@ export function landingAt(x, z, name) {
     const [x, z] = cscPoint(-45, 2.44)
     return { x, z, angle: Math.PI / 2 + site.angle, name }
   }
+  // These place pins sit near a service wall or in a pedestrian court.
+  // Named stops use the public forecourt. Free map taps still pick the
+  // nearest clear lane, including in the same parking lots.
+  const stop = name && namedPlaces.find(([, title]) => title === name)
+  const pin = stop && southArrivals[stop[0]]
+  if (pin) {
+    const [u, v, angle] = pin
+    if (clearApproach(u, v, Math.sin(angle), Math.cos(angle)))
+      return { x: u, z: v, angle, name, view: coreViews[stop[0]] }
+  }
   const garage = garageAt(x, z)
   if (garage)
     return {
@@ -132,7 +143,6 @@ export function landingAt(x, z, name) {
       }
     }
   }
-  const stop = name && namedPlaces.find(([, title]) => title === name)
   if (stop && coreViews[stop[0]]) result.view = coreViews[stop[0]]
   return result
 }

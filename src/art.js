@@ -120,11 +120,11 @@ export function batch(p, finish = oceanPaint) {
   for (const items of byGeo.values()) {
     const geo = items[0].geometry
     if (items.length < 2) {
-      // Different floor outlines can't be instanced. Merge nearby solid
+      // Unique floor outlines and cut panels can't be instanced. Merge nearby
       // extrusions, preserving custom materials and the boxes and cylinders
       // that the walking index needs to see as individual obstacles.
       const m = items[0]
-      if (geo.type === 'ExtrudeGeometry' && flat.has(m.material)) {
+      if ((geo.type === 'ExtrudeGeometry' || geo.type === 'PlaneGeometry') && flat.has(m.material)) {
         const e = m.matrixWorld.elements
         const key = Math.floor(e[12] / 80) * 100 + Math.floor(e[14] / 80)
         if (!solids.has(key)) solids.set(key, [])
@@ -418,6 +418,12 @@ export function serviceVan(distant = false) {
   return p.children[0]
 }
 
+// Each hubcap is embedded in the tire on one side. The inner cap would
+// add 48 invisible triangles to every nearby car in the parking rows.
+const hubcap = new T.CylinderGeometry(0.238, 0.238, 0.027, 12)
+hubcap.setIndex(new T.BufferAttribute(hubcap.index.array.slice(0, hubcap.groups[2].start), 1))
+hubcap.clearGroups()
+
 export function sedan(parent, color, x = 0, z = 0, angle = 0) {
   const p = group(parent, x, 0, z)
   p.rotation.y = angle
@@ -432,7 +438,7 @@ export function sedan(parent, color, x = 0, z = 0, angle = 0) {
     box(p, 0xfcfaff, 0.64 * s, 0.696, 2.154, 0.39, 0.127, 0.034)
     for (const f of [-1, 1]) {
       cyl(p, black, s * 0.96, 0.4, 1.36 * f, 0.398, 0.228).rotation.z = 1.571
-      cyl(p, 0xb5bec6, s * 1.08, 0.4, 1.36 * f, 0.238, 0.027).rotation.z = 1.571
+      mesh(p, hubcap, 0xb5bec6, s * 1.08, 0.4, 1.36 * f).rotation.z = -s * (Math.PI / 2)
     }
   }
   return p

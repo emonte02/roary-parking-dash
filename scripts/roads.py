@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import csc
+import south
 import numpy as np
 import shapely as sh
 from corridors import build
@@ -395,7 +396,8 @@ def main():
         else:
             surfaces.extend(polygons(surface, 22))
     surfaces[:0] = polygons(sh.union_all([*touching, mouths, apron, south_row, student_lot]), 22)
-    roads = sh.union_all(surfaces)
+    roads = south.approaches(sh.union_all(surfaces), stalls, network)
+    surfaces = list(polygons(roads, 22))
     sh.prepare(roads)
     stalls = [b for b in stalls if b[3] or sh.contains_xy(roads, b[0], b[1])]
     save("roads", [rings(p) for p in surfaces])
@@ -435,7 +437,9 @@ def main():
     # corner of the arcade. Cut the offset run between the two junctions.
     law_walk = sh.box(833.5, 506.1, 886.2, 511.02)
     exclusions = sh.union_all([
-        inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum, law_walk
+        inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum, law_walk,
+        sh.box(1230, 921, 1359, 1059), sh.box(413, 925, 458.1, 957.6),
+        sh.box(1588, 637, 1659, 756), sh.box(170, 735, 225, 834),
     ])
     paths = []
     for p in polygons(csc.paths(walks), 12):

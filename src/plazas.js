@@ -1,8 +1,7 @@
 // Ground-level details from the FIU Campus Photos album and the county orthophoto.
 import * as T from 'three'
-import { box, cyl, group, mesh, label, navy, white, yellow } from './art.js'
+import { box, cyl, group, mesh, white } from './art.js'
 import { glazing } from './materials.js'
-import { scale } from './streets.js'
 import { clearForProp } from './route.js'
 
 export function paving(g, x, z, w, d) {
@@ -62,20 +61,4 @@ export function fountain(root, x = 1217, z = 839) {
     mesh(spray, jet, 0xd9f2f6, 0, 0, 0)
   }
   cyl(p, 0xeaeeee, 0, 2.53, 0, 0.14, 5.06)
-}
-
-export function collegeDetails(at, plant) {
-  const residence = group(at(0, 0), 1621.34, 0, 652.86)
-  residence.rotation.y = Math.PI
-  box(residence, 0xddad66, 0, 4.54, -2.02, 6, 9.08, 4.5)
-  doors(residence, 0, 0.26, 1)
-  for (const x of [-5.4, -3.3, 3.3, 5.4]) cyl(residence, white, x, 4.1, 2.87, 0.27, 8.2)
-  box(residence, white, 0, 8.43, 1.88, 13, 0.61, 4.4)
-  box(residence, 0xcc9049, 0, 8.78, 1.88, 13.6, 0.2, 4.65)
-  for (const x of [-8.7, 8.7]) planter(residence, plant, x, 4.2, 1.44)
-  const studio = group(at(0, 0), 429, 0, 955.7)
-  box(studio, 0xb3343b, 0, 4, 2, 24, 0.4, 4.58)
-  for (let j = -3; j <= 3; j++)
-    box(studio, 0xae2737, j * 3.45, 2, 3.96, 0.26, 4, 0.26).rotation.z = j % 2 ? 0.18 : -0.18
-  for (const side of [-1, 1]) box(studio, side === 1 ? navy : yellow, side * 5.24, 6, 0.45, 3.92, 3.52, 0.47)
 }

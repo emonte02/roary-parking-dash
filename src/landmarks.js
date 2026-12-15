@@ -1,5 +1,5 @@
 import { hallDetails } from './sites/016-WPAC/model.js'
-import { fountain, collegeDetails } from './plazas.js'
+import { fountain } from './plazas.js'
 import { scale } from './streets.js'
 import * as T from 'three'
 import { photo } from './facades.js'
@@ -106,7 +106,6 @@ export function landmarks(p, plant) {
   stadium(stadiumSite, 0, 0)
   photo(stadiumSite, 'PBST', -60.26, 16, 0, 24, 11, pi / 2)
   sportsFields(at)
-  collegeDetails(at, plant)
   fountain(p, 715, 539)
   const memorial = at(886, 854)
   cyl(memorial, 0xe1d9c3, 0, 0.25, 0, 16, 0.5)

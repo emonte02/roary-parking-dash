@@ -2,10 +2,8 @@
 import * as T from 'three'
 import { box, cyl, group, mesh, label, white, navy, yellow, oval } from './art.js'
 import { glazing } from './materials.js'
-import { clearForProp } from './route.js'
 
-const steel = 0x829197,
-  cream = 0xe8dfcb,
+const cream = 0xe8dfcb,
   pi = Math.PI
 function rotunda(p, x, z, r, h, finish, panes, levels) {
   const drum = group(p, x, 0, z)
@@ -23,25 +21,6 @@ function rotunda(p, x, z, r, h, finish, panes, levels) {
     }
   }
   return drum
-}
-function satellite(p, x, y, z, r, angle) {
-  const dish = group(p, x, y, z)
-  cyl(dish, steel, 0, r * 0.43, 0, r * 0.143, r * 0.86)
-  const reflector = group(dish, 0, r * 0.97, 0)
-  reflector.rotation.y = angle
-  reflector.rotation.x = 1.03
-  const shape = new T.LatheGeometry(
-    Array.from({ length: 10 }, (_, i) => new T.Vector2((r * i) / 9, r * 0.39 * (i / 9) ** 2)),
-    24,
-  )
-  const mat = new T.MeshLambertMaterial({ color: 0xe8e9e3, side: T.DoubleSide })
-  mesh(reflector, shape, mat, 0, 0, 0)
-  for (let i = 0; i < 3; i++) {
-    const rod = group(reflector)
-    rod.rotation.y = (i * 2 * pi) / 3
-    box(rod, steel, r * 0.4, r * 0.62, 0, r, 0.08, 0.08).rotation.z = -0.57
-  }
-  cyl(reflector, steel, 0, r * 0.91, 0, 0.16, 0.44)
 }
 function sports(root) {
   // Field-facing press box at soccer and the navy entry tower at baseball.
@@ -111,9 +90,6 @@ export function skyline(root) {
   mesh(gym, new T.CylinderGeometry(9.6, 9.6, 8.35, 36), 0xac483b, 0, 8.75, 0)
   label(gym, 'WELLNESS & RECREATION', 0, 7.12, -9.81, 9.34, 0.87, Math.PI, null)
   rotunda(root, 918, 878, 7.6, 16.7, cream, 14, 4)
-  satellite(root, 193, 5.77, 791, 4.23, 1.2)
-  satellite(root, 204, 5.77, 769, 3.53, 2.6)
-  if (clearForProp(166, 779, 6.6)) satellite(root, 166, 0, 779, 5.53, -1.3)
   const child = group(root, 355, 0, 545)
   for (const x of [-3.42, 3.42]) cyl(child, 0xbf4634, x, 2.26, 2.87, 0.47, 4.52)
   box(child, 0xf1cc72, 0, 4.05, 1.7, 8.19, 1.34, 3.94)

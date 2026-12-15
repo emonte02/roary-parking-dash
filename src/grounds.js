@@ -1,3 +1,4 @@
+import { southReserves } from './south-site.js'
 import { westReserves } from './west-site.js'
 import { artsReserves } from './arts-site.js'
 import { businessReserves } from './business-site.js'
@@ -46,6 +47,7 @@ function plantingMask() {
     ...scienceGardens,
     ...artsReserves,
     ...westReserves,
+    ...southReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,
@@ -105,7 +107,7 @@ function plantedVerge(root, plant) {
   const occupied = new Set()
   const key = (x, z) => Math.floor(x / 10) * 1000 + Math.floor(z / 10)
   for (const [code, rings] of footprints) {
-    if (['CSC', 'CSCS', '22B', 'Annex', 'LV CIR', 'SC', 'BBS', 'FIUS'].includes(code)) continue
+    if (['CSC', 'CSCS', '22B', 'Annex', 'LV CIR', 'SC', 'BBS', 'FIUS', 'NOAA'].includes(code)) continue
     const ring = rings[0]
     for (let i = 0; i < ring.length; i++) {
       const [x, z] = ring[i],

@@ -1,3 +1,5 @@
+import { paintedBay } from './reserved-bays.js'
+import { southHatch, southReserves } from './south-site.js'
 import { westReserves, greenCourt } from './west-site.js'
 import { artsReserves, isMuseumLake } from './arts-site.js'
 import { businessReserves } from './business-site.js'
@@ -426,26 +428,21 @@ function lanePaint(p, plants, stripe) {
   }
   const studs = stripe(0xffec9c, 0.071)
   paintStreets(gold, whitePaint, studs)
-  for (const { x, z, a, bars, style } of crossings) {
+  const crossing = stripe(white, 0.094)
+  for (const { x, z, c, s, bars, style } of crossings) {
     for (const [i, offset] of bars.entries()) {
-      const u = x - offset * Math.sin(a),
-        v = z + offset * Math.cos(a)
-      if (style === 'spaced') {
-        if (i % 2 === 1 && i < bars.length - 1) box(p, white, u, 0.084, v, 3.15, 0.02, 0.54).rotation.y = -a
-        continue
-      }
-      if (style !== 'outline') box(p, white, u, 0.084, v, 3.15, 0.02, 0.39).rotation.y = -a
-      for (const sign of [-1, 1])
-        box(
-          p,
-          white,
-          u + sign * 1.62 * Math.cos(a),
-          0.084,
-          v + sign * 1.62 * Math.sin(a),
-          0.13,
-          0.021,
-          0.87,
-        ).rotation.y = -a
+      const start = [x + (offset - 0.435) * -s, z + (offset - 0.435) * c, c, s]
+      const end = [x + (offset + 0.435) * -s, z + (offset + 0.435) * c, c, s]
+      if (style !== 'spaced') for (const side of [-1.62, 1.62]) crossing.add(start, end, side, 0.13)
+      if (style === 'outline' || (style === 'spaced' && (i % 2 === 0 || i === bars.length - 1))) continue
+      const u = x - offset * s,
+        v = z + offset * c
+      crossing.add(
+        [u - 1.575 * c, v - 1.575 * s, s, -c],
+        [u + 1.575 * c, v + 1.575 * s, s, -c],
+        0,
+        style === 'spaced' ? 0.54 : 0.39,
+      )
     }
   }
   // The Student Health drop-off is two-way. The arrows share the
@@ -536,6 +533,7 @@ export function roads(scene, plants, multiDraw = true) {
     ...scienceGardens,
     ...artsReserves,
     ...westReserves,
+    ...southReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,
@@ -589,6 +587,10 @@ export function roads(scene, plants, multiDraw = true) {
           0.105,
         )
     }
+  for (const bay of lotSpaces) {
+    const hatch = southHatch(bay)
+    if (hatch !== undefined) paintedBay(paint.stripe, bay, hatch)
+  }
   paint.install()
   for (const [code, , x, z] of labels)
     if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
@@ -640,7 +642,9 @@ export function parkedCars(scene, spaces) {
     if (!bay.open) {
       // Reserve a separate cluster for small apron rows beside the main
       // lot. Looking down the drive should not activate the entire lot.
-      const key = (Math.floor(bay.x / 82) * 100 + Math.floor(bay.z / 82)) * 2 + (bay.use ? 1 : 0)
+      const key =
+        (Math.floor(bay.x / 82) * 100 + Math.floor(bay.z / 82)) * 2 +
+        (bay.use && southHatch(bay) === undefined ? 1 : 0)
       if (!bins.has(key)) bins.set(key, [])
       bins.get(key).push(bay)
     }
