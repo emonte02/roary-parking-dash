@@ -29,6 +29,14 @@ The list combines the local floor index with the campus exterior survey and gara
 
 The reference links in a brief are starting points. A Street View request may snap to a different position, date or camera. Verify the visible scene. Use panoramas as visual references only. Ship original geometry and artwork or assets cleared for use.
 
+### Check roof heights against county data
+
+With the survey dependencies from `scripts/requirements.txt`, run `python3 scripts/heights.py 1396 146`, replacing the two numbers with the public building location in game metres. The tool uses a fixed public map extent and public record IDs. It searches locally and caches public data under ignored `artifacts/`.
+
+The [Miami-Dade 3D building survey](https://services1.arcgis.com/6677msI40mnLuuLr/ArcGIS/rest/services/MiamiBuildingFeatures/FeatureServer/0) represents **2015**. Check the building identity, footprint and date against later sources before using a height. Record each object ID and compare the largest horizontal surface, lower canopies and small raised structures separately. The maximum may be a stair enclosure. The service gives horizontal coordinates in Web Mercator and the source elevations in feet. Subtract the local grade before converting to metres. The [county lidar report](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/5038/supplemental/fl2015_miami_dade_m5038_lidar_report.pdf#page=7) documents the survey context.
+
+Use the areas and centroids to identify candidate roof levels. Confirm them in photos and check the public exterior with independent vertical rays. Complex sloped roofs, partial construction and features with multiple structures need separate evidence. For example, PG5 record 299712 distinguishes a broad deck near 23.77 m and small towers at 28.33 m. The 2015 record at the SASC location predates the completed exterior. Do not assume a low surface there is the current roof.
+
 ## Register the sheets and cameras
 
 Game coordinates are metres east and south of the northwest map corner. A ground point is `[x,z]`, a 3D point is `[x,y,z]`, and north is negative Z. Convert the legacy label grid once using `point()` in `src/streets.js`. Leave the metre-based geometry untouched. Keep roof polygons, ground solids, upper slabs and open spaces separate.
