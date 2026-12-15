@@ -1,0 +1,7 @@
+# W07D · West 7D Shed
+
+The [December 2026 MMC map](https://facilities.fiu.edu/documents/planning/campus-maps/MMC_12-08-26.pdf) places D just south of the street, northwest of the two canopies. The [FIU inventory](https://facilities.fiu.edu/documents/planning/FIU_Buildings_GSF_and_Year_Occupied_Revised_12-1-2026.pdf) lists 142 ft² and 1999 for each of B, C and D. There is no separate game destination or shared connector.
+
+The [2018](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/9271/20180606_319038H.copc.laz) and [2021](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/10338/20210409_319038H.copc.laz) county lidar surveys place the ridge near 2.8 m above the yard. The ridge runs almost north–south. The [county aerial](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) and [Esri imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) show a pale roof partly hidden by trees. The game follows the smaller visible envelope with a 3 × 4 m roof. The inventory area exceeds even that projection. Wall setbacks, the door finish and height, siding, trim and sill are estimates.
+
+The walk ends at the recessed south door. Keep the approach from the east clear through `[251, 582]` to `[247.51, 580.4]`. Integration owns the yard pavement, gates, vehicles, planting and roadside verge. The original drive mask overlaps the east wall. Exclude the shed and check the south approach and the turn from the north parking row after regenerating the roads.
