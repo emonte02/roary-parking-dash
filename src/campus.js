@@ -9,6 +9,7 @@ import { rotcHall } from './sites/W10A-W10A/model.js'
 import { systemsOffice } from './sites/W10C-W10C/model.js'
 import { rotcTrailer } from './sites/W10R-W10R/model.js'
 import { rotcShed } from './sites/W10S-W10S/model.js'
+import { craftGrounds } from './crafts-grounds.js'
 import { stationGrounds } from './stations-grounds.js'
 import { sculpture } from './sites/W01-W01/model.js'
 import { artAnnex } from './sites/W01A-W01A/model.js'
@@ -320,7 +321,7 @@ export function campus(scene, renderer) {
   streetBridge(p, plants.surveyed, exteriorFaces, exterior)
   artAnnex(p, plants.surveyed)
   artCanopy(p, plants.surveyed)
-  preserveHouse(p, plants.surveyed)
+  preserveHouse(p, plants.surveyed, exterior, exteriorFaces)
   westShedB(p, plants.surveyed)
   westShedC(p, plants.surveyed)
   westShedD(p, plants.surveyed)
@@ -352,6 +353,7 @@ export function campus(scene, renderer) {
   utilityGrounds(p, plants.surveyed)
   arcadeGrounds(plants.surveyed)
   stationGrounds(plants.surveyed)
+  craftGrounds(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)

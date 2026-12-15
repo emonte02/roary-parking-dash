@@ -197,7 +197,9 @@ export function walkingMap(architecture, foliage) {
       const width = Math.hypot(m[0], m[2]),
         depth = Math.hypot(m[8], m[10])
       if (cylinder || trunk) {
-        const r = trunk || width * obj.geometry.parameters.radiusBottom
+        const r = Array.isArray(trunk)
+          ? trunk[obj.geometry.attributes.useOther.getX(i)]
+          : trunk || width * obj.geometry.parameters.radiusBottom
         add(x, z, r, r, { low, top, hit: (u, v, pad) => (x - u) ** 2 + (z - v) ** 2 < (r + pad) ** 2 })
       } else {
         const step = low < 0.1 && top <= 1.2 && width > 5 && depth > 0.3

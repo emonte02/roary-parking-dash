@@ -98,8 +98,7 @@ function paving(g) {
     flat(g, 0x8b8c82, (length + elbow) / 2, 0.082, v, elbow - length - 0.1, 0.026)
 }
 
-export function skin(root, fans, roofLevel) {
-  const g = group(root)
+export function skin(g, fans, roofLevel) {
   for (const side of hall) facade(g, side, 4.06, side === hall[2])
   for (const side of shed) facade(g, side, 3.505, side === shed[0])
   // Screen returns beneath the shallow eastern roof, behind the posts.
@@ -130,5 +129,7 @@ export function skin(root, fans, roofLevel) {
     flat(g, 0xb2babe, length + width / 2, 3.642, v, width, 0.039)
   }
   paving(g)
-  combinePanels(g)
+  // Retain the full relief from both service lanes and nearby lots.
+  // The wall and roof boxes carry the silhouette from across campus.
+  combinePanels(g).userData.range = 205
 }

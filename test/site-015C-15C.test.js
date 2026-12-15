@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, Raycaster, Vector3 } from 'three'
-import buildings from '../data/buildings.json' with { type: 'json' }
 import { trace } from '../scripts/sites/checks.mjs'
 import { batch } from '../src/art.js'
 import { groundPlans } from '../src/core-plans.js'
@@ -29,19 +28,6 @@ function sceneForTest(t) {
   return { root, trees }
 }
 
-// The wave base labels the old opaque building as an Annex. Rehearse only
-// the agreed retirement and leave unrelated Annexes in the walking index.
-function afterRetirement(root) {
-  const i = buildings.findIndex(([name, [[[x, z]]]]) => name === 'Annex' && x === 554.5 && z === 822.6)
-  if (i < 0) return walkingMap(root)
-  const [old] = buildings.splice(i, 1)
-  try {
-    return walkingMap(root)
-  } finally {
-    buildings.splice(i, 0, old)
-  }
-}
-
 function both(floor, points) {
   for (const path of [points, points.toReversed()]) {
     assert.equal(trace({ mode: 'walk', points: path }, floor), null)
@@ -50,7 +36,7 @@ function both(floor, points) {
 
 test('15C shade cloth, gated nursery and south growing plots', async (t) => {
   const { root, trees } = sceneForTest(t)
-  const walk = afterRetirement(root)
+  const walk = walkingMap(root)
   const top = (x, z) =>
     new Raycaster(new Vector3(x, 10, z), new Vector3(0, -1, 0)).intersectObject(root, true)[0]?.point.y
   await t.test('screened rectangle with four low tensioned runs clear of the garden and stadium', () => {
@@ -63,7 +49,11 @@ test('15C shade cloth, gated nursery and south growing plots', async (t) => {
         [566.95, 809.65],
       ],
     ])
-    const fabric = root.children.filter((m) => m.userData.staticPanels)
+    const [near, far] = root.children.find((m) => m.isLOD).levels
+    assert.equal(far.distance, 128)
+    assert.equal(far.object.children.length, 1)
+    assert.ok(far.object.children[0].geometry.index.count / 3 <= 90)
+    const fabric = near.object.children.filter((m) => m.userData.staticPanels)
     assert.equal(fabric.length, 1)
     assert.ok(fabric[0].geometry.index.count / 3 < 1000)
     for (const z of [810, 818.7, 827.85]) {

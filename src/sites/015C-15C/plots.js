@@ -12,7 +12,7 @@ function bed(root, skin, x, z, length, across, index) {
     s = z + d / 2
   const colors = [0xd8d4a1, 0xf7ebc8, 0x99c586, 0xe9e0b8, 0xc8dcaa]
   const tint = colors[index % colors.length]
-  box(root, 0x897458, x, 0.115, z, w, 0.33, d)
+  if (root) box(root, 0x897458, x, 0.115, z, w, 0.33, d)
   const corners = [
     [l, 0.29, n],
     [l, 0.29, s],
@@ -21,6 +21,7 @@ function bed(root, skin, x, z, length, across, index) {
   ]
   if (!across) corners.push(corners.shift())
   skin.quad(...corners, tint, soil)
+  if (!root) return
   const h = 0.37 + 0.045 * (index % 6)
   for (const offset of [-0.33, 0.33]) {
     if (across) skin.strip(l + 0.12, z + offset, r - 0.12, z + offset, 0.27, h, tint, shoots)
@@ -49,6 +50,18 @@ function spiral(skin) {
 }
 
 function propagation(root, skin) {
+  if (!root) {
+    for (const z of [797.6, 802])
+      skin.quad(
+        [561.07, 0.85, z - 2.2],
+        [561.07, 0.85, z + 2.2],
+        [565.28, 0.85, z + 2.2],
+        [565.28, 0.85, z - 2.2],
+        0xebe9dc,
+        crowns,
+      )
+    return
+  }
   // Two intersecting sets of strips place four pots across and eight
   // down. Their caps still show in the overhead and distant road views.
   for (let col = 0; col < 4; col++) {
@@ -87,6 +100,7 @@ export function plots(root, skin, plant) {
   }
   for (const x of [555.69, 564.6])
     for (const z of [841.32, 843.29, 845.24]) bed(root, skin, x, z, 3.61, true, i++)
+  if (!root) return
   spiral(skin)
   cyl(root, 0x574530, 560.12, 0.065, 843.04, 1.01, 0.21)
   for (const [x, z, h] of [

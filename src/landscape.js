@@ -78,7 +78,7 @@ leaves.onBeforeCompile = (s) => {
  vec3 root=instanceMatrix[3].xyz;
  vec3 right=vec3(viewMatrix[0][0],0.,viewMatrix[2][0]);
  vec2 size=vec2(instanceMatrix[0].x,instanceMatrix[1].y);
- vec4 mvPosition=modelViewMatrix*vec4(root+right*position.x*size.x+vec3(0.,position.y*size.y,0.),1.);
+ vec4 mvPosition=modelViewMatrix*vec4(root+right*position.x*size.x+vec3(0.,transformed.y*size.y,0.),1.);
  gl_Position=projectionMatrix*mvPosition;
  canopyFade=0.;
  // Evaluate the sight line once at each billboard corner. Preserve the
@@ -97,6 +97,7 @@ leaves.onBeforeCompile = (s) => {
  }`,
     )
   // Screen-door fade keeps the opaque depth buffer and a single draw pass.
+  selectSprite(s)
   s.fragmentShader =
     'varying float canopyFade;\n' +
     s.fragmentShader.replace(
@@ -128,11 +129,7 @@ function selectSprite(shader) {
         '#include <begin_vertex>\nif(useOther > .5) transformed.y = otherSprite.z;',
       )
 }
-const shrubs = leaves.clone()
-shrubs.onBeforeCompile = (shader) => {
-  leaves.onBeforeCompile(shader)
-  selectSprite(shader)
-}
+
 shade.onBeforeCompile = selectSprite
 function shadowTexture() {
   const c = document.createElement('canvas')
@@ -224,18 +221,19 @@ export function garden() {
     root.userData.garden = true
     for (const tile of tiles.values())
       tile.forEach((entries, i) => {
-        if (i === 3 || i === 6) return
+        if (i === 1 || i === 3 || i === 6) return
         const first = entries.length
-        if (i === 2 || i === 5) entries = entries.concat(tile[i + 1])
+        if (i !== 4) entries = entries.concat(tile[i + 1])
         if (!entries.length) return
         const obj = new T.InstancedMesh(
-          i === 4 ? plane : i < 2 ? sprites[i] : pairedSprites(i === 5 ? 0 : 2, first, entries.length),
-          i === 2 ? shrubs : i === 4 ? ao : i >= 5 ? shade : leaves,
+          i === 4 ? plane : pairedSprites(i === 2 ? 2 : 0, first, entries.length),
+          i === 4 ? ao : i >= 5 ? shade : leaves,
           entries.length,
         )
         obj.userData.range = i < 2 ? 239 : 135
         if (i < 4) obj.userData.billboard = true
-        if (i < 2) obj.userData.trunk = i === 0 ? 0.19 : 0.32
+        // Palms and shade trees share a draw. Their instance flag also selects the collision radius.
+        if (i === 0) obj.userData.trunk = [0.19, 0.32]
         entries.forEach((m, j) => obj.setMatrixAt(j, m))
         obj.computeBoundingSphere()
         obj.boundingSphere.radius += 10

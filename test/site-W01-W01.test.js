@@ -1,3 +1,4 @@
+import { serviceTurn, aroundYard } from './craft-routes.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, Raycaster, Vector3 } from 'three'
@@ -131,18 +132,10 @@ test('W01 Sculpture + Art Foundation', async (t) => {
   })
 
   await t.test('Swept turn at the west drive, south frontage, parking and exit', () => {
-    both(
-      [
-        [296.25, 976],
-        [296.25, 964],
-        [296.56, 962.37],
-        [297.2, 961.3],
-        [298.7, 960.55],
-        [300, 960.3],
-        [322, 960.3],
-      ],
-      'drive',
-    )
+    for (const x of [297.4, 297.5, 297.6]) {
+      both(serviceTurn(x, false), 'drive')
+      both(serviceTurn(x, true), 'drive')
+    }
     both(
       [
         [306, 960.6],
@@ -175,7 +168,7 @@ test('W01 Sculpture + Art Foundation', async (t) => {
         [268.5, exit.z],
         [268.5, 1014.8],
         [272, 1014.8],
-        [272, 995.4],
+        ...aroundYard,
         [296, 995.4],
         [296, 982.3],
         [299.65, 982.3],

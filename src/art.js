@@ -217,6 +217,7 @@ export function combinePanels(root) {
   const { geometry } = panels
   geometry.setIndex(Array.from({ length: geometry.attributes.position.count }, (_, i) => i))
   panels.userData.staticPanels = true
+  return panels
 }
 // Keep attached, non-colliding facade parts together only where they
 // are seen together. Use the transformed corner, since many profile

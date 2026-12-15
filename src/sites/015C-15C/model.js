@@ -1,4 +1,5 @@
-import { box } from '../../art.js'
+import { LOD, Group } from 'three'
+import { batch, box } from '../../art.js'
 import { plots } from './plots.js'
 import { shade, yard, garden } from './plan.js'
 import { panels, net, weave, wire } from './fabric.js'
@@ -124,7 +125,7 @@ function shadeHouse(root, skin) {
   }
 }
 
-export function preserveHouse(root, plant) {
+function detailedGarden(root, plant) {
   const skin = panels()
   shadeHouse(root, skin)
   enclosure(root, skin, yard, 2.1, true)
@@ -133,4 +134,43 @@ export function preserveHouse(root, plant) {
   enclosure(root, skin, garden, 1.78, false)
   plots(root, skin, plant)
   skin.install(root)
+}
+
+// At long range the line of the screen, the beds and the pot rows
+// still read clearly. Replace their frames and shoots with tops in
+// the same atlas, leaving collision on the close model at all ranges.
+function distantGarden(root) {
+  const skin = panels()
+  for (const area of [yard, garden, shade]) {
+    const { west: x, east: u, north: z, south: v } = area
+    const h = area === shade ? 2.88 : area === yard ? 2.1 : 1.78
+    const pattern = area === shade ? net : wire
+    for (const a of [x, u]) skin.strip(a, z, a, v, 0, h, white, pattern)
+    for (const b of [z, v]) skin.strip(x, b, u, b, 0, h, white, pattern)
+  }
+  const { west, east, north, south } = shade
+  for (let i = 0; i < 4; i++) {
+    const x = west + ((east - west) * i) / 4
+    const u = x + (east - west) / 4
+    skin.quad([x, 2.88, north], [x, 2.88, south], [u, 2.88, south], [u, 2.88, north], white, weave)
+  }
+  plots(null, skin)
+  skin.install(root)
+}
+
+export function preserveHouse(root, plant, finish, faces) {
+  const levels = new LOD()
+  levels.position.set(560.6, 1, 826)
+  const near = new Group(),
+    far = new Group()
+  detailedGarden(near, plant)
+  batch(near, finish, faces)
+  distantGarden(far)
+  far.children[0].raycast = () => {}
+  near.position.copy(levels.position).negate()
+  far.position.copy(near.position)
+  levels.addLevel(near, 0)
+  levels.addLevel(far, 128, 0.05)
+  far.visible = false
+  root.add(levels)
 }

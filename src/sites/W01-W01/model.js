@@ -14,7 +14,7 @@ const low = 3.63
 
 const roofLevel = (z) => ridge - (Math.abs(z - half) * (ridge - eave)) / half
 
-function roof(g) {
+function roof(g, panels) {
   const slope = Math.atan((ridge - eave) / half)
   const shape = new Shape([
     new Vector2(-half, eave - 0.13),
@@ -22,7 +22,7 @@ function roof(g) {
     new Vector2(half, eave - 0.13),
   ])
   const infill = new ExtrudeGeometry(shape, { depth: length, bevelEnabled: false })
-  mesh(g, infill, siding, 0, 0, half).rotation.y = Math.PI / 2
+  mesh(panels, infill, siding, 0, 0, half).rotation.y = Math.PI / 2
   for (const s of [-1, 1]) {
     const z = half + (s * half) / 2,
       mid = (eave + ridge) / 2
@@ -77,10 +77,11 @@ export function sculpture(root, plant) {
     3.54,
     returnDepth - 2 * recess,
   )
-  roof(g)
+  const panels = group(g)
+  roof(g, panels)
   cover(g)
   services(g)
-  skin(g, fans, roofLevel)
+  skin(panels, fans, roofLevel)
   plant(0, ...at(15.85, 26.05), 5.35)
 }
 

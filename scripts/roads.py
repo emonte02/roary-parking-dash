@@ -15,6 +15,7 @@ import support
 import utilities
 import residence
 import csc
+import crafts
 import south
 import numpy as np
 import shapely as sh
@@ -415,6 +416,7 @@ def main():
     roads = support.approaches(roads, stalls)
     gravel = list(polygons(support.gravel(roads)))
     roads = utilities.approaches(roads)
+    roads = crafts.approaches(roads)
     surfaces = list(polygons(roads, 22))
     sh.prepare(roads)
     stalls = [b for b in stalls if b[3] or sh.contains_xy(roads, b[0], b[1])]
@@ -458,6 +460,7 @@ def main():
     exclusions = sh.union_all([
         arena.walk_cuts(), fields.walk_cuts(), diamonds.walk_cuts(), residence.walk_cuts(), housing.walk_cuts(),
         apartments.walk_cuts(), neighbors.walk_cuts(), support.walk_cuts(), utilities.walk_cuts(),
+        crafts.walk_cuts(),
         inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum, law_walk,
         sh.box(1230, 921, 1359, 1059), sh.box(413, 925, 458.1, 957.6),
         sh.box(1588, 637, 1659, 756), sh.box(170, 735, 225, 834),

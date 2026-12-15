@@ -111,7 +111,7 @@ function plantedVerge(root, plant) {
   const occupied = new Set()
   const key = (x, z) => Math.floor(x / 10) * 1000 + Math.floor(z / 10)
   for (const [name, rings] of footprints) {
-    const code = /^UA[A-EKL]$/.test(name) ? 'UA' : name === 'W01D' ? 'W01' : name
+    const code = /^UA[A-EKL]$/.test(name) ? 'UA' : name
     if (
       [
         'CSC',
@@ -123,6 +123,13 @@ function plantedVerge(root, plant) {
         'CU2',
         'SCP',
         'Annex',
+        'W01',
+        'W01A',
+        'W01B',
+        'W01C',
+        'W01D',
+        'W9',
+        '15C',
         'W07A',
         'W07E',
         'W10R',

@@ -1,69 +1,8 @@
-import {
-  BufferGeometry,
-  CanvasTexture,
-  DoubleSide,
-  Float32BufferAttribute,
-  MeshLambertMaterial,
-  RepeatWrapping,
-  SRGBColorSpace,
-} from 'three'
+import { yardFence } from './yard-fence.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { box, group, mesh } from './art.js'
 import { shedA } from './sites/017A-17A/model.js'
 import { shedB } from './sites/017B-17B/model.js'
-
-// Use a repeating panel for the chain link. The breaks in the boundary
-// coincide with the path from the northwest and the two southwest walks.
-function yardFence(root) {
-  const sheet = document.createElement('canvas')
-  sheet.width = 256
-  sheet.height = 128
-  const ctx = sheet.getContext('2d')
-  ctx.strokeStyle = '#415253'
-  ctx.lineWidth = 1.25
-  ctx.beginPath()
-  for (let x = -128; x < 384; x += 8) {
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x + 128, 128)
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x - 128, 128)
-  }
-  ctx.stroke()
-  ctx.fillStyle = '#36494a'
-  ctx.fillRect(0, 0, 256, 5)
-  ctx.fillRect(0, 125, 256, 3)
-  ctx.fillRect(0, 0, 6, 128)
-  const map = new CanvasTexture(sheet)
-  map.wrapS = RepeatWrapping
-  map.colorSpace = SRGBColorSpace
-  const xyz = [],
-    uv = [],
-    indices = [],
-    barriers = []
-  function run(x, z, u, v) {
-    const w = Math.hypot(u - x, v - z),
-      i = xyz.length / 3,
-      count = Math.max(1, Math.round(w / 3.1))
-    xyz.push(x, 0, z, u, 0, v, u, 1.6, v, x, 1.6, z)
-    uv.push(0, 0, count, 0, count, 1, 0, 1)
-    indices.push(i, i + 1, i + 2, i, i + 2, i + 3)
-    barriers.push([(x + u) / 2, (z + v) / 2, w, Math.atan2(z - v, u - x), 0, 1.6])
-  }
-  run(316.96, 508.39, 332.7, 508.01)
-  run(350.25, 507.61, 370.78, 507.23)
-  run(370.78, 507.23, 370.91, 518.21)
-  run(317.04, 512.22, 317.83, 546.39)
-  run(318.02, 550.05, 318.09, 553.84)
-  run(321.11, 555.53, 371.99, 554.59)
-  run(371.99, 554.59, 371.79, 543.22)
-  const geo = new BufferGeometry()
-  geo.setAttribute('position', new Float32BufferAttribute(xyz, 3))
-  geo.setAttribute('uv', new Float32BufferAttribute(uv, 2))
-  geo.setIndex(indices)
-  geo.computeVertexNormals()
-  const fence = mesh(root, geo, new MeshLambertMaterial({ map, side: DoubleSide, alphaTest: 0.42 }), 0, 0, 0)
-  fence.userData.barriers = barriers
-}
 
 // The two adjacent metal sheds have one finish and separate ground
 // outlines. Share one draw and cull their panels in the normal scene pass.
@@ -83,7 +22,15 @@ function yardStores(root, plant) {
 
 function learningYard(root, plant) {
   yardStores(root, plant)
-  yardFence(root)
+  yardFence(root, [
+    [316.96, 508.39, 332.7, 508.01],
+    [350.25, 507.61, 370.78, 507.23],
+    [370.78, 507.23, 370.91, 518.21],
+    [317.04, 512.22, 317.83, 546.39],
+    [318.02, 550.05, 318.09, 553.84],
+    [321.11, 555.53, 371.99, 554.59],
+    [371.99, 554.59, 371.79, 543.22],
+  ])
   // Paved equipment pad with a small sand bed between the shed approaches.
   box(root, 0xc8ae85, 329.61, 0.006, 547.26, 3.61, 0.058, 1.38)
   for (const z of [546.55, 547.97]) box(root, 0x9a8062, 329.61, 0.035, z, 3.72, 0.12, 0.08)
