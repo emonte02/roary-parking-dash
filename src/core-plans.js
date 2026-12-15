@@ -22,6 +22,10 @@ import { LC, view as viewLC } from './sites/013-LC/plan.js'
 import { RDB, view as viewRDB } from './sites/027-RDB/plan.js'
 import { SIPA, view as viewSIPA } from './sites/036-SIPA1/plan.js'
 import { SIPA2, view as viewSIPA2 } from './sites/036A-SIPA2/plan.js'
+import { WPAC, view as viewWPAC } from './sites/016-WPAC/plan.js'
+import { RH, view as viewRH } from './sites/028-RH/plan.js'
+import { NOAA, view as viewNOAA } from './sites/041-NOAA/plan.js'
+import { AS, view as viewAS } from './sites/047-AS/plan.js'
 export { casaColumns } from './sites/001-PC/plan.js'
 import { DM, view as viewDM } from './sites/002-DM/plan.js'
 export { maisonColumns } from './sites/002-DM/plan.js'
@@ -38,6 +42,10 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
 export const groundPlans = {
+  ...(AS && { AS }),
+  ...(NOAA && { NOAA }),
+  ...(RH && { RH }),
+  ...(WPAC && { WPAC }),
   SIPA2,
   SIPA,
   RDB,
@@ -73,6 +81,10 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewAS && { AS: viewAS }),
+  ...(viewNOAA && { NOAA: viewNOAA }),
+  ...(viewRH && { RH: viewRH }),
+  ...(viewWPAC && { WPAC: viewWPAC }),
   SIPA2: viewSIPA2,
   SIPA: viewSIPA,
   RDB: viewRDB,

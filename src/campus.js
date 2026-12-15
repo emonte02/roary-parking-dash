@@ -60,7 +60,15 @@ import { laborCenter } from './sites/013-LC/model.js'
 import { law } from './sites/027-RDB/model.js'
 import { greenSchool } from './sites/036-SIPA1/model.js'
 import { westWing } from './sites/036A-SIPA2/model.js'
+import { wertheim } from './sites/016-WPAC/model.js'
+import { reaganHouse } from './sites/028-RH/model.js'
+import { hurricaneCenter } from './sites/041-NOAA/model.js'
+import { artStudio } from './sites/047-AS/model.js'
 const complexes = {
+  AS: artStudio,
+  NOAA: hurricaneCenter,
+  RH: reaganHouse,
+  WPAC: wertheim,
   SIPA2: westWing,
   SIPA: greenSchool,
   RDB: law,
