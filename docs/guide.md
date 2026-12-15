@@ -21,7 +21,7 @@ When ready to publish, choose **GitHub Actions** as the source in [Settings → 
 ## Flying
 
 * Drag up or down on the campus to fly forward or backward and sideways to turn. Hold **Up** or **Down** to change altitude. Release the controls to hover. On a keyboard, use **W/S** to fly and **A/D** to turn, or use the arrow keys. **Space** or **E** climbs and **Shift** or **Q** descends.
-* Hold **Down** or **Shift** until the display reads **0 m**. Roary can glide at 18 m/s through alleys, open doorways, covered walks and ramps. Use a shorter drag for precise turns in tight spaces. Solid walls still block him. Move into the open to climb again. You can fly up to 6,000 m. Rooftop clearance uses an approximate one-metre grid sampled from the game scene.
+* Hold **Down** or **Shift** until the display reads **0 m**. Roary can glide at 90 m/s through alleys, open doorways, covered walks and ramps. Use a shorter drag to slow down in tight spaces. Solid walls still block him. Move into the open to climb again. You can fly up to 6,000 m. Rooftop clearance uses an approximate one-metre grid sampled from the game scene.
 * Tap the camera or press **C** to switch between following Roary and looking straight down. **Full campus** or **H** frames the whole campus north-up. Tap **Return** or press **H** again to go back, or start flying from the overview.
 * Tap the minimap to jump to a spot or choose a landmark and tap **Fly here**. In the air, Roary keeps his altitude unless the roof requires a higher arrival. At ground level, he arrives on a pedestrian approach. Try **Green Library** and fly straight through the breezeway.
 

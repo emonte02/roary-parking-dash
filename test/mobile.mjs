@@ -113,7 +113,7 @@ try {
     assert.equal(await altitude(), 0, 'ground travel should face the library breezeway')
     await page.keyboard.down('w')
     // Fly about 40 metres into the breezeway, still beneath the roof.
-    await page.waitForTimeout(2200)
+    await page.waitForTimeout(450)
     await page.keyboard.up('w')
     await page.keyboard.down('Space')
     await wait('#toast:text-is("Move into the open to climb")')
