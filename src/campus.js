@@ -1,3 +1,7 @@
+import { tamiamiHall } from './sites/056-TAM/model.js'
+import { parkviewHall } from './sites/055-PVH/model.js'
+import { lakeviewSouth } from './sites/019CS-LHS/model.js'
+import { lakeviewNorth } from './sites/019CN-LHN/model.js'
 import { residenceGrounds } from './residence-grounds.js'
 import { pantherPool } from './sites/019P-19P/model.js'
 import { evergladesHall } from './sites/019B-EH/model.js'
@@ -29,7 +33,7 @@ import { informationCenter } from './sites/014A-MMCIC/model.js'
 import { libraryLake, museumLake } from './library-lake.js'
 import { centralUtilities } from './sites/004A-CU1/model.js'
 import { foundersCourt } from './founders-court.js'
-import { groundPlans } from './core-plans.js'
+import { groundPlans, lakeviewIsNorth } from './core-plans.js'
 import { computing } from './sites/008-CASE/model.js'
 import { stocker } from './sites/038-ASTRO/model.js'
 import { medicalGrounds } from './medical-grounds.js'
@@ -92,6 +96,7 @@ import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
 const complexes = {
+  PVH: parkviewHall,
   '34A': northSupport,
   WSTC: tennisCenter,
   FSB: fieldSupport,
@@ -202,6 +207,15 @@ export function campus(scene, renderer) {
     wings.get(name).push(rings)
   }
   for (const [name, poly] of footprints) {
+    if (name === 'LH') {
+      const hall = lakeviewIsNorth(poly) ? lakeviewNorth : lakeviewSouth
+      hall(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
+    if (name === 'TAM') {
+      tamiamiHall(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
     if (name === 'PH') {
       pantherHall(p, plants.surveyed, poly, mainFaces)
       continue

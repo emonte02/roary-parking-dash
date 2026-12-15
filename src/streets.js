@@ -14,6 +14,8 @@ export const scale = 1.1898827960677423
 export const sipa2 = [884, 551]
 export const namedPlaces = [
   ...labels,
+  ['LHN', 'Lakeview Hall North', 1105 / scale, 786 / scale],
+  ['LHS', 'Lakeview Hall South', 1105 / scale, 844 / scale],
   ['SIPA2', 'School of International & Public Affairs II', sipa2[0] / scale, sipa2[1] / scale],
 ]
 export const point = ([x, z]) => [x * scale, z * scale]

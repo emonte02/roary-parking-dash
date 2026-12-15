@@ -1,3 +1,8 @@
+import footprints from '../data/buildings.json' with { type: 'json' }
+import { TAM, view as viewTAM } from './sites/056-TAM/plan.js'
+import { PVH, view as viewPVH } from './sites/055-PVH/plan.js'
+import { LHS, view as viewLHS } from './sites/019CS-LHS/plan.js'
+import { LHN, view as viewLHN } from './sites/019CN-LHN/plan.js'
 import { poolPlan } from './sites/019P-19P/plan.js'
 import { EH, view as viewEH } from './sites/019B-EH/plan.js'
 import { UH, view as viewUH } from './sites/019A-UT/plan.js'
@@ -67,7 +72,16 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // North is -Z. The campus plan in buildings.json remains the roof survey.
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
+// Navigate groups both halls under LH. Keep the other hall solid when
+// only one of the two detailed models is installed.
+export const lakeviewIsNorth = ([rim]) => rim.some(([, z]) => z < 790)
+const lakeview = footprints.filter(([code]) => code === 'LH')
 export const groundPlans = {
+  ...((LHN || LHS) && {
+    LH: lakeview.flatMap(([, rings]) => (lakeviewIsNorth(rings) ? LHN : LHS) ?? [rings[0]]),
+  }),
+  ...(TAM && { TAM }),
+  ...(PVH && { PVH }),
   ...(poolPlan && { '19P': poolPlan }),
   ...(EH && { EH }),
   ...(UH && { UH }),
@@ -133,6 +147,10 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewTAM && { TAM: viewTAM }),
+  ...(viewPVH && { PVH: viewPVH }),
+  ...(viewLHS && { LHS: viewLHS }),
+  ...(viewLHN && { LHN: viewLHN }),
   ...(viewEH && { EH: viewEH }),
   ...(viewUH && { UH: viewUH }),
   ...(viewPH && { PH: viewPH }),
