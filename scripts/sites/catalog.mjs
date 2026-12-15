@@ -110,15 +110,17 @@ export function brief(site) {
   }
   const arrival = coreViews[model]
   if (arrival) views.arrival = { from: arrival.slice(0, 3), to: arrival.slice(3), fov: 52, portrait: true }
+  // The seven apartment stops share one public photo and street index.
+  const reference = /^UA[A-EKL]$/.test(model) ? 'UA' : model
   const line = readFileSync('docs/street-view.md', 'utf8')
     .split('\n')
-    .find((l) => l.startsWith('| **' + model + '**'))
+    .find((l) => l.startsWith('| **' + reference + '**'))
   for (const [i, [link]] of [
     ...(line || '').matchAll(/https:\/\/www\.google\.com\/maps\/[^)\s]+/g),
   ].entries()) {
     views['street-' + (i + 1)] = streetCamera(link)
   }
-  const photo = photos[model]
+  const photo = photos[reference]
   const spec = {
     id,
     model,

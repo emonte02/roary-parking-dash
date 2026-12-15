@@ -110,13 +110,15 @@ function plantedVerge(root, plant) {
   const signed = new Set()
   const occupied = new Set()
   const key = (x, z) => Math.floor(x / 10) * 1000 + Math.floor(z / 10)
-  for (const [code, rings] of footprints) {
+  for (const [name, rings] of footprints) {
+    const code = /^UA[A-EKL]$/.test(name) ? 'UA' : name
     if (
       [
         'CSC',
         'CSCS',
         '22B',
         'Annex',
+        'E01',
         '34A',
         'LV CIR',
         'LH',

@@ -1,3 +1,11 @@
+import { apartmentA } from './sites/THA-UAA/model.js'
+import { apartmentB } from './sites/THB-UAB/model.js'
+import { apartmentC } from './sites/THC-UAC/model.js'
+import { apartmentD } from './sites/THD-UAD/model.js'
+import { apartmentE } from './sites/THE-UAE/model.js'
+import { apartmentK } from './sites/THK-UAK/model.js'
+import { apartmentL } from './sites/THL-UAL/model.js'
+import { eastOne } from './sites/E01-E01/model.js'
 import { tamiamiHall } from './sites/056-TAM/model.js'
 import { parkviewHall, parkviewDeck } from './sites/055-PVH/model.js'
 import { lakeviewSouth } from './sites/019CS-LHS/model.js'
@@ -97,6 +105,16 @@ import { soccerStadium } from './sites/018-18/model.js'
 import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
+const eastCourts = {
+  UAA: apartmentA,
+  UAB: apartmentB,
+  UAC: apartmentC,
+  UAD: apartmentD,
+  UAE: apartmentE,
+  UAK: apartmentK,
+  UAL: apartmentL,
+  E01: eastOne,
+}
 const complexes = {
   PVH: parkviewHall,
   '34A': northSupport,
@@ -210,6 +228,10 @@ export function campus(scene, renderer) {
     wings.get(name).push(rings)
   }
   for (const [name, poly] of footprints) {
+    if (eastCourts[name]) {
+      eastCourts[name](p, plants.surveyed, poly, mainFaces)
+      continue
+    }
     if (name === 'LH') {
       const hall = lakeviewIsNorth(poly) ? lakeviewNorth : lakeviewSouth
       hall(p, plants.surveyed, poly, mainFaces)

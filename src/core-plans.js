@@ -1,3 +1,11 @@
+import { UAA, view as viewUAA } from './sites/THA-UAA/plan.js'
+import { UAB, view as viewUAB } from './sites/THB-UAB/plan.js'
+import { UAC, view as viewUAC } from './sites/THC-UAC/plan.js'
+import { UAD, view as viewUAD } from './sites/THD-UAD/plan.js'
+import { UAE, view as viewUAE } from './sites/THE-UAE/plan.js'
+import { UAK, view as viewUAK } from './sites/THK-UAK/plan.js'
+import { UAL, view as viewUAL } from './sites/THL-UAL/plan.js'
+import { E01 } from './sites/E01-E01/plan.js'
 import footprints from '../data/buildings.json' with { type: 'json' }
 import { TAM, view as viewTAM } from './sites/056-TAM/plan.js'
 import { PVH, view as viewPVH } from './sites/055-PVH/plan.js'
@@ -77,6 +85,14 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 export const lakeviewIsNorth = ([rim]) => rim.some(([, z]) => z < 790)
 const lakeview = footprints.filter(([code]) => code === 'LH')
 export const groundPlans = {
+  ...(UAA && { UAA }),
+  ...(UAB && { UAB }),
+  ...(UAC && { UAC }),
+  ...(UAD && { UAD }),
+  ...(UAE && { UAE }),
+  ...(UAK && { UAK }),
+  ...(UAL && { UAL }),
+  ...(E01 && { E01 }),
   ...((LHN || LHS) && {
     LH: lakeview.flatMap(([, rings]) => (lakeviewIsNorth(rings) ? LHN : LHS) ?? [rings[0]]),
   }),
@@ -147,6 +163,13 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewUAA && { UAA: viewUAA }),
+  ...(viewUAB && { UAB: viewUAB }),
+  ...(viewUAC && { UAC: viewUAC }),
+  ...(viewUAD && { UAD: viewUAD }),
+  ...(viewUAE && { UAE: viewUAE }),
+  ...(viewUAK && { UAK: viewUAK }),
+  ...(viewUAL && { UAL: viewUAL }),
   ...(viewTAM && { TAM: viewTAM }),
   ...(viewPVH && { PVH: viewPVH }),
   ...(viewLHS && { LHS: viewLHS }),

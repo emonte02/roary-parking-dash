@@ -5,7 +5,7 @@ import { palmCourt, glassPaths, northWalk, parkingTurn, serviceWalk } from './si
 import { groundPlans } from './core-plans.js'
 import { walks, bridges } from './passages.js'
 import { cscPoint } from './csc-site.js'
-import { roads, scale, labels, namedPlaces, sipa2, extent, areas, stalls } from './streets.js'
+import { roads, scale, labels, namedPlaces, apartmentStops, sipa2, extent, areas, stalls } from './streets.js'
 import photos from '../data/photos.json' with { type: 'json' }
 import { garages } from './route.js'
 import { fountain, paths, water } from './court-site.js'
@@ -246,6 +246,7 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
       text('CSC', ...admin, 68, 'white')
       text('CSCS', ...shops, 68, 'white')
       if (zoom >= 8) {
+        for (const [code, , a, b] of apartmentStops) text(code, a * scale, b * scale, 56, 'white')
         text('SIPA II', ...sipa2, 56, 'white')
         for (const [code, , a, b] of namedPlaces) {
           if (code === 'LHN' || code === 'LHS') text(code, a * scale, b * scale, 60, 'white')
@@ -253,7 +254,7 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
       }
     }
     for (const [code, , a, b] of labels) {
-      if (code === 'CSC' || (code === 'LH' && zoom >= 8)) continue
+      if (code === 'CSC' || ((code === 'LH' || code === 'UA') && zoom >= 8)) continue
       if (code.startsWith('PG')) continue
       const lot = code.startsWith('Lot ')
       if (zoom >= 4 || (zoom >= 2 && lot) || ['GL', 'GC', 'PBST', 'WPAC', 'PPFAM', 'OBCC'].includes(code))
@@ -322,7 +323,9 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
     z = b * scale
     zoom = 8
     focus = [x, z]
-    const key = { SHC: 'TDBC', SHSC: 'SHC', 'Nature Preserve': 'Preserve', 'Lot 9': 'Lot9' }[code] || code
+    const key = apartmentStops.some(([key]) => key === code)
+      ? 'UA'
+      : { SHC: 'TDBC', SHSC: 'SHC', 'Nature Preserve': 'Preserve', 'Lot 9': 'Lot9' }[code] || code
     details.replaceChildren()
     details.hidden = false
     const title = document.createElement('strong')

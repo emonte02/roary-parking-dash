@@ -12,8 +12,18 @@ export const scale = 1.1898827960677423
 // The two Green School buildings share a Navigate pin. Keep the west
 // wing's existing map position available to both named arrival cameras.
 export const sipa2 = [884, 551]
+export const apartmentStops = [
+  ['UAA', 'University Apartments · A', 1577 / scale, 389 / scale],
+  ['UAB', 'University Apartments · B', 1650 / scale, 388 / scale],
+  ['UAC', 'University Apartments · C', 1608 / scale, 411 / scale],
+  ['UAD', 'University Apartments · D', 1621 / scale, 458 / scale],
+  ['UAE', 'University Apartments · E', 1672 / scale, 462 / scale],
+  ['UAK', 'University Apartments · K', 1556 / scale, 425 / scale],
+  ['UAL', 'University Apartments · L', 1519 / scale, 465 / scale],
+]
 export const namedPlaces = [
   ...labels,
+  ...apartmentStops,
   ['LHN', 'Lakeview Hall North', 1105 / scale, 786 / scale],
   ['LHS', 'Lakeview Hall South', 1105 / scale, 844 / scale],
   ['SIPA2', 'School of International & Public Affairs II', sipa2[0] / scale, sipa2[1] / scale],
