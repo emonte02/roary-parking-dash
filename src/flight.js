@@ -96,11 +96,12 @@ export function fly(p, dt, forward, steer, climb, floor, walk) {
     }
   }
   if (!forward) return
-  const distance = dt * forward * lerp(Math.min(280, 12 + p.y * 0.55), 4.5, low)
-  // At zero altitude follow the pedestrian surface, including ramps and
-  // steps. A roof overhead blocks takeoff but never lifts us through it.
+  const distance = dt * forward * clamp(12 + p.y * 0.55, 18, 280)
   if (p.grounded) {
-    walk.move(p, null, distance)
+    // Keep the same 7.5 cm clearance checks through doors and on steps,
+    // even when flying several times farther in a single frame.
+    const steps = Math.ceil(Math.abs(distance) / 0.075)
+    for (let i = 0; i < steps; i++) walk.move(p, null, distance / steps)
     return
   }
   const x = clamp(p.x + Math.sin(p.angle) * distance, 0, width)

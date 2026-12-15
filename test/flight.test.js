@@ -12,6 +12,7 @@ import { campusView, flightCamera, fly, flyTo, takeoff } from '../src/flight.js'
 const clear = () => 0
 const walk = walkingMap()
 const dt = 1 / 60
+const groundFrames = (metres) => Math.ceil(metres / (18 * dt))
 const [width, depth] = extent
 
 test('Bridges under the flight path stay visible in both aerial cameras', () => {
@@ -36,6 +37,21 @@ test('Flight holds altitude and heading, turns right towards the east and can re
   assert.equal(p.z, start.z)
 })
 
+test('Full speed stays at least 18 m/s near the ground and short drags still allow fine control', () => {
+  for (const [y, speed] of [
+    [0, 18],
+    [2, 18],
+    [8, 18],
+    [68, 49.4],
+  ]) {
+    const p = { x: 915, y, z: 84, angle: 0, grounded: y === 0 }
+    for (let i = 0; i < 60; i++) fly(p, dt, 1, 0, 0, clear, walk)
+    assert.ok(Math.abs(p.z - 84 - speed) < 1e-6)
+    for (let i = 0; i < 60; i++) fly(p, dt, -0.25, 0, 0, clear, walk)
+    assert.ok(Math.abs(p.z - 84 - speed * 0.75) < 1e-6)
+  }
+})
+
 test('Low flight stops at a wall, clears it on ascent and hovers above the roof on descent', () => {
   const p = { x: 50, y: 3, z: 49, angle: 0 }
   const floor = (x, z) => (z >= 50 ? 41 : 3)
@@ -56,7 +72,7 @@ test('Ground flight fits the Gold Garage pedestrian door but stops at the wall b
     }
     advance(60, 0, -1)
     assert.equal(p.y, 0)
-    advance(96, 1, -1)
+    advance(groundFrames(7.2), 1, -1)
     if (offset) {
       assert.ok(p.x > lobby.x - 0.5 && p.x <= lobby.x - 0.4)
       continue
@@ -64,7 +80,7 @@ test('Ground flight fits the Gold Garage pedestrian door but stops at the wall b
     assert.ok(p.x > lobby.x + 4)
     advance(60, 0, 1)
     assert.equal(p.y, 0, 'climbing under cover must not snap Roary onto the roof')
-    advance(96, -1, 0)
+    advance(groundFrames(7.2), -1, 0)
     assert.ok(p.x < lobby.x - 2)
     advance(60, 0, 1)
     assert.ok(p.y > 4 && !p.grounded)
@@ -79,7 +95,7 @@ test('Roary can glide down a 1.2 metre alley and slide against either wall', () 
   for (const side of [-1, 1]) {
     const p = { x: 915, y: 0.5, z: 85, angle: side * 0.2 }
     for (let i = 0; i < 15; i++) fly(p, dt, 0, 0, -1, clear, alley)
-    for (let i = 0; i < 135; i++) fly(p, dt, 1, 0, 0, clear, alley)
+    for (let i = 0; i < groundFrames(10); i++) fly(p, dt, 1, 0, 0, clear, alley)
     assert.ok(p.z > 94 && p.y === 0)
     assert.ok((p.x - 915) * side > 0.18 && Math.abs(p.x - 915) <= 0.2)
   }
@@ -93,7 +109,7 @@ test('Ground flight takes the pedestrian approach and crosses the library breeze
   const roof = (x) => (x > 1137 && x < 1207 ? 41 : 0)
   flyTo(p, library, roof, walk)
   assert.ok(p.x < 1137 && p.y === 0)
-  for (let i = 0; i < 1250; i++) fly(p, dt, 1, 0, 0, roof, walk)
+  for (let i = 0; i < groundFrames(94); i++) fly(p, dt, 1, 0, 0, roof, walk)
   assert.ok(p.x > 1207 && p.y === 0)
 })
 
@@ -102,7 +118,7 @@ test('Ground flight follows the ramp up and back down without crossing the deck'
   const ramp = garage.ramps[0]
   const start = ramp.x - ramp.dx
   const p = { x: start, y: 0, z: ramp.z, angle: (ramp.dx * Math.PI) / 2, grounded: true }
-  const steps = Math.ceil(Math.abs(ramp.end - start) / (4.5 * dt))
+  const steps = groundFrames(Math.abs(ramp.end - start))
   for (const dir of [1, -1]) {
     for (let i = 0; i < steps; i++) fly(p, dt, dir, 0, -1, () => 20, walk)
     assert.equal(p.y, dir === 1 ? garage.y : 0)
