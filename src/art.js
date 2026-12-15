@@ -98,7 +98,10 @@ export function batch(p, finish = oceanPaint) {
     // away from a facade can then discard its whole bank of windows.
     let slice = ''
     if (o.geometry === cube) {
-      if ((east === 8 && south === 2) || (east === 6 && south === 1)) {
+      if (east === 10 && south === 0 && !o.material.envMap) {
+        // Separate the SW 8th frontage from the garage behind it.
+        slice = ':' + (m[14] >= 86 && Math.abs(m[10]) < 8 ? 'south' : 'north')
+      } else if ((east === 8 && south === 2) || (east === 6 && south === 1)) {
         // CASE / VH and the north gate / Ziff.
         slice = ':' + Math.floor(m[14] / 67.5)
       } else if (!o.material.envMap) {

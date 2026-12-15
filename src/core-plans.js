@@ -1,3 +1,4 @@
+import { ACC, view as viewACC } from './sites/044-ACC/plan.js'
 import { footprint as shedA } from './sites/008A-8A/plan.js'
 import { footprint as shedB } from './sites/008B-8B/plan.js'
 import { footprint as shedC } from './sites/008C-8C/plan.js'
@@ -27,6 +28,7 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
 export const groundPlans = {
+  ACC,
   GL,
   GC,
   PC,
@@ -51,6 +53,7 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ACC: viewACC,
   ...scienceViews,
   GL: viewGL,
   GC: viewGC,

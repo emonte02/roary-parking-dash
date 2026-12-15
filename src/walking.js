@@ -1,3 +1,4 @@
+import { link } from './sites/044-ACC/plan.js'
 import { Matrix4 } from 'three'
 import buildings from '../data/buildings.json' with { type: 'json' }
 import { fountain, fountainView, islands, terraces, water } from './court-site.js'
@@ -155,6 +156,15 @@ export function walkingMap(architecture, foliage) {
   function floor(x, z, previous = 0, car) {
     if (x < radius || z < radius || x > extent[0] - radius || z > extent[1] - radius) return null
     if (car && Math.abs((car.y ?? 0) - previous) < 1.8 && inCar(x, z, car)) return null
+    // The clinic connector ends at an upper door. Keep the ground
+    // path beneath it and never lift a pedestrian through the floor.
+    if (
+      Math.abs(previous - link.y) < 0.24 &&
+      z >= 98 + radius &&
+      z < link.z + 1 &&
+      Math.abs(x - link.x) <= link.width / 2 - radius
+    )
+      return link.y
     const garage = garageAt(x, z, radius)
     if (garage) return garageFloor(garage, x, z, previous)
     // A gallery can be directly above a walkable arcade. Preserve the

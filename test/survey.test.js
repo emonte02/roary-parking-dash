@@ -90,9 +90,8 @@ test('Every master plan exterior has a separate, outward-facing shell with its c
     assert.ok(signedArea(rings[0]) < 0)
     assert.equal(rings.length, trace.length, code)
     for (const hole of rings.slice(1)) assert.ok(signedArea(hole) > 0)
-    // The clinic abuts PG5. The playable garage takes precedence in their overlap.
     const ratio = area(rings) / area(trace)
-    assert.ok(ratio > (code === 'ACC' ? 0.77 : 0.93) && ratio <= 1.001, number + ' ' + code + ' ' + ratio)
+    assert.ok(ratio > 0.93 && ratio <= 1.001, number + ' ' + code + ' ' + ratio)
   }
 })
 

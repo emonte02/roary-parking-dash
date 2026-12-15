@@ -190,6 +190,11 @@ def clear_stalls(network, roads, traced):
     sh.prepare(network)
     result = []
     for x, z, a, deck in read("stalls"):
+        if deck == 5:
+            # Register the independent roof stripes to Market Station.
+            # Retain each centre and heading, fitting the row extents to the slab.
+            x = round(x + 1.1, 2)
+            z = round(108.6 + (z - 90.35) * 0.86, 2)
         if not deck:
             # Test the entire stall including both stripes, not just its centre.
             u = np.array([math.sin(a), math.cos(a)]) * 2.72
@@ -293,6 +298,22 @@ def main():
     roads = csc.pavement(roads, network).difference(
         annex.buffer(0.025, join_style="mitre")
     )
+    # The old garage erased the clinic motor court and left approach
+    # fragments in the lawn. Fit the new curb, subtract the round tree bed
+    # and keep the west service drive separate from the garage portals.
+    drives = sh.union_all([
+        sh.box(1437.7, 78.5, 1459.8, 100.6).buffer(1.25, quad_segs=5),
+        sh.box(1454, 94.4, 1472.8, 102.2),
+        LineString([(1466.9, 84.3), (1471.3, 89), (1471.5, 115.6)]).buffer(3.72),
+        sh.box(1330, 83.75, 1370.9, 95.0),
+    ]).difference(sh.union_all([
+        Point(1449.4, 87.6).buffer(3.22, quad_segs=12),
+        Point(1438.85, 73.4).buffer(5.30, quad_segs=10),
+    ]))
+    roads = roads.difference(sh.union_all([
+        sh.box(1434.2, 72.5, 1462.0, 104.5),
+        sh.box(1338, 78, 1372.8, 104.9),
+    ])).union(drives)
     # The AHC2 ground-floor extension occupies part of the old loading
     # apron on Navigate. Keep a metre for the sidewalk along its north wall.
     # Clip only that dead end, preserving the through road and all parking.
@@ -357,10 +378,11 @@ def main():
         (1475, 399.2), (1473, 424), (1469, 444), (1462, 468),
         (1462, 473), (1467, 473), (1481, 399.2),
     ])
+    exclusions = sh.union_all([inside_bend, sh.box(1338, 59, 1466.2, 210)])
     paths = []
     for p in polygons(csc.paths(walks), 12):
-        if p.intersects(inside_bend):
-            paths.extend(rings(q) for q in polygons(p.difference(inside_bend), 12))
+        if p.intersects(exclusions):
+            paths.extend(rings(q) for q in polygons(p.difference(exclusions), 12))
         else:
             paths.append(rings(p))
     save("walks", paths)

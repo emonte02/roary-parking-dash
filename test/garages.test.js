@@ -177,3 +177,22 @@ test('All garage approaches connect to the main gate using exterior pavement alo
       assert.equal(seen[id(t.x - 3 * t.dx, t.z - 3 * t.dz)], 2, g.name + ' ' + t.face + ' ' + t.at)
     }
 })
+
+test('Market Station accommodates all three west lanes and keeps the south court separate', () => {
+  const g = garages.find(({ number }) => number === 5)
+  const [west, east] = g.ramps
+  assert.equal(west.offset, 4.2)
+  assert.equal(west.width, 12.6)
+  assert.equal(east.z, 139)
+  assert.equal(floorAt(1399, 151.5, 0), null)
+  assert.equal(floorAt(1399, 139, 0), null)
+  for (const lane of [-1, 0, 1]) {
+    const z = west.z + lane * west.offset
+    let y = 0
+    for (let x = g.left - 6; x <= west.end + 4; x += 0.2) {
+      y = floorAt(x, z, y)
+      assert.ok(Number.isFinite(y) && fitsGarage(x, z, Math.PI / 2, y))
+    }
+    assert.equal(y, deckRise)
+  }
+})

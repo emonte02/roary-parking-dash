@@ -1,3 +1,4 @@
+import { link } from './sites/044-ACC/plan.js'
 import { streetGrilles } from './garage-facades.js'
 import { batch, box, group, label, navy, white, yellow } from './art.js'
 import { parkedCars } from './landscape.js'
@@ -56,7 +57,8 @@ function perimeter(base, shell, g, accent) {
       const color = exit ? 0xbf3b35 : ramp ? yellow : 0x00b686
       const door = group(front, u, 0, 0)
       if ((g.number === 5 && ramp) || ((g.number === 3 || g.number === 4) && w >= 9)) {
-        // Spring the arch above the clearance bar. All feet are outside the jambs.
+        // Market Station has a round arch springing just above grade.
+        const spring = g.number === 5 ? 0.65 : 4.37
         const radius = w / 2 + 1.12
         const height = g.number === 5 ? radius : 3.52
         box(door, 0xece1ca, 0, 5.04, 1.04, w + 1.86, 1.52, 0.42)
@@ -67,14 +69,15 @@ function perimeter(base, shell, g, accent) {
             door,
             0xf3e8ce,
             radius * Math.sin(a - Math.PI / 2),
-            4.37 + height * Math.sin(a),
+            spring + height * Math.sin(a),
             1.18,
             length + 0.16,
             0.58,
             0.57,
           ).rotation.z = Math.atan2(height * Math.cos(a), radius * Math.sin(a))
         }
-        for (const side of [-1, 1]) box(door, 0xe8dcc3, side * radius, 2.22, 1.18, 0.58, 4.44, 0.57)
+        for (const side of [-1, 1])
+          box(door, 0xe8dcc3, side * radius, spring / 2, 1.18, 0.58, spring + 0.07, 0.57)
       }
       const projection = g.number <= 2 && !gate.dx ? 1.28 : 0
       for (const s of [-1, 1]) {
@@ -92,8 +95,8 @@ function perimeter(base, shell, g, accent) {
         g.name + '   ' + text,
         0,
         4.26,
-        1.39 + projection,
-        w + 0.66,
+        g.number === 5 && ramp ? 1.52 : 1.39 + projection,
+        g.number === 5 && ramp ? w - 1.15 : w + 0.66,
         1.26,
         0,
         exit ? '#ac3028' : '#092756',
@@ -105,9 +108,11 @@ function perimeter(base, shell, g, accent) {
         box(apron, white, s * (w / 2 - 0.32), 0.092, 1.2, 0.12, 0.02, 6.3)
       }
       const two = gate.width > 7
-      if (two) box(apron, yellow, 0, 0.093, 1.1, 0.14, 0.022, 6.6)
-      for (const dir of two ? [-1, 1] : [exit ? -1 : 1]) {
-        const arrow = group(apron, two ? (dir * w) / 4 : 0, 0.099, 2.49)
+      if (gate.split) box(apron, white, -w / 6, 0.093, 1.1, 0.14, 0.022, 6.6)
+      if (two) box(apron, yellow, gate.split ? w / 6 : 0, 0.093, 1.1, 0.14, 0.022, 6.6)
+      for (const lane of gate.split ? [-1, 0, 1] : two ? [-1, 1] : [exit ? -1 : 1]) {
+        const dir = lane || -1
+        const arrow = group(apron, gate.split ? lane * gate.offset : two ? (lane * w) / 4 : 0, 0.099, 2.49)
         if (dir < 0) arrow.rotation.y = Math.PI
         box(arrow, white, 0, 0, 0.05, 0.27, 0.022, 2.35)
         for (const side of [-1, 1])
@@ -130,7 +135,8 @@ function incline(scene, r) {
     panel.rotation.z = Math.atan(dy / (next - x))
     const length = Math.hypot(next - x, dy) + 0.014
     box(panel, pavement, 0, -0.075, 0, length, 0.28, r.width)
-    box(panel, yellow, 0, 0.08, 0, length, 0.02, 0.14)
+    box(panel, yellow, 0, 0.08, r.split ? r.width / 6 : 0, length, 0.02, 0.14)
+    if (r.split && i % 2 === 0) box(panel, white, 0, 0.08, -r.width / 6, length, 0.02, 0.14)
     for (const s of [-1, 1]) {
       box(panel, concrete, 0, 0.34, s * (r.width / 2 + 0.14), length, 0.75, 0.31)
       box(panel, white, 0, 0.08, s * (r.width / 2 - 0.27), length, 0.02, 0.13)
@@ -158,7 +164,13 @@ function slab(parent, g) {
   }
   floor(g.left, start, g.right, g.bottom)
   for (const s of [-1, 1]) {
-    box(parent, trim, g.cx, 0.53, g.cz + s * (g.h / 2 - 0.24), g.w, 1.07, 0.46)
+    if (g.number === 5 && s < 0) {
+      for (const [l, r] of [
+        [g.left, link.x - link.width / 2],
+        [link.x + link.width / 2, g.right],
+      ])
+        box(parent, trim, (l + r) / 2, 0.53, g.top + 0.24, r - l, 1.07, 0.46)
+    } else box(parent, trim, g.cx, 0.53, g.cz + s * (g.h / 2 - 0.24), g.w, 1.07, 0.46)
     box(parent, trim, g.cx + s * (g.w / 2 - 0.24), 0.53, g.cz, 0.46, 1.07, g.h)
   }
 }

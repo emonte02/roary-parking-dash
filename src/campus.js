@@ -1,3 +1,6 @@
+import { marketWalk } from './market-grounds.js'
+import { link } from './sites/044-ACC/plan.js'
+import { clinic } from './sites/044-ACC/model.js'
 import { fixedBatches } from './render-bounds.js'
 import { caseYard } from './yard.js'
 import { businessPlanting } from './business-site.js'
@@ -45,6 +48,7 @@ import { fabricationShop } from './sites/CW3-CW3/model.js'
 import { passages } from './architecture.js'
 import { walkingMap } from './walking.js'
 const complexes = {
+  ACC: clinic,
   WC: conservatory,
   CP: chemistryPhysics,
   BT: buildingTen,
@@ -62,11 +66,33 @@ function garage(scene, g) {
   const { w, h } = g
   const accent = [navy, 0xcd942e, 0x253e82, 0xb77860, 0x984332, 0x285a72, 0x224161][g.number]
   const floors = [0, 4, 4, 4, 4, 5, 5][g.number],
-    H = floors * 3.46
-  box(roof, accent, 0, 0.26, 0, w, 0.52, h)
+    // County BuildingModel3D 299712 separates the 78 ft roof deck
+    // from the 93 ft caps. Keep the L2 approach at the clinic datum.
+    H = g.number === 5 ? 19.57 : floors * 3.46,
+    pitch = H / floors
+  // In PG5 the open bridge reaches L2 through the north panel.
+  // Recess the core only at the door and leave a 3 m clear opening.
+  const portal = (finish, y, thickness, inset = 0) => {
+    for (const [l, r] of [
+      [g.left + inset, link.x - link.width / 2],
+      [link.x + link.width / 2, g.right - inset],
+    ])
+      box(roof, finish, (l + r) / 2 - g.cx, y, 0, r - l, thickness, h - 2 * inset)
+    box(roof, finish, link.x - g.cx, y, 2, link.width, thickness, h - 4 - 2 * inset)
+  }
+  if (g.number === 5) {
+    portal(accent, 0.26, 0.52)
+    box(roof, accent, link.x - g.cx, 0.19, 2 - h / 2, link.width, 0.38, 4)
+    box(roof, accent, link.x - g.cx, (pitch + 3.68) / 2, 2 - h / 2, link.width, pitch - 3.09, 4)
+  } else box(roof, accent, 0, 0.26, 0, w, 0.52, h)
   for (let j = 0; j < floors; j++) {
-    box(roof, j < 2 ? accent : 0xe7e2d9, 0, 3.08 + j * 3.46, 0, w, 1.35, h)
-    box(roof, 0x233247, 0, 1.24 + j * 3.46, 0, w - 1.48, 2.31, h - 1.48)
+    if (j === 0 && g.number === 5) {
+      portal(accent, pitch - 0.38, 1.35)
+      portal(0x233247, (pitch - 0.98) / 2, pitch - 1.15, 0.74)
+    } else {
+      box(roof, j < 2 ? accent : 0xe7e2d9, 0, pitch - 0.38 + j * pitch, 0, w, 1.35, h)
+      box(roof, 0x233247, 0, (pitch - 0.98) / 2 + j * pitch, 0, w - 1.48, pitch - 1.15, h - 1.48)
+    }
   }
   box(roof, 0x525862, 0, H + 0.28, 0, w - 0.35, 0.22, h - 0.35)
   for (const [x, z, a, id] of stalls) if (id === g.number) stall(roof, x - g.cx, z - g.cz, a, H + 0.36)
@@ -89,6 +115,7 @@ export function campus(scene, renderer) {
   stocker(p, plants.plant)
   healthCenters(p, plants.plant)
   medicalGrounds(p, plants.surveyed)
+  marketWalk(p, plants.surveyed)
   viertesHaus(p, plants.surveyed)
   centralUtilities(p, plants.surveyed)
   owaEhan(p, plants.surveyed)
@@ -139,6 +166,8 @@ export function campus(scene, renderer) {
         Z = (z + (s < 0 ? -24 : 1)) * scale
       // Keep both the tree and the banner clear of the studio gate and class approaches.
       if (s > 0 && (Math.abs(X - 1044) < 6 || Math.abs(X - 1172) < 10 || Math.abs(X - 1319) < 7)) continue
+      // PG5's projecting storefront already shelters this stretch.
+      if (s < 0 && X + 2 > 1339 && X + 2 < 1458) continue
       if (!clearForProp(X + 2, Z, 2)) continue
       plants.plant(0, X, Z, 10 + Math.sin(x))
       cyl(p, navy, X + 2, 4, Z, 0.13, 8)

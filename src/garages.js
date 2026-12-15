@@ -1,3 +1,4 @@
+import { link } from './sites/044-ACC/plan.js'
 import access from '../data/garage-access.json' with { type: 'json' }
 import { labels, point, onStreet } from './streets.js'
 import { carLength, carWidth } from './vehicle.js'
@@ -48,28 +49,31 @@ const layouts = {
     approach: [[1206, 158]],
   },
   PG5: {
+    // Keep the south court separate. The old N–S shortcut passed
+    // through both ramp barriers, below the second-floor aisles.
     ground: [
-      [1340, 97, 1453, 97, 8],
-      [1399, 97, 1399, 160, 8],
-      [1340, 160, 1399, 160, 8],
+      [1343, 116, 1399, 116, 9],
+      [1399, 116, 1399, 117, 8],
+      [1399, 117, 1454, 117, 8],
+      [1343, 171, 1365, 171, 9],
+      [1364, 166, 1364, 180, 9],
     ],
-    // The two opposing ramps let out at opposite ends of the L2 loop.
     landings: [1421, 1372],
-    loop: [1350, 97, 1443, 139],
+    loop: [1353, 116, 1444, 151.5],
     lanes: [
-      [1372, 118, 1350, 118, 10],
-      [1443, 139, 1443, 173],
-      [1409, 173, 1443, 173],
-      [1409, 173, 1409, 155],
-      [1409, 155, 1443, 155],
+      [1372, 139, 1353, 139, 11],
+      [1444, 151.5, 1444, 189],
+      [1409, 189, 1444, 189],
+      [1409, 189, 1409, 171],
+      [1409, 171, 1444, 171],
     ],
-    target: [1443, 115, Math.PI],
+    target: [1444, 132, Math.PI],
     approach: [
-      [1349, 139],
-      [1421, 139],
-      [1436, 139],
-      [1442, 136],
-      [1443, 130],
+      [1352, 151.5],
+      [1421, 151.5],
+      [1436, 151.5],
+      [1442, 149],
+      [1444, 144],
     ],
   },
   PG6: {
@@ -121,12 +125,14 @@ export const garages = [
   const y = landings ? deckRise : 0
   const gates = ports.map(([face, at, width, flow, path]) => {
     const [dx, dz] = entryFaces[face]
+    const split = number === 5 && face === 'W' && flow === 'ramp'
     return {
       face,
+      split,
       at,
       width,
       flow,
-      offset: width > 7 ? Math.min(2.15, width / 4) : 0,
+      offset: split ? width / 3 : width > 7 ? Math.min(2.15, width / 4) : 0,
       path,
       dx,
       dz,
@@ -138,8 +144,8 @@ export const garages = [
   const lateral = Math.abs(Math.sin(angle)) > 0.5
   const aisles = [
     [l, t, r, t],
-    [number === 5 ? landings[0] : l, b, r, b],
-    [l, t, l, number === 5 ? 118 : b],
+    number === 5 ? [landings[0], b, r, b, ramps[0].width] : [l, b, r, b],
+    [l, t, l, number === 5 ? ramps[1].z : b],
     [r, t, r, b],
     ...lanes,
   ]
@@ -264,8 +270,9 @@ export function garageHeading(g, p, dt) {
   if (Math.abs(parallel) < 0.82) return p.angle
   const sign = Math.sign(parallel)
   const side = ((p.x - gate.x) * gate.dz - (p.z - gate.z) * gate.dx) * sign
+  const offset = gate.split && sign < 0 && side > -gate.offset / 2 ? 0 : gate.offset
   const correction =
-    Math.atan2(sign * (gate.dx * vz - gate.dz * vx), Math.abs(parallel)) - Math.atan((side + gate.offset) / 7)
+    Math.atan2(sign * (gate.dx * vz - gate.dz * vx), Math.abs(parallel)) - Math.atan((side + offset) / 7)
   return p.angle + correction * (1 - Math.exp(-5 * dt))
 }
 
@@ -298,6 +305,7 @@ export function garageBays(g) {
         z + rz > g.bottom - 0.45
       )
         return
+      if (g.number === 5 && z < g.top + 10 && Math.abs(x - link.x) < rx + link.width / 2) return
       if (aisles.some(overlap) || slots.some(overlap) || bays.some(overlap)) return
     }
     const aimX = alongX ? x : x - offset,

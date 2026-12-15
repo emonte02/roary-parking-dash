@@ -50,7 +50,6 @@ export function photo(p, code, x, y, z, w, h, angle = 0) {
 const storeys = {
   TDBC: 2,
   WPAC: 2,
-  ACC: 2,
   TAM: 10,
   AS: 2,
   PH: 4,
@@ -146,7 +145,6 @@ const stucco = {
   '22A': 0xe0d0b3,
   ZEB: 0xd3a35d,
   UA: 0xe2cb98,
-  ACC: 0xf1eee8,
   W01C: 0xf4f4ed,
   CCLC: 0xeeeeea,
   MANGO: 0xeae9df,

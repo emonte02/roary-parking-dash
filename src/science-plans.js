@@ -23,6 +23,7 @@ export const scienceViews = {
 // Keep both the curb and the general campus vegetation generators out of
 // the custom palm courts, colonnades and paths in these rectangles.
 export const scienceGardens = [
+  [1336, 56, 132, 156], // ACC drop-off and Market Station approaches.
   [1127, 225, 92, 116],
   [1295, 389, 25, 37],
   [1280, 225, 207, 46],

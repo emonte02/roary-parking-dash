@@ -447,10 +447,6 @@ function labs(p, code, w, floors, h, stone) {
       curtain(p, w * 0.69, 4.12)
       fins(p, w, 4.12, 8, 0.57, 1.12, white)
     }
-  } else if (code === 'ACC') {
-    curtain(p, w, h - 0.6)
-    fins(p, w, h, 2.5, 0.28, 1.62, white)
-    box(p, white, 0, h - 0.11, 0.39, w + 0.46, 0.64, 2.88)
   } else if (code === 'OE') {
     ribbons(p, w, floors, stone, 1.67, 2.77)
     fins(p, w, h, 6.28, 0.62, 1.68, stone)
@@ -482,7 +478,7 @@ export function frontage(p, code, w, floors, stone, i) {
   const h = floors * 3.72 + 1.6
   if (services.has(code)) return service(p, code, w, stone, i)
   if (housing[code]) return dorm(p, code, w, floors, stone)
-  if (['ACC', 'INV1', 'OE', 'CP'].includes(code)) return labs(p, code, w, floors, h, stone)
+  if (['INV1', 'OE', 'CP'].includes(code)) return labs(p, code, w, floors, h, stone)
   if (code === 'SASC' && Math.sin(p.rotation.y) > 0.43) {
     fins(p, w, h, 4.13, 0.39, 1.2, stone, 0, 0.34)
     box(p, cement, 0, 0.57, 0.15, w, 1.14, 0.39)
