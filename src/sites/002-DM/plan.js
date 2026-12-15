@@ -1,50 +1,72 @@
-const reflect = (ring, axis, center) =>
-  ring
-    .map((p) => {
-      const q = [...p]
-      q[axis] = 2 * center - p[axis]
-      return q
-    })
-    .reverse()
+// Metres from the centre of the glazed court. North and south turn about
+// this point. The lecture wings and the outside stairs have different plans.
+export const cx = 1093.1,
+  cz = 598.9
+const world = (ring, sign = 1) => ring.map(([x, z]) => [cx + sign * x, cz + sign * z])
 
-// DM has a mirrored pair of classroom blocks and two lower lecture wings.
-// The setback changes at each chamfer. The middle stays open under a skylight.
-const north = [
-  [1074, 569.8],
-  [1074, 581.5],
-  [1081.5, 589.3],
-  [1086.4, 589.3],
-  [1086.4, 585.6],
-  [1088.5, 585.6],
-  [1088.5, 592],
-  [1097.5, 592],
-  [1097.5, 585.6],
-  [1099.7, 585.6],
-  [1099.7, 589.3],
-  [1104.5, 589.3],
-  [1112, 581.5],
-  [1112, 569.8],
-  [1108.4, 569.8],
-  [1108.4, 566.3],
-  [1077.6, 566.3],
-  [1077.6, 569.8],
+// Each classroom has two recessed end portals, two side doors and a chamfer
+// on each approach from the court. The upper cantilevers don't block grade.
+const half = [
+  [4.5, 7],
+  [4.5, 13.2],
+  [6.6, 13.2],
+  [6.6, 9.55],
+  [11.4, 9.55],
+  [19, 17.15],
+  [19, 19.35],
+  [17.75, 19.35],
+  [17.75, 21.65],
+  [19, 21.65],
+  [19, 29],
+  [15.4, 29],
+  [15.4, 32.5],
+  [4.25, 32.5],
+  [4.25, 30.45],
+  [1.95, 30.45],
+  [1.95, 32.5],
 ]
-const east = [
-  [1103.3, 593],
-  [1103.3, 604.6],
-  [1112, 605.8],
-  [1117.6, 608.4],
-  [1126.5, 602.9],
-  [1126.5, 594.6],
-  [1119.8, 587.3],
-  [1112, 591.8],
+const classroom = [...half, ...half.map(([x, z]) => [-x, z]).reverse()]
+const hall = [
+  [10.35, -5.8],
+  [19, -6.95],
+  [26.7, -11.65],
+  [33.5, -4.4],
+  [33.5, 4.4],
+  [25, 9.6],
+  [19, 6.95],
+  [10.35, 5.8],
 ]
-export const DM = [north, reflect(north, 1, 598.85), east, reflect(east, 0, 1093)]
-export const maisonColumns = [1072, 1080.3, 1088.7, 1097.3, 1105.7, 1114].flatMap((x, j) =>
-  (j === 0 || j === 5 ? [560.3, 568.5, 577, 585.6] : [560.3]).flatMap((z) => [
-    [x, z],
-    [x, 1197.7 - z],
+// The east canopy covers a setback facing the mall. The additional, low
+// faceted block beyond the west hall is visible from the parking approach.
+const east = [...hall.slice(0, 4), [33.5, -3.55], [29, -3.55], [29, 3.55], [33.5, 3.55], ...hall.slice(4)]
+const west = [
+  [-10.35, 5.8],
+  [-19, 6.95],
+  [-25, 9.6],
+  [-27.6, 10],
+  [-31.6, 6.15],
+  [-33.5, 4.3],
+  [-33.5, -4.25],
+  [-31.5, -6.35],
+  [-26.5, -10.9],
+  [-19, -6.95],
+  [-10.35, -5.8],
+]
+const annex = [
+  [-33.5, -4.25],
+  [-35.65, -10.05],
+  [-41.55, -4.1],
+  [-41.55, 3.7],
+  [-35.65, 9.75],
+  [-33.5, 4.3],
+]
+
+export const DM = [world(classroom, -1), world(classroom), world(east), world(west), world(annex).reverse()]
+export const hallRoof = world(hall)
+export const maisonColumns = [-21, -12.6, -4.2, 4.2, 12.6, 21].flatMap((x) =>
+  (Math.abs(x) === 21 ? [13.25, 21.65, 30.05, 38.45] : [38.45]).flatMap((z) => [
+    [cx + x, cz - z],
+    [cx + x, cz + z],
   ]),
 )
-
 export const view = [1128, 2.2, 653, 1101, 7.2, 631]
