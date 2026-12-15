@@ -1,3 +1,4 @@
+import { arenaStorage } from './sites/007A-7A/model.js'
 import { southGrounds } from './south-grounds.js'
 import { westGrounds } from './west-grounds.js'
 import { marketGrounds } from './sites/PG5-PG5/model.js'
@@ -65,7 +66,15 @@ import { wertheim } from './sites/016-WPAC/model.js'
 import { reaganHouse } from './sites/028-RH/model.js'
 import { hurricaneCenter } from './sites/041-NOAA/model.js'
 import { artStudio } from './sites/047-AS/model.js'
+import { convocationCenter } from './sites/007-OBCC/model.js'
+import { wellnessCenter } from './sites/033-WRC/model.js'
+import { athleticAcademics } from './sites/020-SAAC/model.js'
+import { finlaySchool } from './sites/026-CFES/model.js'
 const complexes = {
+  CFES: finlaySchool,
+  SAAC: athleticAcademics,
+  WRC: wellnessCenter,
+  OBCC: convocationCenter,
   AS: artStudio,
   NOAA: hurricaneCenter,
   RH: reaganHouse,
@@ -183,6 +192,7 @@ export function campus(scene, renderer) {
     building(p, code, poly, mainFaces)
   }
   const passageCutaway = passages(p, scene)
+  arenaStorage(p, plants.surveyed)
   landmarks(p, plants.plant)
   skyline(p)
   grounds(p, plants.plant)
