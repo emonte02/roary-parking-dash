@@ -73,6 +73,8 @@ import { primeraCasa } from './sites/001-PC/model.js'
 import { deuxiemeMaison } from './sites/002-DM/model.js'
 import { masonry } from './materials.js'
 import { grounds } from './grounds.js'
+import * as gold from './sites/PG1-PG1/model.js'
+import * as blue from './sites/PG2-PG2/model.js'
 import { garageFloor } from './garage-art.js'
 import { garageFacade } from './garage-facades.js'
 import { gateways } from './gateway.js'
@@ -176,12 +178,21 @@ const complexes = {
 const half = Math.PI / 2
 const exterior = masonry()
 const exteriorFaces = masonry(false, true)
+const stations = { 1: gold, 2: blue }
 function garage(scene, g) {
   const rise = 3.82,
     roof = group(scene, g.cx, rise, g.cz)
-  const { w, h } = g
   const accent = [navy, 0xcd942e, 0x253e82, 0xb77860, 0x984332, 0x285a72, 0x224161][g.number]
-  const floors = [0, 4, 4, 4, 4, 5, 5][g.number],
+  const station = stations[g.number]
+  const height = (station?.upper ?? upperGarage)(roof, g, rise, accent)
+  const paint = roofStripes(g, height, stalls)
+  roof.add(paint)
+  batch(roof, exterior, exteriorFaces)
+  return { roof, paint, ...garageFloor(scene, g, accent, station?.front) }
+}
+function upperGarage(roof, g, rise, accent) {
+  const { w, h } = g
+  const floors = g.number >= 5 ? 5 : 4,
     // County BuildingModel3D 299712 separates the 78 ft roof deck
     // from the 93 ft caps. Keep the L2 approach at the clinic datum.
     H = g.number === 5 ? 19.57 : floors * 3.46,
@@ -211,11 +222,8 @@ function garage(scene, g) {
     }
   }
   box(roof, 0x525862, 0, H + 0.28, 0, w - 0.35, 0.22, h - 0.35)
-  const paint = roofStripes(g, H + 0.424, stalls)
-  roof.add(paint)
   garageFacade(roof, g, H, rise)
-  batch(roof, exterior, exteriorFaces)
-  return { roof, paint, ...garageFloor(scene, g, accent) }
+  return H + 0.424
 }
 export function campus(scene, renderer) {
   const plants = garden(),

@@ -11,7 +11,7 @@ const trim = 0xece5d5
 
 // The low wall stays in view during the cutaway. The fascia, columns and all
 // higher stories sit on the same solid spans, never across a vehicle portal.
-function perimeter(base, shell, g, accent) {
+export function perimeter(base, shell, g, accent) {
   for (const [face, x, z, angle, length, sign] of [
     ['S', g.cx, g.bottom, 0, g.w, 1],
     ['N', g.cx, g.top, Math.PI, g.w, -1],
@@ -229,12 +229,12 @@ function parking(parent, g) {
   parkedCars(parent, bays)
 }
 
-export function garageFloor(scene, g, accent) {
+export function garageFloor(scene, g, accent, front = perimeter) {
   const base = group(scene),
     shell = group(scene)
   const deck = group(scene, 0, g.y, 0)
   box(base, concrete, g.cx, -0.05, g.cz, g.w, 0.19, g.h)
-  perimeter(base, shell, g, accent)
+  front(base, shell, g, accent)
   if (g.y) {
     slab(deck, g)
     lanes(base, g.ground, g)

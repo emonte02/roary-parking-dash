@@ -1,3 +1,7 @@
+import { dmWalk } from './sites/CW1-CW1/plan.js'
+import { libraryWalk } from './sites/CW2-CW2/plan.js'
+import { grahamWalk } from './sites/CW4-CW4/plan.js'
+import { goldWalk } from './sites/CW7-CW7/plan.js'
 import { ryderWalk } from './sites/CW8-CW8/plan.js'
 import { studioWalk } from './sites/CW3-CW3/plan.js'
 import { labWalk } from './sites/CW5-CW5/plan.js'
@@ -6,31 +10,14 @@ import { labWalk } from './sites/CW5-CW5/plan.js'
 // A raised connector has no ground supports in the span, even over a drive.
 export const walks = [
   // CW1, the arcade between DM and Primera Casa
-  [
-    [1109, 639],
-    [1109, 657],
-    [1139, 657],
-    [1139, 670],
-    [1143, 670],
-  ],
+  dmWalk,
   // CW2 to the library, CW3 from the studios and CW4 to Graham Center
-  [
-    [1106, 558],
-    [1136, 527],
-    [1144, 527],
-  ],
+  libraryWalk,
   studioWalk,
-  [
-    [1193, 533],
-    [1213, 554],
-  ],
+  grahamWalk,
   // Owa Ehan, the Gold Garage approach and the path beside MANGO
   labWalk,
-  [
-    [1208, 700],
-    [1210, 703],
-    [1307, 703],
-  ],
+  goldWalk,
   ryderWalk,
 ]
 // The last stretch is the open gallery of AHC3. The roof line on the
