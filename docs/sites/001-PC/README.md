@@ -12,8 +12,8 @@ The Charles E. Perry Building faces the pedestrian mall to the north and a small
 
 ## Shared approaches
 
-* Keep the north garden outside the forecourt ending at z = 614. Remove the generic planters at z = 624. Keep x = 1186 clear to the mall.
+* The north garden meets the forecourt at z = 614. Keep x = 1186 clear to the mall. The site supplies the planters.
 * CW1 belongs to DM. The 4.12 m pavement has 2.79 m between opposing pier bases and 1.99 m for the center of a player with 0.4 m shoulder clearance. Check the elbows after shared pier changes. Check the arcade from Gold at the recessed elevator corner too.
-* The 9.48 m GC join uses existing campus sidewalk geometry. The PC model adds no connector strip or driving surface.
+* The 9.48 m GC join uses the campus sidewalk with the crossing in `court-site.js`. The PC model adds no connector strip or driving surface.
 * In the shared walking map, use `pcFloor(x, z, previous, radius)` from the site plan before indexing ordinary ground. A number selects the floor, null blocks travel and undefined continues the standard checks. Use `walkView` for the named pedestrian landing. The default `view` looks from the service loop so the drive reveal clears the rear wall.
 * Exercise both flights at x = 1173, the side turn at z = 632, and the grade passage at z = 646 beneath the gallery. The covered south crossing follows z = 681. Check the swept service turn and both driveway cameras on the combined scene.

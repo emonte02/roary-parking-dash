@@ -15,4 +15,4 @@ Heights, west window divisions, upper screens, concealed service elevations and 
 
 PC owns `pc-gc-walk`. The shared mall paving, fountain paths, CW4 and Gold Garage arcade stay in campus assembly. Keep the turn from the sidewalk toward the palm walk clear. GC adds only the canopy at the western branch and paving near its threshold.
 
-Remove the generic south terrace slab at (1333,682), café groups at (1324,681), (1331,683), (1338,683), (1345,683) and planters at (1323,687), (1346,685) from `grounds.js` when assembling. Keep the two existing large shade trees. Recheck the lake-side service turn with a full car width. Near the eastern end at x = 1372 the curve through z = 629 clears the road edge. The straight approach at z = 632 puts a bumper outside the paved mask.
+The bookstore model supplies the south terrace, café groups and planters. The two large shade trees remain in `grounds.js`. Recheck the lake-side service turn with a full car width. Near the eastern end at x = 1372 the curve through z = 629 clears the road edge. The straight approach at z = 632 puts a bumper outside the paved mask.
