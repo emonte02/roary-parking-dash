@@ -3,7 +3,9 @@ import { groundPlans } from './core-plans.js'
 import { computing } from './case.js'
 import { stocker } from './science.js'
 import { healthCenters } from './health.js'
-import { greenLibrary } from './library.js'
+import { viertesHaus } from './sites/004-VH/model.js'
+import { owaEhan } from './sites/006-OE/model.js'
+import { greenLibrary } from './sites/005-GL/model.js'
 import { grahamCenter } from './sites/003-GC/model.js'
 import { primeraCasa } from './sites/001-PC/model.js'
 import { deuxiemeMaison } from './sites/002-DM/model.js'
@@ -59,6 +61,14 @@ export function campus(scene) {
   healthCenters(p, plants.plant)
   const mainFaces = new Set()
   for (const [name, poly] of footprints) {
+    if (name === 'VH') {
+      viertesHaus(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
+    if (name === 'OE') {
+      owaEhan(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
     if (groundPlans[name] || ['CSC', 'CSCS', '22B'].includes(name)) continue
     const code = { 'LV CIR': 'LH', SHSC: 'SHC', SHC: 'TDBC' }[name] || name
     building(p, code, poly, mainFaces)

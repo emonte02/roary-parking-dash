@@ -1,10 +1,10 @@
 import * as T from 'three'
-import { box, group, label, mesh, white } from './art.js'
-import { glazing } from './materials.js'
-import { groundPlans, mallColumns } from './core-plans.js'
-import { concrete, face, mass, windowGrid } from './core-art.js'
-import { benches, doors, paving } from './plazas.js'
-import { arcade } from './architecture.js'
+import { box, group, label, mesh, white } from '../../art.js'
+import { glazing } from '../../materials.js'
+import { GL, mallColumns } from './plan.js'
+import { concrete, face, mass, windowGrid } from '../../core-art.js'
+import { benches, doors, paving } from '../../plazas.js'
+import { arcade } from '../../architecture.js'
 
 const stone = 0xe9e3d5,
   pi = Math.PI
@@ -128,7 +128,7 @@ function lakeFront(root, plant) {
 }
 
 export function greenLibrary(root, plant) {
-  for (const [i, ring] of groundPlans.GL.entries()) mass(root, ring, 0, i === 0 ? 8.34 : 7.41, stone)
+  for (const [i, ring] of GL.entries()) mass(root, ring, 0, i === 0 ? 8.34 : 7.41, stone)
   // Low wings, cross-axis tower and auditorium have distinct roof heights.
   // Keep the recess in the lakeside entrance clear above the doors.
   for (const [x, z, w, d] of [
