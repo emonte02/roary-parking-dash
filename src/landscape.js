@@ -205,20 +205,23 @@ export function garden() {
   return { plant, surveyed, install, clearCamera }
 }
 function grain(color, amount, kind) {
+  // Keep the turf and asphalt consistent across reloads and matched views.
+  let seed = color
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const c = document.createElement('canvas')
   c.width = c.height = 256
   const ctx = c.getContext('2d'),
     img = ctx.createImageData(256, 256)
   for (let j = 0; j < img.data.length; j += 4) {
-    const value = 255 - Math.random() * amount
+    const value = 255 - random() * amount
     img.data.set([value, value, value, 255], j)
   }
   ctx.putImageData(img, 0, 0)
   // Layer broad and fine variations. Wrap each spot over the tile boundary.
   for (let j = 0; j < 185; j++) {
-    const x = Math.random() * 256,
-      z = Math.random() * 256,
-      r = 3 + Math.random() ** 3 * 54
+    const x = random() * 256,
+      z = random() * 256,
+      r = 3 + random() ** 3 * 54
     for (const u of [x - 256, x, x + 256])
       for (const v of [z - 256, z, z + 256]) {
         if (u + r < 0 || v + r < 0 || u - r > 256 || v - r > 256) continue

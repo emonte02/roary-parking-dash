@@ -1,3 +1,5 @@
+import { softballPark } from './sites/W06H-SC/model.js'
+import { baseballPark } from './sites/015-BBS/model.js'
 import { pitbullStadium } from './sites/032-PBST/model.js'
 import { fountain } from './plazas.js'
 import { scale } from './streets.js'
@@ -8,7 +10,7 @@ const pi = Math.PI
 export function landmarks(p, plant, surveyed = plant) {
   const at = (x, z) => group(p, x * scale, 0, z * scale)
   pitbullStadium(p, surveyed)
-  sportsFields(at)
+  sportsFields(at, p, surveyed)
   fountain(p, 715, 539)
   const memorial = at(886, 854)
   cyl(memorial, 0xe1d9c3, 0, 0.25, 0, 16, 0.5)
@@ -26,16 +28,9 @@ export function landmarks(p, plant, surveyed = plant) {
     )
 }
 // Home plates and foul lines follow the diamonds on the Navigate plan.
-function sportsFields(at) {
+function sportsFields(at, p, surveyed) {
   const turf = 0x37794a
-  for (const [x, z, r, dir, code] of [
-    [234, 343, 75, 0, 'SC'],
-    [375, 683, 96, 0, 'BBS'],
-    [379, 952, 98, -1],
-    [409, 952, 98, 0],
-    [409, 984, 98, 1],
-    [379, 984, 98, 2],
-  ]) {
+  function diamond(x, z, r, dir, code) {
     const g = at(x, z)
     g.rotation.y = (-dir * pi) / 2
     const radius = r * scale
@@ -63,7 +58,7 @@ function sportsFields(at) {
       )
       cyl(g, yellow, j * radius, 3.5, -(1 - j) * radius, 0.11, 7)
     }
-    if (!code) continue
+    if (!code) return
     for (let i = 0; i < 28; i++) {
       const a = ((i + 0.5) * pi) / 56
       box(
@@ -86,6 +81,15 @@ function sportsFields(at) {
     photo(stand, code, 0, 6, -3.84, width - 0.2, 6.9)
     box(stand, white, 0, 9.6, -3, width + 0.5, 0.25, 4.8)
   }
+  softballPark(p, surveyed, diamond)
+  baseballPark(p, surveyed, diamond)
+  for (const [x, z, r, dir] of [
+    [379, 952, 98, -1],
+    [409, 952, 98, 0],
+    [409, 984, 98, 1],
+    [379, 984, 98, 2],
+  ])
+    diamond(x, z, r, dir)
   for (const [x, z] of [
     [567, 1047],
     [626, 1047],

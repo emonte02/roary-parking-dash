@@ -1,3 +1,12 @@
+import { softballStoreThree } from './sites/W06F-W06F/model.js'
+import { softballStoreOne } from './sites/W06E-W06E/model.js'
+import { pressBox } from './sites/W06C-W06C/model.js'
+import { fourthDugout } from './sites/W06B-W06B/model.js'
+import { thirdDugout } from './sites/W06A-W06A/model.js'
+import { softballCage } from './sites/W06D-W06D/model.js'
+import { westSix } from './sites/W06-W06/model.js'
+import { baseballStorage } from './sites/015B-15B/model.js'
+import { baseballCage } from './sites/015A-15A/model.js'
 import { soccerStorage } from './sites/018B-18B/model.js'
 import { fieldGrounds } from './field-grounds.js'
 import { arenaGrounds } from './arena-grounds.js'
@@ -188,6 +197,24 @@ export function campus(scene, renderer) {
     wings.get(name).push(rings)
   }
   for (const [name, poly] of footprints) {
+    if (name === 'BBS' && poly[0][0][1] < 760) {
+      baseballCage(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
+    if (
+      name === 'Annex' &&
+      poly[0][0][0] > 341 &&
+      poly[0][0][0] < 355 &&
+      poly[0][0][1] > 610 &&
+      poly[0][0][1] < 686
+    ) {
+      westSix(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
+    if (name === 'SC' && poly[0][0][0] > 330) {
+      softballCage(p, plants.surveyed, poly, mainFaces)
+      continue
+    }
     if (name === 'Annex' && workshop(poly)) {
       fabricationShop(p, poly)
       continue
@@ -206,6 +233,12 @@ export function campus(scene, renderer) {
   const passageCutaway = passages(p, scene)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)
+  softballStoreThree(p, plants.surveyed)
+  softballStoreOne(p, plants.surveyed)
+  pressBox(p, plants.surveyed)
+  fourthDugout(p, plants.surveyed)
+  thirdDugout(p, plants.surveyed)
+  baseballStorage(p, plants.surveyed)
   landmarks(p, plants.plant, plants.surveyed)
   skyline(p)
   grounds(p, plants.plant)

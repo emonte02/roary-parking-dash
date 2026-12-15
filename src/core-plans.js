@@ -1,3 +1,14 @@
+import { W06F } from './sites/W06F-W06F/plan.js'
+import { W06E } from './sites/W06E-W06E/plan.js'
+import { W06C } from './sites/W06C-W06C/plan.js'
+import { W06B } from './sites/W06B-W06B/plan.js'
+import { W06A } from './sites/W06A-W06A/plan.js'
+import { W06D } from './sites/W06D-W06D/plan.js'
+import { SC, view as viewSC } from './sites/W06H-SC/plan.js'
+import { W06 } from './sites/W06-W06/plan.js'
+import { baseballStoragePlan } from './sites/015B-15B/plan.js'
+import { baseballCagePlan } from './sites/015A-15A/plan.js'
+import { BBS, view as viewBBS } from './sites/015-BBS/plan.js'
 import { PBST, view as viewPBST } from './sites/032-PBST/plan.js'
 import { storageB } from './sites/018B-18B/plan.js'
 import { storage } from './sites/007A-7A/plan.js'
@@ -53,6 +64,17 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
 export const groundPlans = {
+  ...(W06F && { W06F }),
+  ...(W06E && { W06E }),
+  ...(W06C && { W06C }),
+  ...(W06B && { W06B }),
+  ...(W06A && { W06A }),
+  ...(W06D && { W06D }),
+  ...(SC && { SC }),
+  ...(W06 && { W06 }),
+  ...(baseballStoragePlan && { '15B': baseballStoragePlan }),
+  ...(baseballCagePlan && { '15A': baseballCagePlan }),
+  ...(BBS && { BBS }),
   PBST,
   '18B': storageB,
   '34A': northField,
@@ -103,6 +125,8 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
+  ...(viewSC && { SC: viewSC }),
+  ...(viewBBS && { BBS: viewBBS }),
   PBST: viewPBST,
   WSTC: viewWSTC,
   FSB: viewFSB,
