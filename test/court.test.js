@@ -8,12 +8,15 @@ import { walks } from '../src/passages.js'
 import { beds, fountain, radial, water } from '../src/court-site.js'
 import oldWater from '../data/water.json' with { type: 'json' }
 
-test('Only the library fountain changes, and its visible rim matches the water collision boundary', () => {
+import { isLibraryLake } from '../src/north-site.js'
+
+test('Water edits stay at the library lake and Founders Court, where the pool rim matches collision', () => {
   const pools = water.filter((r, i) => r !== oldWater[i])
-  assert.equal(pools.length, 1)
+  assert.equal(pools.length, 2)
+  assert.equal(pools.filter(isLibraryLake).length, 1)
   const floor = walkingMap().floor
   assert.equal(floor(fountain.x, fountain.z), null)
-  for (const [x, z] of pools[0][0]) {
+  for (const [x, z] of pools.find((rings) => !isLibraryLake(rings))[0]) {
     const d = Math.hypot(x - fountain.x, z - fountain.z)
     assert.ok(Math.abs(d - fountain.radius) < 0.001)
     assert.equal(floor(x, z), null)

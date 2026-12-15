@@ -212,8 +212,6 @@ export function skyline(root) {
   satellite(root, 193, 5.77, 791, 4.23, 1.2)
   satellite(root, 204, 5.77, 769, 3.53, 2.6)
   if (clearForProp(166, 779, 6.6)) satellite(root, 166, 0, 779, 5.53, -1.3)
-  const stairs = group(root, 1091, 0, 445.6)
-  stair(stairs, 6, 6.3, 1.85)
   const child = group(root, 355, 0, 545)
   for (const x of [-3.42, 3.42]) cyl(child, 0xbf4634, x, 2.26, 2.87, 0.47, 4.52)
   box(child, 0xf1cc72, 0, 4.05, 1.7, 8.19, 1.34, 3.94)

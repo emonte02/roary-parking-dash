@@ -1,3 +1,4 @@
+import { isLibraryLake, northReserves } from './north-site.js'
 import { utilityReserve } from './sites/004A-CU1/plan.js'
 import * as T from 'three'
 import { roads as surface, circles, onStreet, lanes, labels, scale } from './streets.js'
@@ -431,7 +432,7 @@ export function roads(scene, plants) {
   surfaceMesh(root, surface, 0.015, tarmac)
   surfaceMesh(
     root,
-    water,
+    water.filter((rings) => !isLibraryLake(rings)),
     0.02,
     new T.MeshPhongMaterial({
       color: 0x417e75,
@@ -446,11 +447,9 @@ export function roads(scene, plants) {
   const reserves = [
     ...scienceGardens,
     utilityReserve,
+    ...northReserves,
     [984, 364, 19.5, 44], // west service court
     [993, 344, 27, 18], // Building Ten
-    [1062.9, 353, 60, 93], // VH
-    [1126, 437, 102, 118], // GL
-    [1240, 315, 55, 128], // OE
   ]
   const occupied = new Set(),
     paint = paintTiles(root),

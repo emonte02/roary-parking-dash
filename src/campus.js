@@ -1,3 +1,4 @@
+import { libraryLake } from './library-lake.js'
 import { centralUtilities } from './sites/004A-CU1/model.js'
 import { foundersCourt } from './founders-court.js'
 import { groundPlans } from './core-plans.js'
@@ -82,6 +83,7 @@ export function campus(scene) {
   landmarks(p, plants.plant)
   skyline(p)
   grounds(p, plants.plant)
+  const updateLake = libraryLake(p, plants.surveyed)
   const updateCourt = foundersCourt(p, plants.surveyed)
   const gateCutaway = gateways(scene, p, plants.plant)
   for (let k = 0; k < 280; k++) {
@@ -126,6 +128,7 @@ export function campus(scene) {
     details.push({ obj, x: center.x, z: center.z, r: radius + (obj.material.transparent ? 135 : 239) })
   }
   function cutaway(camera, player, t = 0) {
+    updateLake(camera, t)
     updateCourt(camera, t)
     plants.clearCamera(camera, player)
     gateCutaway(camera, player)

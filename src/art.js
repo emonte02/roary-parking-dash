@@ -72,13 +72,19 @@ export function batch(p, finish = oceanPaint) {
   p.traverse((o) => {
     if (!o.isMesh || o.material.map || o.material.transparent || o.isInstancedMesh) return
     const m = o.matrixWorld.elements
+    // Facing west from the CU1 aisle used to submit most of CASE and GL
+    // behind the camera. Subdivide the two dense tiles at the lake only.
+    const east = Math.floor(m[12] / 135),
+      south = Math.floor(m[14] / 135)
+    const split = o.geometry === cube && east === 8 && (south === 2 || south === 3)
     const key =
       (o.material.envMap ? o.material.uuid : '') +
       o.geometry.uuid +
       ':' +
-      Math.floor(m[12] / 135) +
+      east +
       ':' +
-      Math.floor(m[14] / 135)
+      south +
+      (split ? ':' + Math.floor(m[12] / 67.5) + ':' + Math.floor(m[14] / 67.5) : '')
     const items = byGeo.get(key) || []
     items.push(o)
     byGeo.set(key, items)

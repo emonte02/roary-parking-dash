@@ -1,3 +1,4 @@
+import { northReserves } from './north-site.js'
 import { utilityReserve } from './sites/004A-CU1/plan.js'
 import { scienceGardens } from './science-plans.js'
 import * as T from 'three'
@@ -39,6 +40,7 @@ function plantingMask() {
   for (const [x, z, w, h] of [
     ...scienceGardens,
     utilityReserve,
+    ...northReserves,
     [672, 936, 188, 137],
     [982, 276, 67, 35],
     [829, 367, 59, 47],
@@ -196,16 +198,12 @@ export function grounds(root, plant) {
   ])
     plant(1, x, z, 11.65)
   for (const [x, z] of [
-    [1276, 449],
-    [1283, 449],
     [917, 482],
     [924, 482],
   ])
     cafe(root, x, z)
   for (const [x, z, dx, dz, n] of [
     [732, 496, 0, 9.1, 9],
-    [1168, 422, 9, 0, 7],
-    [1121, 360, 0, 8, 8],
     [928, 425, 8, 0, 6],
     [807, 592, 0, 9, 7],
     [1462, 615, -3.3, 6, 7],

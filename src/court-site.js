@@ -1,3 +1,4 @@
+import { northPaths, isLibraryLake, roundBends } from './north-site.js'
 import { aprons } from './sites/004A-CU1/plan.js'
 // Founders Court, registered between DM's east lecture hall, PC and GL.
 // Radii include the outer seat lip for collision. Angles run east to south.
@@ -12,15 +13,17 @@ export function radial(radius, degrees) {
   return [fountain.x + radius * Math.cos(a), fountain.z + radius * Math.sin(a)]
 }
 const pool = Array.from({ length: 64 }, (_, i) => radial(fountain.radius, (i * 360) / 64))
-export const water = original.map((rings) =>
-  rings[0].every(([x, z]) => Math.hypot(x - fountain.x, z - fountain.z) < 10) ? [pool] : rings,
-)
+export const water = original.map((rings) => {
+  if (isLibraryLake(rings)) return [roundBends(rings[0], true)]
+  if (rings[0].every(([x, z]) => Math.hypot(x - fountain.x, z - fountain.z) < 10)) return [pool]
+  return rings
+})
 
 // Continue the limestone walk over the slivers of turf at the four
 // approaches. Keep the map, paving and procedural planting mask in sync.
 export const paths = [
   ...walks,
-  ...aprons.map((ring) => [ring]),
+  ...[...aprons, ...northPaths].map((ring) => [ring]),
   [rect(1200, 591.4, 1228, 594.8)],
   [rect(1182.1, 605.8, 1192, 615.8)],
   [rect(1205.9, 615.8, 1223.6, 642.5)],

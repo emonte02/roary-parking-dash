@@ -228,6 +228,8 @@ try {
         ['GC', 'Ernest R. Graham Center'],
         ['PC', 'Charles E. Perry Bldg. (Primera Casa)'],
         ['DM', 'Deuxieme Maison'],
+        ['VH', 'Viertes Haus'],
+        ['OE', 'Owa Ehan'],
         ['CASE', 'Computing, Arts, Sciences and Education'],
         ['ASTRO', 'Stocker Astroscience Center'],
         ...[1, 2, 3, 4, 5].map((n) => ['AHC' + n, 'Academic Health Center ' + n]),

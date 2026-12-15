@@ -113,7 +113,6 @@ export function landmarks(p, plant) {
   sportsFields(at)
   collegeDetails(at, plant)
   fountain(p, 715, 539)
-  fountain(p, 1196, 386)
   const chapel = at(1286, 487)
   box(chapel, white, 0, 12, 0, 3.6, 24, 2.4)
   for (const side of [-1, 1]) box(chapel, stone, side * 2.1, 12, 0, 0.6, 24, 3.4)
