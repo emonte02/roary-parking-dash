@@ -1,57 +1,89 @@
-import { building } from '../../facades.js'
-import * as T from 'three'
-import { glazing, sky } from '../../materials.js'
-import { box, cyl, group, label, navy, white } from '../../art.js'
-import { benches, doors, paving, planter } from '../../plazas.js'
-import { scale } from '../../streets.js'
-const stone = 0xe4d6bb
+import { courts } from './courts.js'
+import { terrace } from './terrace.js'
+import { box, group } from '../../art.js'
+import { face, mass } from '../../core-art.js'
+import { elevations, wall, portal, sand, shell, cap } from './elevations.js'
+import { hall, school, origin, yaw } from './plan.js'
+
+const tall = 18.55,
+  low = 13.7,
+  bottom = 4.2
+const upper = [
+  [-33, -15.46],
+  [-44.4, -15.46],
+  [-44.4, -13.5],
+  [-52.56, -13.5],
+  [-52.56, 3.98],
+  [-59.5, 30.5],
+  [-57.35, 62.85],
+  [-48.75, 62.25],
+  [-48.26, 70.25],
+  [-37.2, 69.48],
+  [-39.76, 33.4],
+  [-33, 9],
+]
+const auditorium = [
+  [-22.95, 2.35],
+  [-22.95, 45],
+  [1.12, 45],
+  [-0.08, 32],
+  [-0.08, 2.35],
+]
+function building(p) {
+  mass(p, school, 0, bottom, shell)
+  mass(p, hall, 0, bottom, sand)
+  mass(p, upper, bottom, tall, sand)
+  mass(p, auditorium, bottom, low, sand)
+  for (const [ring, height] of [
+    [upper, tall],
+    [auditorium, low],
+  ])
+    mass(p, ring, height, height + 0.082, cap)
+  // Low paired vents on the hall, a scattered run of exhausts on the school.
+  for (const [u, v] of [
+    [-16, 25],
+    [-6, 28],
+    [-10, 28],
+    [-46, 13],
+    [-44, 28],
+    [-46, 31],
+    [-48, 52],
+    [-47, 57],
+  ]) {
+    const y = u < -23 ? tall : low
+    box(p, 0xb6b6a9, u, y + 0.32, v, 1.28, 0.5, 1.74)
+    box(p, 0x687576, u, y + 0.6, v, 1.11, 0.09, 1.55)
+  }
+  for (const j of [5, 7])
+    portal(wall(p, upper[j + 1], upper[j + 2]), j === 5 ? 8.62 : 11.09, bottom, tall - bottom, 2.65)
+  for (const j of [0, 2])
+    portal(wall(p, upper[j], upper[j + 1]), j === 0 ? 11.4 : 8.16, bottom, tall - bottom, 2.65)
+  portal(face(p, -11.44, 2.35, Math.PI), 22.94, 0, low, 2.35)
+  portal(face(p, -10.7, 45), 24.5, 0, low, 4.8, true)
+  elevations(p, upper, school)
+  terrace(p)
+  for (const [u, v] of [
+    [-48.8, -12],
+    [-37, -12],
+    [-48.8, -6.8],
+    [-37, -6.8],
+    [-43.4, 65.1],
+    [-39.5, 65.1],
+    [-36.4, 25],
+    [-24.8, 18],
+    [-24.8, 26],
+    [-24.8, 35],
+  ]) {
+    box(p, shell, u, bottom / 2, v, 0.72, bottom, 0.72)
+  }
+}
 
 export function studentSuccess(root, plant, wings, mainFaces) {
-  for (const rings of wings) building(root, 'SASC', rings, mainFaces)
+  const p = group(root, origin[0], 0, origin[1])
+  p.rotation.y = yaw
+  building(p)
+  courts(root, p, plant)
 }
 
-function welcomePlaza(ss, plant) {
-  paving(ss, 0, 13, 46, 23)
-  // Raised letters and a deep limestone portal surround the glazed entrance.
-  for (const s of [-1, 1]) {
-    box(ss, 0xede5d6, s * 16.69, 8.9, 2.42, 1.46, 17.8, 4.8)
-    box(ss, white, s * 16.69, 9.08, 4.91, 1.57, 18.14, 0.33)
-    planter(ss, plant, s * 18.65, 9.4, 2.12)
-    planter(ss, plant, s * 18.65, 19.4, 2.12)
-    for (let k = 0; k < 4; k++) box(ss, 0xd5c8af, s * 13.98, 0.084, 9.3 + k * 3.9, 5, 0.17, 2.8)
-  }
-  box(ss, 0xf7f4ec, 0, 16.95, 2.8, 34.92, 2.4, 4.61)
-  box(ss, 0xb2a18c, 0, 15.72, 3.14, 32, 0.17, 3.82)
-  for (let i = 0; i < 4; i++) box(ss, 0x718989, 0, 3.76 + i * 2.92, 1.86, 32, 0.094, 0.21)
-  doors(ss, 0, 1.94, 4)
-  for (let i = -3; i <= 3; i++) {
-    cyl(ss, 0xbbb8ad, i * 3.52, 0.54, 7.41, 0.21, 1.08)
-    cyl(ss, white, i * 3.52, 1.04, 7.41, 0.22, 0.1)
-  }
-  benches(ss, 10.7, 13)
-  const wing = group(ss, -26.2, 0, 3.86)
-  wing.rotation.y = 0.35
-  box(wing, glazing, 0, 8.12, 0, 18, 16.24, 0.6)
-  for (let i = -2; i <= 2; i++) box(wing, 0xebe2cd, i * 3.5, 8, 1.61, 1.17, 16, 3.75).rotation.y = 0.31
-  box(wing, white, 0, 16.18, 0.5, 19, 1, 5.7)
-}
-
-export function welcomeCourt(at, plant) {
-  const ss = at(1170, 559)
-  ss.rotation.y = -Math.PI / 4
-  box(ss, stone, 0, 8, -3, 34, 16, 9)
-  const turquoise = new T.MeshPhongMaterial({
-    color: 0x1d807f,
-    envMap: sky,
-    reflectivity: 0.24,
-    combine: T.MixOperation,
-  })
-  box(ss, turquoise, 0, 8, 1.57, 32, 15, 0.16)
-  label(ss, 'W E L C O M E   T O', 0, 14.11, 2.02, 19.6, 1.86, 0, null, '#112c3a')
-  label(ss, 'FIU', 0, 9.2, 2.04, 20.3, 11.66, 0, null, '#ead5a1', 'Georgia')
-  label(ss, 'FIU', 0, 9.2, 2.12, 19.43, 10.82, 0, null, '#0d2e52', 'Georgia')
-  for (let j = -5; j <= 5; j++) box(ss, navy, 3 * j, 8, 1.71, 0.073, 15, 0.13)
-  for (let i = 0; i < 5; i++) box(ss, white, 0, 0.12 + i * 0.2, 6 - i * 0.82, 32, 0.24 + i * 0.4, 0.9)
-  for (const s of [-1, 1]) plant(0, (1176 + s * 15) * scale, (562 + s * 15) * scale, 11)
-  welcomePlaza(ss, plant)
-}
+// The original landmark hook still runs later in campus assembly.
+export function welcomeCourt() {}
