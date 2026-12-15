@@ -10,4 +10,4 @@ The [2021 county lidar](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/
 
 Keep the path ends centered near [507.2, 351.34] and [507.15, 358.96]. The shop spur meets the west slab edge near [504.6, 356.75]. Turn onto the slab before passing either picnic set. Both side aisles connect to the central crossing at z 355.15.
 
-The integrator owns the approaches, PG3 crossings and planting. Check the old paving tips and the palm near [511, 359] in the combined scene. The [site tests](../../../test/site-GZ11-GZ11.test.js) check collision, cameras, parking and routes. Grass is walkable, so check continuous paving separately.
+The [shared grounds](../../campus-edges.md) reconnect the PG3 crossings, trim the old paving and remove the palm near [511, 359]. The [site tests](../../../test/site-GZ11-GZ11.test.js) check collision, cameras, parking and routes. Grass is walkable, so check continuous paving separately.

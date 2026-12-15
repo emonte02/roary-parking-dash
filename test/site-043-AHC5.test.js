@@ -149,10 +149,13 @@ test('AHC5 street, court, stepped crescent and east projection', async (t) => {
     const stop = landingAt(...point([u, v]), name)
     assert.deepEqual(stop.view, view)
     assert.ok(onStreet(stop.x, stop.z))
-    const bay = nearby(1489.27, 201.62, true, 0.5)
+    // The former west bay is beneath the Empowerment Center. Leave by the south row.
+    const bay = nearby(1497.54, 202.9, true, 0.5)
     assert.ok(bay && walk.exit(bay))
     both(
       [bay.x, bay.z],
+      [1495.72, 205.1],
+      [1488.9, 205.1],
       [1484, 204.5],
       [1484, 208.6],
       [1481, 209],

@@ -14,16 +14,7 @@ import { drive } from './drive.js'
 
 const scene = new Scene()
 const plants = []
-// Only the shared chain-link texture needs a browser drawing context.
-const previous = globalThis.document
-try {
-  const ctx = { beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fillRect() {} }
-  globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
-  boatYard(scene, (...item) => plants.push(item))
-} finally {
-  if (previous === undefined) delete globalThis.document
-  else globalThis.document = previous
-}
+boatYard(scene, (...item) => plants.push(item))
 batch(scene)
 scene.updateMatrixWorld(true)
 const walk = walkingMap(scene)

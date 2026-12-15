@@ -26,13 +26,13 @@ function close(measured, expected, tolerance = 0.02) {
   assert.ok(Math.abs(measured - expected) < tolerance, measured + ' vs ' + expected)
 }
 
-function both(points, mode = 'walk') {
+function both(points, mode = 'walk', start = 0) {
   const drive = (x, z, y, heading) => {
     const h = floorAt(x, z, y)
     return h !== null && fitsGarage(x, z, heading, h) && !nearby(x, z, false, 2.25) ? h : null
   }
   for (const path of [points, points.toReversed()]) {
-    const blocked = trace({ mode, points: path }, walk.floor, drive)
+    const blocked = trace({ mode, points: path, y: path === points ? start : 0 }, walk.floor, drive)
     assert.equal(blocked, null, mode + ' blocked at ' + blocked)
   }
 }
@@ -139,11 +139,17 @@ test('Panther Garage parking, west drive, crosswalk approaches and shop return',
     [507.09, 364.45],
     [522, 364.45],
   ])
-  both([
-    [500.2, 356.72],
-    [505.75, 356.72],
-    [505.75, 355.15],
-  ])
+  // Begin on the raised porch, descend the steps and meet the west spur.
+  both(
+    [
+      [499.05, 357.3],
+      [501.3, 357.3],
+      [505.75, 356.72],
+      [505.75, 355.15],
+    ],
+    'walk',
+    0.85,
+  )
 })
 
 test('Chase and high cameras stop before hitting the frame or pitched soffit', () => {

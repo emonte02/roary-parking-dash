@@ -187,7 +187,7 @@ test('a swept parking turn clears the ramp and the opposite row, with a walk bac
     .sort((a, b) => b.z - a.z)[0]
   assert.ok(bay && bay.z > 160)
   const parked = lotSpaces.filter((b) => !b.open && Math.hypot(b.x - bay.x, b.z - bay.z) < 13)
-  const from = { x: 1497.6, z: bay.z - 1.58, y: 0, angle: 0 }
+  const from = { x: 1497.82, z: bay.z - 1.58, y: 0, angle: 0 }
   for (let i = 0; i <= 60; i++) {
     const { x, z, angle } = parkingPose(from, { ...bay, y: 0 }, bay.angle, i / 60)
     const s = Math.sin(angle),

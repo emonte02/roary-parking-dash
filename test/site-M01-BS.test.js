@@ -221,6 +221,10 @@ test('Park in PG3 and reach both east approaches from the west walk, with the la
 })
 
 test('One active skin at phone and driving distances, with stable collision and ridge', () => {
+  const core = root.children.find((o) => o.geometry?.type === 'BoxGeometry')
+  assert.ok(core)
+  near(core.scale.y, 3.64)
+  near(core.scale.z, 16.76)
   const lod = root.children.find((o) => o.isLOD)
   const camera = new PerspectiveCamera()
   for (const [distance, level] of [
@@ -237,7 +241,7 @@ test('One active skin at phone and driving distances, with stable collision and 
     const { children } = lod.levels[level].object
     assert.equal(children.length, 1)
     const skin = children[0]
-    assert.ok(skin.castShadow && skin.receiveShadow)
+    assert.ok(!skin.castShadow && skin.receiveShadow)
     assert.ok(skin.geometry.index.count / 3 <= (level ? 390 : 720))
     skin.geometry.computeBoundingBox()
     near(skin.geometry.boundingBox.max.y, 4.02)

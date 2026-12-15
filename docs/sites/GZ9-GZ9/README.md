@@ -10,6 +10,6 @@ The shelter stands at the bend in the Nature Preserve trail, southeast of FIU Ba
 
 ## Integration
 
-Keep the pad open. The four posts and foot blocks enter the walking index directly. Use `gazeboEye(x, z)` for the low roof and retain the normal camera along the trail. No separate arrival or map pin is required.
+Keep the pad open. The four posts and foot blocks enter the walking index directly. The walking camera uses `gazeboEye(x, z)` under the low roof and returns to its usual height along the trail. No separate arrival or map pin is required.
 
-Shared grounds own the fan from the 2.21 m walk at [547.91, 853.32] to the northeast pad edge centered at [546.24, 855.05], the trail to the east, and the tree adjustment near [541, 852.97]. Keep the southwest lawn free of a shortcut road or paving. Recheck both sides of the new fan, the route from [418.91, 897.25], the trail bend and the low camera after assembly.
+Shared grounds own the fan from the 2.21 m walk at [547.91, 853.32] to the northeast pad edge centered at [546.24, 855.05], the trail to the east, and the tree adjustment near [541, 852.97]. Keep the southwest lawn free of a shortcut road or paving. The [combined checks](../../campus-edges.md) include the trail bend and the low camera. Keep the parking approach from [418.91, 897.25] clear.

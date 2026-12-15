@@ -1,5 +1,5 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Group, LOD } from 'three'
-import { mesh } from '../../art.js'
+import { box, mesh } from '../../art.js'
 import { finish, grille, lap, leaf, plate, sash, skirt } from './finish.js'
 import { approaches } from './approaches.js'
 import { deck, east, front, halfDoor, inset, north, rear, south, units, west } from './plan.js'
@@ -185,7 +185,7 @@ function build(close) {
   geometry.computeVertexNormals()
   const group = new Group()
   const skin = mesh(group, geometry, finish(), 0, 0, 0)
-  skin.castShadow = skin.receiveShadow = true
+  skin.receiveShadow = true
   skin.userData.staticPanels = true
   if (close) skin.userData.barriers = barriers
   else skin.raycast = () => {}
@@ -193,6 +193,9 @@ function build(close) {
 }
 
 export function bikeShop(root, plant) {
+  // Use the opaque core for the sun pass. The two skins can then discard
+  // back-facing trim without changing the shadow as the camera moves.
+  box(root, shadow, center, 1.83, middle, east - west - 0.22, 3.64, south - north - 0.22)
   const lod = new LOD()
   lod.position.set(center, 0, middle)
   lod.addLevel(build(true), 0)

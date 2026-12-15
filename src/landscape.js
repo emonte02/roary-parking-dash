@@ -1,3 +1,4 @@
+import { boatAprons, onBoatApron } from './campus-edge-site.js'
 import { westCourtAprons } from './west-court-site.js'
 import { yardAprons, yardSigns, yardHatch } from './yards-site.js'
 import { servicePaving, works, canal, canalTiles } from './utilities-site.js'
@@ -177,7 +178,9 @@ export function garden() {
     // the split through the Greek houses, retaining per-cell culling.
     const column = Math.floor(x / 440)
     const row = Math.floor(z / 440)
-    const north = column === 2 && row <= 0
+    // Both halves of the Solar House palm row face the same drive as
+    // the grove at the conference centre, across the tile boundary.
+    const north = (column === 2 || (measured && x >= 851 && z >= 199 && z < 235)) && row <= 0
     const key = north || (column >= 3 && row < 3) ? 300 : row <= 0 ? 0 : column * 100 + row
     if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
     const items = tiles.get(key),
@@ -607,6 +610,7 @@ export function roads(scene, plants, multiDraw = true, deck) {
   surfaceLayers(root, paving, tileSize, [
     [surface, 0.015, tarmac.color],
     [[...serviceAprons, ...servicePaving, ...westCourtAprons, ...yardAprons], 0.046, tarmac.color],
+    [boatAprons, 0.04, 0xc5beb1],
     [[...gravel, ...works], 0.033, 0xc3b9a7],
   ])
   surfaceMesh(root, [[brickStrip(0)]], 0.029, tarmac)
@@ -656,6 +660,9 @@ export function roads(scene, plants, multiDraw = true, deck) {
         const [a, b] = ring[i],
           [c, d] = ring[(i + 1) % ring.length],
           L = Math.hypot(a - c, b - d)
+        // The boat stands are part of one flush apron. Their driving
+        // exclusions have no paint, curb or separate roadside planting.
+        if (onBoatApron(a, b, c, d)) continue
         curb.add(border[i], border[(i + 1) % ring.length], 0, 0.24)
         if (L < 1) continue
         for (let j = 0; j < L; j += 14) {

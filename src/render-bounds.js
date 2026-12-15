@@ -101,7 +101,11 @@ function panels(obj) {
     // Keep the opposite faces in distinct cells and use the closest
     // plane to avoid rejecting a visible panel at a recessed window.
     let face = 0
-    if (single) {
+    // A panel batch may mix closed hull sides, two-sided wirework and
+    // close details. The optional arrays follow the original triangle order.
+    const front = single || obj.userData.panelFronts?.[i / 3]
+    const detail = obj.userData.panelLimits?.[i / 3]
+    if (front) {
       b.sub(a).cross(v.sub(a))
       if (edge === 1) face = Math.sign(b.x)
       else if (edge === 2) face = 3 * Math.sign(b.z)
@@ -109,15 +113,15 @@ function panels(obj) {
     }
     // Oblique exterior returns need an actual normal. The narrow
     // sloping faces of a single bay usually occur as two triangles.
-    const slanted = single && !face && b.y === 0 && b.lengthSq() > 1e-8
+    const slanted = front && !face && (b.y === 0 || obj.userData.slopedPanels) && b.lengthSq() > 1e-8
     // Keep distinct triangle keys separate from the integer grid, including
     // cells outside the campus on the negative side of the axes.
-    const key = large || slanted ? i + 0.5 : cellKey(box) * 21 + edge * 7 + face + 3
+    const key = large || slanted || detail ? i + 0.5 : cellKey(box) * 21 + edge * 7 + face + 3
     if (!cells.has(key)) {
-      const cell = { box: new Box3(), count: 0, edge, face }
+      const cell = { box: new Box3(), count: 0, edge, face, detail }
       if (slanted) {
         b.normalize()
-        cell.plane = [b.x, b.z, b.dot(a)]
+        cell.plane = [b.x, b.z, b.dot(a), b.y]
       }
       cells.set(key, cell)
     }
@@ -152,10 +156,10 @@ function backFacing({ face, box }, world, ortho) {
   return face * (world[12 + axis] - bound.getComponent(axis)) < -0.001
 }
 
-function behind([nx, nz, d], world, ortho) {
-  if (!ortho) return nx * world[12] + nz * world[14] < d - 0.001
+function behind([nx, nz, d, ny], world, ortho) {
+  if (!ortho) return nx * world[12] + ny * world[13] + nz * world[14] < d - 0.001
   // Rotated walls also project to a line when looking straight down.
-  const facing = nx * world[8] + nz * world[10]
+  const facing = nx * world[8] + ny * world[9] + nz * world[10]
   return facing < -1e-7 || Math.abs(facing) < 1e-12
 }
 

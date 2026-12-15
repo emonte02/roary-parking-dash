@@ -19,6 +19,8 @@ for (const row of [218, 223, 237]) {
 // clear of parked cars and remain excluded from scoring in nearby().
 for (const [x, z] of [
   [387.728, 920.54],
+  [295.58, 920.148],
+  [307.06, 919.896],
   [181.88, 490.61],
   [187.17, 490.61],
   [267.89, 543.87],

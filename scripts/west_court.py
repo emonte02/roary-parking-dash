@@ -26,7 +26,13 @@ def approaches(roads, stalls):
     replace_row(stalls, box(380, 913, 391, 932), south_row)
     # Keep drive-through clearance west of the doorways and between
     # the last parked bumpers and the shallow covered walk.
-    stalls.extend([round(284.1 + 2.87 * i, 2), round(920.4 - 0.063 * i, 3), 0.022, 0] for i in range(11))
+    # Replace the superseded eight spaces beneath M06 with surveyed
+    # court stalls before appending the rest. Keep other lots' draw order.
+    court_row = [
+        [round(284.1 + 2.87 * i, 2), round(920.4 - 0.063 * i, 3), 0.022, 0]
+        for i in range(11)
+    ]
+    replace_row(stalls, box(1486, 181, 1492, 204), court_row)
 
     west_three = Path(__file__).parents[1] / "src/sites/W03-W03/drive-cut.json"
     court = Polygon(json.loads(west_three.read_text()))

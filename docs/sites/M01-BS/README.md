@@ -9,7 +9,7 @@ The [2015 Miami-Dade model](https://services1.arcgis.com/6677msI40mnLuuLr/ArcGIS
 ## Integration
 
 - Use the single `BS` solid for collisions and map alignment. The old outline sits roughly 1.8 m west. Keep both doors closed and both landings outside the solid. No named stop or adjoining building edge.
-- Add `bikeShopFloor` from `plan.js` to the shared exterior floors. The north end of the ramp meets grade at (499.05, 344.90). The short east steps meet grade at (500.96, 357.30). Both are 1.5 m wide. The west steps end on grass.
-- Shared grounds own the walk around the two shelters, paving across the garage lane and any tree exclusions. Check the gaps along the walk near x 502.6 and across the lane at z 343.6 and 364.5. A generic palm near (510.86, 359.4) crosses the garage sightline. Walking on grass can conceal missing pavement in a route test.
+- The shared exterior floors use `bikeShopFloor` from `plan.js`. The north end of the ramp meets grade at (499.05, 344.90). The short east steps meet grade at (500.96, 357.30). Both are 1.5 m wide. The west steps end on grass.
+- Shared grounds own the walk around the two shelters, paving across the garage lane and any tree exclusions. The [shared checks](../../campus-edges.md) cover the walk near x 502.6 and the two crossings. The planting reserve clears the garage sightline near (510.86, 359.4). Walking on grass can conceal missing pavement in a route test.
 
 Run `node --test test/site-M01-BS.test.js` to check the exterior, level changes, camera, PG3 access, lane clearance and distance detail.

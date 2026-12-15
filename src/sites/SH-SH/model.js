@@ -263,6 +263,8 @@ function approaches(face, barriers, close) {
       b = a + 1.1
     face(white, p(a, 8.58, 0.54), p(b, 8.58, 0.54), p(b, 7.25, 1.24), p(a, 7.25, 1.24), [260, 212, 40, 32])
     if (close) face(shade, p(b, 8.58, 0.54), p(a, 8.58, 0.54), p(a, 7.25, 1.24), p(b, 7.25, 1.24))
+    // Beyond the near level the panel face hides its narrow foot and frame.
+    if (!close) continue
     const x = (a + b) / 2
     face(
       shade,
@@ -309,6 +311,7 @@ function panels(layer, casts) {
     result.castShadow = casts
     result.receiveShadow = true
     result.userData.staticPanels = true
+    result.userData.slopedPanels = true
     layer.add(result)
     return result
   }

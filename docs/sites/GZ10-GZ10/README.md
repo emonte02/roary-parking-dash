@@ -9,7 +9,7 @@ The game assigns GZ10 to the northern shelter and GZ11 to the southern one. The 
 ## Connections
 
 - Approach from the east side of PG3 through the north walk at z 296 and down the west side of the garage at x 522. Return west at the crossing near z 344. The garage has no pedestrian shortcut through its west wall in the game.
-- Shared grounds own the crossing, east tree row and walks. Continue the south spur at x 507.3 to z 336.9. Join the west walk at (502.7, 334) to the pad at (504.8, 334). Keep trees clear of the roof, both aisles and the central passage. Recheck the west link, curb and tree shade after assembly.
+- Shared grounds own the crossing, east tree row and walks. Continue the south spur at x 507.3 to z 336.9. Join the west walk at (502.7, 334) to the pad at (504.8, 334). Keep trees clear of the roof, both aisles and the central passage. The [combined checks](../../campus-edges.md) cover the west link and crossing.
 - There is no shared building edge. The shelter supplies its pad, furniture, post collisions and overhead camera clearance. No floor, vehicle or camera hook is required.
 
 Run `node --test test/site-GZ10-GZ10.test.js` for both approaches, parking, roof, furniture, collisions and the visible faces in elevated and eye-level views.

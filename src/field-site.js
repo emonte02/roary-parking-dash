@@ -1,3 +1,4 @@
+import { edgeReserves } from './campus-edge-site.js'
 import { westCourtReserves } from './west-court-site.js'
 import { yardReserves } from './yards-site.js'
 import { craftReserves } from './crafts-site.js'
@@ -22,6 +23,7 @@ export const fieldReserves = [
   ...supportReserves,
   ...utilityReserves,
   ...arcadeReserves,
+  ...edgeReserves,
   ...westCourtReserves,
   ...yardReserves,
   ...craftReserves,

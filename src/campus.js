@@ -1,4 +1,6 @@
 import { westCourtWalls } from './west-court-site.js'
+import { edgeWalls } from './campus-edge-site.js'
+import { edgeGrounds } from './campus-edge-grounds.js'
 import { solarHouse } from './sites/SH-SH/model.js'
 import { bikeShop } from './sites/M01-BS/model.js'
 import { empowerment } from './sites/M06-SANE/model.js'
@@ -367,8 +369,7 @@ export function campus(scene, renderer) {
   boatYard(p, plants.surveyed)
   gazeboThree(p, plants.surveyed)
   gazeboNine(p, plants.surveyed)
-  gazeboTen(p, plants.surveyed)
-  gazeboEleven(p, plants.surveyed)
+  gazeboTen(p, gazeboEleven(p, { join: true }))
   pantherPool(p, plants.surveyed)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)
@@ -396,6 +397,7 @@ export function campus(scene, renderer) {
   utilityGrounds(p, plants.surveyed)
   arcadeGrounds(plants.surveyed)
   stationGrounds(plants.surveyed)
+  edgeGrounds(p, plants.surveyed)
   westCourtGrounds(plants.surveyed)
   yardGrounds(plants.surveyed)
   craftGrounds(p, plants.surveyed)
@@ -436,7 +438,14 @@ export function campus(scene, renderer) {
   batch(p, exterior, exteriorFaces)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
-  fixedBatches(scene, [...housingWalls, ...neighborWalls, ...utilityWalls, ...westCourtWalls, ...yardWalls])
+  fixedBatches(scene, [
+    ...housingWalls,
+    ...neighborWalls,
+    ...utilityWalls,
+    ...westCourtWalls,
+    ...yardWalls,
+    ...edgeWalls,
+  ])
   for (const child of scene.children)
     if (child.isGroup || child.isMesh)
       child.traverse((o) => {

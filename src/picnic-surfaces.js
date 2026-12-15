@@ -1,16 +1,18 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Matrix4, Mesh, Vector3 } from 'three'
+import { Box3, Frustum, BufferGeometry, Color, Float32BufferAttribute, Matrix4, Mesh, Vector3 } from 'three'
 
 // The opaque hip hides most of the structure in raised views. Collect faces
 // once, keeping their full index for shadow casting and collision queries.
 export function surfaces() {
   const vertices = [],
     colors = [],
+    local = [],
     indices = [],
     faces = []
   const color = new Color()
-  function panel(tint, points, underRoof = false) {
+  function panel(tint, points, underRoof = false, stations = points) {
     const start = indices.length,
       first = vertices.length / 3
+    for (const v of stations) local.push(...v)
     color.setHex(tint)
     for (const point of points) {
       vertices.push(...point)
@@ -38,8 +40,27 @@ export function surfaces() {
     if (y > h / 2 + 0.02) panel(tint, bottom.reverse(), true)
   }
 
+  // Transform only the positions. The sheet seams and slab joints use
+  // each pad's local coordinates, including its independent rotation.
+  let split, southBox
+  function append(other, x, z, angle) {
+    split = faces.length
+    const dx = other.east - x,
+      dz = other.south - z
+    const u = dx * Math.cos(angle) + dz * Math.sin(angle)
+    const v = dz * Math.cos(angle) - dx * Math.sin(angle)
+    const c = Math.cos(other.turn - angle),
+      s = Math.sin(other.turn - angle)
+    southBox = new Box3()
+    other.canopy((tint, points) => {
+      const moved = points.map(([a, y, b]) => [u + a * c - b * s, y, v + a * s + b * c])
+      for (const point of moved) southBox.expandByPoint(new Vector3(...point))
+      panel(tint, moved, false, points)
+    })
+  }
   function finish(material, width, length, lip, peak) {
     const geo = new BufferGeometry()
+    geo.setAttribute('shelterPoint', new Float32BufferAttribute(local, 3))
     geo.setAttribute('position', new Float32BufferAttribute(vertices, 3))
     geo.setAttribute('color', new Float32BufferAttribute(colors, 3))
     geo.setIndex(indices)
@@ -50,6 +71,9 @@ export function surfaces() {
       visible = full.clone()
     const eye = new Vector3(),
       inverse = new Matrix4()
+    const northBox = new Box3(new Vector3(-width, -0.1, -length), new Vector3(width, peak, length))
+    const clip = new Matrix4(),
+      frustum = new Frustum()
     let ortho
     // Test convex faces under the canopy against its projected rim. Posts
     // end inside the roof shell, so their upper corners are concealed too.
@@ -75,7 +99,19 @@ export function surfaces() {
       const above = lowest > peak && eye.y > (ortho ? 0 : peak)
       let count = 0,
         changed = false
-      for (const face of faces) {
+      let start = 0,
+        end = faces.length
+      if (southBox) {
+        frustum.setFromProjectionMatrix(
+          clip
+            .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+            .multiply(shell.matrixWorld),
+        )
+        if (!frustum.intersectsBox(northBox)) start = split
+        if (!frustum.intersectsBox(southBox)) end = split
+      }
+      for (let j = start; j < end; j++) {
+        const face = faces[j]
         if (face.normal.dot(eye) <= (ortho ? 1e-10 : face.d)) continue
         if (above && face.underRoof && face.points.every(covered)) continue
         for (let i = face.start; i < face.end; i++) {
@@ -93,5 +129,5 @@ export function surfaces() {
     }
     return shell
   }
-  return { panel, block, finish }
+  return { panel, block, finish, append }
 }

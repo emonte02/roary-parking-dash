@@ -6,6 +6,6 @@ The [MMC map](https://facilities.fiu.edu/Planning/Documents/CampusMaps/MMC.pdf) 
 
 ## Shared assembly
 
-- Register `empowermentFloor` with the other exterior floors. It returns a height on the raised approaches, `null` at a blocked step or rail, and `undefined` off the structure. Start return walks from the landings at 0.8 m.
-- Set back the west edge of the lot in road polygon 5 to about x = 1495 between z = 181 and 204.5. Relocate the eight old stalls around x = 1489 between z = 182.5 and 201.7. Preserve the through aisle and the playable south space around (1497.54, 202.9).
+- The shared exterior floors include `empowermentFloor`. It returns a height on the raised approaches, `null` at a blocked step or rail, and `undefined` off the structure. Start return walks from the landings at 0.8 m.
+- The [combined layout](../../campus-edges.md) sets back the west edge of the lot to about x = 1495 between z = 181 and 204.5. It removes eight old stalls around x = 1489 between z = 182.5 and 201.7. Preserve the through aisle and the playable south space around (1497.54, 202.9).
 - Keep the shared south branch of walk 16 at (1488.95, 204.17). The site supplies its tapered extension and the apron. Retain the west spur past the two shade trees and exclude generic planting across the site. Recheck the curb and parking paint after regeneration.

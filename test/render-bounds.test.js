@@ -542,3 +542,34 @@ test('Trim can drop out of a row without hiding its structural posts or changing
     assert.equal(row.count, 2)
   }
 })
+
+test('Inclined panels use the camera elevation and keep shared two-sided details at close range', () => {
+  const scene = new Scene()
+  const geo = new BufferGeometry()
+  // Two opposite faces in the same cell, plus a two-sided insert.
+  geo.setAttribute('position', new Float32BufferAttribute([0, 0, 1, 1, 0, 1, 0, 1, 0], 3))
+  geo.setIndex([0, 1, 2, 2, 1, 0, 0, 1, 2])
+  const mesh = new Mesh(geo, new MeshBasicMaterial({ side: DoubleSide }))
+  mesh.userData.staticPanels = true
+  mesh.userData.panelFronts = [true, true, false]
+  mesh.userData.slopedPanels = true
+  mesh.userData.panelLimits = [0, 0, 4]
+  scene.add(mesh)
+  fixedBatches(scene)
+  for (const [y, expected] of [
+    [2, [0, 1, 2, 0, 1, 2]],
+    [-2, [2, 1, 0, 0, 1, 2]],
+    [10, [0, 1, 2]],
+    [-10, [2, 1, 0]],
+  ]) {
+    const eye = new PerspectiveCamera(67, 1, 0.01, 30)
+    eye.position.set(0.5, y, 1.5)
+    eye.lookAt(0.5, 0.5, 0.5)
+    eye.updateMatrixWorld()
+    scene.onBeforeRender(null, scene, eye)
+    assert.deepEqual(Array.from(geo.index.array.slice(0, geo.drawRange.count)), expected)
+    scene.onAfterRender()
+    assert.equal(geo.drawRange.count, Infinity)
+    assert.equal(geo.index.count, 9)
+  }
+})

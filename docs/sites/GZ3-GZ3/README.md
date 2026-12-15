@@ -13,4 +13,4 @@ The small timber gazebo is on the **east shore of the pond between Ryder and Vie
 
 The short landing meets the shared walk at **[1041.8, 490.7]**. Keep the north–south route clear at x ≈ 1042.65. The posts and pickets provide collision. The eight roof faces provide camera clearance. Use the existing driving aisle and Park offer south of VH. The final bay center is within the neighboring free-drive exclusion radius.
 
-Exclude the generic palm at [1040.56, 495.16] and shade tree at [1038.89, 497.50] when integrating the six surveyed palms. Leave the roadside tree and lamp alone. The bridge, shoreline, shade grove east of the path, roads and parking belong to shared grounds. No direct building junction, pin, floor extension or dedicated camera is required.
+The [shared grounds](../../campus-edges.md) replace the generic palm at [1040.56, 495.16] and shade tree at [1038.89, 497.50] with the six surveyed palms. The roadside tree and lamp remain. The bridge, shoreline, shade grove east of the path, roads and parking belong to shared grounds. No direct building junction, pin, floor extension or dedicated camera is required.

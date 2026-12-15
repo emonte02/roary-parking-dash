@@ -37,9 +37,8 @@ Compared with estimated January 2025 centres, the median shift is about 4.5 m
 and the largest is 9.6 m at the cross row. The hulls keep individual collision
 edges when the model drops the close trailer detail and fence at distance.
 
-The integrator owns the apron, driving surface, parking and tree exclusions.
-Extend the paving under the north row and exclude the following rectangles from
-driving while keeping the gaps walkable. Values are in game metres.
+The [shared grounds](../../campus-edges.md) extend the paving under the north row
+and exclude the following rectangles from driving while keeping the gaps walkable. Values are in game metres.
 
 | Row       | West X | North Z | East X | South Z |
 | --------- | -----: | ------: | -----: | ------: |

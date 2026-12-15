@@ -7,7 +7,7 @@ export function yardGrounds(plant) {
     [248.9, 574.24, 6.69],
     [254.15, 574.49, 8.02],
     [242.92, 582.32, 7.61],
-    [244.01, 606.18, 7.93],
+    // The boat yard supplies the shade on each side of the gate.
     [245.17, 622.83, 8.92],
     [245.36, 631.84, 6.14],
     [245.63, 638.2, 7.66],

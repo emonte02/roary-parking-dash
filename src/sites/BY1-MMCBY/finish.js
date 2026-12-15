@@ -39,6 +39,13 @@ function artwork() {
         const luminance = Math.round(43 + 45 * fade)
         rgb = luminance * 0x010101 + 0x010208
       }
+      // Chain link repeats once per fence panel. Keep clear of the plain
+      // white swatch at (128,224) and the trailer's soft contact patch.
+      if (x >= 135 && y >= 193) {
+        if (y < 196 || y > 252 || x < 138) rgb = 0x36494a
+        else if ((x + y) % 4 === 0 || (x - y + 256) % 4 === 0) rgb = 0x415253
+        else continue
+      }
       const i = 4 * (y * 256 + x)
       pixels[i] = rgb >> 16
       pixels[i + 1] = rgb >> 8

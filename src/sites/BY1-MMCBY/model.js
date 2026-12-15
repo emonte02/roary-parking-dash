@@ -1,6 +1,5 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three'
 import { box, group, mesh } from '../../art.js'
-import { yardFence } from '../../yard-fence.js'
 import { finish } from './finish.js'
 
 // Four light bows face the yard from the street side. Leave the walk to
@@ -40,9 +39,11 @@ function panels() {
     rgb = [],
     uv = [],
     indices = [],
-    barriers = []
+    barriers = [],
+    limits = [],
+    hull = []
   const tint = new Color()
-  function face(color, points, patch) {
+  function face(color, points, patch, distance) {
     const first = xyz.length / 3
     tint.setHex(color)
     if (patch) {
@@ -54,19 +55,23 @@ function panels() {
       xyz.push(...point)
       rgb.push(tint.r, tint.g, tint.b)
     }
-    for (let i = 2; i < points.length; i++) indices.push(first, first + i - 1, first + i)
+    for (let i = 2; i < points.length; i++) {
+      limits.push(distance)
+      hull.push(patch === stripe)
+      indices.push(first, first + i - 1, first + i)
+    }
   }
-  function edge([x, y, z], [u, h, v]) {
+  function edge([x, y, z], [u, h, v], bottom = 0.3) {
     barriers.push([
       (x + u) / 2,
       (z + v) / 2,
       Math.hypot(u - x, v - z),
       Math.atan2(z - v, u - x),
-      0.3,
+      bottom,
       Math.max(y, h),
     ])
   }
-  function install(root, distance) {
+  function install(root) {
     const geo = new BufferGeometry()
     geo.setAttribute('position', new Float32BufferAttribute(xyz, 3))
     geo.setAttribute('color', new Float32BufferAttribute(rgb, 3))
@@ -76,7 +81,10 @@ function panels() {
     const part = mesh(root, geo, finish(), 0, 0, 0)
     part.userData.staticPanels = true
     if (barriers.length) part.userData.barriers = barriers
-    if (distance) part.userData.detailDistance = distance
+    // The closed hull sides face out. Leave the flat windscreens and wirework two-sided.
+    part.userData.panelLimits = limits
+    part.userData.panelFronts = hull
+    part.userData.slopedPanels = true
     part.receiveShadow = true
   }
   return { face, edge, install }
@@ -124,7 +132,7 @@ function vessel(root, shell, close, [x, z, beam, length, paint], yaw, airboat) {
   const p = group(root, x, 0, z)
   p.rotation.y = yaw
   const frame = box(p, ink, 0, 0.45, -l * 0.09, beam * 0.71, 0.18, length * 0.86)
-  frame.userData.detailDistance = 10
+  frame.userData.detailDistance = 5
   const plate = (u, y, v, w, h) => [
     point(u - w / 2, y + h, v),
     point(u + w / 2, y + h, v),
@@ -132,7 +140,7 @@ function vessel(root, shell, close, [x, z, beam, length, paint], yaw, airboat) {
     point(u - w / 2, y, v),
   ]
   const pad = (w, y, a, b) => [point(-w, y, a), point(w, y, a), point(w, y, b), point(-w, y, b)]
-  shell.face(white, pad(1.08 * r, 0.073, -l, l * 0.87), contact)
+  shell.face(white, pad(1.08 * r, 0.073, -l, l * 0.87), contact, 12)
   // A-frame and support foot under the raised bow. Keep the end inside
   // the outline, including at the diagonal walk towards the shed.
   const nose = l * 0.93
@@ -145,9 +153,10 @@ function vessel(root, shell, close, [x, z, beam, length, paint], yaw, airboat) {
       white,
       [point(u, 0.67, -0.85), point(u, 0.67, -0.15), point(u, 0, -0.15), point(u, 0, -0.85)],
       tyre,
+      13,
     )
     // Visible tread from the two street ends, where a wheel would be edge-on.
-    shell.face(0x232527, plate(u * 0.89, 0.044, -0.5, 0.2, 0.55))
+    close.face(0x232527, plate(u * 0.89, 0.044, -0.5, 0.2, 0.55))
     const rail = u * 0.73,
       tip = 0.08 * sign
     close.face(alloy, [
@@ -278,9 +287,26 @@ export function boatYard(root, plant) {
     [east, -Math.PI / 2],
     [south, Math.PI],
   ]) {
-    const details = panels()
+    const details = { face: (color, points, patch) => shell.face(color, points, patch, 6.5) }
     for (const boat of row) vessel(root, shell, details, boat, angle, row === south)
-    details.install(root, 10)
+  }
+  // Use the free corner of the hull atlas for the links. Each run keeps
+  // one solid barrier even beyond the point where the wire disappears.
+  for (const [x, z, u, v] of [
+    [245.29, 574.34, 267.59, 574.34],
+    [245.29, 574.34, 245.29, 591.62],
+    [245.29, 600.08, 245.29, 611.75],
+  ]) {
+    const count = Math.round(Math.hypot(x - u, z - v) / 3.1)
+    const point = (i, y) => [x + ((u - x) * i) / count, y, z + ((v - z) * i) / count]
+    shell.edge(point(0, 1.6), point(count, 1.6), 0)
+    for (let i = 0; i < count; i++)
+      shell.face(
+        white,
+        [point(i, 0), point(i + 1, 0), point(i + 1, 1.6), point(i, 1.6)],
+        [136, 194, 255, 254],
+        18,
+      )
   }
   shell.install(root)
 
@@ -294,12 +320,4 @@ export function boatYard(root, plant) {
     plant(0, x, z, h)
   plant(1, 244.53, 589.13, 8.12)
   plant(1, 244.75, 602.19, 6.37)
-
-  const screen = group(root)
-  yardFence(screen, [
-    [245.29, 574.34, 267.59, 574.34],
-    [245.29, 574.34, 245.29, 591.62],
-    [245.29, 600.08, 245.29, 611.75],
-  ])
-  screen.children[0].userData.detailDistance = 26
 }
