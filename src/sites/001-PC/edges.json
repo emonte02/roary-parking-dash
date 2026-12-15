@@ -1,0 +1,4 @@
+[
+  {"id":"cw1-dm-pc","kind":"arcade","point":[1124,0,657],"width":4.12,"owner":"002-DM","heading":270},
+  {"id":"pc-gc-walk","kind":"sidewalk","point":[1230,0,631.64],"width":9.48,"owner":"001-PC","heading":90}
+]
