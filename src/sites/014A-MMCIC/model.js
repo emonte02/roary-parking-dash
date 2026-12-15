@@ -24,13 +24,17 @@ export function informationCenter(root, plant) {
   mass(g, roundEnd(radius + 0.14, back + 0.14), 3.25, 3.46, coping)
   mass(g, roundEnd(radius + 0.09, back + 0.09), 4.18, 4.36, coping)
   mass(g, roundEnd(radius - 0.14, back - 0.14), 4.36, 4.38, 0x777672)
-  // Follow the chords of the curved wall. Each pair shares a jamb.
-  for (let j = 0; j < 20; j++) {
-    const a = ((j + 0.5) * Math.PI) / 20
-    const r = radius * Math.cos(Math.PI / 40)
+  // The curved sill follows the envelope. The rectangular drive-up
+  // counter stays on the straight section so its ledge leaves room to pass.
+  mass(g, roundEnd(radius + 0.085, back), 0.88, 0.99, coping)
+  for (let j = 0; j < 14; j++) {
+    const a = ((j + 0.5) * Math.PI) / 14
+    const r = radius * Math.cos(Math.PI / 28)
     const bay = face(g, r * Math.cos(a), r * Math.sin(a), half - a)
-    if (j % 5 !== 0 && j % 5 !== 4) windowBay(bay, 0, 2 * radius * Math.sin(Math.PI / 40) - 0.02)
-    if (j % 5 === 0) box(bay, stone, 0, 1.8, 0.047, 0.24, 2.89, 0.113)
+    if (j === 0 || j === 13 || j % 5 === 4) continue
+    const w = 2 * radius * Math.sin(Math.PI / 28)
+    box(bay, bronze, 0, 1.92, 0.006, w, 1.91, 0.036)
+    box(bay, glazing, 0, 1.92, 0.032, w - 0.06, 1.79, 0.022)
   }
   for (const side of [-1, 1]) {
     const wall = face(g, side * radius, -back / 2, side * half)

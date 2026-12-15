@@ -30,3 +30,11 @@ test('The drive-up counter and the main lane stay independently accessible', () 
       assert.equal(trace({ points: path, mode: 'drive' }, null, floorAt), null)
   }
 })
+
+test('The southern arc keeps room for the walker between the sill and the curb', () => {
+  for (let angle = 0; angle <= Math.PI; angle += Math.PI / 20) {
+    const [x, z] = toGate([4.25 * Math.cos(angle), 4.25 * Math.sin(angle)])
+    assert.equal(onStreet(x, z), false)
+    assert.ok(palms.every(([a, b]) => Math.hypot(a - x, b - z) > 0.6))
+  }
+})
