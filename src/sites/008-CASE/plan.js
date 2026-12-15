@@ -25,6 +25,19 @@ export const wingPortal = {
   doorFace: bridge.halfWidth - 0.18,
 }
 
+// Below the arches the walk continues past the line of the upper doors.
+// Each ground-floor pair sits in a short pocket in the return wall.
+export const portico = { wall: 16.85, recess: 17.58, back: 28.5, front: 31.2 }
+
+// Only the longer east lab has this projection into the PG6 forecourt.
+export const labBay = { face: 12.1, wall: 13.65, north: -26.9, south: -21.8, cheek: 0.6 }
+export const bayOutline = [
+  [labBay.wall, labBay.north],
+  [labBay.face, labBay.north],
+  [labBay.face, labBay.south],
+  [labBay.wall, labBay.south],
+]
+
 // The drive-by view looks south from the road. On foot the lake path
 // gives the player a clear look at the artwork and the steps up to it.
 export const lakeView = [caseX + 7, 2, caseZ + 53, caseX, 4.4, caseZ + 30]
@@ -76,7 +89,9 @@ export const CASE = [
     [1134.5, 289.9],
     [1134.5, 320.56],
     [1155.8, 320.56],
-    [1155.8, 308.5],
+    [caseX - portico.wall, caseZ + portico.front],
+    [caseX - portico.recess, caseZ + portico.front],
+    [caseX - portico.recess, caseZ + portico.back],
     [1162, 308.5],
     [1162, 260.8],
     [1159, 260.8],
@@ -84,12 +99,15 @@ export const CASE = [
   ],
   [
     [1186.3, 247.2],
+    ...bayOutline.map(([x, z]) => [caseX + x, caseZ + z]),
     [1186.3, 263.8],
     [1183.3, 263.8],
     [1183.3, 281.1],
     [1186.3, 281.1],
     [1186.3, 308.5],
-    [1189.5, 308.5],
+    [caseX + portico.recess, caseZ + portico.back],
+    [caseX + portico.recess, caseZ + portico.front],
+    [caseX + portico.wall, caseZ + portico.front],
     [1189.5, 320.56],
     [1210.86, 320.56],
     [1210.86, 289.9],
