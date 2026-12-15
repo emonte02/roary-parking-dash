@@ -1,0 +1,10 @@
+[
+  {
+    "id": "bbs-bullpen",
+    "kind": "gate",
+    "point": [418, 0, 782],
+    "width": 3,
+    "heading": 180,
+    "owner": "015-BBS"
+  }
+]
