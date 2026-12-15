@@ -3,7 +3,7 @@ import buildings from '../data/buildings.json' with { type: 'json' }
 import { fountain, fountainView, islands, terraces, water } from './court-site.js'
 import { cbcFloor } from './sites/030-CBC/plan.js'
 import { tenFloor } from './sites/010-BT/plan.js'
-import { caseFloor, lakeView } from './case-site.js'
+import { caseFloor, lakeView } from './sites/008-CASE/plan.js'
 import { pcFloor, walkView as pcWalkView } from './sites/001-PC/plan.js'
 import { groundPlans, coreViews } from './core-plans.js'
 import { extent, labels } from './streets.js'

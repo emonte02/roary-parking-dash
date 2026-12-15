@@ -2,12 +2,11 @@
 // All four sheets have north to the left. Only level 2 reaches the lake
 // parapets. Levels 3 and 4 return to a narrow bar between paired towers.
 import * as T from 'three'
-import { box, cyl, group, label, mesh } from './art.js'
-import { face, mass, windowGrid } from './core-art.js'
-import { glazing, membrane } from './materials.js'
-import { doors, paving } from './plazas.js'
-import { sciencePlans } from './science-plans.js'
-import { caseX as X, caseZ as Z, bridge, wingPortal } from './case-site.js'
+import { box, cyl, group, label, mesh } from '../../art.js'
+import { face, mass, windowGrid } from '../../core-art.js'
+import { glazing, membrane } from '../../materials.js'
+import { doors, paving } from '../../plazas.js'
+import { CASE, caseX as X, caseZ as Z, bridge, wingPortal } from './plan.js'
 
 const stone = 0xccc5b7,
   panel = 0xe9e7e1,
@@ -575,7 +574,7 @@ function landscape(g, plant) {
 
 export function computing(root, plant) {
   const g = group(root, X, 0, Z)
-  const [west, east, lift, stair] = sciencePlans.CASE
+  const [west, east, lift, stair] = CASE
   for (const ring of [west, east, lift]) mass(root, ring, 0, 4.36, stone)
   mass(root, stair, 0, 2.02, shadow)
   mass(g, second, 4.16, 8.63, stone)

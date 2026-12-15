@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
-import { caseX, caseZ } from '../src/case-site.js'
+import { caseX, caseZ } from '../src/sites/008-CASE/plan.js'
 import { coreViews } from '../src/core-plans.js'
 import { walkingMap } from '../src/walking.js'
 import { garages, walkRoute } from '../src/route.js'
@@ -24,8 +24,8 @@ test('The modeled passages and both Free Drive camera paths stay clear', async (
   const { grahamCenter } = await import('../src/sites/003-GC/model.js')
   const { primeraCasa } = await import('../src/sites/001-PC/model.js')
   const { deuxiemeMaison } = await import('../src/sites/002-DM/model.js')
-  const { computing } = await import('../src/case.js')
-  const { stocker } = await import('../src/science.js')
+  const { computing } = await import('../src/sites/008-CASE/model.js')
+  const { stocker } = await import('../src/sites/038-ASTRO/model.js')
   const { healthCenters } = await import('../src/health.js')
   const scene = new Group()
   for (const build of [

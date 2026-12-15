@@ -4,7 +4,7 @@ In Free Drive, choose **CASE** from the map while driving to see the north entra
 
 ## Registering the floors
 
-All four drawings have north at the left edge. Rotate clockwise to put PG6 above the building and the lake below it. The drawings have different scales. Use the outer walls, stair towers and inside corners of the court to align them. The [model](../src/case.js) uses local metres east and south of the [building origin](../src/case-site.js) at campus coordinates (1172.65, 280).
+All four drawings have north at the left edge. Rotate clockwise to put PG6 above the building and the lake below it. The drawings have different scales. Use the outer walls, stair towers and inside corners of the court to align them. The [model](../src/sites/008-CASE/model.js) uses local metres east and south of the [building origin](../src/sites/008-CASE/plan.js) at campus coordinates (1172.65, 280).
 
 | Drawing | Exterior information used |
 | --- | --- |

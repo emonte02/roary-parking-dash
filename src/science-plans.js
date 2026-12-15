@@ -1,13 +1,12 @@
+import { rect } from './plan-ring.js'
+import { CASE, view as viewCASE } from './sites/008-CASE/plan.js'
+import { ASTRO, view as viewASTRO } from './sites/038-ASTRO/plan.js'
+import { AHC4, view as viewAHC4 } from './sites/042-AHC4/plan.js'
+import { AHC5, view as viewAHC5 } from './sites/043-AHC5/plan.js'
+
 // Exterior wall lines from the seven first-floor sheets, registered against
 // the MMC roof survey. X points east, Z south. Keep elevated spans out of
 // these rings so the map and walking collision agree about covered plazas.
-const rect = (x, z, u, v) => [
-  [x, z],
-  [x, v],
-  [u, v],
-  [u, z],
-]
-
 // The long axes of AHC2 and AHC3 run southeast. Draw both the walls
 // and the facade bays in the same local metres, before the 45° turn.
 export const origins = { AHC2: [1422.55, 352.5], AHC3: [1403.2, 265.4] }
@@ -67,54 +66,6 @@ function surveyed(code) {
   )
 }
 
-// CASE and Stocker have north on the left of the drawings. At CASE the
-// center of the H is largely suspended above the palm court.
-const CASE = [
-  [
-    [1144.1, 249.9],
-    [1144.1, 262.4],
-    [1133.1, 262.4],
-    [1133.1, 272.5],
-    [1131.8, 273.5],
-    [1131.8, 276.1],
-    [1134.5, 276.1],
-    [1134.5, 285.5],
-    [1130, 285.5],
-    [1130, 289.9],
-    [1134.5, 289.9],
-    [1134.5, 320.56],
-    [1155.8, 320.56],
-    [1155.8, 308.5],
-    [1162, 308.5],
-    [1162, 260.8],
-    [1159, 260.8],
-    [1159, 249.9],
-  ],
-  [
-    [1186.3, 247.2],
-    [1186.3, 263.8],
-    [1183.3, 263.8],
-    [1183.3, 281.1],
-    [1186.3, 281.1],
-    [1186.3, 308.5],
-    [1189.5, 308.5],
-    [1189.5, 320.56],
-    [1210.86, 320.56],
-    [1210.86, 289.9],
-    [1215.2, 289.9],
-    [1215.2, 285.5],
-    [1210.86, 285.5],
-    [1210.86, 276],
-    [1213.7, 276],
-    [1213.7, 273.4],
-    [1210.86, 271.9],
-    [1210.86, 259.4],
-    [1201.7, 259.4],
-    [1201.7, 247.2],
-  ],
-  rect(1167.9, 272, 1173.3, 274.9),
-  rect(1170.8, 283.7, 1175.6, 287.7),
-]
 const AHC1 = [
   [
     [1386.6, 424.1],
@@ -135,87 +86,15 @@ const AHC1 = [
     [1450.1, 432.1],
   ],
 ]
-const AHC4 = [
-  [
-    [1284.5, 239],
-    [1284.5, 248.1],
-    [1283, 248.1],
-    [1283, 251.7],
-    [1284.5, 251.7],
-    [1284.9, 264.6],
-    [1312, 264.6],
-    [1312, 239],
-  ],
-  [
-    [1325.7, 244.8],
-    [1326, 242.7],
-    [1328, 241.4],
-    [1348.2, 241.4],
-    [1352.9, 251.6],
-    [1333, 259.5],
-    [1330.3, 259.3],
-    [1328.7, 257.5],
-  ],
-  [
-    [1356.5, 241.3],
-    [1356.5, 263.3],
-    [1383.6, 263.3],
-    [1383.6, 257.3],
-    [1386.4, 257.3],
-    [1386.4, 247.6],
-    [1383.6, 247.6],
-    [1383.6, 241.3],
-  ],
-]
-// Inside and outside returns of the curved south wing face different paths.
-const AHC5 = [
-  [
-    [1401.4, 241.55],
-    [1401.4, 245.6],
-    [1414.7, 252],
-    [1465, 252],
-    [1465, 237.5],
-    [1458.5, 237.5],
-    [1458.5, 241.55],
-  ],
-  [
-    [1409, 255.3],
-    [1425.6, 255.3],
-    [1435, 262.4],
-    [1449, 270.4],
-    [1460, 275],
-    [1471, 277.6],
-    [1471, 284],
-    [1473, 284],
-    [1473, 287.1],
-    [1464.6, 287.1],
-    [1464.6, 288.4],
-    [1450, 284.6],
-    [1435, 277.5],
-    [1425.5, 270.9],
-    [1415, 261.8],
-    [1409, 261.8],
-  ],
-]
-export const observatory = { x: 1306.26, z: 414.43, radius: 3.56 }
-const ASTRO = [
-  rect(1300.9, 396.35, 1311.65, 414.65),
-  rect(1304.6, 390.15, 1308.8, 393.15),
-  rect(1298.3, 402.5, 1300.9, 408.5),
-  Array.from({ length: 32 }, (_, i) => [
-    observatory.x + observatory.radius * Math.cos((i * Math.PI) / 16),
-    observatory.z + observatory.radius * Math.sin((i * Math.PI) / 16),
-  ]),
-]
 export const sciencePlans = { CASE, AHC1, AHC2: surveyed('AHC2'), AHC3: surveyed('AHC3'), AHC4, AHC5, ASTRO }
 export const scienceViews = {
-  CASE: [1173.5, 3.2, 230, 1172.5, 8, 269],
+  CASE: viewCASE,
   AHC1: [1382, 3.1, 468, 1415, 8, 447],
   AHC2: [1478, 3.1, 418, 1451, 11.7, 401],
   AHC3: [1391, 3.2, 341, 1428, 10.2, 320],
-  AHC4: [1291, 3.2, 211, 1323, 12, 239],
-  AHC5: [1395, 3, 211, 1416, 10, 239],
-  ASTRO: [1324, 2.8, 436, 1306, 10.7, 414.4],
+  AHC4: viewAHC4,
+  AHC5: viewAHC5,
+  ASTRO: viewASTRO,
 }
 
 // Keep both the curb and the general campus vegetation generators out of

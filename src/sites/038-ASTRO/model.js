@@ -1,9 +1,9 @@
 import * as T from 'three'
-import { box, group, label, mesh } from './art.js'
-import { glazing } from './materials.js'
-import { face, mass, steps, windowGrid } from './core-art.js'
-import { doors, paving } from './plazas.js'
-import { observatory, sciencePlans } from './science-plans.js'
+import { box, group, label, mesh } from '../../art.js'
+import { glazing } from '../../materials.js'
+import { face, mass, steps, windowGrid } from '../../core-art.js'
+import { doors, paving } from '../../plazas.js'
+import { ASTRO, observatory } from './plan.js'
 
 const ash = 0xbebdb7,
   graphite = 0x404e55,
@@ -49,7 +49,7 @@ function telescope(g, r) {
   box(drum, graphite, 0, 0.01, r + 0.17, 2.22, 0.15, 1.11)
 }
 export function stocker(root, plant) {
-  const [hall, stair, landing] = sciencePlans.ASTRO
+  const [hall, stair, landing] = ASTRO
   const stone = 0xcacac6,
     { x, z, radius } = observatory
   mass(root, hall, 0, 11.55, stone)

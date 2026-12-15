@@ -13,7 +13,7 @@ import { mapLayer, campusGuide, garageMap, parkedPin } from './map.js'
 import { landingAt } from './teleport.js'
 import * as T from 'three'
 import { campus } from './campus.js'
-import { bridge, caseX, caseZ } from './case-site.js'
+import { bridge, caseX, caseZ } from './sites/008-CASE/plan.js'
 import { garages, nearby, driveRoute, walkRoute, clamp, obstacles, route } from './route.js'
 import { group, box, cyl, white, convertible, roary, sedan, label, combine } from './art.js'
 
