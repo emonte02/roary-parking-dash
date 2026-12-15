@@ -2,8 +2,8 @@ import { frontage } from './architecture.js'
 import * as T from 'three'
 import { glazing, masonry } from './materials.js'
 import { clearForProp } from './route.js'
-import { scale, labels } from './streets.js'
-import photos from '../data/photos.json'
+import { labels } from './streets.js'
+import photos from '../data/photos.json' with { type: 'json' }
 import { box, cyl, mesh, group, label, white, navy } from './art.js'
 // Control points on the source photos at the reference sizes in photos.json.
 // Each quadrilateral runs clockwise from the upper left corner of the facade.
@@ -48,7 +48,6 @@ export function photo(p, code, x, y, z, w, h, angle = 0) {
   return wall
 }
 const storeys = {
-  GL: 6,
   TDBC: 2,
   WPAC: 2,
   ACC: 2,
@@ -59,24 +58,15 @@ const storeys = {
   EH: 6,
   LH: 6,
   PVH: 6,
-  AHC3: 6,
-  AHC4: 6,
-  AHC5: 5,
-  AHC1: 4,
-  AHC2: 5,
   INV1: 6,
   MANGO: 6,
-  DM: 4,
-  PC: 5,
   OE: 2,
-  GC: 3,
   VH: 3,
   UA: 2,
-  CASE: 5,
   RDB: 4,
   SIPA: 6,
+  SIPA2: 5,
   WC: 1,
-  ASTRO: 3,
   CP: 5,
   CBC: 3,
   BT: 2,
@@ -91,7 +81,7 @@ const storeys = {
   ZEB: 4,
   SASC: 4,
 }
-const tan = new Set(['PVH', 'PC', 'PH', 'EH', 'UH', 'LH', 'RH', 'RDB', 'DM', 'AHC3', 'ZEB', 'PCA', 'SASC'])
+const tan = new Set(['PVH', 'PH', 'EH', 'UH', 'LH', 'RH', 'RDB', 'ZEB', 'PCA', 'SASC'])
 const low = new Set([
   'TWR',
   'SAAC',
@@ -113,18 +103,23 @@ const low = new Set([
   'W7',
   'Annex',
 ])
-const mainFaces = new Set()
+// A long side can face a service drive or an internal court. Prefer the
+// approach seen in the reference photos when it has room for the entrance.
+const approaches = {
+  LC: [848, 587],
+  MANGO: [866, 493],
+  SHC: [866, 652],
+  SIPA: [914, 559],
+  SIPA2: [889, 599],
+  WRC: [737, 584],
+}
 const names = new Map(labels.map(([short, name]) => [short, name]))
 // The photo and footprint codes predate Navigate's current SHC and SHSC labels.
+names.set('SIPA2', 'SIPA II')
 names.set('TDBC', names.get('SHC'))
 names.set('SHC', names.get('SHSC'))
 const stucco = {
-  AHC3: 0xe9d7bd,
-  PC: 0xe3e1d9,
-  DM: 0xd8b880,
-  GC: 0xefd3be,
   WPAC: 0xf9f3e0,
-  GL: 0xece7dd,
   RDB: 0xf3deb4,
   RH: 0xd69b55,
   MARC: 0xf9f6e9,
@@ -143,22 +138,20 @@ const stucco = {
   WRC: 0xe8e6dc,
   WC: 0xb1b8b9,
   PCA: 0xecebe3,
+  'PCA-red': 0xbf4437,
+  'PCA-yellow': 0xeb971a,
   OE: 0xadaaa3,
   CP: 0xebd9b5,
   LC: 0xc7c6be,
   '22A': 0xe0d0b3,
-  AHC1: 0xefefea,
-  AHC2: 0xecece8,
-  AHC4: 0xe6e5dd,
-  AHC5: 0xf2f1eb,
   ZEB: 0xd3a35d,
-  CASE: 0xaaa9a3,
   UA: 0xe2cb98,
   ACC: 0xf1eee8,
   W01C: 0xf4f4ed,
   CCLC: 0xeeeeea,
   MANGO: 0xeae9df,
   SIPA: 0xeae4de,
+  SIPA2: 0xe8e6dd,
   TWR: 0xece4d1,
   W7: 0xd5d4cc,
   W9: 0xf1ede3,
@@ -198,9 +191,9 @@ const roofFinish = masonry(true)
 function westRoof(root, code, shell, height) {
   if (code === 'FSB') {
     for (const [x, z, width, depth] of [
-      [680.6, 670.8, 10.12, 7.2],
-      [680.55, 683.28, 9.8, 4.85],
-      [672.44, 692.85, 8.06, 16.22],
+      [679.6, 670.8, 8.62, 7.2],
+      [680.05, 683.28, 9.8, 4.85],
+      [678.36, 692.85, 6.56, 16.22],
     ]) {
       box(root, 0x444f62, x, height + 0.18, z, width, 0.36, depth)
       for (let i = 0.5; i < width; i += 0.66)
@@ -237,36 +230,25 @@ function westRoof(root, code, shell, height) {
   }
   return true
 }
-// Green Library bridges the east-west pedestrian mall. Clip its plinth
-// against each edge of the mall, keeping the continuous footprint overhead.
-function libraryBase(root, outline, stone) {
-  for (const side of [-1, 1]) {
-    const cut = 510 + side * 6.2
-    const points = []
-    let [a, b] = outline.at(-1)
-    for (const [x, z] of outline) {
-      if ((z - cut) * (b - cut) < 0) points.push(new T.Vector2(a + ((x - a) * (cut - b)) / (z - b), -cut))
-      if ((z - cut) * side >= 0) points.push(new T.Vector2(x, -z))
-      a = x
-      b = z
-    }
-    const slab = new T.ExtrudeGeometry(new T.Shape(points), { depth: 7.32, bevelEnabled: false })
-    mesh(root, slab.rotateX(-Math.PI / 2), stone, 0, 0, 0)
-  }
-}
-export function building(root, code, rings) {
-  // WPAC's long north projection is the covered approach, open underneath.
-  if (code === 'WPAC') rings = rings.map((r) => r.map(([x, z]) => [x, Math.max(812 * scale, z)]))
+export function building(root, code, rings, mainFaces) {
+  // MARC's circular auditorium and the glazed neck below its tower are
+  // modeled at their own heights in collegeDetails.
+  if (code === 'MARC') rings = [rings[0].filter(([, z]) => z < 780)]
   const toVec = (ring) => ring.map(([x, z]) => new T.Vector2(x, -z))
   const shape = new T.Shape(toVec(rings[0]))
   shape.holes = rings.slice(1).map((r) => new T.Path(toVec(r)))
+  // The two tiled volumes in the Cejas courtyard have their own footprints.
+  // The two longer screened wings remain pale concrete.
+  if (code === 'PCA') {
+    const xs = rings[0].map(([x]) => x)
+    const west = Math.min(...xs)
+    if (Math.max(...xs) - west < 25) code = west < 1010 ? 'PCA-red' : 'PCA-yellow'
+  }
   const warehouse = code === '22A'
   const floors = warehouse ? 2 : storeys[code] || (low.has(code) ? 1 : 3)
   const H = floors * 3.72 + 1.6,
     stone = stucco[code] ?? (tan.has(code) ? 0xe6c79e : 0xe6e1d5)
-  const passage = code === 'GL' ? 7.32 : 0
-  if (passage) libraryBase(root, rings[0], stone)
-  const shell = new T.ExtrudeGeometry(shape, { depth: H - passage, bevelEnabled: false })
+  const shell = new T.ExtrudeGeometry(shape, { depth: H, bevelEnabled: false })
   shell.rotateX(-Math.PI / 2)
   const pitched = westRoof(root, code, shell, H)
   // A separate roof finish keeps the stucco from wrapping over the top.
@@ -279,7 +261,7 @@ export function building(root, code, rings) {
     colors.push(tone.r, tone.g, tone.b)
   }
   shell.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  mesh(root, shell, roofFinish, 0, passage, 0)
+  mesh(root, shell, roofFinish, 0, 0, 0)
   const edges = []
   for (const ring of rings)
     for (let i = 0; i < ring.length; i++) {
@@ -290,13 +272,13 @@ export function building(root, code, rings) {
       const p = group(root, (x + X) / 2, 0, (z + Z) / 2)
       p.rotation.y = Math.atan2(z - Z, X - x)
       if (!pitched) box(p, white, 0, H + 0.23, 0, len + 0.28, 0.5, 0.78)
-      if (len > 4) edges.push({ p, len })
+      if (len > 4) edges.push({ p, len, outside: ring === rings[0] })
     }
-  edges.sort((a, b) => b.len - a.len)
+  edges.sort((a, b) => b.outside - a.outside || b.len - a.len)
   if (
     edges[0]?.len > 25 &&
     floors >= 3 &&
-    !['GL', 'WPAC', 'OBCC', 'TAM', 'PPFAM', 'GC', 'SASC'].includes(code)
+    !['WPAC', 'OBCC', 'TAM', 'PPFAM', 'SASC', 'PCA', 'CBC'].includes(code)
   )
     roofPlant(edges[0].p, edges[0].len, H)
   if (code === 'TAM') {
@@ -334,8 +316,16 @@ export function building(root, code, rings) {
     return
   }
 
-  for (const [i, { p, len }] of edges.entries()) {
-    if (code === 'GL' && Math.abs(p.position.z - 510) < 11) continue
+  const approach = approaches[code]
+  function entryDistance({ p, len, outside }) {
+    const dx = approach[0] - p.position.x,
+      dz = approach[1] - p.position.z
+    if (!outside || len <= 11 || dx * Math.sin(p.rotation.y) + dz * Math.cos(p.rotation.y) <= 0)
+      return Infinity
+    return Math.hypot(dx, dz)
+  }
+  if (approach) edges.sort((a, b) => entryDistance(a) - entryDistance(b))
+  for (const [i, { p, len, outside }] of edges.entries()) {
     if (code === 'PPFAM') {
       if (len > 14) {
         box(p, glazing, 0, 1.75, 0.12, len, 3.5, 0.26)
@@ -365,6 +355,7 @@ export function building(root, code, rings) {
       }
     } else frontage(p, code, len, floors, stone, i)
     if (
+      !outside ||
       warehouse ||
       [
         'SC',
@@ -377,10 +368,8 @@ export function building(root, code, rings) {
         'PPFAM',
         'WPAC',
         'TWR',
-        'GL',
         'OBCC',
         'WC',
-        'ASTRO',
         'W01',
         'W01C',
         'W03',
@@ -388,9 +377,16 @@ export function building(root, code, rings) {
         'CCLC',
         'TDBC',
         'SASC',
-        'GC',
         'PCA',
-        'PC',
+        'PCA-red',
+        'PCA-yellow',
+        'CBC',
+        'MARC',
+        'CP',
+        'RH',
+        'RB',
+        'SAAC',
+        'NOAA',
         'CFES',
         'W10C',
         'W10A',
@@ -398,6 +394,7 @@ export function building(root, code, rings) {
       ].includes(code)
     )
       continue
+    if (approach && entryDistance(edges[i]) > 33) continue
     if (i < 3 && len > 11 && !mainFaces.has(code)) {
       const span = Math.min(len - 1, 14)
       const clear = [-span / 2, 0, span / 2].every((k) => {

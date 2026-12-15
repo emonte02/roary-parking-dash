@@ -16,6 +16,18 @@ import { landingAt } from '../src/teleport.js'
 import { onStreet, areas, extent } from '../src/streets.js'
 
 const faces = ['', 'SE', 'NE', 'EEE', 'WEEE', 'WEWEW', 'WEWEE']
+
+test('The resized convertible clears the PG6 east ramp with 5 cm to spare at either mirror', () => {
+  const pg6 = garages.find((g) => g.number === 6)
+  const gate = pg6.gates.find((g) => g.face === 'E' && g.flow === 'ramp')
+  for (const side of [-1, 1]) {
+    const jamb = gate.z + side * (gate.width / 2)
+    const fits = (gap) => fitsGarage(gate.x, jamb - side * gap, Math.PI / 2, 0)
+    assert.ok(fits(1.145))
+    assert.equal(fits(1.045), false)
+  }
+})
+
 for (const g of garages) {
   test(g.name + ' has connected driveways and solid walls between openings', () => {
     assert.equal(g.gates.map((t) => t.face).join(''), faces[g.number])

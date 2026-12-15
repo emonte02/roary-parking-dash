@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="128" viewBox="0 0 1536 128">
+  <!-- Original painted-tile study for the two bridge panels. -->
+  <defs>
+    <linearGradient id="wash">
+      <stop stop-color="#dda43f"/><stop offset=".13" stop-color="#af4329"/>
+      <stop offset=".24" stop-color="#edc442"/><stop offset=".36" stop-color="#4986b0"/>
+      <stop offset=".57" stop-color="#eed788"/><stop offset=".74" stop-color="#3765ae"/>
+      <stop offset=".88" stop-color="#d8953d"/><stop offset="1" stop-color="#f4dfb3"/>
+    </linearGradient>
+    <pattern id="tiles" patternTransform="scale(1.45 1.14)" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path fill="#fdfdfa" opacity=".22" d="M0 0h16v16H0zM32 16h16v16H32zM16 48h16v16H16zM48 32h16v16H48z"/>
+      <path fill="#4f2919" opacity=".18" d="M0 32h16v16H0zM32 48h16v16H32zM16 16h16v16H16zM48 0h16v16H48z"/>
+      <path stroke="#775744" opacity=".63" d="M0 0V64M16 0V64M32 0V64M48 0V64M0 0H64M0 16H64M0 32H64M0 48H64"/>
+      <path stroke="#fffbe4" opacity=".64" d="M1 0V64M17 0V64M33 0V64M49 0V64M0 1H64M0 17H64M0 33H64M0 49H64"/>
+    </pattern>
+    <g id="curl">
+      <path fill="#194d97" d="M-110 32Q-86-95 16-58T104-9Q81 87-57 54Z"/>
+      <path fill="#e6ba37" d="M-66 22Q-94-45-20-55T56-14Q57 59-31 50Z"/>
+      <g fill="none" stroke="#392d33">
+        <path stroke-width="3" d="M-128 62C-11-211 174 54 14 53S-47-100 3-18Q16 31-18 13T0-12M74-84Q-60-24 101 64"/>
+        <path stroke-width="2" d="M-92 59C-81-42-13-84 45-29S20 21 4 2Q-31-26-9 8M-119-22Q-49 66 47 24"/>
+      </g>
+      <path fill="none" stroke="#f8e7c2" stroke-width="4" d="M-106 35Q-74-81-13-30T80 45M-38-71L25 61"/>
+    </g>
+  </defs>
+  <path fill="url(#wash)" d="M0 0H1536V128H0Z"/>
+  <path fill="#b62d1d" d="M0 98L52 5L88 115L131 24L201 102L61 57ZM385 0L472 109L535 0L580 116L446 72ZM784 115L869 4L960 87L929 0L877 112ZM1160 0L1244 115L1323 0L1265 36L1216 6Z"/>
+  <path fill="#f4db57" d="M14 48L304 0L97 22L160 109L220 56ZM482 114L687 20L648 127ZM776 0L964 64L896 17L812 99ZM962 125L1155 6L1348 54L1104 37L1161 97Z"/>
+  <use href="#curl" transform="translate(295 65)"/>
+  <use href="#curl" transform="translate(632 56) rotate(164) scale(.83)"/>
+  <use href="#curl" transform="translate(1026 63) rotate(12)"/>
+  <use href="#curl" transform="translate(1417 59) rotate(190) scale(.86)"/>
+  <path stroke="#322b36" stroke-width="3" fill="none" d="M0 102Q21-38 67 73T103 9T129 118Q148-39 162 89Q217-64 220 90M363 5Q396 178 430 46T490 93L542 2L524 96Q507-34 612 57M779 10Q790 128 830 29T886 97L902 17Q906 116 950 84M1123 122Q1114-85 1217 84T1278 45L1314 118Q1318 3 1359 48M1482 0Q1470 118 1535 21"/>
+  <path fill="url(#tiles)" d="M0 0H1536V128H0Z"/>
+</svg>

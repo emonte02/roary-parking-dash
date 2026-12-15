@@ -1,3 +1,10 @@
+import { groundPlans } from './core-plans.js'
+import { computing } from './case.js'
+import { stocker } from './science.js'
+import { healthCenters } from './health.js'
+import { greenLibrary } from './library.js'
+import { grahamCenter } from './graham.js'
+import { primeraCasa, deuxiemeMaison } from './founders.js'
 import { masonry } from './materials.js'
 import { grounds } from './grounds.js'
 import { skyline } from './skyline.js'
@@ -12,8 +19,9 @@ import { garages, clearForProp } from './route.js'
 import { scale, stalls } from './streets.js'
 import footprints from '../data/buildings.json' with { type: 'json' }
 import { complex } from './csc.js'
-import { wings } from './wings.js'
 import { building } from './facades.js'
+import { passages } from './architecture.js'
+import { walkingMap } from './walking.js'
 const half = Math.PI / 2
 const exterior = masonry()
 function garage(scene, g) {
@@ -40,13 +48,22 @@ export function campus(scene) {
   roads(scene, plants)
   const roofs = garages.map((g) => garage(scene, g))
   complex(p, plants.surveyed)
+  greenLibrary(p, plants.plant)
+  grahamCenter(p, plants.plant)
+  primeraCasa(p, plants.plant)
+  deuxiemeMaison(p, plants.plant)
+  computing(p, plants.surveyed)
+  stocker(p, plants.plant)
+  healthCenters(p, plants.plant)
+  const mainFaces = new Set()
   for (const [name, poly] of footprints) {
-    if (['CSC', 'CSCS', '22B'].includes(name)) continue
+    if (groundPlans[name] || ['CSC', 'CSCS', '22B'].includes(name)) continue
     const code = { 'LV CIR': 'LH', SHSC: 'SHC', SHC: 'TDBC' }[name] || name
-    for (const [wing, outline] of wings(code, poly)) building(p, wing, outline)
+    building(p, code, poly, mainFaces)
   }
+  const passageCutaway = passages(p, scene)
   landmarks(p, plants.plant)
-  skyline(p, plants.plant)
+  skyline(p)
   grounds(p, plants.plant)
   const gateCutaway = gateways(scene, p, plants.plant)
   for (let k = 0; k < 280; k++) {
@@ -59,6 +76,8 @@ export function campus(scene) {
     for (const s of [-1, 1]) {
       const X = x * scale,
         Z = (z + (s < 0 ? -24 : 1)) * scale
+      // Keep both the tree and the banner clear of the two class approaches.
+      if (s > 0 && (Math.abs(X - 1172) < 10 || Math.abs(X - 1319) < 7)) continue
       if (!clearForProp(X + 2, Z, 2)) continue
       plants.plant(0, X, Z, 10 + Math.sin(x))
       cyl(p, navy, X + 2, 4, Z, 0.13, 8)
@@ -91,7 +110,8 @@ export function campus(scene) {
   function cutaway(camera, player) {
     plants.clearCamera(camera, player)
     gateCutaway(camera, player)
+    passageCutaway(camera, player)
     for (const { obj, x, z, r } of details) obj.visible = (camera.x - x) ** 2 + (camera.z - z) ** 2 < r * r
   }
-  return { roofs, cutaway }
+  return { roofs, cutaway, createWalkingMap: () => walkingMap(p, foliage) }
 }

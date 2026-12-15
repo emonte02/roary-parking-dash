@@ -1,5 +1,6 @@
 import access from '../data/garage-access.json' with { type: 'json' }
 import { labels, point, onStreet } from './streets.js'
+import { carLength, carWidth } from './vehicle.js'
 
 // Public vehicle circulation only. Coordinates are east and south in metres,
 // with PG1/2 rotated clockwise and PG3/4 counterclockwise into campus north.
@@ -98,8 +99,8 @@ export const deckRise = 4.2
 const entryFaces = { W: [1, 0], E: [-1, 0], N: [0, 1], S: [0, -1] }
 export const garages = [
   [6, 'Tech Station', 'PCA', 1022, [848, 208]],
-  [4, 'Red Garage', 'CASE', 1181.5, [985, 200]],
-  [5, 'Market Station', 'AHC4', 1331, [1123, 191]],
+  [4, 'Red Garage', 'CASE', 1181.5, [985.6, 214]],
+  [5, 'Market Station', 'AHC4', 1331, [1108.5, 199]],
   [1, 'Gold Garage', 'GC', 1320, [1081, 574]],
   [2, 'Blue Garage', 'WPAC', 1320, [1092, 788]],
   [3, 'Panther Garage', 'OBCC', 641, [490, 381]],
@@ -221,6 +222,8 @@ export function floorAt(x, z, previous) {
   return null
 }
 
+const longitudinal = [-0.5, -0.25, 0, 0.25, 0.5].map((t) => t * carLength)
+const lateral = [-carWidth / 2, 0, carWidth / 2]
 // Sample both sides of the complete car at the wall, even when its center
 // is still on pavement. Simulation steps move at most 0.4 m in Free Drive.
 export function fitsGarage(x, z, angle, y) {
@@ -228,8 +231,8 @@ export function fitsGarage(x, z, angle, y) {
   if (!g) return true
   const dx = Math.sin(angle),
     dz = Math.cos(angle)
-  for (const forward of [-2.35, -1.2, 0, 1.2, 2.35]) {
-    for (const side of [-1.36, 0, 1.36]) {
+  for (const forward of longitudinal) {
+    for (const side of lateral) {
       const a = x + forward * dx - side * dz,
         b = z + forward * dz + side * dx
       if (floorAt(a, b, y) === null) return false

@@ -10,6 +10,9 @@ import {
   Camera,
   Pause,
   Timer,
+  PawPrint,
+  CarFront,
+  Footprints,
   Octagon,
   ChevronsUp,
   X,
@@ -37,6 +40,9 @@ const icons = () =>
       Camera,
       Pause,
       Timer,
+      PawPrint,
+      CarFront,
+      Footprints,
       Octagon,
       ChevronsUp,
       X,
@@ -225,6 +231,7 @@ function help() {
         'Change your view',
         'Tap the camera to switch views. In Free Drive, drag to turn, hold Brake to reverse and tap the minimap to teleport.',
       ) +
+      '<p>Free Drive secret · Look for a paw beside ∞.</p>' +
       '<p>Keyboard · ← → steer, ↑ or W for gas, ↓ brake, Space to park or sprint, C for camera, Esc to pause.</p>' +
       button('modes', 'Play', 'play', true),
   )
@@ -244,14 +251,16 @@ function guide() {
     'guide',
     'Modesto A. Maidique',
     '<div class="mapPicker">' +
-      (mode === 'free'
-        ? '<p>Tap a road or garage to teleport. Gold ramps lead to L2 at PG5 and PG6. Pinch to zoom.</p>'
-        : '') +
+      (game.walking
+        ? '<p>Tap the map to explore on foot. P marks your car. Tap Drive to return to it.</p>'
+        : mode === 'free'
+          ? '<p>Tap a road or garage to teleport. Gold ramps lead to L2 at PG5 and PG6. Pinch to zoom.</p>'
+          : '') +
       '<div class="chart"><canvas id="atlas" width="1200" height="772" aria-label="Campus parking and buildings"></canvas></div>' +
       '<div class="chartTools"><button aria-label="Zoom out" id="less">−</button><button id="resetMap">Full map</button><button id="aerial" aria-pressed="false">Aerial</button><button aria-label="Zoom in" id="more">+</button></div>' +
       '<select aria-label="Find a building or parking lot" id="findPlace"><option value="">Find a building or lot…</option></select><div id="place" hidden></div></div>' +
       choices +
-      button('resume', 'Back to drive', 'play') +
+      button('resume', game.walking ? 'Back to walk' : 'Back to drive', 'play') +
       '<small>Aerial · <a href="https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer" target="_blank" rel="noopener">Miami-Dade County GIS</a> · Map &amp; photography · <a target="_blank" rel="noopener" href="https://navigate.fiu.edu/?id=2317">FIU Navigate</a> · <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></small>',
   )
   game.guide(sheet, close)
@@ -375,6 +384,7 @@ document.addEventListener('click', (e) => {
     pause,
     retry: () => start(mode),
     camera,
+    explore: () => game.explore(),
     park: () => game.action(),
   }
   actions[a]?.()
@@ -394,6 +404,7 @@ window.addEventListener('keydown', (e) => {
     pause()
   }
   if (e.code === 'KeyC') camera()
+  if (mode === 'free' && e.code === 'KeyE') game.explore(true)
   if (e.code === 'Space') {
     e.preventDefault()
     game.action()

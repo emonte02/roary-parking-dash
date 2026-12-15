@@ -100,3 +100,26 @@ export function masonry(vertexColors = false) {
   }
   return mat
 }
+
+// Rolled roofing visible over the low CASE wings. Extruded roof caps
+// already have planar UVs in metres. Reuse the wall grain for wear.
+export const membrane = new T.MeshLambertMaterial({ color: 0x978e86 })
+membrane.onBeforeCompile = (shader) => {
+  shader.uniforms.grain = { value: grain }
+  shader.vertexShader =
+    'varying vec2 roofUV;\n' +
+    shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n roofUV=uv;')
+  shader.fragmentShader =
+    'varying vec2 roofUV; uniform sampler2D grain;\n' +
+    shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `
+      #include <color_fragment>
+      float broad = texture2D(grain, roofUV*.0023).r;
+      float stain = texture2D(grain, roofUV*.012).r;
+      float speckle = texture2D(grain, roofUV*.11).r;
+      float join = 1. - smoothstep(.0, .045 + fwidth(roofUV.x), abs(fract(roofUV.x*.55) - .5));
+      diffuseColor.rgb *= .47 + .54*broad + .29*stain + .25*speckle - .09*join;
+    `,
+    )
+}

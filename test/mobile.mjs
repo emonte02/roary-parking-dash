@@ -28,12 +28,19 @@ try {
     await touch('touchMove', 153)
     await touch('touchEnd')
   }
+  async function checkGuidedMode() {
+    assert.ok(!(await page.isVisible('#explore')))
+    await page.keyboard.press('e')
+    assert.ok(!(await page.isVisible('#footControls')))
+    assert.ok(await page.isVisible('#pedals'))
+  }
   await tap('sound')
   await tap('help')
   await tap('close')
   await tap('modes')
   await tap('quick')
   await dodge()
+  await checkGuidedMode()
   await tap('camera')
   await tap('pause')
   const time = await page.textContent('#time')
@@ -57,6 +64,7 @@ try {
   await tap('modes')
   await tap('class')
   await dodge()
+  await checkGuidedMode()
   await wait('#park.offer', 30000)
   await tap('park')
   await wait('#park:not(.offer)', 24000)
@@ -156,7 +164,71 @@ try {
         assert.equal(await page.innerText('#distance'), 'L2')
       }
       console.log('PG5 and PG6 level two teleport and parking passed')
+      await tap('explore')
+      await wait('#footControls')
+      assert.equal(await page.innerText('#target'), 'ON FOOT')
+      assert.ok(!(await page.isVisible('#pedals')))
+      assert.ok(!(await page.isVisible('#park')))
+      await page.tap('#map')
+      await page.selectOption('#findPlace', { label: 'CASE · Computing, Arts, Sciences and Education' })
+      await page.tap('#place button')
+      await wait('#toast:text-matches("Computing, Arts")')
+      assert.equal(await page.innerText('#target'), 'ON FOOT')
+      await page.tap('#map')
+      await page.selectOption('#findPlace', { label: 'GL · Steven and Dorothea Green Library' })
+      await page.tap('#place button')
+      await wait('#toast:text-matches("Green Library")')
+      assert.ok(await page.isVisible('#footControls'))
+      const distance = await page.innerText('#distance')
+      const walk = await page.locator('#walk').boundingBox()
+      await fingers('touchStart', { id: 1, x: walk.x + walk.width / 2, y: walk.y + walk.height / 2 })
+      await wait('#walk.pressed')
+      await page.waitForFunction(
+        (before) => document.querySelector('#distance').innerText !== before,
+        distance,
+      )
+      await fingers('touchEnd')
+      await wait('#walk:not(.pressed)')
+      await page.keyboard.down('Shift')
+      await page.keyboard.down('w')
+      await wait('#run.pressed')
+      await tap('pause')
+      await page.keyboard.up('w')
+      await page.keyboard.up('Shift')
+      await tap('resume')
+      await wait('#run:not(.pressed)')
+      await page.tap('#map')
+      const onFootAtlas = await page.locator('#atlas').boundingBox()
+      await page.touchscreen.tap(
+        onFootAtlas.x + onFootAtlas.width * 0.47,
+        onFootAtlas.y + onFootAtlas.height * 0.065,
+      )
+      await wait('#toast:text-is("On foot")')
+      await fingers('touchStart', { x: 175, y: 480 })
+      await fingers('touchMove', { x: 190, y: 398 })
+      await wait('#walk.pressed')
+      await fingers('touchEnd')
+      await wait('#walk:not(.pressed)')
+      await page.tap('#map')
+      await tap('travel-5')
+      await wait('#toast:text-is("Graham Center")')
+      assert.ok(await page.isVisible('#footControls'))
+      await page.keyboard.press('e')
+      await wait('#pedals')
+      assert.equal(await page.innerText('#target'), 'PG6')
+      assert.equal(await page.innerText('#distance'), 'L2')
+      assert.equal(await page.innerText('#score'), '600 PTS')
+      console.log('On-foot map, walk, run, pause and return to parked car passed')
       for (const [code, title] of [
+        ['GC', 'Ernest R. Graham Center'],
+        ['PC', 'Charles E. Perry Bldg. (Primera Casa)'],
+        ['DM', 'Deuxieme Maison'],
+        ['CASE', 'Computing, Arts, Sciences and Education'],
+        ['ASTRO', 'Stocker Astroscience Center'],
+        ...[1, 2, 3, 4, 5].map((n) => ['AHC' + n, 'Academic Health Center ' + n]),
+        ['PCA', 'Paul L. Cejas School of Architecture'],
+        ['CBC', 'College of Business Complex'],
+        ['SIPA II', 'School of International & Public Affairs II'],
         ['CSCS', 'Campus Support Complex Shops'],
         ['CSC', 'Campus Support Complex'],
       ]) {
@@ -171,7 +243,7 @@ try {
       await tap('park')
       await wait('#toast:text-matches("Surface parking")')
       assert.equal(await page.innerText('#score'), '800 PTS')
-      console.log('CSC and CSCS teleport, Lot 26 parking passed')
+      console.log('Core buildings, CSC and CSCS teleport, Lot 26 parking passed')
       for (const index of [7, 9, 2, 1]) {
         await page.tap('#map')
         await wait('#atlas')
@@ -179,6 +251,7 @@ try {
         await wait('#hud')
       }
     } else {
+      await checkGuidedMode()
       assert.equal(await page.innerText('#target'), 'PG2')
       await page.keyboard.down('ArrowUp')
       await wait('#gas.pressed')
@@ -201,6 +274,13 @@ try {
       await wait('#toast:text-matches("Gold Garage")')
       assert.equal(await page.innerText('#distance'), 'L1')
       assert.equal(await page.innerText('#score'), '800 PTS')
+      await page.keyboard.press('e')
+      await wait('#footControls')
+      await tap('explore')
+      await wait('#pedals')
+      assert.equal(await page.innerText('#target'), 'PG1')
+      await tap('explore')
+      await wait('#footControls')
     }
     await tap('camera')
     await tap('pause')

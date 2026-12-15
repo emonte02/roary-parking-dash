@@ -133,34 +133,6 @@ function satellite(p, x, y, z, r, angle) {
   }
   cyl(reflector, steel, 0, r * 0.91, 0, 0.16, 0.44)
 }
-function primeraCasa(root, plant) {
-  const p = group(root, 1183, 0, 636)
-  p.rotation.y = pi
-  box(p, cream, 0, 11.65, 1.28, 30, 12.72, 1.4)
-  box(p, glazing, 0, 2.67, 1.45, 30, 5.34, 1.83)
-  box(p, cream, 0, 18, 3.72, 32, 0.75, 6.65)
-  box(p, 0x262a2e, 0, 19.24, 3.05, 33, 1.67, 6.88)
-  box(p, aluminum, 0, 20.48, 3.03, 35, 0.9, 7)
-  for (const s of [-1, 1]) {
-    box(p, cream, 15.77 * s, 10.5, 3.26, 4.46, 21, 9.57)
-    box(p, cream, 21.15 * s, 11, 1, 6.8, 22, 4)
-    for (let j = 0; j < 5; j++) box(p, aluminum, s * 15.8, j * 4.06 + 1, 8.06, 4.52, 0.085, 0.14)
-    cyl(p, cream, 10.7 * s, 9, 5, 0.44, 18)
-    plant(0, 1183 + 9 * s, 624, 13)
-  }
-  for (let i = -11; i <= 11; i++) {
-    const y = 10.3 + Math.cos(i * 0.54) * 1.07
-    box(p, 0x434345, i * 0.77, y, 2.61, 0.84, 1.8 + 1.32 * Math.sin(i * 1.63), 0.8).rotation.z = i * 0.52
-  }
-  label(p, 'PRIMERA CASA', 0, 5.97, 2.29, 10, 0.85, 0, null, '#293747')
-  box(p, 0xd3c9bc, 0, 0, 12, 37, 0.059, 24)
-  const art = group(p, 5.86, 1.51, 16.22)
-  art.rotation.y = -0.52
-  for (let i = 0; i < 3; i++) {
-    const blade = box(art, 0xc63a22, 0, 0, 0, 4.51, 2.82, 0.89)
-    blade.rotation.set(0.25, (pi * i) / 3, 0.34)
-  }
-}
 function sports(root) {
   // Field-facing press box at soccer and the navy entry tower at baseball.
   const soccer = group(root, 443, 0, 639)
@@ -222,17 +194,20 @@ function bronzePanther(root) {
   )
   mesh(cat, new T.TubeGeometry(curve, 14, 0.086, 6), bronze, 0, 0, 0)
 }
-export function skyline(root, plant) {
+export function skyline(root) {
   bronzePanther(root)
   controlTower(root)
   conservatory(root)
-  primeraCasa(root, plant)
   sports(root)
-  rotunda(root, 900, 264, 7.57, 16.8, cream, 12, 2)
+  rotunda(root, 897.4, 265.2, 8.57, 16.8, cream, 16, 3)
+  rotunda(root, 886.4, 325.6, 9.6, 9.36, 0xe4dbcc, 18, 1)
+  const gallery = group(root, 1046.65, 0, 294.4)
+  gallery.rotation.y = Math.PI / 2
+  stair(gallery, 4, 7.46, 2.035)
   const gym = rotunda(root, 721, 601, 9.05, 13.06, 0xad473e, 12, 1)
   mesh(gym, new T.CylinderGeometry(9.6, 9.6, 8.35, 36), 0xac483b, 0, 8.75, 0)
   label(gym, 'WELLNESS & RECREATION', 0, 7.12, -9.81, 9.34, 0.87, Math.PI, null)
-  rotunda(root, 1428, 76, 4.86, 9.8, 0x285982, 16, 2)
+  rotunda(root, 1419.4, 76, 5.27, 9.8, 0x285982, 16, 2)
   rotunda(root, 918, 878, 7.6, 16.7, cream, 14, 4)
   satellite(root, 193, 5.77, 791, 4.23, 1.2)
   satellite(root, 204, 5.77, 769, 3.53, 2.6)

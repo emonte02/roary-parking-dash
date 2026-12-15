@@ -45,31 +45,192 @@ test('The map includes a photo for every named MMC building and sports venue', (
 })
 
 import footprints from '../data/buildings.json' with { type: 'json' }
-import { wings } from '../src/wings.js'
+import exteriors from '../scripts/mmc-exteriors.json' with { type: 'json' }
+import { walks, bridges, obscuresPlayer } from '../src/passages.js'
+import { garages } from '../src/route.js'
+import { onStreet } from '../src/streets.js'
 
-test('Connected buildings keep every perimeter segment and courtyard on separate roofs', () => {
-  const segments = (ring) => ring.map((p, j) => [p, ring[(j + 1) % ring.length]].join('/'))
-  const twiceArea = (ring) =>
-    ring.reduce((a, [x, z], i) => {
-      const [X, Z] = ring[(i + 1) % ring.length]
-      return a + x * Z - X * z
-    }, 0)
-  const splits = []
-  for (const [code, rings] of footprints) {
-    const parts = wings(code, rings)
-    if (parts.length === 1) continue
-    const [[, [a, ...holes]], [other, [b]]] = parts
-    splits.push(code + '/' + other)
-    assert.deepEqual(holes, rings.slice(1))
-    assert.ok(a.length > 3 && b.length > 3)
-    assert.ok(Math.abs(twiceArea(a) + twiceArea(b) - twiceArea(rings[0])) < 1e-6)
-    assert.ok(twiceArea(a) * twiceArea(b) > 0)
-    const edges = new Set([...segments(a), ...segments(b)])
-    for (const edge of segments(rings[0])) assert.ok(edges.has(edge), code + ' missing ' + edge)
-    const originalEdges = new Set(segments(rings[0]))
-    const extra = [...edges].filter((e) => !originalEdges.has(e))
-    assert.equal(extra.length, 2)
-    assert.equal(extra[0], extra[1].split('/').reverse().join('/'))
+const signedArea = (ring) =>
+  ring.reduce((a, [x, z], i) => {
+    const [u, v] = ring[(i + 1) % ring.length]
+    return a + (x * v - z * u) * 0.5
+  }, 0)
+const area = (rings) =>
+  Math.abs(signedArea(rings[0])) - rings.slice(1).reduce((a, h) => a + Math.abs(signedArea(h)), 0)
+
+function inside([x, z], rings) {
+  let result = false
+  for (const ring of rings) {
+    let [a, b] = ring.at(-1)
+    for (const [c, d] of ring) {
+      if (b > z !== d > z && x < a + ((c - a) * (z - b)) / (d - b)) result = !result
+      a = c
+      b = d
+    }
   }
-  assert.deepEqual(splits.sort(), ['AHC1/AHC2', 'OE/CP', 'SIPA/LC'])
+  return result
+}
+const shells = (code) => footprints.filter(([k]) => k === code).map(([, p]) => p)
+const at = (p, code) => shells(code).some((rings) => inside(p, rings))
+
+test('Every master plan exterior has a separate, outward-facing shell with its courtyards intact', () => {
+  const unmatched = new Set(footprints)
+  for (const [number, code, trace] of exteriors) {
+    const corners = new Set(trace[0].map(([x, z]) => x + ',' + z))
+    const pair = [...unmatched].find(
+      ([name, [outline]]) => code === name && outline.some(([x, z]) => corners.has(x + ',' + z)),
+    )
+    assert.ok(pair, 'Missing ' + number + ' ' + code)
+    unmatched.delete(pair)
+    const [, rings] = pair
+    assert.ok(signedArea(rings[0]) < 0)
+    assert.equal(rings.length, trace.length, code)
+    for (const hole of rings.slice(1)) assert.ok(signedArea(hole) > 0)
+    // The clinic abuts PG5. The playable garage takes precedence in their overlap.
+    const ratio = area(rings) / area(trace)
+    assert.ok(ratio > (code === 'ACC' ? 0.77 : 0.93) && ratio <= 1.001, number + ' ' + code + ' ' + ratio)
+  }
+})
+
+test('Cejas and Business have open courts, with separate health, science and SIPA wings', () => {
+  for (const [code, count] of [
+    ['PCA', 4],
+    ['CBC', 2],
+    ['AHC1', 1],
+    ['AHC2', 1],
+    ['OE', 1],
+    ['CP', 1],
+    ['AHC4', 1],
+    ['SIPA', 1],
+    ['SIPA2', 1],
+    ['LC', 1],
+    ['PVH', 2],
+  ])
+    assert.equal(shells(code).length, count, code)
+  for (const p of [
+    [1018, 293],
+    [858, 391],
+    [890, 578],
+    [1444, 413],
+    [1315, 281],
+    [1298, 359],
+    [788, 830],
+    [1128, 536],
+    [886, 303],
+    [1445, 260],
+    [1257, 396],
+  ]) {
+    assert.ok(!footprints.some(([, rings]) => inside(p, rings)), 'Blocked open space ' + p)
+  }
+  assert.equal(shells('RDB')[0].length, 3)
+  for (const [code, p] of [
+    ['PCA', [996, 293]],
+    ['PCA', [1035, 295]],
+    ['LC', [845, 555]],
+    ['SIPA2', [873, 562]],
+    ['SIPA', [936, 558]],
+    ['AHC2', [1433, 384]],
+    ['AHC1', [1420, 434]],
+    ['CP', [1337, 339]],
+    ['OE', [1270, 399]],
+  ])
+    assert.ok(at(p, code), code + ' ' + p)
+})
+
+test('Covered paths meet their buildings and stay off the driving surface', () => {
+  const links = [...walks, ...bridges]
+  const ends = [
+    ['DM', 'PC'],
+    ['DM', 'GL'],
+    ['PCA', 'Annex'],
+    ['GL', 'GC'],
+    ['OE', 'CP'],
+    ['PC', 'PG1'],
+    ['MANGO', 'RB'],
+    ['AHC2', 'AHC1'],
+    ['AHC4', 'AHC3'],
+    ['AHC4', 'CP'],
+    ['SIPA2', 'SIPA'],
+    ['PVH', 'PVH'],
+  ]
+  assert.equal(links.length, ends.length)
+  for (const [i, link] of links.entries()) {
+    const [a, b] = ends[i]
+    assert.ok(at(link[0], a), a)
+    if (b === 'PG1') {
+      const g = garages.find((g) => g.number === 1)
+      assert.equal(link.at(-1)[0], g.cx - g.w / 2)
+    } else assert.ok(at(link.at(-1), b), b)
+  }
+  for (const path of walks)
+    for (let i = 1; i < path.length; i++) {
+      const [x, z] = path[i - 1],
+        [a, b] = path[i]
+      const n = Math.ceil(2 * Math.hypot(a - x, b - z))
+      for (let j = 0; j <= n; j++)
+        assert.ok(!onStreet(x + ((a - x) * j) / n, z + ((b - z) * j) / n), String(path))
+    }
+})
+
+test('A bridge over a drive clears the elevated camera but stays up for the chase view', () => {
+  const crossing = bridges.find(([[x, z], [u, v]]) => onStreet((x + u) / 2, (z + v) / 2))
+  assert.ok(crossing)
+  for (const span of bridges) {
+    const [[x, z], [u, v]] = span
+    const player = { x: (x + u) / 2, z: (z + v) / 2 }
+    assert.ok(obscuresPlayer(span, { ...player, y: 12 }, player))
+    assert.ok(!obscuresPlayer(span, { ...player, y: 4 }, player))
+    assert.ok(!obscuresPlayer(span, { x: x - 60, z: z - 60, y: 12 }, player))
+  }
+})
+
+import { groundPlans, mallColumns, maisonColumns, casaColumns, rotunda } from '../src/core-plans.js'
+
+test('All first-floor exteriors clear campus pavement, including GC service access', () => {
+  for (const [code, rings] of Object.entries(groundPlans)) {
+    for (const ring of rings) {
+      assert.ok(Math.abs(signedArea(ring)) > 10, code)
+      for (const [j, [x, z]] of ring.entries()) {
+        const [u, v] = ring[(j + 1) % ring.length]
+        const n = Math.ceil(Math.hypot(x - u, z - v) * 4)
+        for (let i = 0; i < n; i++)
+          assert.ok(!onStreet(x + ((u - x) * i) / n, z + ((v - z) * i) / n), code + ' edge ' + j)
+      }
+    }
+  }
+})
+
+test('Ground-level circulation stays open under the library, PC, DM and GC roof projections', () => {
+  const solid = (code, x, z) => groundPlans[code].some((ring) => inside([x, z], [ring]))
+  for (const [code, x, z] of [
+    ['GL', 1172, 498],
+    ['GL', 1172, 523],
+    ['PC', 1164, 639],
+    ['PC', 1203, 639],
+    ['PC', 1184, 653],
+    ['DM', 1093, 587],
+    ['DM', 1093, 611],
+    ['DM', 1118, 599],
+    ['GC', 1272, 657],
+    ['GC', 1340, 655],
+    ['GC', rotunda[0], rotunda[1]],
+  ])
+    assert.ok(solid(code, x, z), code + ' missing wall ' + [x, z])
+  for (const [code, x, z, u, v] of [
+    ['GL', 1137, 509.6, 1207, 509.6],
+    ['GL', 1172, 500.4, 1172, 518.5],
+    ['PC', 1145, 646, 1221, 646],
+    ['PC', 1153, 681, 1214, 681],
+    ['DM', 1093, 592.3, 1093, 605.4],
+    ['DM', 1083.2, 599, 1102.8, 599],
+    ['GC', 1272.5, 661, 1272.5, 672],
+  ]) {
+    assert.ok(at([(x + u) / 2, (z + v) / 2], code))
+    for (let j = 0; j <= 100; j++)
+      assert.ok(!solid(code, x + ((u - x) * j) / 100, z + ((v - z) * j) / 100), 'blocked ' + code)
+  }
+  assert.equal(mallColumns.length, 28)
+  for (const [x, z] of mallColumns) assert.ok(!solid('GL', x, z) && Math.abs(z - 509.6) > 4.7)
+  for (const [x, z] of maisonColumns) assert.ok(!solid('DM', x, z))
+  assert.equal(casaColumns.length, 10)
 })

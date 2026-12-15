@@ -272,7 +272,18 @@ def main():
     roads = csc.pavement(roads, network).difference(
         annex.buffer(0.025, join_style="mitre")
     )
-    surfaces = list(polygons(roads, 22))
+    # The AHC2 ground-floor extension occupies part of the old loading
+    # apron on Navigate. Keep a metre for the sidewalk along its north wall.
+    # Clip only that dead end, preserving the through road and all parking.
+    service_wing = Polygon(
+        [(1451.67, 366.01), (1465.67, 380.01), (1457.89, 387.79), (1443.89, 373.79)]
+    ).buffer(1, join_style="mitre")
+    surfaces = []
+    for surface in polygons(roads, 22):
+        if surface.intersects(service_wing):
+            surfaces.extend(polygons(surface.difference(service_wing), 22))
+        else:
+            surfaces.append(surface)
     roads = sh.union_all(surfaces)
     sh.prepare(roads)
     stalls = csc.parking(stalls, annex)
@@ -301,17 +312,24 @@ def main():
         .simplify(0.21)
     )
     save("walks", [rings(p) for p in polygons(csc.paths(walks), 12)])
-    # Roof silhouettes can span a roadway where there is an elevated walkway.
-    # Keep the passage clear instead of extruding the bridge down to ground.
-    clear = sh.union_all([network.buffer(1.3), garages])
+    # Use the individual MMC exterior traces in place of merged Navigate roofs.
+    # Keep surrounding context and the softball stand beyond the traced walls.
+    records = json.loads(Path(__file__).with_name("mmc-exteriors.json").read_text())
+    exteriors = [(code, area(r)) for _, code, r in records]
+    coverage = sh.union_all([shape for _, shape in exteriors])
+    clear = sh.union_all([network.buffer(1.3), garages, roads.buffer(0.12).simplify(0.05)])
     buildings = []
     for name, footprint in source_buildings:
-        if name == "CSC":
-            if footprint is not annex:
-                continue
-            name = "22A"
+        if footprint is annex:
+            buildings.append(["22A", rings(annex)])
+        elif name in {"Annex", "SC"} and not coverage.intersects(footprint):
+            for p in polygons(footprint.difference(clear), 24):
+                buildings.append([name, rings(p)])
+    for code, footprint in exteriors:
+        # Keep the original straight edges. Only trim where a driveway or
+        # parking row extends under the plan's roofline in the street survey.
         for p in polygons(footprint.difference(clear), 24):
-            buildings.append([name, rings(p)])
+            buildings.append([code, rings(p.simplify(0.06))])
     buildings.extend([code, rings(poly)] for code, poly in csc.buildings())
     save("buildings", buildings)
     save(

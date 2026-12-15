@@ -1,4 +1,4 @@
-import { libraryPlaza, grahamPlaza, welcomePlaza, artsCenter, fountain, collegeDetails } from './plazas.js'
+import { welcomePlaza, artsCenter, fountain, collegeDetails } from './plazas.js'
 import { scale } from './streets.js'
 import * as T from 'three'
 import { photo } from './facades.js'
@@ -6,20 +6,7 @@ import { glazing } from './materials.js'
 import { box, cyl, group, mesh, navy, white, yellow, label, glass } from './art.js'
 import { sky } from './landscape.js'
 const pi = Math.PI,
-  stone = 0xe4d6bb,
-  teal = 0x2d738a
-const pane = new T.MeshPhongMaterial({
-  color: 0x206080,
-  envMap: sky,
-  combine: T.MixOperation,
-  reflectivity: 0.36,
-  shininess: 80,
-})
-function curtain(g, x, y, z, w, h, n) {
-  mesh(g, new T.BoxGeometry(w, h, 0.3), pane, x, y, z)
-  for (let i = 0; i <= n; i++) box(g, 0x9eb5b7, x - w / 2 + (w * i) / n, y, z - 0.24, 0.105, h, 0.17)
-  for (let j = 1; j < h / 2.7; j++) box(g, 0x99aab4, x, y - h / 2 + j * 2.7, z - 0.24, w, 0.095, 0.17)
-}
+  stone = 0xe4d6bb
 function arch(g, x, z, r, y, c) {
   const hoop = new T.TorusGeometry(r, 0.28, 5, 20, pi)
   mesh(g, hoop, c, x, y, z)
@@ -124,27 +111,9 @@ export function landmarks(p, plant) {
   stadium(stadiumSite, 0, 0)
   photo(stadiumSite, 'PBST', -60.26, 16, 0, 24, 11, pi / 2)
   sportsFields(at)
-  collegeDetails(at)
-  libraryPlaza(p, plant)
+  collegeDetails(at, plant)
   fountain(p, 715, 539)
   fountain(p, 1196, 386)
-  for (const s of [-1, 1])
-    for (let k = 0; k < 4; k++) plant(0, (1088 + s * (17 + 4 * k)) * scale, (573 + k * 3) * scale, 9)
-  const gc = at(1115, 517)
-  cyl(gc, teal, 7, 8, 0, 14, 16)
-  const curved = photo(gc, 'GC', 7, 8, 0, 39, 16)
-  const vertices = curved.geometry.attributes.position
-  for (let i = 0; i < vertices.count; i++) {
-    const a = vertices.getX(i) / 14.2
-    vertices.setXYZ(i, 14.2 * Math.sin(a), vertices.getY(i), 14.2 * Math.cos(a))
-  }
-  curved.geometry.computeBoundingSphere()
-  for (let i = 0; i < 24; i++) {
-    let a = (i * pi) / 12
-    cyl(gc, navy, 7 + 14 * Math.sin(a), 8, 14 * Math.cos(a), 0.16, 16)
-  }
-  for (let j = 0; j < 4; j++) cyl(gc, navy, 7, 4 * j + 4, 0, 14.2, 0.25)
-  entrance(p, plant)
   const chapel = at(1286, 487)
   box(chapel, white, 0, 12, 0, 3.6, 24, 2.4)
   for (const side of [-1, 1]) box(chapel, stone, side * 2.1, 12, 0, 0.6, 24, 3.4)
@@ -235,8 +204,6 @@ export function landmarks(p, plant) {
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) plant(0, 649 + i * 6, 510 + s * 16, 10 + i)
   label(arenaEntry, 'OCEAN BANK CONVOCATION CENTER', 0, 14.1, -2.22, 27, 1.54, pi, null, '#11264a')
   for (let j = -4; j <= 4; j++) cyl(arenaEntry, white, 4.5 * j, 6, -2.42, 0.2, 12)
-  const dome = at(1098, 340)
-  mesh(dome, new T.SphereGeometry(6, 22, 10, 0, 2 * pi, 0, pi / 2), 0x284b69, 0, 14, 0)
   const arena = at(493, 426)
   mesh(arena, new T.SphereGeometry(1, 32, 10, 0, 2 * pi, 0, pi / 2), 0xb4bbbf, 0, 16, 0, 43, 6, 34)
   const pca = group(p, 988, 0, 295)
@@ -252,56 +219,6 @@ export function landmarks(p, plant) {
       6 + (i % 7),
     )
 }
-function entrance(p, plant) {
-  const g = group(p, 1088 * scale, 0, 548 * scale)
-  g.rotation.y = pi
-  const pink = 0xe9c6ad
-  box(g, pink, 0, 6.35, 0, 54, 12.7, 43)
-  box(g, stone, 0, 7, -18, 22, 14, 11)
-  box(g, pink, 0, 14, -16, 16, 8, 12)
-  mesh(g, new T.ConeGeometry(12, 2.35, 4), 0xba6044, 0, 19.1, -16).rotation.y = pi * 0.25
-  curtain(g, 0, 4, -23.75, 12, 7.8, 6)
-  for (let j = 0; j < 23; j++) {
-    const a = (j - 11) * 0.061
-    const r = 10.8
-    box(g, navy, r * Math.sin(a), r * Math.cos(a) - 2, -24.4, 0.74, 1.57, 1.3).rotation.z = -a
-  }
-  const title = 'GRAHAM CENTER'
-  for (let j = 0; j < title.length; j++) {
-    const a = (j - 6) * 0.097
-    const c = label(g, title[j], -10.8 * Math.sin(a), 10.8 * Math.cos(a) - 2, -25.12, 1.12, 1.28, pi, null)
-    c.rotation.z = -a
-  }
-  for (const side of [-1, 1]) {
-    for (let k = 0; k < 4; k++) {
-      box(g, glass, (13 + 3.75 * k) * side, 4, -21.6, 3.34, 7.83, 0.3)
-      box(g, white, (11.4 + 3.75 * k) * side, 4, -22, 0.62, 8, 0.83)
-    }
-    box(g, white, side * 19, 8, -22.25, 16, 0.56, 1.9)
-  }
-  const clock = group(g, 0, 15.93, -23.54)
-  for (const [r, z, c] of [
-    [1.68, 0, navy],
-    [1.52, -0.11, white],
-  ])
-    cyl(clock, c, 0, 0, z, r, 0.18).rotation.x = pi * 0.5
-  for (let i = 0; i < 12; i++)
-    box(
-      clock,
-      navy,
-      1.28 * Math.sin((i * pi) / 6),
-      1.28 * Math.cos((i * pi) / 6),
-      -0.26,
-      0.085,
-      0.24,
-      0.1,
-    ).rotation.z = (-i * pi) / 6
-  box(clock, navy, 0.23, 0.29, -0.31, 0.12, 0.8, 0.09).rotation.z = -0.65
-  box(clock, navy, -0.45, 0.27, -0.32, 1.09, 0.095, 0.09).rotation.z = -0.55
-  grahamPlaza(g, plant)
-  for (let j = 0; j < 6; j++) box(g, white, 0, 0.12 + j * 0.15, -28 + j * 0.55, 18, 0.19 + j * 0.28, 0.7)
-}
-
 // Home plates and foul lines follow the diamonds on the Navigate plan.
 function sportsFields(at) {
   const turf = 0x37794a

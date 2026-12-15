@@ -1,8 +1,11 @@
+import { groundPlans } from './core-plans.js'
+import { walks, bridges } from './passages.js'
 import { cscPoint } from './csc-site.js'
 import { roads, scale, labels, extent, areas, stalls } from './streets.js'
-import photos from '../data/photos.json'
+import photos from '../data/photos.json' with { type: 'json' }
 import { garages } from './route.js'
-import water from '../data/water.json'
+import water from '../data/water.json' with { type: 'json' }
+import paths from '../data/walks.json' with { type: 'json' }
 import buildings from '../data/buildings.json' with { type: 'json' }
 import zones from '../data/zones.json'
 export function garageMap(m, g, upper = false) {
@@ -42,9 +45,26 @@ export function mapLayer() {
     m.fillStyle = color
     m.fill('evenodd')
   }
+  for (const poly of paths) fill(poly, '#b2be98')
   for (const poly of roads) fill(poly, '#66859a')
   for (const poly of water) fill(poly, '#1784a0')
-  for (const [, poly] of buildings) fill(poly, '#549581')
+  m.save()
+  for (const paths of [walks, bridges]) {
+    m.strokeStyle = paths === walks ? '#83a892' : '#a2bfaf'
+    m.lineWidth = paths === walks ? 2.5 : 3.7
+    m.beginPath()
+    for (const path of paths) {
+      m.moveTo(...path[0])
+      for (const p of path.slice(1)) m.lineTo(...p)
+    }
+    m.stroke()
+  }
+  m.restore()
+  for (const [code, poly] of buildings) {
+    const floors = groundPlans[code]
+    fill(poly, floors ? '#a5bda2' : '#549581')
+    if (floors) for (const ring of floors) fill([ring], '#549581')
+  }
   for (const g of garages) {
     m.fillStyle = '#20518a'
     m.fillRect(g.cx - g.w / 2, g.cz - g.h / 2, g.w, g.h)
@@ -61,8 +81,24 @@ export function mapLayer() {
   for (const g of garages) garageMap(m, g)
   return canvas
 }
+export function parkedPin(ctx, x, z, radius) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(x, z, radius, 0, Math.PI * 2)
+  ctx.fillStyle = '#0752b9'
+  ctx.fill()
+  ctx.strokeStyle = '#fff'
+  ctx.lineWidth = radius * 0.14
+  ctx.stroke()
+  ctx.fillStyle = '#fff'
+  ctx.font = 'bold ' + radius * 1.55 + 'px Arial'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('P', x, z + radius * 0.08)
+  ctx.restore()
+}
 let photography
-export function campusGuide(sheet, layer, current, teleport) {
+export function campusGuide(sheet, layer, current, teleport, parked) {
   const map = sheet.querySelector('canvas')
   map.height = Math.round((map.width * extent[1]) / extent[0])
   const ctx = map.getContext('2d')
@@ -73,7 +109,9 @@ export function campusGuide(sheet, layer, current, teleport) {
   // on its own building, including the focus ring in aerial mode.
   const admin = cscPoint(32, 10)
   const shops = cscPoint(-26, -27)
+  const sipa2 = [884, 551]
   const places = [
+    ['SIPA II', 'School of International & Public Affairs II', sipa2[0] / scale, sipa2[1] / scale],
     ...labels.map(([code, name, a, b]) =>
       code === 'CSC' ? [code, name, admin[0] / scale, admin[1] / scale] : [code, name, a, b],
     ),
@@ -136,8 +174,9 @@ export function campusGuide(sheet, layer, current, teleport) {
     )
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    // Reserve the spots around the numbered stops before fitting labels.
-    pins = travel ? areas.map((a) => project(a.x, a.z)) : []
+    // On foot, leave the whole map tappable down to individual paths.
+    // Scenic stops are still available from the buttons below the map.
+    pins = travel && !parked ? areas.map((a) => project(a.x, a.z)) : []
     // Offset close pairs at campus-wide zoom, keeping the actual landing
     // positions unchanged. Hit testing uses the visible pin centers.
     for (const [i, a] of pins.entries()) {
@@ -157,6 +196,7 @@ export function campusGuide(sheet, layer, current, teleport) {
     const [hereX, hereY] = project(current.x, current.z)
     const taken = pins.map(([u, v]) => [u, v, pinRadius, pinRadius])
     taken.push([hereX, hereY, 26, 26])
+    if (parked) taken.push([...project(parked.x, parked.z), 42, 42])
     function text(name, u, v, size, color) {
       const [px, py] = project(u, v)
       if (px < 0 || py < 0 || px > width || py > height) return
@@ -193,6 +233,7 @@ export function campusGuide(sheet, layer, current, teleport) {
     if (zoom >= 4) {
       text('CSC', ...admin, 68, 'white')
       text('CSCS', ...shops, 68, 'white')
+      if (zoom >= 8) text('SIPA II', ...sipa2, 56, 'white')
     }
     for (const [code, , a, b] of labels) {
       if (code === 'CSC') continue
@@ -221,6 +262,19 @@ export function campusGuide(sheet, layer, current, teleport) {
       ctx.font = 'bold 63px Arial'
       ctx.fillText(i + 1, px, py + 3)
     })
+    if (parked) {
+      const [px, py] = project(parked.x, parked.z)
+      if (Math.hypot(hereX - px, hereY - py) < 75) {
+        const offset = px < width / 2 ? 82 : -82
+        ctx.beginPath()
+        ctx.moveTo(px, py)
+        ctx.lineTo(px + offset, py)
+        ctx.lineWidth = 7
+        ctx.strokeStyle = 'white'
+        ctx.stroke()
+        parkedPin(ctx, px + offset, py, 39)
+      } else parkedPin(ctx, px, py, 39)
+    }
     if (focus) {
       ctx.strokeStyle = '#ffbb04'
       ctx.lineWidth = 7
@@ -260,7 +314,7 @@ export function campusGuide(sheet, layer, current, teleport) {
     if (teleport) {
       const button = document.createElement('button')
       button.className = 'primary'
-      button.textContent = 'Teleport here'
+      button.textContent = parked ? 'Explore on foot' : 'Teleport here'
       button.onclick = () => teleport(a * scale, b * scale, name)
       details.append(button)
     }

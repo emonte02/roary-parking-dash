@@ -1,22 +1,25 @@
+import { coreViews, groundPlans } from './core-plans.js'
 import { cscPoint, site } from './csc-site.js'
-import { areas, driveSegments, onStreet } from './streets.js'
+import { areas, driveSegments, labels, onStreet } from './streets.js'
 import buildings from '../data/buildings.json' with { type: 'json' }
 import { garageAt } from './garages.js'
 import { clamp, nearby } from './route.js'
 
 // In portrait the elevated camera sits up to 21 m behind Roary. A clear
 // road can still put a wall between the camera and the convertible.
-const footprints = buildings.map(([, [ring]]) => {
-  const xs = ring.map(([x]) => x),
-    zs = ring.map(([, z]) => z)
-  return {
-    ring,
-    left: Math.min(...xs),
-    right: Math.max(...xs),
-    top: Math.min(...zs),
-    bottom: Math.max(...zs),
-  }
-})
+const footprints = buildings
+  .flatMap(([code, [roof]]) => [roof, ...(groundPlans[code] || [])])
+  .map((ring) => {
+    const xs = ring.map(([x]) => x),
+      zs = ring.map(([, z]) => z)
+    return {
+      ring,
+      left: Math.min(...xs),
+      right: Math.max(...xs),
+      top: Math.min(...zs),
+      bottom: Math.max(...zs),
+    }
+  })
 function clearView(x, z, dx, dz) {
   for (const { ring, left, right, top, bottom } of footprints) {
     if (x < left - 23 || x > right + 23 || z < top - 23 || z > bottom + 23) continue
@@ -114,5 +117,7 @@ export function landingAt(x, z, name) {
       }
     }
   }
+  const stop = name && labels.find(([, title]) => title === name)
+  if (stop && coreViews[stop[0]]) result.view = coreViews[stop[0]]
   return result
 }

@@ -1,6 +1,8 @@
 import * as T from 'three'
-import { box, group, cyl, mesh, white, navy } from './art.js'
+import { batch, box, group, cyl, mesh, label, white, navy } from './art.js'
 import { glazing } from './materials.js'
+import { walks, bridges, bridgeDeck, obscuresPlayer } from './passages.js'
+import { clearForProp } from './route.js'
 
 // All coordinates are in meters. A frontage has its origin on the wall,
 // with +Z facing the street. Use instanced elements for the repeating bays.
@@ -16,10 +18,10 @@ archProfile.lineTo(-0.5, 1.18)
 archProfile.closePath()
 const arch = new T.ExtrudeGeometry(archProfile, { depth: 1, bevelEnabled: false, curveSegments: 12 })
 
-function arcade(p, w, stone, height = 3.3, depth = 1.8) {
+export function arcade(p, w, stone, height = 3.3, depth = 1.8, open = false) {
   const count = Math.max(1, Math.round(w / 5.6)),
     bay = w / count
-  box(p, glazing, 0, (height + 1.5) / 2, 0.1, w, height + 1.5, 0.21)
+  if (!open) box(p, glazing, 0, (height + 1.5) / 2, 0.1, w, height + 1.5, 0.21)
   for (let i = 0; i <= count; i++) {
     const x = i * bay - w / 2
     box(p, stone, x, height / 2, depth, 0.65, height, 0.82)
@@ -27,6 +29,86 @@ function arcade(p, w, stone, height = 3.3, depth = 1.8) {
     if (i < count) mesh(p, arch, stone, x + bay / 2, height, depth - 0.42, bay + 0.02, 1.4, 0.84)
   }
   box(p, stone, 0, height + 1.86, depth / 2, w + 0.6, 0.46, depth + 1)
+}
+// Reuse the arcade profile without glazing the openings between buildings.
+export function passages(root, scene) {
+  for (const [j, path] of walks.entries()) {
+    for (let i = 1; i < path.length; i++) {
+      const [x, z] = path[i - 1],
+        [X, Z] = path[i]
+      const length = Math.hypot(X - x, Z - z)
+      const span = group(root, (x + X) / 2, 0, (z + Z) / 2)
+      span.rotation.y = Math.atan2(z - Z, X - x)
+      const arched = j === 0 || j === 5
+      const count = Math.max(1, Math.round(length / (arched ? 4.85 : 6.25)))
+      const step = length / count
+      const height = arched ? 4.4 : 3.9
+      box(span, 0xdbcbb5, 0, 0.033, 0, length + 0.45, 0.07, 4.12)
+      box(span, trim, 0, height, 0, length + 0.55, 0.38, 4.36)
+      box(span, 0xafa89c, 0, height + 0.22, 0, length + 0.26, 0.12, 3.97)
+      for (const side of [-1, 1]) {
+        for (let k = 0; k <= count; k++) {
+          const u = k * step - length / 2
+          const v = side * 1.69
+          const a = span.rotation.y
+          if (
+            clearForProp(
+              span.position.x + Math.cos(a) * u + Math.sin(a) * v,
+              span.position.z - Math.sin(a) * u + Math.cos(a) * v,
+              0.54,
+            )
+          ) {
+            box(span, trim, u, height / 2, v, 0.52, height, 0.52)
+            box(span, sand, u, 0.41, v, 0.59, 0.82, 0.59)
+          }
+          if (arched && k < count)
+            mesh(span, arch, trim, u + step / 2, 2.91, v - 0.26, step + 0.02, 1.23, 0.52)
+        }
+      }
+    }
+  }
+  const spans = bridges.map(([[x, z], [X, Z]], index) => {
+    const length = Math.hypot(X - x, Z - z)
+    const link = group(scene, (x + X) / 2, bridgeDeck, (z + Z) / 2)
+    link.rotation.y = Math.atan2(z - Z, X - x)
+    if (index === 0) {
+      // AHC1–2 uses an enclosed concrete link with paired windows.
+      box(link, trim, 0, 1.82, 0, length + 1, 4.04, 4.34)
+      for (let i = -3; i <= 3; i++) {
+        box(link, glazing, i * 2.35, 2.05, 0, 1.87, 1.66, 4.4)
+        box(link, trim, i * 2.35, 2.05, 0, 0.14, 1.7, 4.47)
+      }
+      for (const side of [-1, 1]) {
+        for (const y of [3.96, 4.72]) box(link, cement, 0, y, side * 2.11, length, 0.11, 0.11)
+        for (let j = -5; j <= 5; j++) box(link, cement, j * 1.65, 4.23, side * 2.11, 0.075, 0.96, 0.078)
+      }
+      batch(link)
+      return link
+    }
+    box(link, glazing, 0, 1.83, 0, length, 3.48, 3.45)
+    for (const y of [0, 3.67]) box(link, trim, 0, y, 0, length + 0.2, 0.41, 3.99)
+    const n = Math.ceil(length / 3.12)
+    for (let i = 0; i <= n; i++) {
+      const x = length * (i / n - 0.5)
+      box(link, trim, x, 1.83, 0, 0.14, 3.57, 3.67)
+      if (i < n)
+        box(
+          link,
+          0xb5c2c3,
+          x + length / (2 * n),
+          1.84,
+          0,
+          0.16,
+          Math.hypot(length / n, 3.45),
+          3.56,
+        ).rotation.z = (i % 2 ? 1 : -1) * Math.atan2(length / n, 3.45)
+    }
+    batch(link)
+    return link
+  })
+  return (camera, player) => {
+    for (let i = 0; i < spans.length; i++) spans[i].visible = !obscuresPlayer(bridges[i], camera, player)
+  }
 }
 function curtain(p, w, h, bottom = 0, x = 0, z = 0.1) {
   const count = Math.max(1, Math.round(h / 3.7)),
@@ -147,7 +229,22 @@ function service(p, code, w, stone, i) {
   const dark = sports ? navy : code === 'W10' ? 0x355c81 : code === 'AS' ? 0xaf3432 : 0x888b86
   box(p, dark, 0, 5.19, 0.21, w + 0.34, 0.35, 0.98)
   box(p, 0xaba79d, 0, 0.31, 0.12, w, 0.62, 0.25)
-  if (w < 6 || code === 'Annex') return
+  if (w < 6) return
+  if (code === 'Annex') {
+    if (i < 2 && w > 12) {
+      box(p, 0x77838a, 0, 1.64, 0.1, 3.58, 3.28, 0.23)
+      box(p, trim, 0, 3.48, 0.46, 4.12, 0.26, 1.04)
+      for (let j = 0; j < 6; j++) box(p, 0x969ea0, 0, 0.29 + j * 0.53, 0.23, 3.44, 0.45, 0.08)
+    }
+    return
+  }
+  if (code === 'SAAC' && Math.cos(p.rotation.y) > 0.8) {
+    curtain(p, 5.34, 3.33)
+    box(p, navy, 0, 3.95, 0.36, 8.72, 0.88, 0.76)
+    label(p, 'STUDENT ATHLETE ACADEMIC CENTER', 0, 3.95, 0.76, 8.5, 0.71, 0, null)
+    for (const x of [-w / 2 + 1.52, w / 2 - 1.52]) box(p, 0x35414a, x, 2.75, 0.17, 3.06, 5.5, 0.52)
+    return
+  }
   if (code === 'SAAC' || code === 'W10' || code === 'W03' || code === 'W01C') {
     if (w > 10) {
       const awning = code === 'W03' ? 0x436f63 : 0x385c81
@@ -191,45 +288,7 @@ function service(p, code, w, stone, i) {
 }
 
 function labs(p, code, w, floors, h, stone) {
-  if (code === 'AHC1') {
-    punched(p, w, floors, stone, 6.3, 4.52, 2.22, 0, true)
-    for (let i = 0; i < floors; i++) box(p, cement, 0, 4.13 + i * 3.72, 0.46, w, 0.12, 0.12)
-  } else if (code === 'AHC2') {
-    ribbons(p, w, floors, stone, 1.85, 1.12)
-    const blade = Math.min(6.7, w * 0.38)
-    box(p, trim, w / 2 - blade * 0.5, h / 2, 0.57, blade, h + 1.4, 1.85)
-    curtain(p, Math.min(3.2, w * 0.35), h - 0.6, 0, w / 2 - blade - 1.1, 0.86)
-  } else if (code === 'AHC3') {
-    ribbons(p, w, floors, stone, 1.8, 1.24)
-    if (w > 13) fins(p, w, h, 16, 1.31, 1.26, stone)
-  } else if (code === 'AHC4') {
-    curtain(p, w, h - 1)
-    if (p.position.x < 1325) {
-      // Perforated sun screen on the west third.
-      fins(p, w, h - 4, 1.12, 0.61, 0.91, trim, 4)
-      for (let y = 4; y < h; y += 1.12) box(p, trim, 0, y, 0.66, w, 0.59, 0.56)
-    } else {
-      fins(p, w, h, 17, 0.53, 0.87, trim)
-      for (const y of [4.07, h - 0.46]) box(p, white, 0, y, 0.57, w + 0.17, 1.32, 1.4)
-    }
-  } else if (code === 'AHC5') {
-    ribbons(p, w, floors, stone, 2.19, 1.24)
-    fins(p, w, h, Math.abs(Math.sin(p.rotation.y)) > 0.6 ? 2.2 : 8, 0.24, 1.25, trim, 0, 0.17)
-    if (w > 22) curtain(p, w * 0.19, h, 0, w * 0.19, 1.32)
-  } else if (code === 'CASE') {
-    curtain(p, w, h - 1.3)
-    for (let i = 1; i <= floors; i++) {
-      const y = i * 3.72
-      box(p, stone, 0, y, 0.69, w, 0.88, 1.96)
-      box(p, 0x666765, 0, y - 0.47, 0.64, w, 0.14, 1.99)
-      for (let k = 0; k < 3; k++) box(p, 0x6b7374, 0, y + 0.69 + 0.33 * k, 1.62, w, 0.078, 0.09)
-    }
-    fins(p, w, h, 7.83, 0.51, 1.71, cement)
-    if (w > 16) {
-      const louver = group(p, -w * 0.345, 0, 1.7)
-      fins(louver, w * 0.3, h, 0.45, 0.16, 0.6, 0x343b3d, 0, 0.34)
-    }
-  } else if (code === 'INV1') {
+  if (code === 'INV1') {
     curtain(p, w, h - 4.25, 4.25)
     fins(p, w, h - 4.1, 1.85, 0.156, 0.9, trim, 4.1, 0.42)
     box(p, trim, 0, 4.27, 0.52, w, 0.45, 1.41)
@@ -248,7 +307,23 @@ function labs(p, code, w, floors, h, stone) {
       for (let j = 0; j < 4; j++) box(p, 0x656561, 0, 1.93 + 3.72 * f + j * 0.23, 0.92, w, 0.08, 0.21)
   } else if (code === 'CP') {
     punched(p, w, floors, stone, 4.68, 2.54, 1.78)
-    if (w > 16) curtain(p, 5.3, h - 4.2, 4.2, 0, 0.57)
+    if (w > 45 && Math.cos(p.rotation.y) > 0.9) {
+      // Red door reveals and the curved glazed bay above the entrance.
+      box(p, sand, 0, 2.49, 0.55, 14.9, 4.98, 1.25)
+      for (const x of [-4.3, 0, 4.3]) {
+        box(p, 0x9c3028, x, 1.86, 1.24, 3.88, 3.72, 0.31)
+        box(p, glazing, x, 1.72, 1.43, 3.19, 3.44, 0.19)
+        box(p, 0xaf2922, x, 1.72, 1.57, 0.18, 3.44, 0.2)
+      }
+      label(p, 'CHEMISTRY & PHYSICS', 0, 4.42, 1.23, 9.24, 0.81, 0, null, '#283342')
+      for (let i = -3; i <= 3; i++) {
+        const a = i * 0.21
+        const facet = group(p, 5.8 * Math.sin(a), 0, 5.8 * Math.cos(a) - 3.6)
+        facet.rotation.y = a
+        curtain(facet, 1.26, h - 5.7, 5)
+        for (let f = 0; f <= 4; f++) box(facet, trim, 0, 5.07 + f * 3.72, 0.21, 1.38, 0.51, 0.44)
+      }
+    }
   }
 }
 
@@ -256,8 +331,7 @@ export function frontage(p, code, w, floors, stone, i) {
   const h = floors * 3.72 + 1.6
   if (services.has(code)) return service(p, code, w, stone, i)
   if (housing[code]) return dorm(p, code, w, floors, stone)
-  if (code.startsWith('AHC') || ['CASE', 'ACC', 'INV1', 'OE', 'CP'].includes(code))
-    return labs(p, code, w, floors, h, stone)
+  if (['ACC', 'INV1', 'OE', 'CP'].includes(code)) return labs(p, code, w, floors, h, stone)
   if (code === 'SASC' && Math.sin(p.rotation.y) > 0.43) {
     fins(p, w, h, 4.13, 0.39, 1.2, stone, 0, 0.34)
     box(p, cement, 0, 0.57, 0.15, w, 1.14, 0.39)
@@ -269,6 +343,15 @@ export function frontage(p, code, w, floors, stone, i) {
     punched(p, w, floors, stone, 3.16, 1.5, 1.5, 1)
     curtain(p, w, 3.84)
     if (w > 17) fins(p, w, 4.25, 7, 0.69, 1.23, trim)
+  } else if (code === 'SIPA2') {
+    curtain(p, w, h - 0.74)
+    for (let f = 1; f <= floors; f++) {
+      const y = 3.72 * f
+      box(p, trim, 0, y, 0.88, w, 0.49, 2.16)
+      box(p, 0x7d888d, 0, y - 0.27, 1.92, w, 0.08, 0.1)
+      if (f < floors) box(p, 0x80949a, 0, y + 1.23, 1.84, w, 0.08, 0.11)
+    }
+    fins(p, w, h, 6.55, 0.46, 1.83, trim)
   } else if (code === 'LC') {
     ribbons(p, w, floors, stone, 2.05, 0.88, 1)
     curtain(p, w, 3.97)
@@ -314,26 +397,29 @@ export function frontage(p, code, w, floors, stone, i) {
       }
     }
   } else if (code === 'CBC') {
-    punched(p, w, floors, stone, 4.61, 1.38, 3.44)
-    if (w > 15) {
-      box(p, 0xb43728, w * 0.39, h / 2, 0.67, w * 0.22, h + 0.35, 1.58)
-      box(p, 0xca923d, w * 0.39, 1.22, 1.53, w * 0.22, 2.44, 0.26)
+    // The long upper walls sit above a glazed and shaded ground floor.
+    curtain(p, w, 4.06)
+    fins(p, w, 4.12, 6.4, 0.36, 1.29, cement)
+    box(p, trim, 0, 4.16, 0.6, w, 0.38, 1.88)
+    if (w < 25) {
+      box(p, 0xb63e2b, 0, (h + 4.31) / 2, 0.33, w, h - 4.31, 0.76)
+      box(p, 0xe59d40, 0, 4.83, 0.73, w, 1.11, 0.16)
+      if (w > 11) curtain(p, w * 0.24, h - 4.85, 4.41, w * 0.19, 0.75)
+    } else {
+      const count = Math.round(w / 3.7)
+      for (let j = 0; j < count; j++) {
+        const x = ((j + 0.5) / count - 0.5) * w
+        const tall = (j + i) % 5 < 2
+        const y = tall ? 8.33 : 6.41 + 3.02 * (j % 2)
+        box(p, glazing, x, y, 0.085, tall ? 0.67 : 1.17, tall ? 6.56 : 1.74, 0.22)
+        box(p, 0xbdb4a4, x - w / count / 2, 8.51, 0.04, 0.04, 8.19, 0.09)
+      }
     }
   } else if (code === 'RB') {
     punched(p, w, floors, stone, 4.72, 2.29, 2.22, 1)
     if (w > 9) arcade(p, w, stone, 2.73, 1.22)
-    if (w > 20) curtain(p, w * 0.23, h - 0.22, 0, -w * 0.18, 1.47)
+    if (w > 20) for (const y of [4.3, 8.16, 12.12]) box(p, 0x6a8699, 0, y, 0.47, w, 0.26, 0.61)
     if (w < 12) for (let f = 0; f < 4; f++) box(p, 0x616871, 0, 0.64 + f * 0.99, 0.18, w, 0.96, 0.53)
-  } else if (code === 'DM') {
-    ribbons(p, w, floors, trim, 1.39, 2.33, 1)
-    box(p, stone, 0, 2.23, 0.14, w, 4.46, 0.43)
-    box(p, trim, 0, 4.56, 0.4, w, 0.68, 1.94)
-    if (w >= 8) for (let x = 1.7; x < w; x += 6.18) cyl(p, trim, x - w / 2, 2.28, 1.06, 0.43, 4.56)
-  } else if (code === 'PC') {
-    curtain(p, w, h - 2)
-    fins(p, w, h, 3.26, 1.31, 1.63, stone)
-    for (const y of [4.34, h - 2.12, h - 0.36]) box(p, stone, 0, y, 0.82, w + 0.28, 1.09, 1.76)
-    if (w > 12) box(p, 0x5c5852, 0, h - 1.24, 0.67, w, 0.72, 0.24)
   } else if (code === 'MARC') {
     punched(p, w, floors, stone, 4.12, 1.96, 1.96, 1)
     curtain(p, w, 4.1)
@@ -346,15 +432,6 @@ export function frontage(p, code, w, floors, stone, i) {
       curtain(p, w * 0.29, h - 0.44, 0, 0, 0.84)
       for (let y = 4; y < h; y += 1.4) box(p, 0x49616c, 0, y, 1.12, w * 0.29, 0.16, 0.52)
     }
-  } else if (code === 'GL') {
-    if (w > 10 && Math.cos(p.rotation.y) < -0.7) arcade(p, w, stone, 4.9)
-    punched(p, w, floors, stone, 4.8, 1.58, 2.74, 2)
-    box(p, sand, 0, 7.25, 0.23, w, 0.85, 0.81)
-  } else if (code === 'GC') {
-    curtain(p, w, 4.6)
-    box(p, 0x215392, 0, 4.72, 0.44, w, 0.32, 1.43)
-    ribbons(p, w, floors, stone, 1.55, 1.16, 1)
-    fins(p, w, h, 6.8, 1.26, 1.56, stone)
   } else if (code === 'WRC') {
     curtain(p, w, h - 2.43)
     fins(p, w, h - 1.86, 4, 0.23, 0.56, trim)
@@ -368,14 +445,42 @@ export function frontage(p, code, w, floors, stone, i) {
   } else if (code === 'TDBC') {
     if (w > 7) fins(p, w, h, 3.62, 0.46, 0.92, trim)
     if (i === 0) curtain(p, w * 0.62, 5.7)
+  } else if (code === 'PCA-red' || code === 'PCA-yellow') {
+    const red = code === 'PCA-red'
+    const tiles = red ? [0xb73430, 0xcd4439, 0xe05a40, 0xdb6647] : [0xf4ab22, 0xfac536, 0xd57321, 0xf5b329]
+    const count = Math.ceil(w / 0.61)
+    for (let j = 0; j < count; j++) {
+      const x = ((j + 0.5) / count - 0.5) * w
+      const k = (j * 11 + Math.floor(j / 3) + i) % tiles.length
+      box(p, tiles[k], x, h / 2, 0.08, w / count - 0.025, h, 0.18)
+      if (!red && j % 3 === 0) box(p, 0xd45c29, x, 2.1 + ((j * 7) % 9), 0.19, 0.51, 0.52, 0.07)
+    }
+    if (w > 9) {
+      for (const y of [3.71, 8.33]) {
+        const width = w * (red ? 0.84 : 0.52)
+        box(p, 0x672c26, 0, y, 0.23, width + 0.2, 1.56, 0.3)
+        box(p, glazing, 0, y, 0.4, width, 1.34, 0.13)
+        box(p, trim, 0, y + 0.89, 0.35, w + 0.34, 0.22, 1.11)
+      }
+    }
   } else if (code === 'PCA') {
-    if (w > 15) {
+    if (w > 35) {
       curtain(p, w, h - 1.3)
       fins(p, w, h, 1.12, 0.23, 0.83, 0x606766, 0, 0.31)
       for (const y of [4.04, 8.1, h - 0.8]) box(p, trim, 0, y, 0.42, w, 0.57, 1.17)
+    } else if (w > 12 && Math.sin(p.rotation.y) < -0.8) {
+      box(p, 0xf0eee4, 0, h / 2, 0.12, w, h, 0.48)
+      label(p, 'PAUL L. CEJAS', 0, 5.48, 0.39, w * 0.77, 1.09, 0, null, '#26334a')
+      label(p, 'SCHOOL OF ARCHITECTURE', 0, 4.62, 0.39, w * 0.77, 0.64, 0, null, '#26334a')
     }
   } else if (code === 'TWR') {
     ribbons(p, w, 1, stone, 2.25, 1.18)
+  } else if (code === 'NOAA' && w > 27 && Math.cos(p.rotation.y) < -0.85) {
+    curtain(p, w - 5, 3.72)
+    for (let x = -12; x <= 12; x += 4) cyl(p, trim, x, 2.35, 2.49, 0.38, 4.7)
+    box(p, trim, 0, 4.64, 1.49, 26.62, 0.66, 3.76)
+    box(p, navy, 0, 5.01, 3.31, 19, 1.24, 0.22)
+    label(p, 'NATIONAL HURRICANE CENTER', 0, 5.01, 3.46, 17.86, 1.11, 0, null)
   } else if (code === 'NOAA') {
     box(p, glazing, 0, 2.56, 0.12, w * 0.72, 1.86, 0.25)
     fins(p, w, h, 6.5, 0.34, 0.62, stone)
@@ -387,11 +492,9 @@ export function frontage(p, code, w, floors, stone, i) {
   } else if (code === 'RH') {
     if (i < 2) punched(p, w, floors, stone, 5.28, 1.62, 1.93)
     box(p, trim, 0, h - 0.25, 0.2, w + 0.18, 0.43, 0.8)
-  } else if (code === 'ASTRO') {
-    box(p, stone, 0, h - 0.35, 0.24, w, 0.56, 0.88)
   } else {
     curtain(p, w, h - 0.84)
-    fins(p, w, h, code === 'GC' ? 6.8 : 4.72, code === 'SASC' ? 0.38 : 1.15, 1.13, stone)
+    fins(p, w, h, 4.72, code === 'SASC' ? 0.38 : 1.15, 1.13, stone)
     for (let j = 1; j <= floors; j++) box(p, stone, 0, 3.72 * j, 0.21, w, 0.62, 0.89)
   }
 }

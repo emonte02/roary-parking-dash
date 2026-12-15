@@ -3,6 +3,7 @@ import { roads as surface, circles, onStreet, lanes, labels, scale } from './str
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { box, group, cyl, navy, white, label, mesh, sedan, serviceVan, batch, combine } from './art.js'
 
+import { scienceGardens } from './science-plans.js'
 import { inComplex } from './csc-site.js'
 import { garageAt } from './garages.js'
 import { sky } from './materials.js'
@@ -25,11 +26,22 @@ const shade = new T.MeshBasicMaterial({
   side: T.DoubleSide,
 })
 const leaves = new T.MeshBasicMaterial({ map: atlas, alphaTest: 0.39, side: T.DoubleSide })
-const sprites = crops.map(([l, t, r, b]) => {
-  const geo = new T.PlaneGeometry(1, 1)
-  const uv = geo.attributes.uv
-  for (let i = 0; i < 4; i++)
-    uv.setXY(i, (l + uv.getX(i) * (r - l)) / 1536, 1 - (b - uv.getY(i) * (b - t)) / 1024)
+// Split each tree below the lowest leaves. Most of the extra height goes
+// into the trunk, leaving crown widths, root positions and shrubs intact.
+const treeHeight = 1.3
+const sprites = crops.map(([l, t, r, b], kind) => {
+  const trunk = [0.38, 0.1][kind]
+  const geo = new T.PlaneGeometry(1, 1, 1, trunk ? 2 : 1)
+  const { position, uv } = geo.attributes
+  for (let i = 0; i < uv.count; i++) {
+    let v = uv.getY(i)
+    if (v === 0.5) {
+      v = trunk
+      const crown = (1 - trunk) * (kind === 0 ? 1 : 1.1)
+      position.setY(i, 0.5 - crown / treeHeight)
+    }
+    uv.setXY(i, (l + uv.getX(i) * (r - l)) / 1536, 1 - (b - v * (b - t)) / 1024)
+  }
   return geo
 })
 // Cylindrical billboards keep individual fronds sharp in portrait and chase views.
@@ -113,13 +125,14 @@ export function garden() {
     if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
     const items = tiles.get(key),
       w = h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
-    const matrix = new T.Matrix4().makeScale(w, h, 1).setPosition(x, h * 0.49 + base, z)
+    const height = i < 2 ? h * treeHeight : h
+    const matrix = new T.Matrix4().makeScale(w, height, 1).setPosition(x, height * 0.49 + base, z)
     items[i].push(matrix)
     if (base > 0) return
     if (i < 2) {
       // Project tree silhouettes along the afternoon light onto the road.
-      const ax = h * 0.92,
-        az = h * 0.74
+      const ax = height * 0.92,
+        az = height * 0.74
       items[5 + i].push(
         new T.Matrix4().set(
           -w * 0.63,
@@ -158,6 +171,7 @@ export function garden() {
           i === 4 ? ao : i >= 5 ? shade : leaves,
           entries.length,
         )
+        if (i < 2) obj.userData.trunk = i === 0 ? 0.19 : 0.32
         entries.forEach((m, j) => obj.setMatrixAt(j, m))
         obj.computeBoundingSphere()
         obj.boundingSphere.radius += 10
@@ -167,8 +181,7 @@ export function garden() {
   }
   function clearCamera(camera, player) {
     const distance = Math.hypot(player.x - camera.x, player.z - camera.z)
-    const active = inComplex(player.x, player.z) && distance < 26
-    sightLine.value.set(player.x, player.z, active ? distance : 0)
+    sightLine.value.set(player.x, player.z, distance < 26 ? distance : 0)
   }
   return { plant, surveyed, install, clearCamera }
 }
@@ -217,8 +230,8 @@ function grain(color, amount, kind) {
 const tarmac = grain(0x626773, 87, 'road')
 const grass = grain(0x82b053, 85, 'grass')
 const pavement = grain(0xf6ead7, 39, 'walk')
-import walks from '../data/walks.json'
-import water from '../data/water.json'
+import walks from '../data/walks.json' with { type: 'json' }
+import water from '../data/water.json' with { type: 'json' }
 import { lotSpaces, clearForProp } from './route.js'
 function surfaceMesh(p, polys, y, material) {
   const pos = [],
@@ -434,6 +447,7 @@ export function roads(scene, plants) {
             const x = a + ((c - a) * j + (d - b) * off) / L,
               z = b + ((d - b) * j - (c - a) * off) / L
             if (Math.abs(x / scale - 1088) < 20 && Math.abs(z / scale - 794) < 14) continue
+            if (scienceGardens.some(([u, v, w, d]) => x >= u && x <= u + w && z >= v && z <= v + d)) continue
             if (!clearForProp(x, z, 2.6)) continue
             const k = Math.floor(x / 12) * 1000 + Math.floor(z / 12)
             if (occupied.has(k)) continue

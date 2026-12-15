@@ -9,10 +9,11 @@ import {
   garageHeading,
   rampHeight,
 } from './garages.js'
-import { mapLayer, campusGuide, garageMap } from './map.js'
+import { mapLayer, campusGuide, garageMap, parkedPin } from './map.js'
 import { landingAt } from './teleport.js'
 import * as T from 'three'
 import { campus } from './campus.js'
+import { bridge, caseX, caseZ } from './case-site.js'
 import { garages, nearby, driveRoute, walkRoute, clamp, obstacles, route } from './route.js'
 import { group, box, cyl, white, convertible, roary, sedan, label, combine } from './art.js'
 
@@ -78,11 +79,12 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   $('world').append(renderer.domElement)
   const sun = lighting(scene, renderer),
-    { roofs, cutaway } = campus(scene)
+    { roofs, cutaway, createWalkingMap } = campus(scene)
   const car = convertible(),
     runner = group(scene)
   scene.add(car)
-  const shadow = contact(scene, 0, 0, 5.6, 8.6, 0.126)
+  const shadow = contact(scene, 0, 0, 4.3, 6.9, 0.126)
+  const footShadow = contact(scene, 0, 0, 1.55, 1.2)
   const layer = mapLayer()
   car.traverse((m) => {
     if (m.material?.isMeshPhongMaterial) {
@@ -116,6 +118,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   lotCars.forEach((car, i) => (car.position.y = garages[i].y + 0.05))
   const map = $('map').getContext('2d')
   let state,
+    walkMap,
     active = false,
     then,
     raf,
@@ -195,14 +198,17 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       place(o.mesh, path.sample(o.d, o.side))
     }
     car.visible = true
+    car.driver.visible = true
     runner.visible = false
+    footShadow.visible = false
     student.visible = false
     lotCars.forEach((obj, i) => (obj.visible = i !== index && !s.free && garages[i] !== s.alternate))
     spot.g.scale.setScalar(1)
     spot.g.rotation.y = garage.lateral ? PI / 2 : 0
     spot.g.visible = !s.free
     spot.g.position.set(garage.bayX, garage.y, garage.bayZ)
-    $('pedals').hidden = false
+    $('hud').classList.toggle('free', s.free)
+    setFootControls(false)
     $('park').hidden = true
     $('park').textContent = 'Park'
     $('flash').style.opacity = 0
@@ -224,14 +230,19 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     render(0)
     resume()
   }
-  function pause() {
-    engine(0, false)
-    active = false
-    cancelAnimationFrame(raf)
+  function clearControls() {
     drag = null
     pedal = gas = null
     keys.clear()
     showPedals(false, false)
+    $('walk').classList.remove('pressed')
+    $('run').classList.remove('pressed')
+  }
+  function pause() {
+    engine(0, false)
+    active = false
+    cancelAnimationFrame(raf)
+    clearControls()
   }
   function resume() {
     if (active) return
@@ -242,6 +253,53 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   function camera() {
     state.reveal = 0
     toast(prefs.chase ? 'Chase camera' : 'Elevated camera', 0.85)
+  }
+  function setFootControls(onFoot) {
+    $('hud').classList.toggle('walking', onFoot)
+    $('pedals').hidden = onFoot
+    $('footControls').hidden = !onFoot
+    $('explore').hidden = !state.free
+    const label = onFoot ? 'Return to the car' : 'Get out of the car'
+    $('explore').setAttribute('aria-label', label)
+    $('explore').title = label + ' (E)'
+  }
+  function explore(keyboard = false) {
+    const s = state
+    if (!active || !s.free || !['drive', 'walk'].includes(s.phase)) return
+    const onFoot = s.phase === 'drive'
+    walkMap ??= createWalkingMap()
+    if (onFoot) {
+      const point = walkMap.exit(s.point)
+      if (!point) return toast('No room here · Try another spot')
+      s.carPoint = s.point
+      s.point = point
+      s.phase = 'walk'
+      s.stride = 0
+      s.cameraDistance = null
+      s.surface = s.vacancy = null
+      spot.g.visible = false
+      $('park').hidden = true
+      toast(keyboard ? 'On foot! Press E to return' : 'On foot! Tap Drive to return', 2.5)
+      hint(keyboard ? 'W/S to walk · A/D to turn · Shift to run' : 'Drag to turn · Hold Walk or Run', 4)
+    } else {
+      s.point = s.carPoint
+      s.carPoint = null
+      s.phase = 'drive'
+      s.hold = true
+      toast('Back in the car')
+      hint(keyboard ? 'Hold W to drive' : 'Hold Gas to drive', 2.5)
+    }
+    clearControls()
+    setFootControls(onFoot)
+    car.visible = true
+    car.driver.visible = !onFoot
+    car.rotation.z = car.driver.rotation.y = 0
+    runner.visible = onFoot
+    s.yaw = s.point.angle
+    s.speed = s.reveal = s.hit = s.stun = s.rush = 0
+    s.braking = s.accelerating = s.near = false
+    step(0)
+    render(0)
   }
   function collision(msg) {
     const s = state
@@ -284,6 +342,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     }
     if (!s.near || s.phase !== 'drive') return
     s.phase = 'parking'
+    $('explore').hidden = true
     s.from = s.point
     s.parkingAngle = s.surface?.angle ?? s.vacancy?.angle ?? (s.garage.lateral ? 0 : PI / 2)
     s.parking = 0
@@ -365,6 +424,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       s.near = false
       toast(s.surface ? 'Surface parking · +200' : 'Parked! +200')
       $('pedals').hidden = false
+      $('explore').hidden = false
       return
     }
     s.phase = 'run'
@@ -390,11 +450,11 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       if (drag || steer || braking || accelerating) s.reveal = 0
       else return
     }
-    if (drag || steer || braking || accelerating) s.arrival = false
+    if (drag || steer || braking || accelerating) s.arrival = s.hold = false
     const approach = garageAt(p.x, p.z, 9)
     const target = braking
       ? -6
-      : s.arrival && s.t < 1.2
+      : s.hold || (s.arrival && s.t < 1.2)
         ? 0
         : approach
           ? accelerating
@@ -449,6 +509,30 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       (s.surface
         ? Math.hypot(space.x - p.x, space.z - p.z) < 8
         : Math.hypot(space.aimX - p.x, space.aimZ - p.z) < 4.5)
+  }
+  function stride(swing) {
+    runner.legs.forEach((leg, i) => {
+      leg.rotation.x = i ? swing : -swing
+      runner.arms[i].rotation.x = -leg.rotation.x * 0.86
+    })
+  }
+  function walkStep(dt, steer) {
+    const s = state,
+      p = s.point
+    const run = pedal !== null || keys.has('ShiftLeft') || keys.has('ShiftRight')
+    const forward = gas !== null || pedal !== null || keys.has('ArrowUp') || keys.has('KeyW')
+    const back = keys.has('ArrowDown') || keys.has('KeyS')
+    const input = back ? -1 : forward ? 1 : drag?.walk || 0
+    p.angle -= steer * 2.45 * dt
+    const x = p.x,
+      z = p.z
+    if (input && dt) walkMap.move(p, s.carPoint, dt * input * (run ? 9 : 3.6))
+    const distance = Math.hypot(p.x - x, p.z - z)
+    s.stride += distance * Math.sign(input) * (run ? 2.1 : 3.3)
+    s.speed = dt ? distance / dt : 0
+    stride(sin(s.stride) * Math.min(0.86, s.speed * 0.16))
+    $('walk').classList.toggle('pressed', !!input && !run)
+    $('run').classList.toggle('pressed', !!input && run)
   }
   function guidedStep(dt, steer, braking, accelerating) {
     const s = state,
@@ -522,12 +606,16 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         return
       }
     }
-    if (s.phase === 'drive') {
-      const steer =
-        Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA'))
+    const steer =
+      s.free && drag
+        ? drag.turn
+        : Number(keys.has('ArrowRight') || keys.has('KeyD')) -
+          Number(keys.has('ArrowLeft') || keys.has('KeyA'))
+    if (s.phase === 'walk') walkStep(dt, steer)
+    else if (s.phase === 'drive') {
       const braking = pedal !== null || keys.has('ArrowDown') || keys.has('KeyS')
       const accelerating = !braking && (gas !== null || keys.has('ArrowUp') || keys.has('KeyW'))
-      if (s.free) freeStep(dt, drag ? drag.turn : steer, braking, accelerating)
+      if (s.free) freeStep(dt, steer, braking, accelerating)
       else guidedStep(dt, steer, braking, accelerating)
       s.braking = braking
       s.accelerating = accelerating
@@ -537,7 +625,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     else {
       s.d += dt * (s.boost > 0 ? 20 : 8)
       s.point = s.path.sample(s.d)
-      runner.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(s.t * 17 + i * PI) * 0.8))
+      stride(sin(s.t * 17) * 0.8)
       if (s.d >= s.path.length) {
         end(true)
         return
@@ -545,7 +633,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     }
     for (const vehicle of crossTraffic) {
       const { obj, path, start, side } = vehicle
-      const d = (start + s.t * 7.8) % path.length
+      if (s.t === 0) vehicle.wait = 0
+      const d = (start + (s.t - vehicle.wait) * 7.8) % path.length
       const pos = path.sample(side === 1 ? d : path.length - d, side * 1.66)
       const distance = Math.hypot(pos.x - s.point.x, pos.z - s.point.z)
       // Keep traffic already at the arrival point out of play until it clears.
@@ -554,8 +643,22 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       obj.visible = !vehicle.hiddenOnArrival && distance < 196 && s.free && d > 4 && d < path.length - 4
       if (!obj.visible) continue
       if (side < 0) pos.angle += PI
+      if (s.carPoint || s.hold) {
+        // Yield to Roary and the stationary convertible while on foot.
+        for (const point of [s.point, s.carPoint]) {
+          if (!point) continue
+          const dx = point.x - pos.x,
+            dz = point.z - pos.z
+          const ahead = dx * sin(pos.angle) + dz * cos(pos.angle)
+          const across = dx * cos(pos.angle) - dz * sin(pos.angle)
+          if (ahead > 0 && ahead < 6 && Math.abs(across) < 2.6) {
+            vehicle.wait += dt
+            break
+          }
+        }
+      }
       place(obj, pos)
-      if (s.free && distance < 3.2 && s.phase === 'drive') collision('Watch the traffic!')
+      if (s.free && !s.hold && distance < 3.2 && s.phase === 'drive') collision('Watch the traffic!')
     }
   }
   function drawMap() {
@@ -564,14 +667,16 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       m = map
     m.clearRect(0, 0, 360, 256)
     m.save()
-    m.translate(180, 172)
-    m.scale(1.42, 1.42)
+    const center = s.carPoint ? 105 : 172
+    m.translate(180, center)
+    const zoom = s.carPoint ? 3.4 : 1.42
+    m.scale(zoom, zoom)
     m.rotate(p.angle - PI)
     m.translate(-p.x, -p.z)
     m.drawImage(layer, 0, 0, ...extent)
     for (const [i, g] of garages.entries()) {
       if (Math.hypot(g.x - p.x, g.z - p.z) > 210) continue
-      m.fillStyle = i === s.index && !s.surface ? '#21bd8a' : '#477598'
+      m.fillStyle = i === s.index && !s.surface && !s.carPoint ? '#21bd8a' : '#477598'
       m.fillRect(g.left, g.top, g.w, g.h)
       garageMap(m, g, garageAt(p.x, p.z) === g && p.y === g.y)
       m.save()
@@ -600,7 +705,17 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       m.stroke()
     }
     m.restore()
-    if (!s.reveal && s.phase === 'drive') {
+    if (s.carPoint) {
+      // Pin the car to the edge when it's off the map. Leave enough space
+      // around the arrow to distinguish the two when standing at the door.
+      const dx = (s.carPoint.x - p.x) * zoom,
+        dz = (s.carPoint.z - p.z) * zoom
+      const u = dz * sin(p.angle) - dx * cos(p.angle)
+      const v = -dx * sin(p.angle) - dz * cos(p.angle)
+      const scale = Math.max(Math.min(1, 150 / Math.abs(u), 70 / Math.abs(v)), 48 / Math.hypot(u, v))
+      if (Number.isFinite(scale)) parkedPin(m, 180 + u * scale, center + v * scale, 22)
+    }
+    if (!s.reveal && (s.phase === 'drive' || s.phase === 'walk')) {
       const garage = garageAt(p.x, p.z)
       const street = garage
         ? garage.name +
@@ -619,35 +734,21 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     m.fillStyle = '#ffcf18'
     m.strokeStyle = '#071e40'
     m.lineWidth = 3
+    m.save()
+    m.translate(180, center)
     m.beginPath()
-    m.moveTo(180, 149)
-    m.lineTo(163, 189)
-    m.lineTo(180, 182)
-    m.lineTo(197, 189)
+    m.moveTo(0, -23)
+    m.lineTo(-17, 17)
+    m.lineTo(0, 10)
+    m.lineTo(17, 17)
     m.closePath()
     m.fill()
     m.stroke()
+    m.restore()
   }
-  function render(dt) {
-    const s = state,
-      p = s.point,
-      run = s.phase === 'run'
-    if (s.phase === 'drive') showPedals(s.braking, s.accelerating)
-    $('park').classList.toggle('offer', !!s.offer)
-    engine(s.speed, s.phase === 'drive')
-    place(run ? runner : car, p)
-    car.brakeLamps.visible = !!s.braking && s.phase === 'drive'
-    const lean = clamp(delta(s.yaw, p.angle), -0.21, 0.21)
-    car.rotation.z = T.MathUtils.damp(car.rotation.z, lean * Math.min(0.21, Math.abs(s.speed) * 0.014), 9, dt)
-    car.driver.rotation.y = T.MathUtils.damp(car.driver.rotation.y, lean * 1.65, 9, dt)
-    shadow.visible = !run
-    shadow.position.set(p.x, (p.y ?? 0) + 0.128, p.z)
-    shadow.rotation.set(-PI / 2 + car.rotation.x, p.angle, 0, 'YXZ')
-    if (run) runner.position.y += Math.abs(Math.sin(s.t * 17)) * 0.16
-    const desired = s.phase === 'parking' ? s.from.angle : !s.free ? s.path.sample(s.d + 2).angle : p.angle
-    s.yaw += delta(s.yaw, desired) * (1 - Math.exp(-9 * dt))
-    s.view = T.MathUtils.damp(s.view, +prefs.chase, 7, dt)
-    const a = s.yaw
+  function followDrive(s, run) {
+    const p = s.point,
+      a = s.yaw
     const inGarage = s.surface
       ? 0
       : clamp((s.garage.h / 2 + 8 - Math.abs(p.z - s.garage.cz)) / 14, 0, 1) *
@@ -673,12 +774,75 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       cam.position.y += Math.sin(mix * Math.PI) * 32
       cam.lookAt(roadAim.lerp(new T.Vector3(...view.slice(3)), mix))
     }
+  }
+  function followOnFoot(s, dt, court) {
+    const p = s.point,
+      a = s.yaw
+    // Ease down on the final flight so the lintels never cover Roary
+    // when looking along the CASE bridge, even in the high camera view.
+    const onBridge =
+      Math.abs(p.x - caseX) <= bridge.halfWidth && p.z >= caseZ + bridge.back && p.z <= caseZ + bridge.landing
+    const view = onBridge
+      ? Math.max(s.view, T.MathUtils.smoothstep(p.y, bridge.height - 1.2, bridge.height))
+      : s.view
+    const distance = 8 - s.view * 2.35
+    const height = 5.6 - view * 3.05
+    const clear = walkMap.cameraDistance(p, a, distance, height)
+    // Pull in immediately at a wall, then ease back out. In very tight
+    // corners look out from eye level instead of through Roary's head.
+    s.cameraDistance = Math.min(clear, T.MathUtils.damp(s.cameraDistance ?? clear, clear, 6, dt))
+    runner.visible = s.cameraDistance > 2.15
+    const d = runner.visible ? s.cameraDistance : 0
+    const eye = runner.visible ? 1.3 + (height - 1.3) * (d / distance) : 1.72
+    cam.position.set(p.x - d * sin(a), p.y + eye, p.z - d * cos(a))
+    const ahead = runner.visible ? d * 0.3 : 4
+    // Leave room above Roary for the bridge and both stair turns on phones.
+    const aim = runner.visible ? 1.35 + d * court * (0.32 - view * 0.23) : 1.5
+    cam.lookAt(p.x + sin(a) * ahead, p.y + aim, p.z + cos(a) * ahead)
+  }
+  function render(dt) {
+    const s = state,
+      p = s.point,
+      run = s.phase === 'run',
+      onFoot = s.phase === 'walk'
+    if (s.phase === 'drive') showPedals(s.braking, s.accelerating)
+    $('park').classList.toggle('offer', !!s.offer)
+    engine(s.speed, s.phase === 'drive')
+    place(run || onFoot ? runner : car, p)
+    if (onFoot) {
+      place(car, s.carPoint)
+      const garage = garageAt(s.carPoint.x, s.carPoint.z)
+      car.visible = !(s.carPoint.y > 1.05) || (garageAt(p.x, p.z) === garage && p.y > 1.05)
+      footShadow.position.set(p.x, p.y + 0.115, p.z)
+      runner.position.y += 0.055 + Math.abs(sin(s.stride)) * Math.min(s.speed * 0.012, 0.105)
+    }
+    footShadow.visible = onFoot
+    car.brakeLamps.visible = !!s.braking && s.phase === 'drive'
+    const lean = onFoot ? 0 : clamp(delta(s.yaw, p.angle), -0.21, 0.21)
+    car.rotation.z = T.MathUtils.damp(car.rotation.z, lean * Math.min(0.21, Math.abs(s.speed) * 0.014), 9, dt)
+    car.driver.rotation.y = T.MathUtils.damp(car.driver.rotation.y, lean * 1.65, 9, dt)
+    const vehicle = s.carPoint || p
+    shadow.visible = !run && car.visible
+    shadow.position.set(vehicle.x, (vehicle.y ?? 0) + 0.128, vehicle.z)
+    shadow.rotation.set(-PI / 2 + car.rotation.x, vehicle.angle, 0, 'YXZ')
+    if (run) runner.position.y += Math.abs(Math.sin(s.t * 17)) * 0.16
+    const desired = s.phase === 'parking' ? s.from.angle : !s.free ? s.path.sample(s.d + 2).angle : p.angle
+    s.yaw += delta(s.yaw, desired) * (1 - Math.exp(-9 * dt))
+    s.view = T.MathUtils.damp(s.view, +prefs.chase, 7, dt)
+    const a = s.yaw
+    const y = p.y ?? 0
+    const court = onFoot
+      ? (1 - T.MathUtils.smoothstep(Math.hypot(p.x - caseX, p.z - caseZ - 35), 17, 31)) *
+        clamp((1.16 - cam.aspect) * 1.6, 0, 1)
+      : 0
+    if (onFoot) followOnFoot(s, dt, court)
+    else followDrive(s, run)
     const wide = s.reveal > 0 ? clamp(s.reveal / 0.95, 0, 1) : 0
     scene.fog.density = 0.0037 - wide * 0.0015
     // Widen the road view progressively when the player floors the gas.
     const rush = clamp((s.speed - (s.free ? 12 : 22)) / 10, 0, 1)
     s.rush = T.MathUtils.damp(s.rush || 0, rush, 4, dt)
-    cam.fov = 52 + s.rush * 5 + wide * clamp((1.1 - cam.aspect) * 65, 0, 43)
+    cam.fov = 52 + court * 30 + s.rush * 5 + wide * clamp((1.1 - cam.aspect) * 65, 0, 43)
     cam.updateProjectionMatrix()
     const focus = wide ? s.point.view : null
     const sx = Math.round(T.MathUtils.lerp(p.x + 7 * sin(a), focus?.[3] ?? p.x, wide) * 8) / 8
@@ -710,23 +874,33 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     })
     $('flash').style.opacity = clamp((s.hit - 0.92) * 2, 0, 1)
     const seconds = Math.ceil(s.time)
-    $('time').textContent = s.free
-      ? '∞'
-      : Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+    $('time').textContent = onFoot
+      ? 'Drive'
+      : s.free
+        ? '∞'
+        : Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
     $('time').style.color = !s.free && s.time < 8 ? '#ff856c' : 'white'
-    $('target').textContent = s.free ? current?.name || 'Explore' : run ? s.destination.dest : s.garage.name
+    $('target').textContent = onFoot
+      ? 'On foot'
+      : s.free
+        ? current?.name || 'Explore'
+        : run
+          ? s.destination.dest
+          : s.garage.name
     $('score').textContent = s.score + ' PTS'
-    $('distance').textContent = s.free
-      ? current
-        ? incline
-          ? 'Ramp'
-          : y === current.y && y
-            ? 'L2'
-            : 'L1'
-        : 'MMC'
-      : s.near && !run
-        ? 'Park!'
-        : Math.ceil(s.path.length - s.d) + ' m'
+    $('distance').textContent = onFoot
+      ? 'Car ' + Math.round(Math.hypot(p.x - s.carPoint.x, p.z - s.carPoint.z)) + ' m'
+      : s.free
+        ? current
+          ? incline
+            ? 'Ramp'
+            : y === current.y && y
+              ? 'L2'
+              : 'L1'
+          : 'MMC'
+        : s.near && !run
+          ? 'Park!'
+          : Math.ceil(s.path.length - s.d) + ' m'
     drawMap()
     renderer.render(scene, cam)
   }
@@ -743,12 +917,17 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   world.addEventListener('pointerdown', (e) => {
     if (!active || drag) return
     world.setPointerCapture(e.pointerId)
-    drag = { id: e.pointerId, x: e.clientX, aim: state.aim, turn: 0 }
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, aim: state.aim, turn: 0, walk: 0 }
   })
   world.addEventListener('pointermove', (e) => {
     if (drag?.id !== e.pointerId) return
     const diff = e.clientX - drag.x
     drag.turn = clamp(diff / 56, -1, 1)
+    if (state.phase === 'walk') {
+      const vertical = drag.y - e.clientY
+      drag.walk = Math.sign(vertical) * clamp((Math.abs(vertical) - 12) / 52, 0, 1)
+      return
+    }
     state.aim = clamp(drag.aim + diff / Math.min(22, innerWidth / 21), -5.8, 5.8)
   })
   function showPedals(braking, accelerating) {
@@ -757,14 +936,14 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const label = accelerating ? Math.round(Math.abs(state.speed) * 2.23694) + ' mph' : 'Gas'
     if ($('speed').textContent !== label) $('speed').textContent = label
   }
-  $('gas').addEventListener('pointerdown', (e) => {
-    gas = e.pointerId
-    $('gas').setPointerCapture(e.pointerId)
-  })
-  $('pedal').addEventListener('pointerdown', (e) => {
-    pedal = e.pointerId
-    $('pedal').setPointerCapture(e.pointerId)
-  })
+  for (const id of ['gas', 'walk', 'pedal', 'run']) {
+    $(id).addEventListener('pointerdown', (e) => {
+      if (!active) return
+      if (id === 'gas' || id === 'walk') gas = e.pointerId
+      else pedal = e.pointerId
+      $(id).setPointerCapture(e.pointerId)
+    })
+  }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
     window.addEventListener(name, (e) => {
       if (drag?.id === e.pointerId) drag = null
@@ -778,9 +957,24 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   function travel(destination) {
     const s = state
     if (!s.free) return
+    if (s.phase === 'walk') {
+      const { x, z, name, view } = destination
+      const point = walkMap.landing(x, z, s.carPoint, name, view)
+      if (!point) return toast('No clear ground here')
+      s.point = point
+      s.cameraDistance = null
+      s.yaw = point.angle
+      s.t = 0
+      hint('', 0)
+      toast(name || 'On foot', 2)
+      step(0)
+      render(0)
+      return
+    }
     s.point = { ...destination }
     s.reveal = destination.view ? 2.8 : 0
     s.arrival = !destination.view
+    s.hold = false
     s.rush = 0
     s.t = 0
     s.yaw = s.point.angle
@@ -793,7 +987,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     s.vacancy = null
     s.phase = 'drive'
     spot.g.visible = false
-    $('pedals').hidden = false
+    setFootControls(false)
+    $('park').hidden = true
     hint('', 0)
     toast(destination.name, 2.15)
     step(0)
@@ -804,15 +999,19 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     pause,
     resume,
     camera,
+    explore,
+    get walking() {
+      return state.phase === 'walk'
+    },
     action,
     travel,
     areas,
     guide(sheet, close) {
       const teleport = (x, z, name) => {
-        travel(landingAt(x, z, name))
+        travel(state.phase === 'walk' ? { x, z, name } : landingAt(x, z, name))
         close()
       }
-      campusGuide(sheet, layer, state.point, state.free ? teleport : null)
+      campusGuide(sheet, layer, state.point, state.free ? teleport : null, state.carPoint)
     },
   }
 }
