@@ -1,0 +1,10 @@
+[
+  {
+    "id": "felsberg-west-gate",
+    "kind": "gate",
+    "point": [276, 0, 395.5],
+    "width": 2.6,
+    "heading": 90,
+    "owner": "W06H-SC"
+  }
+]
