@@ -1,3 +1,4 @@
+import { westReserves, greenCourt } from './west-site.js'
 import { artsReserves, isMuseumLake } from './arts-site.js'
 import { businessReserves } from './business-site.js'
 import { islandReserve } from './sites/014A-MMCIC/plan.js'
@@ -445,6 +446,10 @@ function lanePaint(p, plants, stripe) {
         ).rotation.y = -a
     }
   }
+  // The Student Health drop-off is two-way. The arrows share the
+  // entrance throat with the row of angled parking stalls.
+  arrow(p, 876.17, 656.38, -0.663, -0.749, 'through')
+  arrow(p, 873.05, 658.29, 0.663, 0.749, 'through')
   for (const [x, z] of circles) {
     const r = x < 1100 ? 16.8 : x < 1550 ? 14.5 : 9.25
     for (let k = 0; k < 30; k++) {
@@ -510,6 +515,7 @@ export function roads(scene, plants, multiDraw = true) {
   )
   surfaceMesh(root, walks, -0.012, pavement, tileSize)
   surfaceMesh(root, surface, 0.015, tarmac, tileSize)
+  surfaceMesh(root, [greenCourt(surface)], 0.031, pavement, tileSize)
   surfaceMesh(
     root,
     water.filter((rings) => !isLibraryLake(rings) && !isMuseumLake(rings)),
@@ -527,6 +533,7 @@ export function roads(scene, plants, multiDraw = true) {
   const reserves = [
     ...scienceGardens,
     ...artsReserves,
+    ...westReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,

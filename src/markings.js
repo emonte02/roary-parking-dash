@@ -33,6 +33,9 @@ export const crossings = [
   [841, 374, 0.22, 7],
   [821, 351, 0.47, 8],
   [1232, 431, 1.71, 10],
+  // Student Health and the Veterans Affairs parking aisle.
+  [889.2 / scale, 674.55 / scale, 0.924, 9.9, 'spaced'],
+  [918 / scale, 657.4 / scale, 1.279, 8.3, 'spaced'],
   // Chapel and Student Success. The second curb cut crosses the
   // narrower approach from Lot 3, below the bend in the loop.
   [1462.4 / scale, 581.9 / scale, 1.28, 12.3],

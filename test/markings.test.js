@@ -79,7 +79,7 @@ test('The minimap locates the north entrance, PG6 and East Campus Circle', () =>
 })
 
 test('Ziff crossings break the paint on both sides of the median and meet the parking walk', () => {
-  const island = crossings.filter((c) => c.style === 'spaced' && c.x < 1000)
+  const island = crossings.filter((c) => c.style === 'spaced' && c.x < 1000 && c.z < 345)
   assert.equal(island.length, 5)
   for (const [x, z] of [
     [846, 290],

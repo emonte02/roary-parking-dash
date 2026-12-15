@@ -1,3 +1,4 @@
+import { westGrounds } from './west-grounds.js'
 import { marketGrounds } from './sites/PG5-PG5/model.js'
 import { marketWalk } from './market-grounds.js'
 import { link } from './sites/044-ACC/plan.js'
@@ -180,6 +181,7 @@ export function campus(scene, renderer) {
   businessPlanting(plants.surveyed)
   informationCenter(p, plants.surveyed)
   artsWalk(p, plants.surveyed)
+  westGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
   const updateCourt = foundersCourt(p, plants.surveyed)

@@ -270,8 +270,11 @@ test('Parking aisle turn, bay entrance and east service lane keep a full car on 
     const a = (j * Math.PI) / 28
     return [919 - 4.5 * Math.cos(a), 624 - 4.5 * Math.sin(a)]
   })
-  const bay = nearby(911.5, 624.23, true, 3.5)
-  assert.ok(bay && bay.x < 911 && Math.abs(bay.z - 624.23) < 0.6)
+  // The northern pair beside Student Health is reserved. Also drive into
+  // an ordinary space farther along the same side of the aisle.
+  assert.equal(nearby(911.5, 624.23, true, 3.5), null)
+  const bay = nearby(911.5, 641.55, true, 3.5)
+  assert.ok(bay && bay.x < 911 && Math.abs(bay.z - 641.55) < 0.6)
   function drive(x, z, y, angle) {
     if (floorAt(x, z, y) === null || !fitsGarage(x, z, angle, y) || nearby(x, z, false, 2.25)) return null
     for (const side of [-carWidth / 2, carWidth / 2]) {
@@ -285,6 +288,10 @@ test('Parking aisle turn, bay entrance and east service lane keep a full car on 
   }
   for (const points of [
     [[914.5, 634], ...turn, [939, 619.5]],
+    [
+      [914.5, 624.23],
+      [908.95, 624.23],
+    ],
     [
       [914.5, bay.z],
       [bay.x, bay.z],

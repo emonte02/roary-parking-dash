@@ -47,7 +47,7 @@ test('The map includes a photo for every named MMC building and sports venue', (
 
 import footprints from '../data/buildings.json' with { type: 'json' }
 import exteriors from '../scripts/mmc-exteriors.json' with { type: 'json' }
-import { walks, bridges, obscuresPlayer } from '../src/passages.js'
+import { walks, bridges, greenBridge, obscuresPlayer } from '../src/passages.js'
 import { paths } from '../src/court-site.js'
 import { eastCrossings } from '../src/medical-site.js'
 import { studioWalk, workshop } from '../src/sites/CW3-CW3/plan.js'
@@ -184,6 +184,15 @@ test('Covered paths meet their buildings and stay off the driving surface', () =
         const pt = [1042 + 61.7 * t, 278 - t]
         assert.ok(!at(pt, a) && !at(pt, b))
       }
+      continue
+    }
+    if (link === greenBridge) {
+      // The upper chamfer extends past the old single roof silhouette.
+      // Check the original wing behind that return. The landing rays in
+      // the district test check both real contacts on each of four levels.
+      assert.deepEqual([a, b], ['SIPA2', 'SIPA'])
+      assert.ok(at([link[0][0] - 5, link[0][1]], a))
+      assert.ok(at(link[1], b))
       continue
     }
     assert.ok(at(link[0], a), a)

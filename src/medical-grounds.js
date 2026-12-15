@@ -2,8 +2,8 @@ import { BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments
 import { mass } from './core-art.js'
 import { box, cyl, white } from './art.js'
 import { lotSpaces } from './route.js'
+import { reservedBay } from './reserved-bays.js'
 
-const blue = 0x387eab
 const ochre = 0xf4bb40
 
 // Use the same reserved spaces as the parking simulation. Draw the stripes
@@ -13,37 +13,10 @@ function serviceBays(root) {
     box(root, color, (x + u) / 2, 0.071, (z + v) / 2, 0.108, 0.012, Math.hypot(u - x, v - z)).rotation.y =
       Math.atan2(u - x, v - z)
   }
-  for (const { x, z, use, width } of lotSpaces) {
+  for (const bay of lotSpaces) {
+    const { x, z, use } = bay
     if (!use || x < 1410 || x > 1447 || z < 451 || z > 471) continue
-    const accessible = use === 'accessible'
-    const color = accessible ? blue : white
-    const dir = z > 460 ? 1 : -1
-    for (const side of [-1, 1]) {
-      const edge = x + (side * width) / 2
-      stripe(edge, z - 2.8, edge, z + 2.8, color)
-      if (accessible) stripe(edge + side * 0.12, z - 2.8, edge + side * 0.12, z + 2.8)
-    }
-    box(root, color, x, 0.115, z + dir * 2.19, 1.8, 0.16, 0.17)
-    if (!accessible) continue
-    // Wheelchair pavement stencil. The arc, seat and footrest share a
-    // local frame so the stencil faces drivers approaching either row.
-    const d = -dir
-    const line = (a, b, c, e) => stripe(x + d * a, z + d * (b + 2.09), x + d * c, z + d * (e + 2.09))
-    cyl(root, white, x - 0.1 * d, 0.07, z + d * 1.55, 0.122, 0.015)
-    line(-0.1, -0.41, -0.03, 0.08)
-    line(-0.03, 0.08, 0.27, 0.08)
-    line(0.27, 0.08, 0.48, 0.42)
-    line(0.48, 0.42, 0.63, 0.35)
-    for (let i = 0; i < 8; i++) {
-      const a = -2.03 - i * 0.48,
-        b = a - 0.48
-      line(
-        -0.16 + 0.32 * Math.cos(a),
-        0.23 + 0.32 * Math.sin(a),
-        -0.16 + 0.32 * Math.cos(b),
-        0.23 + 0.32 * Math.sin(b),
-      )
-    }
+    reservedBay(root, bay, z > 460 ? Math.PI : 0)
   }
   for (const [x, z] of [
     [1414.86, 451.84],

@@ -256,6 +256,49 @@ def health_parking(stalls):
     stalls.extend(new[len(old):])
 
 
+def student_health(stalls):
+    # The blue rectangles are paired with a striped access aisle. The
+    # old automatic pass read the zebra at the east exit as a parked car.
+    # Match old indices first so unrelated parked cars keep their positions.
+    pads = []
+
+    def row(x, z, angle, offsets, blue=()):
+        bays = []
+        u, v = math.sin(angle), math.cos(angle)
+        for i, offset in enumerate(offsets):
+            a, b = round(x - v * offset, 2), round(z + u * offset, 2)
+            bays.append([a, b, round(angle, 5), 0] + ([3.58, "accessible"] if i in blue else []))
+        corners = []
+        for a, b, _, _, *info in (bays[0], bays[-1]):
+            for depth in (-2.85, 2.85):
+                for w in (-1, 1):
+                    t = (1.93 if info else 1.45) * w
+                    corners.append((a + u * depth - v * t, b + v * depth + u * t))
+        pads.append(sh.MultiPoint(corners).convex_hull)
+        return bays
+
+    diagonal = 2.296
+    northeast = row(876.75, 650.1, diagonal, [0, 5.24, 8.41, 11.11, 13.81, 16.51, 19.21], (0, 1))
+    southwest = row(864.75, 657.65, diagonal, [2.72 * i for i in range(9)])
+    west = row(908.95, 619, 1.594, [0, 5.23, 8.81, 14.04, 17.16, 19.86, 22.56, 25.26, 27.96, 30.66, 33.36], range(4))
+    east = row(922.08, 630.95, 1.583, [2.71 * i for i in range(9)])
+    old = [
+        (i, x, z)
+        for i, (x, z, _, deck, *_) in enumerate(stalls)
+        if not deck and (905 < x < 925 and 617 < z < 660 or 873 < x < 892 and 646 < z < 666)
+    ]
+    if len(old) != 24:
+        raise ValueError("Recheck Student Health parking against the source rows")
+    available = northeast + southwest + west + east
+    for i, x, z in old:
+        nearest = min(available, key=lambda b: math.hypot(b[0]-x, b[1]-z))
+        stalls[i] = nearest
+        available.remove(nearest)
+    stalls.extend(available)
+    # The entire drive between the two diagonal curbs is asphalt.
+    return sh.union_all([sh.union_all(pads[:2]).convex_hull, *pads[2:]])
+
+
 def main():
     lines = list(lanes())
     save(
@@ -338,21 +381,22 @@ def main():
     sasc_entry = Polygon([
         (1403, 599), (1414.5, 604.5), (1394, 622), (1382, 610),
     ])
+    stalls = csc.parking(stalls, annex)
+    health_parking(stalls)
+    student_lot = student_health(stalls)
     surfaces = []
     touching = []
     for surface in polygons(roads, 22):
         for wing in (service_wing, utility_bay, sasc_entry):
             if surface.intersects(wing):
                 surface = surface.difference(wing)
-        if surface.intersects(mouths) or surface.intersects(apron):
+        if surface.intersects(mouths) or surface.intersects(apron) or surface.intersects(student_lot):
             touching.append(surface)
         else:
             surfaces.extend(polygons(surface, 22))
-    surfaces[:0] = polygons(sh.union_all([*touching, mouths, apron, south_row]), 22)
+    surfaces[:0] = polygons(sh.union_all([*touching, mouths, apron, south_row, student_lot]), 22)
     roads = sh.union_all(surfaces)
     sh.prepare(roads)
-    stalls = csc.parking(stalls, annex)
-    health_parking(stalls)
     stalls = [b for b in stalls if b[3] or sh.contains_xy(roads, b[0], b[1])]
     save("roads", [rings(p) for p in surfaces])
     save("stalls", stalls)
@@ -387,8 +431,11 @@ def main():
     # courtyards within this cut, including the north lakeside approach.
     chapel = sh.box(1472.5, 545, 1569, 597)
     museum = sh.box(1210, 809, 1270.45, 897)
+    # The approach to Law meets its triple entrance rather than the
+    # corner of the arcade. Cut the offset run between the two junctions.
+    law_walk = sh.box(833.5, 506.1, 886.2, 511.02)
     exclusions = sh.union_all([
-        inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum
+        inside_bend, sh.box(1338, 59, 1466.2, 210), chapel, museum, law_walk
     ])
     paths = []
     for p in polygons(csc.paths(walks), 12):

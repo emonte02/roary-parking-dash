@@ -3,7 +3,7 @@ import { cscPoint, site } from './csc-site.js'
 import { areas, driveSegments, namedPlaces, onStreet } from './streets.js'
 import buildings from '../data/buildings.json' with { type: 'json' }
 import { garageAt } from './garages.js'
-import { clamp, nearby } from './route.js'
+import { clamp, nearby, lotSpaces } from './route.js'
 
 // In portrait the elevated camera sits up to 21 m behind Roary. A clear
 // road can still put a wall between the camera and the convertible.
@@ -41,6 +41,9 @@ function clearView(x, z, dx, dz) {
   return true
 }
 
+// An empty reserved bay must stay available even after map travel.
+const reserved = lotSpaces.filter((b) => b.open && b.use)
+
 // Leave the whole convertible on asphalt with room to roll forward after arrival.
 function clearApproach(x, z, dx, dz) {
   for (let i = -2; i <= 10; i++) {
@@ -54,6 +57,10 @@ function clearApproach(x, z, dx, dz) {
       nearby(u, v, false, 3.65)
     )
       return false
+  }
+  for (const b of reserved) {
+    const t = clamp((b.x - x) * dx + (b.z - z) * dz, -2.2, 11)
+    if ((x + t * dx - b.x) ** 2 + (z + t * dz - b.z) ** 2 < 3.65 ** 2) return false
   }
   return clearView(x, z, dx, dz)
 }

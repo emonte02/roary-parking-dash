@@ -6,7 +6,7 @@ import { coreViews } from '../src/core-plans.js'
 import { walkingMap } from '../src/walking.js'
 import { garages, walkRoute } from '../src/route.js'
 import { landingAt } from '../src/teleport.js'
-import { labels, point } from '../src/streets.js'
+import { namedPlaces, point } from '../src/streets.js'
 
 // Build the actual meshes without a GPU. Only label rasterization and image
 // loading need stubs. This catches props and upper walls missing from the map.
@@ -90,7 +90,7 @@ test('The modeled passages and both Free Drive camera paths stay clear', async (
     }
   })
   await t.test('Both side stairs lead up to the mural bridge and back down without crossing a rail', () => {
-    const [, name] = labels.find(([id]) => id === 'CASE')
+    const [, name] = namedPlaces.find(([id]) => id === 'CASE')
     const here = walk.landing(caseX, caseZ, undefined, name)
     assert.ok(here.z > caseZ + 44 && Math.cos(here.angle) < -0.9, 'facing CASE from the lake')
     function cross(x, z, u, v, previous) {
@@ -159,7 +159,7 @@ test('The modeled passages and both Free Drive camera paths stay clear', async (
     }
   }
   for (const [code, [x, y, z]] of Object.entries(coreViews)) {
-    const [, name, u, v] = labels.find(([id]) => id === code)
+    const [, name, u, v] = namedPlaces.find(([id]) => id === code)
     const p = landingAt(...point([u, v]), name)
     for (const [distance, height] of [
       [21.06, 18.71],

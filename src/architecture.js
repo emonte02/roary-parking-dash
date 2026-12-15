@@ -6,6 +6,9 @@ import { glazing } from './materials.js'
 import {
   walks,
   bridges,
+  greenBridge,
+  greenDecks,
+  greenWidth,
   medicineBridge,
   medicineDeck,
   deckHeight,
@@ -130,6 +133,11 @@ export function passages(root, scene) {
     const length = Math.hypot(X - x, Z - z)
     const link = group(scene, (x + X) / 2, deckHeight(bridges[index]), (z + Z) / 2)
     link.rotation.y = Math.atan2(z - Z, X - x)
+    if (bridges[index] === greenBridge) {
+      greenSchoolLinks(link, length)
+      batch(link)
+      return link
+    }
     if (bridges[index] === healthBridge) {
       healthSpan(link, length)
       batch(link)
@@ -643,5 +651,22 @@ export function frontage(p, code, w, floors, stone, i) {
     curtain(p, w, h - 0.84)
     fins(p, w, h, 4.72, code === 'SASC' ? 0.38 : 1.15, 1.13, stone)
     for (let j = 1; j <= floors; j++) box(p, stone, 0, 3.72 * j, 0.21, w, 0.62, 0.89)
+  }
+}
+
+// The West Wing stair is visible through the four open links. Keep the
+// beams flush with the chamfer and the walking surfaces level with each door.
+function greenSchoolLinks(link, length) {
+  const rail = 0xa7afb0
+  for (const top of greenDecks) {
+    const y = top - greenDecks[0]
+    box(link, 0xd4c7b8, 0, y - 0.14, 0, length, 0.28, greenWidth)
+    for (const side of [-1, 1]) {
+      const z = side * (greenWidth / 2 - 0.055)
+      box(link, 0xe8dfce, 0, y - 0.055, z, length, 0.24, 0.17)
+      for (const h of [0.25, 0.49, 0.73, 1.04])
+        box(link, rail, 0, y + h, z, length, h > 1 ? 0.073 : 0.025, 0.055)
+      for (const x of [-0.75, 0, 0.75]) box(link, rail, x, y + 0.52, z, 0.056, 1.04, 0.056)
+    }
   }
 }

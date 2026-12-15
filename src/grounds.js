@@ -1,3 +1,4 @@
+import { westReserves } from './west-site.js'
 import { artsReserves } from './arts-site.js'
 import { businessReserves } from './business-site.js'
 import { islandReserve } from './sites/014A-MMCIC/plan.js'
@@ -44,6 +45,7 @@ function plantingMask() {
   for (const [x, z, w, h] of [
     ...scienceGardens,
     ...artsReserves,
+    ...westReserves,
     utilityReserve,
     tenGarden,
     ...northReserves,
@@ -183,26 +185,17 @@ export function grounds(root, plant) {
     [1098, 669],
     [1359, 679],
     [1320, 689],
-    [863, 581],
-    [756, 577],
     [801, 443],
   ])
     plant(1, x, z, 11.65)
-  for (const [x, z, dx, dz, n] of [
-    [732, 496, 0, 9.1, 9],
-    [807, 592, 0, 9, 7],
-  ])
-    for (let i = 0; i < n; i++) {
-      const X = x + i * dx,
-        Z = z + i * dz
-      plant(0, X, Z, 10.87 + 1.14 * Math.sin(i * 1.7))
-      for (let j = -2; j <= 2; j++) plant(2, X + (j * dx) / 9, Z + (j * dz) / 9, 1.17)
-    }
+  for (let i = 0; i < 7; i++) {
+    const z = 592 + i * 9
+    plant(0, 807, z, 10.87 + 1.14 * Math.sin(i * 1.7))
+    for (let j = -2; j <= 2; j++) plant(2, 807, z + j, 1.17)
+  }
   for (const [x, z] of [
     [661, 502],
     [661, 523],
-    [842, 577],
-    [862, 576],
   ]) {
     if (!clearForProp(x, z, 1.66)) continue
     cyl(root, 0xc3b097, x, 0.29, z, 1.58, 0.58)

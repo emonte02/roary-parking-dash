@@ -1,3 +1,4 @@
+import { porchHeight } from './west-site.js'
 import { marcFloor, walkView as walkViewMARC } from './sites/025-MARC/plan.js'
 import { sascFloor } from './sites/045-SASC/plan.js'
 import { towerFloor, towerStairCamera } from './sites/C01-TWR/plan.js'
@@ -187,7 +188,7 @@ export function walkingMap(architecture, foliage) {
       const level = sample(x, z, previous, radius)
       if (level !== undefined) return level
     }
-    let y = stockerHeight(x, z)
+    let y = Math.max(stockerHeight(x, z), porchHeight(x, z))
     const nearby = cells.get(key(tile(x), tile(z)))
     if (nearby)
       for (const o of nearby) {

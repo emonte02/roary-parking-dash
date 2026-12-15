@@ -48,6 +48,14 @@ export const medicineBridge = [
   [1450.35, 422],
 ]
 export const medicineDeck = 9.1
+// Only the south end is an upper-floor connection. The north entrance
+// has a much longer canopy over a walk at grade.
+export const greenBridge = [
+  [921.05, 581.8],
+  [923.6, 581.8],
+]
+export const greenDecks = [4.57, 8.84, 13.11, 17.38]
+export const greenWidth = 1.85
 export const bridges = [
   // West and east ends of the AHC complex, and the link to Chemistry
   medicineBridge,
@@ -56,10 +64,7 @@ export const bridges = [
     [1315, 264],
     [1315, 302],
   ],
-  [
-    [914, 582],
-    [924, 582],
-  ], // SIPA II
+  greenBridge,
   [
     [778, 830],
     [803, 830],
@@ -70,12 +75,14 @@ export const bridges = [
 // a bridge. Work in its local axes so a diagonal span leaves the corners clear.
 export const bridgeDeck = 5.45
 export function deckHeight(span) {
+  if (span === greenBridge) return greenDecks[0]
   return span === medicineBridge ? medicineDeck : bridgeDeck
 }
 export function obscuresPlayer(span, camera, player) {
   const [[x, z], [X, Z]] = span
   const low = (span === healthBridge ? galleryDeck : deckHeight(span)) - 0.25
-  const high = deckHeight(span) + (span === medicineBridge ? 5.4 : 4)
+  const high =
+    span === greenBridge ? greenDecks.at(-1) + 1.1 : deckHeight(span) + (span === medicineBridge ? 5.4 : 4)
   if (camera.y < low) return false
   const dx = X - x,
     dz = Z - z
@@ -96,8 +103,9 @@ export function obscuresPlayer(span, camera, player) {
     hi = Math.min(hi, Math.max(a, b))
     return lo <= hi
   }
+  const reach = span === greenBridge ? greenWidth / 2 + 0.35 : 3.5
   return (
     overlaps(px * u + pz * v, cx * u + cz * v, -1, len + 1) &&
-    overlaps(pz * u - px * v, cz * u - cx * v, -3.5, 3.5)
+    overlaps(pz * u - px * v, cz * u - cx * v, -reach, reach)
   )
 }
