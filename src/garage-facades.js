@@ -1,3 +1,4 @@
+import { market } from './sites/PG5-PG5/model.js'
 // Original masonry, screens and trim. No panoramic imagery is used as a texture.
 import * as T from 'three'
 import { box, group, label, mesh, white } from './art.js'
@@ -128,31 +129,6 @@ function panther(p, length, H) {
   box(p, 0xedd5b8, 0, 0.53, 0.45, length, 1.1, 0.48)
 }
 
-function market(p, length, H, shops) {
-  box(p, 0xdcd4bf, 0, H / 2, 0.21, length, H, 0.52)
-  const n = Math.floor(length / 3.64)
-  for (let i = 0; i < n; i++) {
-    const x = (i + 0.5 - n / 2) * 3.64
-    const blue = shops || Math.abs(x) > 0.34 * length
-    if (blue) box(p, 0x344763, x, 3.85, 0.5, 3.63, 7.7, 0.35)
-    for (let j = 0; j < 5; j++) {
-      const office = j < 2 && blue
-      const opening = office ? 3.46 : j >= 3 && i % 9 < 5 ? 3.66 : 1.65
-      box(p, office ? glazing : 0x272e34, x, 2.13 + j * 3.45, 0.66, opening, office ? 1.62 : 1.31, 0.09)
-      if (office && j === 0) box(p, white, x, 3.04, 0.99, 3.68, 0.14, 1.29)
-    }
-    box(p, 0xbdb8ab, x + 1.82, H * 0.71, 0.51, 0.032, H * 0.57, 0.08)
-  }
-  for (let j = 1; j < 5; j++) box(p, 0xb4aea0, 0, 0.51 + j * 3.45, 0.51, length, 0.065, 0.085)
-  box(p, white, 0, H, 0.47, length, 0.36, 1.21)
-  if (shops) {
-    box(p, glazing, 0, -1.91, 0.22, length - 1, 3.71, 0.67)
-    box(p, white, 0, 0.36, 1.27, length, 1.13, 3.31)
-    for (let i = -8; i <= 8; i++) box(p, stone, i * 6.5, -1.9, 2.09, 0.78, 3.8, 0.76)
-    label(p, 'PG5   ·   MARKET STATION', 0, 0.44, 2.94, 16, 0.86, 0, null, '#1b334a')
-  }
-}
-
 export function garageFacade(roof, g, H, rise) {
   const { w, h, number } = g
   if (number === 6) techStation(group(roof, 0, -rise, 0), w, h, H + rise)
@@ -164,8 +140,10 @@ export function garageFacade(roof, g, H, rise) {
       p.rotation.y = end ? (s < 0 ? Math.PI : 0) : (s * Math.PI) / 2
       if (number <= 2) arcade(p, length, H)
       else if (number <= 4) panther(p, length, H)
-      else if (number === 5) market(p, length, H, end)
-      else {
+      else if (number === 5) {
+        market(p, length, H, end, s, g)
+        continue
+      } else {
         for (let i = 1; i < 12; i++) box(p, chalk, (i / 12 - 0.5) * length, H / 2, 0.18, 0.72, H, 0.78)
       }
       if (number === 3 || number === 4) {
