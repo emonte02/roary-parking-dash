@@ -26,6 +26,10 @@ import { scale, stalls } from './streets.js'
 import footprints from '../data/buildings.json' with { type: 'json' }
 import { complex } from './csc.js'
 import { building } from './facades.js'
+import { conservatory } from './sites/006A-WC/model.js'
+import { chemistryPhysics } from './sites/009-CP/model.js'
+import { buildingTen } from './sites/010-BT/model.js'
+import { cejas } from './sites/024-PCA/model.js'
 import { passages } from './architecture.js'
 import { walkingMap } from './walking.js'
 const half = Math.PI / 2
@@ -65,7 +69,19 @@ export function campus(scene) {
   centralUtilities(p, plants.surveyed)
   owaEhan(p, plants.surveyed)
   const mainFaces = new Set()
+  // These codes each own a whole complex. Pass every wing to the same
+  // builder once, at its original place in the render order.
+  const complexes = { WC: conservatory, CP: chemistryPhysics, BT: buildingTen, PCA: cejas }
+  const drawn = new Set()
   for (const [name, poly] of footprints) {
+    if (complexes[name]) {
+      if (!drawn.has(name)) {
+        const parts = footprints.filter(([code]) => code === name).map(([, rings]) => rings)
+        complexes[name](p, plants.surveyed, parts, mainFaces)
+        drawn.add(name)
+      }
+      continue
+    }
     if (groundPlans[name] || ['CSC', 'CSCS', '22B', 'CU1'].includes(name)) continue
     const code = { 'LV CIR': 'LH', SHSC: 'SHC', SHC: 'TDBC' }[name] || name
     building(p, code, poly, mainFaces)
