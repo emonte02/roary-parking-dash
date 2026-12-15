@@ -9,6 +9,13 @@ import labels from '../data/labels.json' with { type: 'json' }
 import ways from '../data/ways.json' with { type: 'json' }
 export { roads, stalls, labels, ways, lanes }
 export const scale = 1.1898827960677423
+// The two Green School buildings share a Navigate pin. Keep the west
+// wing's existing map position available to both named arrival cameras.
+export const sipa2 = [884, 551]
+export const namedPlaces = [
+  ...labels,
+  ['SIPA2', 'School of International & Public Affairs II', sipa2[0] / scale, sipa2[1] / scale],
+]
 export const point = ([x, z]) => [x * scale, z * scale]
 export const extent = [1620 * scale, 1200 * scale]
 // Even/odd scan conversion preserves the median islands and individual lot aisles.

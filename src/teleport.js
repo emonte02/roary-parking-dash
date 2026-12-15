@@ -1,6 +1,6 @@
 import { coreViews, groundPlans } from './core-plans.js'
 import { cscPoint, site } from './csc-site.js'
-import { areas, driveSegments, labels, onStreet } from './streets.js'
+import { areas, driveSegments, namedPlaces, onStreet } from './streets.js'
 import buildings from '../data/buildings.json' with { type: 'json' }
 import { garageAt } from './garages.js'
 import { clamp, nearby } from './route.js'
@@ -125,7 +125,7 @@ export function landingAt(x, z, name) {
       }
     }
   }
-  const stop = name && labels.find(([, title]) => title === name)
+  const stop = name && namedPlaces.find(([, title]) => title === name)
   if (stop && coreViews[stop[0]]) result.view = coreViews[stop[0]]
   return result
 }

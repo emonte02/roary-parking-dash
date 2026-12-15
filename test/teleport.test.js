@@ -4,7 +4,7 @@ import buildings from '../data/buildings.json' with { type: 'json' }
 import { fountain } from '../src/court-site.js'
 import { landingAt } from '../src/teleport.js'
 import { drivable, garages, nearby } from '../src/route.js'
-import { extent, labels, point, lanes } from '../src/streets.js'
+import { extent, namedPlaces, point, lanes } from '../src/streets.js'
 
 function checkArrival(x, z, name) {
   const p = landingAt(x, z, name)
@@ -23,7 +23,7 @@ function checkArrival(x, z, name) {
 }
 
 test('Each building and lot has a clear Free Drive arrival', () => {
-  for (const [, name, a, b] of labels) {
+  for (const [, name, a, b] of namedPlaces) {
     const [x, z] = point([a, b])
     const p = checkArrival(x, z, name)
     assert.ok(Math.hypot(p.x - x, p.z - z) < 140, name)
@@ -69,7 +69,7 @@ test('Taps on a long one-way street keep the player in the requested lane', () =
 })
 
 test('Green Library arrival keeps the elevated camera outside the west wall', () => {
-  const [, name, a, b] = labels.find(([code]) => code === 'GL')
+  const [, name, a, b] = namedPlaces.find(([code]) => code === 'GL')
   const p = landingAt(...point([a, b]), name)
   const [, [ring]] = buildings.find(([code]) => code === 'GL')
   const westWall = Math.min(...ring.map(([x]) => x))
@@ -81,7 +81,7 @@ import { coreViews } from '../src/core-plans.js'
 
 test('Named core arrivals show their plaza without changing where Roary can drive', () => {
   for (const [code, view] of Object.entries(coreViews)) {
-    const [, name, a, b] = labels.find(([k]) => code === k)
+    const [, name, a, b] = namedPlaces.find(([k]) => code === k)
     const coords = point([a, b])
     const p = checkArrival(...coords, name)
     const raw = landingAt(...coords)

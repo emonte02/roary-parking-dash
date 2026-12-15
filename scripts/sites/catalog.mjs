@@ -6,7 +6,7 @@ import footprints from '../../data/buildings.json' with { type: 'json' }
 import garage from '../../data/garage-access.json' with { type: 'json' }
 import photos from '../../data/photos.json' with { type: 'json' }
 import { coreViews } from '../../src/core-plans.js'
-import { labels, point } from '../../src/streets.js'
+import { namedPlaces, point } from '../../src/streets.js'
 
 export const numberKey = (n) =>
   String(n)
@@ -78,7 +78,7 @@ export function brief(site) {
   const { key, id, code } = site
   const matches = sections.filter(([n]) => numberKey(n) === key)
   const model = matches.find(([, c]) => c !== 'Annex')?.[1] || (matches.length ? null : code)
-  const label = labels.find(([c]) => c === model)
+  const label = namedPlaces.find(([c]) => c === model)
   let pts = matches.flatMap(([, , rings]) => rings[0])
   if (!pts.length && garage[code]) {
     const [x, z, u, v] = garage[code].bounds

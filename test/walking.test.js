@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group } from 'three'
 import { batch, box, cyl } from '../src/art.js'
-import { areas, extent, labels, point } from '../src/streets.js'
+import { areas, extent, namedPlaces, point } from '../src/streets.js'
 import { drivable, garages, lotSpaces } from '../src/route.js'
 import { garageBays, rampHeight } from '../src/garages.js'
 import { landingAt } from '../src/teleport.js'
@@ -97,13 +97,13 @@ test('Instanced posts, overhangs and stairs affect movement and camera at their 
 })
 
 test('All scenic stops and place arrivals have a safe exit and a pedestrian landing', () => {
-  const destinations = [...areas, ...labels.map(([, name, x, z]) => landingAt(...point([x, z]), name))]
+  const destinations = [...areas, ...namedPlaces.map(([, name, x, z]) => landingAt(...point([x, z]), name))]
   for (const car of destinations) {
     const p = world.exit(car)
     assert.ok(p, car.name)
     assert.equal(world.floor(p.x, p.z, p.y, car), p.y)
   }
-  for (const [, name, x, z] of labels) {
+  for (const [, name, x, z] of namedPlaces) {
     const p = world.landing(...point([x, z]), gate, name)
     assert.ok(p, name)
     assert.equal(world.floor(p.x, p.z, p.y, gate), p.y)

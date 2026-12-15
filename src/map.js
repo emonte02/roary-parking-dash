@@ -5,7 +5,7 @@ import { palmCourt, glassPaths, northWalk, parkingTurn, serviceWalk } from './si
 import { groundPlans } from './core-plans.js'
 import { walks, bridges } from './passages.js'
 import { cscPoint } from './csc-site.js'
-import { roads, scale, labels, extent, areas, stalls } from './streets.js'
+import { roads, scale, labels, namedPlaces, sipa2, extent, areas, stalls } from './streets.js'
 import photos from '../data/photos.json' with { type: 'json' }
 import { garages } from './route.js'
 import { fountain, paths, water } from './court-site.js'
@@ -120,12 +120,12 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
   // on its own building, including the focus ring in aerial mode.
   const admin = cscPoint(32, 10)
   const shops = cscPoint(-26, -27)
-  const sipa2 = [884, 551]
   const places = [
     ['Founders Court', fountain.name, fountain.x / scale, fountain.z / scale],
-    ['SIPA II', 'School of International & Public Affairs II', sipa2[0] / scale, sipa2[1] / scale],
-    ...labels.map(([code, name, a, b]) =>
-      code === 'CSC' ? [code, name, admin[0] / scale, admin[1] / scale] : [code, name, a, b],
+    ...namedPlaces.map(([code, name, a, b]) =>
+      code === 'CSC'
+        ? [code, name, admin[0] / scale, admin[1] / scale]
+        : [code === 'SIPA2' ? 'SIPA II' : code, name, a, b],
     ),
     ['CSCS', 'Campus Support Complex Shops', shops[0] / scale, shops[1] / scale],
   ].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }))

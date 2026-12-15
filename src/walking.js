@@ -13,7 +13,7 @@ import { tenFloor } from './sites/010-BT/plan.js'
 import { caseFloor, lakeView } from './sites/008-CASE/plan.js'
 import { pcFloor, walkView as pcWalkView } from './sites/001-PC/plan.js'
 import { groundPlans, coreViews } from './core-plans.js'
-import { extent, labels } from './streets.js'
+import { extent, namedPlaces } from './streets.js'
 import { clamp, lotSpaces } from './route.js'
 import { garageAt, garageBays, floorAt, inOpening } from './garages.js'
 import { carLength, carWidth } from './vehicle.js'
@@ -238,7 +238,7 @@ export function walkingMap(architecture, foliage) {
   }
 
   function landing(x, z, car, name, view) {
-    const code = name && labels.find(([, title]) => title === name)?.[0]
+    const code = name && namedPlaces.find(([, title]) => title === name)?.[0]
     const stop = name === fountain.name ? fountainView : walkingViews[code] || view
     if (stop) {
       // Start at the public approach for named stops, facing the landmark.

@@ -54,7 +54,17 @@ import { studentSuccess } from './sites/045-SASC/model.js'
 import { bellChapel } from './sites/050-TBDC/model.js'
 import { veterans } from './sites/C01-TWR/model.js'
 import { artsWalk } from './arts-walk.js'
+import { studentHealth } from './sites/012-SHC/model.js'
+import { laborCenter } from './sites/013-LC/model.js'
+import { law } from './sites/027-RDB/model.js'
+import { greenSchool } from './sites/036-SIPA1/model.js'
+import { westWing } from './sites/036A-SIPA2/model.js'
 const complexes = {
+  SIPA2: westWing,
+  SIPA: greenSchool,
+  RDB: law,
+  LC: laborCenter,
+  SHSC: studentHealth,
   MARC: research,
   PPFAM: frostMuseum,
   SASC: studentSuccess,
