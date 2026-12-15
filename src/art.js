@@ -13,7 +13,27 @@ const mats = new Map(),
   textures = new Map()
 const cube = new T.BoxGeometry(),
   ball = new T.SphereGeometry(1, 12, 8)
-const pipe = new T.CylinderGeometry(1, 1, 1, 12)
+// Keep the twelve-sided silhouette and cap normals for every post and
+// tire. A fan from the rim removes two triangles per flat end without
+// changing the CylinderGeometry used for collision.
+function cappedPipe() {
+  const geo = new T.CylinderGeometry(1, 1, 1, 12)
+  const [side, top, bottom] = geo.groups
+  const original = geo.index.array
+  const indices = Array.from(original.subarray(side.start, side.start + side.count))
+  for (const cap of [top, bottom]) {
+    const start = indices.length
+    const rim = original[cap.start + (cap === top ? 0 : 1)]
+    // Use each original perimeter edge in winding order, skipping
+    // the two incident on the new fan origin.
+    for (let i = cap.start + 3; i < cap.start + cap.count - 3; i += 3)
+      indices.push(rim, original[i], original[i + 1])
+    cap.start = start
+    cap.count = indices.length - start
+  }
+  return geo.setIndex(indices)
+}
+const pipe = cappedPipe()
 export const labelPanel = new T.PlaneGeometry()
 const oceanPaint = new T.MeshLambertMaterial()
 const basic = new T.MeshLambertMaterial({ vertexColors: true })

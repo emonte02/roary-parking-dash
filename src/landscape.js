@@ -255,7 +255,7 @@ function grain(color, amount, kind) {
 const tarmac = grain(0x626773, 87, 'road')
 const grass = grain(0x82b053, 85, 'grass')
 const pavement = grain(0xf6ead7, 39, 'walk')
-import { paths as walks, water } from './court-site.js'
+import { paths as walks, water, isPantherPool } from './court-site.js'
 import { lotSpaces, clearForProp } from './route.js'
 // Keep the original triangulation, including holes and long curb returns.
 // Group whole triangles so the renderer's frustum can reject distant roads
@@ -528,7 +528,7 @@ export function roads(scene, plants, multiDraw = true) {
   surfaceMesh(root, [greenCourt(surface)], 0.031, pavement, tileSize)
   surfaceMesh(
     root,
-    water.filter((rings) => !isLibraryLake(rings) && !isMuseumLake(rings)),
+    water.filter((rings) => !isPantherPool(rings) && !isLibraryLake(rings) && !isMuseumLake(rings)),
     0.02,
     new T.MeshPhongMaterial({
       color: 0x417e75,

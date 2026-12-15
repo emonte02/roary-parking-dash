@@ -1,3 +1,4 @@
+import { poolWater } from './sites/019P-19P/plan.js'
 import { residencePaths } from './residence-site.js'
 import { northPaths as recreationWalks } from './sites/034A-34A/plan.js'
 import { diamondPaths } from './diamond-site.js'
@@ -25,7 +26,11 @@ export function radial(radius, degrees) {
   return [fountain.x + radius * Math.cos(a), fountain.z + radius * Math.sin(a)]
 }
 const pool = Array.from({ length: 64 }, (_, i) => radial(fountain.radius, (i * 360) / 64))
+export const isPantherPool = ([ring]) => ring === poolWater
 export const water = original.map((rings) => {
+  // The pavilion supplies its own surface. Use the same outline on the
+  // map and for collision so the curved deck remains accessible.
+  if (rings[0].every(([x, z]) => x > 921 && x < 951 && z > 758 && z < 789)) return [poolWater]
   if (isChapelLake(rings)) return chapelShore(rings)
   if (isMuseumLake(rings)) return museumShore(rings)
   // Round the banks on either side of the path south of the quad.

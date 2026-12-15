@@ -4,7 +4,7 @@ import { Group, Raycaster, ShapeUtils, Vector2, Vector3 } from 'three'
 import { trace } from '../scripts/sites/checks.mjs'
 import { batch } from '../src/art.js'
 import { coreViews, groundPlans } from '../src/core-plans.js'
-import { water } from '../src/court-site.js'
+import { water, isPantherPool } from '../src/court-site.js'
 import { pantherPool } from '../src/sites/019P-19P/model.js'
 import { apron, fence, gate, join, poolPlan, poolWater } from '../src/sites/019P-19P/plan.js'
 import { namedPlaces, onStreet } from '../src/streets.js'
@@ -18,19 +18,16 @@ pantherPool(root, (type, x, z) => {
 batch(root)
 root.updateMatrixWorld(true)
 
-// Exercise the integration contract before the shared water cut lands. Restore
-// the collection immediately after the walking index has consumed the rings.
-function withBasin() {
-  const old = water.findIndex(([ring]) => ring.every(([x, z]) => x > 928 && x < 949 && z > 761 && z < 787))
-  const index = old < 0 ? water.length : old
-  const saved = water.splice(index, 1, [poolWater])
-  try {
-    return walkingMap(root)
-  } finally {
-    water.splice(index, 1, ...saved)
-  }
-}
-const walk = withBasin()
+const walk = walkingMap(root)
+
+test('The water map uses the pavilion basin once and leaves the deck dry', () => {
+  const pools = water.filter(isPantherPool)
+  assert.equal(pools.length, 1)
+  assert.equal(pools[0][0], poolWater)
+  assert.equal(walk.floor(938, 771), null)
+  assert.equal(walk.floor(928.95, 769.9), 0)
+})
+
 const near = (a, b, tol = 0.005) => assert.ok(Math.abs(a - b) <= tol, a + ' vs ' + b)
 const down = ([x, z], y = 8) =>
   new Raycaster(new Vector3(x, y, z), new Vector3(0, -1, 0)).intersectObject(root, true)[0]?.point.y

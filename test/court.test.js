@@ -6,22 +6,27 @@ import { walkingMap } from '../src/walking.js'
 import { batch } from '../src/art.js'
 import { trace } from '../scripts/sites/checks.mjs'
 import { walks } from '../src/passages.js'
-import { beds, fountain, radial, water } from '../src/court-site.js'
+import { beds, fountain, radial, water, isPantherPool } from '../src/court-site.js'
 import oldWater from '../data/water.json' with { type: 'json' }
 
 import { isLibraryLake } from '../src/north-site.js'
 
-test('Water edits stay at the three surveyed lakes and Founders Court, where the pool rim matches collision', () => {
+test('Water edits stay at five lakes and two pools with collision at the Founders Court rim', () => {
   const pools = water.filter((r, i) => r !== oldWater[i])
-  assert.equal(pools.length, 4)
+  assert.equal(pools.length, 7)
+  assert.equal(pools.filter(isPantherPool).length, 1)
+  const ponds = pools.filter(([bank]) => bank.every(([x, z]) => x > 919 && x < 1017 && z > 893 && z < 927))
+  assert.equal(ponds.length, 2)
   assert.equal(pools.filter(isChapelLake).length, 1)
   assert.equal(pools.filter(isMuseumLake).length, 1)
   assert.equal(pools.filter(isLibraryLake).length, 1)
   const floor = walkingMap().floor
   assert.equal(floor(fountain.x, fountain.z), null)
-  for (const [x, z] of pools.find(
-    (rings) => !isLibraryLake(rings) && !isMuseumLake(rings) && !isChapelLake(rings),
-  )[0]) {
+  for (const [bank] of ponds) for (const [x, z] of bank) assert.equal(floor(x, z), null)
+  const basin = pools.find(([ring]) =>
+    ring.every(([x, z]) => Math.hypot(x - fountain.x, z - fountain.z) < 10),
+  )
+  for (const [x, z] of basin[0]) {
     const d = Math.hypot(x - fountain.x, z - fountain.z)
     assert.ok(Math.abs(d - fountain.radius) < 0.001)
     assert.equal(floor(x, z), null)

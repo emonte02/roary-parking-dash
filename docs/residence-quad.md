@@ -1,0 +1,9 @@
+# First housing quad
+
+[FIU Housing’s move-in guide](https://housing.fiu.edu/resident-resources/moving-in/) identifies the halls and vehicle approaches. The game uses the public [Miami-Dade orthophoto](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) and [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) for curb lines, crossings, paths, pool edges and the grove. Ground marks are more reliable for placement than the displaced tops of the taller wings. The [FIU Recreation pool photographs](https://www.flickr.com/photos/161004494@N06/albums/72177720326116559/) also show the shade, palms and the pool-side gallery. Tree size, some covered edges, obscured beds and the ages of individual finishes remain estimates. Space availability is game state.
+
+- Walk south from Lot 13 under [University Towers](sites/019A-UT/README.md) to the landscaped circle. The two paths pass around the planting. The diagonal northwest of the circle passes through [the pool pavilion](sites/019P-19P/README.md). The moving character, landing search and map share its curved waterline.
+- From Lot 12x follow [Panther Hall](sites/019-PH/README.md) south along the west side or enter the quad through the mid-block passage. The sand court sits between the hall and the pool.
+- The palm walk leads to [Everglades Hall](sites/019B-EH/README.md). Follow the east walk around the projecting stair toward Lakeview. From the southern parking loop the public approach ends at closed lobby glass.
+
+Run `npm run test:residence` to exercise the full scene. The independent drives in `test/residence.test.js` also check vehicle corners in the bends, parking approaches, access aisles and crossings. Keep both tests when working on Lakeview, Parkview or the stadium side of the ponds.
