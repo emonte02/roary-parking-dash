@@ -1,0 +1,13 @@
+# PG5 · Market Station
+
+[FIU Parking](https://parking.fiu.edu/space-availability/) identifies PG5 as Market Station. [Navigate](https://navigate.fiu.edu/?id=2317#!m/1183956) places the garage south of ACC, east of Red Garage, opposite the health buildings. [PGAL](https://www.pgal.com/portfolio/florida-international-university-parking-garage-5-market-station/) dates the seven-level mixed-use project to 2010.
+
+The [Coreslab gallery](https://www.coreslab.com/projects/florida-international-university-parking-garage-5/) gives a nearly frontal daylight view of the west wall, its upper gold panels, the low blue corner, the openings above the arch and the two vertical glass strips. [Miller Legg](https://www.millerlegg.com/pf/fiu-parking-garage-5/) shows the office return, south shops, stair shades and column line. The [county imagery](https://gisweb.miamidade.gov/arcgis/rest/services/MapCache/MDCImagery_WebMercator/MapServer) and [Esri aerial](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) show four projecting cores, an exposed deck and separate clinic access. Imagery checked December 2026. Photo dates and current tenant signs are uncertain. No photographs ship with this change.
+
+## Assembly
+
+- Keep `market` in the garage roof group. Each face points outwards along local +Z with its origin 3.82 m above grade. The side screens follow the two actual ramp centers. The shared code supplies the L2 cutaway, portal markings and arches, slab, parked cars and street connections.
+- Call `marketGrounds(p, plants.surveyed, g)` once for PG5 before batching the walkable architecture. This adds twelve piers and low threshold strips to the walking index. The shared south pavement should extend at least 5 m beyond the wall. Keep poles and palms clear of the covered walk.
+- Use the revised garage footprint `[1343,105,1454,200]` with the paired [ACC edge](../../../src/sites/PG5-PG5/edges.json). The clinic owns the bridge and the game owns the opening in the L2 guard and core. Keep the landing clear of stalls. The shop doors are exterior thresholds.
+
+[Miami-Dade BuildingModel3D](https://services1.arcgis.com/6677msI40mnLuuLr/ArcGIS/rest/services/MiamiBuildingFeatures/FeatureServer/0) object 299712 (2015) distinguishes the main parking deck at approximately 23.77 m above grade from the four caps at 28.33 m. The shared garage passes `H = 19.57` to put the parking surface at 23.78 m. The caps rise another 4.56 m. Keep the clinic threshold at the L2 datum when adjusting the roof. The north and east opening sequences and shop subdivisions are inferred. The detailed side checks and the crossing fixture are in the [PG5 test](../../../test/site-PG5-PG5.test.js).
