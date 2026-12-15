@@ -30,12 +30,25 @@ import { conservatory } from './sites/006A-WC/model.js'
 import { chemistryPhysics } from './sites/009-CP/model.js'
 import { buildingTen } from './sites/010-BT/model.js'
 import { cejas } from './sites/024-PCA/model.js'
+import { ryder } from './sites/011-RB/model.js'
+import { ziff } from './sites/014-ZEB/model.js'
+import { businessComplex } from './sites/030-CBC/model.js'
+import { mango } from './sites/052-MANGO/model.js'
 import { studioPlanting } from './studio-site.js'
 import { workshop } from './sites/CW3-CW3/plan.js'
 import { fabricationShop } from './sites/CW3-CW3/model.js'
 import { passages } from './architecture.js'
 import { walkingMap } from './walking.js'
-const complexes = { WC: conservatory, CP: chemistryPhysics, BT: buildingTen, PCA: cejas }
+const complexes = {
+  WC: conservatory,
+  CP: chemistryPhysics,
+  BT: buildingTen,
+  PCA: cejas,
+  RB: ryder,
+  ZEB: ziff,
+  CBC: businessComplex,
+  MANGO: mango,
+}
 const half = Math.PI / 2
 const exterior = masonry()
 function garage(scene, g) {

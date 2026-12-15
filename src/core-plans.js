@@ -1,3 +1,7 @@
+import { RB, view as viewRB } from './sites/011-RB/plan.js'
+import { ZEB, view as viewZEB } from './sites/014-ZEB/plan.js'
+import { CBC, view as viewCBC } from './sites/030-CBC/plan.js'
+import { MANGO, view as viewMANGO } from './sites/052-MANGO/plan.js'
 import { WC, view as viewWC } from './sites/006A-WC/plan.js'
 import { CP, view as viewCP } from './sites/009-CP/plan.js'
 import { BT, view as viewBT } from './sites/010-BT/plan.js'
@@ -35,3 +39,11 @@ export const coreViews = {
   BT: viewBT,
   PCA: viewPCA,
 }
+if (RB.length) groundPlans.RB = RB
+if (viewRB) coreViews.RB = viewRB
+if (ZEB.length) groundPlans.ZEB = ZEB
+if (viewZEB) coreViews.ZEB = viewZEB
+if (CBC.length) groundPlans.CBC = CBC
+if (viewCBC) coreViews.CBC = viewCBC
+if (MANGO.length) groundPlans.MANGO = MANGO
+if (viewMANGO) coreViews.MANGO = viewMANGO
