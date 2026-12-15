@@ -1,3 +1,4 @@
+import { westCourtAprons } from './west-court-site.js'
 import { yardAprons, yardSigns, yardHatch } from './yards-site.js'
 import { servicePaving, works, canal, canalTiles } from './utilities-site.js'
 import gravel from '../data/gravel.json' with { type: 'json' }
@@ -605,7 +606,7 @@ export function roads(scene, plants, multiDraw = true, deck) {
   paving.color.setHex(0xffffff)
   surfaceLayers(root, paving, tileSize, [
     [surface, 0.015, tarmac.color],
-    [[...serviceAprons, ...servicePaving, ...yardAprons], 0.046, tarmac.color],
+    [[...serviceAprons, ...servicePaving, ...westCourtAprons, ...yardAprons], 0.046, tarmac.color],
     [[...gravel, ...works], 0.033, 0xc3b9a7],
   ])
   surfaceMesh(root, [[brickStrip(0)]], 0.029, tarmac)
@@ -725,7 +726,12 @@ export function roads(scene, plants, multiDraw = true, deck) {
   parkedCars(
     scene,
     lotSpaces.filter((bay) => bay.use !== 'fleet'),
-    ({ x, z }) => (x > 817.4 && x < 854.8 && z > 738.2 && z < 828.6 ? underDeck : null),
+    ({ x, z }) =>
+      x > 817.4 && x < 854.8 && z > 738.2 && z < 828.6
+        ? underDeck
+        : x > 280 && x < 391 && z > 887 && z < 932
+          ? courtCar
+          : null,
   )
   const fleet = lotSpaces.filter((bay) => bay.use === 'fleet' && !bay.open)
   if (fleet.length) {
@@ -758,6 +764,11 @@ export function roads(scene, plants, multiDraw = true, deck) {
 // When the garage is cut away the aisle uses the usual close-up cars.
 const closeCar = 22,
   farCar = 106
+// Both sides of the West 2 court have long, overlapping sight lines.
+function courtCar(origin, view, d) {
+  if (d > 42 ** 2) return Math.max(d, farCar ** 2)
+  return d > 11.5 ** 2 ? Math.max(d, closeCar ** 2) : d
+}
 function coveredCar(deck, { x, z }, view, d) {
   if (!deck?.visible) return d
   if (view[13] > 3.05) {

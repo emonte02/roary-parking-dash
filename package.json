@@ -13,6 +13,7 @@
     "test:arena": "node test/arena.mjs",
     "test:fields": "node test/fields.mjs",
     "test:diamonds": "node test/diamonds.mjs",
+    "test:service": "node test/service.mjs",
     "test:yards": "node test/yards.mjs",
     "test:crafts": "node test/crafts.mjs",
     "test:stations": "node test/stations.mjs",

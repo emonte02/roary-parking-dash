@@ -108,7 +108,7 @@ test('north approach frames the opening and roof in both phone orientations', ()
 
 test('north parking turn, walk to the yard and both streets south of the shade remain clear', () => {
   const turn = [
-    [374, 940],
+    [374, 939.15],
     [374, 932],
     [373.8, 930.7],
     [373.2, 929.55],

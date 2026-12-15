@@ -44,12 +44,25 @@ export function westTwoA(root) {
   box(g, shadow, 0, 2.59, 0, 2 * x, 0.12, 2 * z)
   for (const u of [-2.6, -0.32, 2.08, 3.68]) box(g, seam, u, 1.34, z, 0.047, 2.36, 0.034)
 
+  // Narrow seams and handles occupy less than a pixel on distant passes.
+  for (const part of g.children)
+    if (Math.min(part.scale.x, part.scale.z) < 0.09) part.userData.detailDistance = 42
+
   // A slight crown, dropping roughly 5 cm from the middle to either lip.
   for (const side of [-1, 1]) {
     box(g, roof, 0, 2.66, side * 0.68, 10.64, 0.09, 1.364).rotation.x = side * Math.atan(0.05 / 1.36)
     box(g, seam, 0, 2.605, side * 1.361, 10.66, 0.135, 0.047)
     box(g, seam, side * x, 1.34, 0, 0.036, 2.36, 0.048)
     for (const end of [-1, 1])
-      box(g, foldedEdge, end * (x - 0.034), 1.34, side * (z - 0.034), 0.113, 2.36, 0.113)
+      box(
+        g,
+        foldedEdge,
+        end * (x - 0.034),
+        1.34,
+        side * (z - 0.034),
+        0.113,
+        2.36,
+        0.113,
+      ).userData.detailDistance = 42
   }
 }

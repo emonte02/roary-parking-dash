@@ -38,10 +38,9 @@ function post(g, x, z, top) {
 
 function rafter(g, x, z, h, to, top) {
   const run = Math.hypot(to - z, top - h)
-  box(g, steel, x, (h + top) / 2 - 0.219, (z + to) / 2, 0.125, 0.18, run).rotation.x = Math.atan2(
-    h - top,
-    to - z,
-  )
+  const beam = box(g, steel, x, (h + top) / 2 - 0.219, (z + to) / 2, 0.125, 0.18, run)
+  beam.userData.detailDistance = 53
+  beam.rotation.x = Math.atan2(h - top, to - z)
 }
 
 function mainRoof(g, panels) {
@@ -139,10 +138,11 @@ export function westTwo(root, plant, rings, mainFaces) {
   box(g, wall, end + chamfer / 2, 3.37, short + chamfer / 2, chamfer, 0.14, chamfer)
   box(g, wall, (west + east) / 2, 1.5, (rear + depth) / 2 - recess, east - west, 3, rear - depth)
   for (const pitch of roofs) sheet(g, ...pitch)
-  finishWestTwo(g, roofs)
   mainRoof(g, panels)
   court(g)
   const barriers = []
   yard(g, panels, barriers)
-  combinePanels(panels).userData.barriers = barriers
+  const ends = combinePanels(panels)
+  finishWestTwo(g, roofs, ends.geometry).userData.barriers = barriers
+  panels.remove(ends)
 }

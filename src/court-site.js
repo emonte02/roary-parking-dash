@@ -1,3 +1,4 @@
+import { westCourtWalks } from './west-court-site.js'
 import { yardPaths } from './yards-site.js'
 import { craftPaths } from './crafts-site.js'
 import { stationPaths } from './stations-site.js'
@@ -59,6 +60,7 @@ export const paths = [
   ...supportPaths,
   ...utilityPaths,
   ...arcadePaths.map((ring) => [ring]),
+  ...westCourtWalks.map((ring) => [ring]),
   ...yardPaths.map((ring) => [ring]),
   ...craftPaths.map((ring) => [ring]),
   ...stationPaths.map((ring) => [ring]),

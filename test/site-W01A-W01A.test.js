@@ -1,3 +1,4 @@
+import { courtTurn } from './west-court-turn.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, PerspectiveCamera, Raycaster, Vector3 } from 'three'
@@ -161,18 +162,7 @@ test('both sides of the yard and the parking exit reach the threshold in both di
 
 test('the north turn, parking maneuver and south lane keep the whole car clear', () => {
   for (const points of [
-    [
-      [375.6, 909],
-      [375.6, 930],
-      [374, 933.5],
-      [370, 935],
-      [352, 935],
-      [348, 937.1],
-      [344.5, 940.3],
-      [341.3, 942.37],
-      [338, 943.2],
-      [331, 943.55],
-    ],
+    courtTurn,
     [
       [375.6, 913],
       [375.6, 924.2],

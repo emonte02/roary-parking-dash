@@ -147,4 +147,5 @@ export function westFive(root, plant) {
 
   // The nearby oak and palm at the end of the parking row belong to Lot 31.
   plant(1, 354.45, 693.1, 7.65)
+  return shell
 }

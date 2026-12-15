@@ -1,3 +1,4 @@
+import { westCourtWalls } from './west-court-site.js'
 import { solarHouse } from './sites/SH-SH/model.js'
 import { bikeShop } from './sites/M01-BS/model.js'
 import { empowerment } from './sites/M06-SANE/model.js'
@@ -11,8 +12,7 @@ import { westTwoA } from './sites/W02A-W02A/model.js'
 import { westTwoB } from './sites/W02B-W02B/model.js'
 import { westTwoC } from './sites/W02C-W02C/model.js'
 import { westThree } from './sites/W03-W03/model.js'
-import { westFive } from './sites/W05-W05/model.js'
-import { westFiveA } from './sites/W05A-W05A/model.js'
+import { westPair } from './west-court-grounds.js'
 import { westSeven } from './sites/W07-W07/model.js'
 import { westCanopy } from './sites/W07A-W07A/model.js'
 import { westShedB } from './sites/W07B-W07B/model.js'
@@ -25,6 +25,7 @@ import { systemsOffice } from './sites/W10C-W10C/model.js'
 import { rotcTrailer } from './sites/W10R-W10R/model.js'
 import { rotcShed } from './sites/W10S-W10S/model.js'
 import { yardWalls } from './yards-site.js'
+import { westCourtGrounds } from './west-court-grounds.js'
 import { yardGrounds } from './yards-grounds.js'
 import { craftGrounds } from './crafts-grounds.js'
 import { stationGrounds } from './stations-grounds.js'
@@ -361,8 +362,7 @@ export function campus(scene, renderer) {
   westTwoA(p, plants.surveyed)
   westTwoB(p, plants.surveyed)
   westTwoC(p, plants.surveyed)
-  westFive(p, plants.surveyed)
-  westFiveA(p, plants.surveyed)
+  westPair(p, plants.surveyed)
   empowerment(p, plants.surveyed)
   boatYard(p, plants.surveyed)
   gazeboThree(p, plants.surveyed)
@@ -396,6 +396,7 @@ export function campus(scene, renderer) {
   utilityGrounds(p, plants.surveyed)
   arcadeGrounds(plants.surveyed)
   stationGrounds(plants.surveyed)
+  westCourtGrounds(plants.surveyed)
   yardGrounds(plants.surveyed)
   craftGrounds(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)
@@ -435,7 +436,7 @@ export function campus(scene, renderer) {
   batch(p, exterior, exteriorFaces)
   const foliage = plants.install(scene)
   scene.updateMatrixWorld(true)
-  fixedBatches(scene, [...housingWalls, ...neighborWalls, ...utilityWalls, ...yardWalls])
+  fixedBatches(scene, [...housingWalls, ...neighborWalls, ...utilityWalls, ...westCourtWalls, ...yardWalls])
   for (const child of scene.children)
     if (child.isGroup || child.isMesh)
       child.traverse((o) => {

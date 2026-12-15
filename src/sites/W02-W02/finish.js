@@ -44,7 +44,7 @@ const hem = 0xd4dbd5,
   shadow = 0x445250,
   hardware = 0x9baca9
 
-export function finishWestTwo(g, roofs) {
+export function finishWestTwo(g, roofs, ends) {
   const xyz = [],
     uv = [],
     rgb = [],
@@ -273,6 +273,14 @@ export function finishWestTwo(g, roofs) {
     0.74,
   )
 
+  // The cut returns and gable ends share the plain band of the sheet.
+  const start = xyz.length / 3
+  xyz.push(...ends.attributes.position.array)
+  rgb.push(...ends.attributes.color.array)
+  for (let i = 0; i < ends.attributes.position.count; i++) {
+    uv.push(0, 0.125)
+    faces.push(start + i)
+  }
   const geometry = new BufferGeometry()
   for (const [key, array, size] of [
     ['position', xyz, 3],
@@ -286,4 +294,5 @@ export function finishWestTwo(g, roofs) {
   part.userData.staticPanels = true
   part.userData.range = 205
   part.receiveShadow = true
+  return part
 }

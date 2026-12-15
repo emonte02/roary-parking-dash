@@ -1,3 +1,4 @@
+import { courtTurn } from './west-court-turn.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, PerspectiveCamera, Raycaster, Vector3 } from 'three'
@@ -158,15 +159,7 @@ test('parking, both apron approaches and the W01A walk remain connected', () => 
 
 test('the north turn and parking maneuver clear the shed at both drive camera heights', () => {
   for (const points of [
-    [
-      [375.6, 918],
-      [375.6, 930],
-      [374, 933.5],
-      [370, 935],
-      [352, 935],
-      [348, 937.1],
-      [344.5, 940.3],
-    ],
+    courtTurn,
     [
       [375.6, 913],
       [375.6, 924.2],

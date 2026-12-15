@@ -46,6 +46,7 @@ function hipRoof(g, skin) {
         0.037,
         Math.hypot(run, run, rise),
       )
+      seam.userData.detailDistance = 37
       seam.rotation.order = 'YXZ'
       seam.rotation.y = Math.atan2(i, j)
       seam.rotation.x = Math.atan2(rise, run * Math.SQRT2)
@@ -76,6 +77,7 @@ function threshold(g, skin) {
   for (const i of [-1, 1]) box(face, 0x938f7d, i * (opening / 2 - 0.014), 1.14, inset / 2, 0.028, 2.04, inset)
   box(face, 0x645f54, 0, 2.145, inset / 2, opening - 0.056, 0.06, inset)
   box(face, 0xc7c2ab, 0, 2.197, inset + 0.022, opening + 0.18, 0.055, 0.112)
+  for (const trim of face.children) trim.userData.detailDistance = 40
 }
 
 export function westFiveA(root) {
@@ -101,6 +103,8 @@ export function westFiveA(root) {
   box(g, limestone, 0, (soffit + 2.17) / 2, -z + inset / 2, opening, soffit - 2.17, inset)
   box(g, 0xbebbad, 0, 0, 0, x * 2 + 0.22, 0.19, z * 2 + 0.22)
   box(g, 0xcecabc, 0, 0, -1.99, 1.78, 0.26, 1.7)
+  for (const part of g.children)
+    if (part.scale.x < 0.4 || part.scale.z < 0.4) part.userData.detailDistance = 57
   const skin = group(g)
   const wallEnd = x + projection - pier
   courses(skin, 0, z, 0, 2 * wallEnd)
@@ -110,5 +114,5 @@ export function westFiveA(root) {
   }
   threshold(g, skin)
   hipRoof(g, skin)
-  combine(skin)
+  return combine(skin)
 }

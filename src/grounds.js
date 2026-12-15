@@ -126,6 +126,7 @@ function plantedVerge(root, plant) {
         'BS',
         'SH',
         'W02',
+        'W03',
         'W01',
         'W01A',
         'W01B',

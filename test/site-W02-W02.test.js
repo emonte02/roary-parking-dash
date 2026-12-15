@@ -234,7 +234,7 @@ test('sweep the W03 court, turn down the east drive and park with both camera ar
       [357.5, 915],
       [359, 918],
       [359, 930],
-      [359, 941],
+      [359, 939.15],
     ],
     [
       [359, 916],

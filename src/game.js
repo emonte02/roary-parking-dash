@@ -1,4 +1,5 @@
 import { parkingPose } from './vehicle.js'
+import { courtDriveHeight } from './west-court-site.js'
 import { bridgeDriveHeight } from './sites/074-74/plan.js'
 import { storageDriveZoom } from './sites/007A-7A/plan.js'
 import { sipaDriveZoom } from './sites/036-SIPA1/plan.js'
@@ -756,7 +757,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const approachZoom = sipaDriveZoom(p.x, p.z, baseZoom, v)
     const zoom = storageDriveZoom(p.x, p.z, approachZoom, v, a)
     const dist = (13 - v * 3.4) * zoom
-    const height = bridgeDriveHeight(p.x, p.z, a, dist, (11.55 - v * 8.02) * zoom)
+    const rise = courtDriveHeight(p.x, p.z, a, dist, (11.55 - v * 8.02) * zoom)
+    const height = bridgeDriveHeight(p.x, p.z, a, dist, rise)
     const y = p.y ?? 0
     const nearBay =
       run || s.free ? 0 : clamp((18 - Math.hypot(s.garage.x - p.x, s.garage.z - p.z)) / 12, 0, 1)
