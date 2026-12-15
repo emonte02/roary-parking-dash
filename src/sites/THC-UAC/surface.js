@@ -157,7 +157,7 @@ export function windowFrames(root) {
     panel(0xfffef9, 0, 0.596, 0.095, 1.02, 0.046)
     const frames = new InstancedMesh(template.geometry(), (finish ??= swatches()), matrices.length)
     matrices.forEach((m, i) => frames.setMatrixAt(i, m))
-    frames.userData.lodRange = [0, 85]
+    frames.userData.lodRange = [0, 56]
     root.add(frames)
   }
   return { add, install }
