@@ -6,7 +6,7 @@ For each pass, predict a measurable improvement from a named source. Rebuild one
 
 ## Start a building
 
-Use the Node and Chrome setup in the [README](../README.md). From this checkout, the first three work units are `001-PC`, `002-DM` and `003-GC`. Substitute the actual number throughout, including its suffix for buildings such as `21A` or `PG5`.
+Use the Node and Chrome setup in the [game guide](guide.md#run-locally). From this checkout, the first three work units are `001-PC`, `002-DM` and `003-GC`. Substitute the actual number throughout, including its suffix for buildings such as `21A` or `PG5`.
 
 ```sh
 npm run site -- list
