@@ -1,3 +1,5 @@
+import gravel from '../data/gravel.json' with { type: 'json' }
+import { innovationBank, bankFaces, serviceAprons, supportSigns, printHatch } from './support-site.js'
 import { neighborSigns } from './neighbors-site.js'
 import { apartmentHatch } from './apartments-site.js'
 import { brickStrip, housingHatch } from './housing-site.js'
@@ -571,8 +573,26 @@ export function roads(scene, plants, multiDraw = true, deck) {
     -0.055,
     grass,
   )
+  const bank = new T.BufferGeometry()
+  bank.setAttribute('position', new T.Float32BufferAttribute(innovationBank.flat(), 3))
+  bank.setAttribute(
+    'uv',
+    new T.Float32BufferAttribute(
+      innovationBank.flatMap(([x, , z]) => [x / 9, z / 9]),
+      2,
+    ),
+  )
+  bank.setIndex(bankFaces.flat())
+  bank.computeVertexNormals()
+  const slope = mesh(root, bank, grass, 0, 0, 0)
+  slope.receiveShadow = true
+  slope.userData.ground = true
   surfaceMesh(root, walks, -0.012, pavement, tileSize)
   surfaceMesh(root, surface, 0.015, tarmac, tileSize)
+  surfaceMesh(root, serviceAprons, 0.046, tarmac, tileSize)
+  const aggregate = tarmac.clone()
+  aggregate.color.setHex(0xc3b9a7)
+  surfaceMesh(root, gravel, 0.033, aggregate, tileSize)
   surfaceMesh(root, [[brickStrip(0)]], 0.029, tarmac)
   surfaceMesh(root, [[brickStrip(0.45)]], 0.036, grain(0xd8b398, 53, 'brick'))
   surfaceMesh(root, [greenCourt(surface)], 0.031, pavement, tileSize)
@@ -653,7 +673,12 @@ export function roads(scene, plants, multiDraw = true, deck) {
     }
   for (const bay of lotSpaces) {
     const hatch =
-      southHatch(bay) ?? arenaHatch(bay) ?? residenceHatch(bay) ?? housingHatch(bay) ?? apartmentHatch(bay)
+      printHatch(bay) ??
+      southHatch(bay) ??
+      arenaHatch(bay) ??
+      residenceHatch(bay) ??
+      housingHatch(bay) ??
+      apartmentHatch(bay)
     if (hatch !== undefined) paintedBay(paint.stripe, bay, hatch)
   }
   paint.install()
@@ -661,7 +686,11 @@ export function roads(scene, plants, multiDraw = true, deck) {
     if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
       // The map pin is often in an aisle. Put the physical sign on the verge.
       const verge =
-        neighborSigns[code] ?? athleticsSigns[code] ?? residenceSigns[code] ?? signSite(x * scale, z * scale)
+        supportSigns[code] ??
+        neighborSigns[code] ??
+        athleticsSigns[code] ??
+        residenceSigns[code] ??
+        signSite(x * scale, z * scale)
       if (!verge) continue
       const [X, Z, angle = 0, size = 1] = verge
       const height = 3.3 * size

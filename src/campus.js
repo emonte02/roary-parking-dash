@@ -2,6 +2,7 @@ import { duplicatingCenter } from './sites/C05-DC/model.js'
 import { innovationOne } from './sites/048-INV1/model.js'
 import { supportCanopy } from './sites/022A-22A/model.js'
 import { neighborWalls } from './neighbors-site.js'
+import { supportGrounds } from './support-grounds.js'
 import { neighborGrounds } from './neighbors-grounds.js'
 import { greekHouse } from './sites/GH1-GH1/model.js'
 import { jelke } from './sites/GH2-SPE/model.js'
@@ -325,6 +326,7 @@ export function campus(scene, renderer) {
   apartmentGazebo(p, plants.surveyed)
   apartmentGrounds(p, plants.surveyed)
   neighborGrounds(p, plants.surveyed)
+  supportGrounds(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)

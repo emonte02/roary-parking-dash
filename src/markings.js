@@ -6,6 +6,9 @@ import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
+  // From the accessible row at Duplicating toward Ground Breaking Plaza.
+  [987.4 / scale, 631.96 / scale, Math.PI / 2 + 0.282, 15.5],
+  [987.25 / scale, 661 / scale, Math.PI / 2 - 0.35, 11.25],
   // Split the Lot 34 crossing around the planted median.
   [1584.14 / scale, 797.5 / scale, 0, 8.7],
   [1584.14 / scale, 810.36 / scale, 0, 8.75],

@@ -1,3 +1,4 @@
+import { supportArrivals } from '../src/support-site.js'
 import { neighborArrivals } from '../src/neighbors-site.js'
 import { apartmentArrivals } from '../src/apartments-site.js'
 import { housingArrivals } from '../src/housing-site.js'
@@ -8,7 +9,8 @@ import buildings from '../data/buildings.json' with { type: 'json' }
 import { fountain } from '../src/court-site.js'
 import { landingAt } from '../src/teleport.js'
 import { drivable, garages, nearby } from '../src/route.js'
-import { extent, namedPlaces, point, lanes } from '../src/streets.js'
+import { cscPoint, site } from '../src/csc-site.js'
+import { areas, extent, namedPlaces, point, lanes } from '../src/streets.js'
 
 function checkArrival(x, z, name) {
   const p = landingAt(x, z, name)
@@ -86,6 +88,11 @@ import { southArrivals } from '../src/south-site.js'
 import { coreViews } from '../src/core-plans.js'
 
 test('Named plazas use the public approach while map taps choose nearby pavement', () => {
+  const admin = areas.find((a) => a.code === 'CSC')
+  const campusSupport = {
+    CSC: [admin.x, admin.z, admin.angle],
+    CSCS: [...cscPoint(-45, 2.44), Math.PI / 2 + site.angle],
+  }
   for (const [code, view] of Object.entries(coreViews)) {
     const [, name, a, b] = namedPlaces.find(([k]) => code === k)
     const coords = point([a, b])
@@ -95,7 +102,9 @@ test('Named plazas use the public approach while map taps choose nearby pavement
     assert.equal(raw.view, undefined)
     assert.deepEqual(
       [p.x, p.z, p.angle],
-      neighborArrivals[code] ??
+      campusSupport[code] ??
+        supportArrivals[code] ??
+        neighborArrivals[code] ??
         apartmentArrivals[code] ??
         southArrivals[code] ??
         arenaArrivals[code] ??

@@ -1,5 +1,7 @@
+import { innovationFloor } from './sites/048-INV1/plan.js'
 import { jelkeFloor, jelkeEye } from './sites/GH2-SPE/plan.js'
 import { greekHouseFloor, greekHouseEye } from './sites/GH1-GH1/plan.js'
+import { bankHeight } from './support-site.js'
 import { annexFloor } from './sites/M05-M05/plan.js'
 import { apartmentACamera } from './sites/THA-UAA/plan.js'
 import { apartmentBFloor } from './sites/THB-UAB/plan.js'
@@ -40,6 +42,7 @@ const exteriorFloors = [
   annexFloor,
   greekHouseFloor,
   jelkeFloor,
+  innovationFloor,
   apartmentBFloor,
   apartmentCFloor,
   apartmentDFloor,
@@ -220,7 +223,7 @@ export function walkingMap(architecture, foliage) {
       const level = sample(x, z, previous, radius)
       if (level !== undefined) return level
     }
-    let y = Math.max(stockerHeight(x, z), porchHeight(x, z))
+    let y = Math.max(stockerHeight(x, z), porchHeight(x, z), bankHeight(x, z))
     const nearby = cells.get(key(tile(x), tile(z)))
     if (nearby)
       for (const o of nearby) {
