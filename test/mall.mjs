@@ -21,6 +21,7 @@ const spec = {
   },
   routes: Object.entries({
     pg1: [
+      [1208, 700],
       [1210, 703],
       [1305, 703],
     ],
@@ -36,6 +37,10 @@ const spec = {
       [1109, 653.6],
       [1112.4, 657],
       [1124, 657],
+    ],
+    'pc-underpass': [
+      [1145, 646],
+      [1221, 646],
     ],
     'pc-gc': [
       [1212, 631.64],
@@ -88,6 +93,15 @@ const spec = {
   targets: [],
 }
 
+const gallery = [
+  [1186, 620],
+  [1173, 623],
+  [1173, 646.4],
+]
+spec.routes.push(
+  { id: 'pc-gallery', mode: 'walk', points: gallery },
+  { id: 'pc-gallery-back', mode: 'walk', points: gallery.slice().reverse(), y: 5.18 },
+)
 process.umask(0o077)
 mkdirSync('plans/reviews', { recursive: true })
 const dir = mkdtempSync('plans/reviews/mall-')

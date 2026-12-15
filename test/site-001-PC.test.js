@@ -7,7 +7,7 @@ import { carWidth, carLength } from '../src/vehicle.js'
 import { walkingMap } from '../src/walking.js'
 import { landingAt } from '../src/teleport.js'
 import { batch } from '../src/art.js'
-import { pcFloor, view, walkView } from '../src/sites/001-PC/plan.js'
+import { view, walkView } from '../src/sites/001-PC/plan.js'
 import edges from '../src/sites/001-PC/edges.json' with { type: 'json' }
 import walks from '../data/walks.json' with { type: 'json' }
 
@@ -114,10 +114,12 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
   batch(links)
   scene.updateMatrixWorld(true)
   const walk = walkingMap(architecture, foliage)
-  function floor(x, z, y = 0) {
-    const stair = pcFloor(x, z, y, 0.4)
-    return stair === undefined ? walk.floor(x, z, y) : stair
-  }
+  const { floor } = walk
+  const [, title, a, b] = labels.find(([id]) => id === 'PC')
+  const arrival = walk.landing(...point([a, b]), undefined, title)
+  close(arrival.x, 1186)
+  close(arrival.z, 620)
+  close(arrival.angle, 0)
   function traverse(points, y = 0) {
     for (let i = 1; i < points.length; i++) {
       const [x, z] = points[i - 1],
@@ -261,8 +263,8 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
         assert.ok(ray([1186, 0.8, z], [0, 1, 0], 4))
       }
     }
-    // Cross both elbows of the common DM arcade. The inside posts on
-    // the original shared span require a dogleg along the paved edge.
+    // Keep the outer route around the arcade bends open alongside
+    // the centerline and shortcut tests in court.test.js.
     both([
       [1119, 657],
       [1135.5, 657],

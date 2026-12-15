@@ -2,12 +2,15 @@ import { Matrix4 } from 'three'
 import buildings from '../data/buildings.json' with { type: 'json' }
 import { fountain, fountainView, islands, terraces, water } from './court-site.js'
 import { caseFloor, lakeView } from './case-site.js'
+import { pcFloor, walkView as pcWalkView } from './sites/001-PC/plan.js'
 import { groundPlans, coreViews } from './core-plans.js'
 import { extent, labels } from './streets.js'
 import { clamp, lotSpaces } from './route.js'
 import { garageAt, garageBays, floorAt, inOpening } from './garages.js'
 import { carLength, carWidth } from './vehicle.js'
 
+// Approaching on foot can use different public entrances from the street reveal.
+const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView }
 const radius = 0.4
 const tile = (v) => Math.floor(v / 12)
 const key = (x, z) => x * 1000 + z
@@ -150,6 +153,10 @@ export function walkingMap(architecture, foliage) {
     if (car && Math.abs((car.y ?? 0) - previous) < 1.8 && inCar(x, z, car)) return null
     const garage = garageAt(x, z, radius)
     if (garage) return garageFloor(garage, x, z, previous)
+    // A gallery can be directly above a walkable arcade. Preserve the
+    // previous floor through the crossing, including an explicit blocked step.
+    const pc = pcFloor(x, z, previous, radius)
+    if (pc !== undefined) return pc
     const level = caseFloor(x, z, previous, radius)
     if (level !== undefined) return level
     let y = 0
@@ -204,7 +211,7 @@ export function walkingMap(architecture, foliage) {
 
   function landing(x, z, car, name, view) {
     const code = name && labels.find(([, title]) => title === name)?.[0]
-    const stop = name === fountain.name ? fountainView : code === 'CASE' ? lakeView : coreViews[code] || view
+    const stop = name === fountain.name ? fountainView : walkingViews[code] || view
     if (stop) {
       // Start at the public approach for named stops, facing the landmark.
       const [a, , b, u, , v] = stop
