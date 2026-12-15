@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="49" fill="#fffffa"/>
+  <circle cx="50" cy="50" r="42" fill="#194eae"/>
+  <path fill="#29a9d6" d="M8 49Q26 55 36 62Q46 69 55 65Q66 61 80 44L91 39A42 42 0 0 1 8 49"/>
+  <path fill="white" d="M8 41Q21 42 33 53Q45 65 53 59L50 56Q56 59 60 56Q70 52 77 42Q84 34 91 32Q77 57 59 65Q44 74 35 73L45 66Q35 68 24 56Q15 46 8 45Z"/>
+  <text text-anchor="middle" x="50" y="38" fill="white" font-family="Arial,sans-serif" font-weight="bold" font-size="14">NOAA</text>
+</svg>
