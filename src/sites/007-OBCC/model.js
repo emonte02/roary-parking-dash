@@ -1,7 +1,7 @@
 import { plaza } from './plaza.js'
 import { entrance } from './entrance.js'
 import { elevations } from './elevations.js'
-import { box, combine, group } from '../../art.js'
+import { box, combineZones, group } from '../../art.js'
 import { mass } from '../../core-art.js'
 import {
   hall,
@@ -59,14 +59,10 @@ export function convocationCenter(parent, plant) {
   plaza(root, plant)
   // Batch the sculpture, irregular shells and surface details together. The walking
   // index still needs each column, box and trunk as a separate instance.
-  const faces = group(root)
   const fixed = []
   root.traverse((o) => {
     if (o.isMesh && !o.material.map && !['BoxGeometry', 'CylinderGeometry'].includes(o.geometry.type))
       fixed.push(o)
   })
-  for (const o of fixed) faces.attach(o)
-  combine(faces)
+  combineZones(root, fixed, (x, z) => (x > 636 ? 1 : z > 512 ? 2 : 0))
 }
-
-export function arenaDetails() {}

@@ -6,7 +6,7 @@ import { trace } from '../scripts/sites/checks.mjs'
 import { inCrossing } from '../src/markings.js'
 import { clearForProp, lotSpaces, nearby } from '../src/route.js'
 import { arenaGrounds } from '../src/arena-grounds.js'
-import { arenaArrivals } from '../src/arena-site.js'
+import { arenaArrivals, athleticsSigns } from '../src/arena-site.js'
 import { namedPlaces, onStreet, point } from '../src/streets.js'
 import { landingAt } from '../src/teleport.js'
 import { arenaDrives } from './arena-drives.js'
@@ -85,6 +85,10 @@ test('Arena and wellness thresholds, sidewalk gaps and parking prompts', () => {
     assert.equal(nearby(x, z, true, 2), null)
   }
   assert.equal(nearby(346.4, 582.75, false, 2.48), null)
+  for (const [x, z] of Object.values(athleticsSigns)) {
+    assert.ok(clearForProp(x, z, 1.35))
+    assert.ok(!(x >= 352.5 && x <= 366.64 && z >= 639.84 && z <= 643.02))
+  }
   const [x, z] = arenaArrivals.WRC
   const space = nearby(x, z, true, 8)
   assert.deepEqual([space.x, space.z], [837.12, 636.56])

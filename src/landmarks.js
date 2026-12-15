@@ -1,4 +1,3 @@
-import { arenaDetails } from './sites/007-OBCC/model.js'
 import { fountain } from './plazas.js'
 import { scale } from './streets.js'
 import * as T from 'three'
@@ -114,7 +113,6 @@ export function landmarks(p, plant) {
   const red = at(879, 1045)
   label(red, 'RED LOT', 0, 3, 0, 10, 2.4, pi, '#9a3131')
   for (const s of [-1, 1]) cyl(red, navy, 4.5 * s, 1.3, 0, 0.15, 2.6)
-  arenaDetails(p, plant)
   for (let i = 0; i < 190; i++)
     plant(
       i % 7 === 0 ? 0 : 1,

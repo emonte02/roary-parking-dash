@@ -1,7 +1,7 @@
 import { courts } from './courts.js'
 import { grounds } from './grounds.js'
 import { screen } from './screens.js'
-import { box, combine, cyl, group, label, labelPanel, mesh } from '../../art.js'
+import { box, combineZones, cyl, group, label, labelPanel, mesh } from '../../art.js'
 import { face, mass } from '../../core-art.js'
 import { rect } from '../../plan-ring.js'
 import { glazing } from '../../materials.js'
@@ -240,7 +240,6 @@ export function wellnessCenter(root, plant) {
   // The service lane looks across several campus batch boundaries.
   // Draw the irregular shells, flat trim and paving together. Leave
   // boxes and columns in the shared batches for the walking index.
-  const finish = group(site)
   const parts = []
   site.traverse((part) => {
     if (
@@ -250,6 +249,5 @@ export function wellnessCenter(root, plant) {
     )
       parts.push(part)
   })
-  for (const part of parts) finish.attach(part)
-  combine(finish)
+  combineZones(site, parts, (x, z) => (z > 653 ? 1 : x < 760 ? 2 : 0))
 }

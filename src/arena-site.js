@@ -7,6 +7,12 @@ export const arenaArrivals = {
   WRC: [833, 642, -Math.PI / 2],
   SAAC: [353.01, 605, Math.PI],
 }
+// Align the sign faces to the aisle. The generic map pins put one
+// inside a tree crown and the other in the east-west pavement.
+export const athleticsSigns = {
+  'Lot 11': [568.17, 456.65, 0.548, 0.52],
+  'Lot 31': [363.48, 636.43, Math.PI / 2, 0.52],
+}
 export const arenaReserves = [
   [505, 466, 169, 102],
   [539, 426, 118, 45],

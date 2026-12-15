@@ -152,6 +152,23 @@ export function combine(p, material = basic) {
   })
   if (items.length) mergeParts(p, items, p.matrixWorld.clone().invert(), material)
 }
+// Keep attached, non-colliding facade parts together only where they
+// are seen together. Use the transformed corner, since many profile
+// vertices already have a world-space offset from their local origin.
+export function combineZones(root, parts, zone) {
+  const regions = new Map()
+  root.updateWorldMatrix(true, true)
+  const box = new T.Box3()
+  const inverse = root.matrixWorld.clone().invert()
+  for (const part of parts) {
+    if (!part.geometry.boundingBox) part.geometry.computeBoundingBox()
+    box.copy(part.geometry.boundingBox).applyMatrix4(part.matrixWorld).applyMatrix4(inverse)
+    const key = zone(box.min.x, box.min.z)
+    if (!regions.has(key)) regions.set(key, [])
+    regions.get(key).push(part)
+  }
+  for (const region of regions.values()) mergeParts(root, region, inverse, basic)
+}
 function mergeParts(p, items, inv, material) {
   const parts = items.map((o) => {
     const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()

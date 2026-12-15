@@ -1,4 +1,4 @@
-import { arenaReserves, arenaHatch } from './arena-site.js'
+import { arenaReserves, arenaHatch, athleticsSigns } from './arena-site.js'
 import { paintedBay } from './reserved-bays.js'
 import { southHatch, southReserves } from './south-site.js'
 import { westReserves, greenCourt } from './west-site.js'
@@ -599,12 +599,13 @@ export function roads(scene, plants, multiDraw = true) {
   for (const [code, , x, z] of labels)
     if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
       // The map pin is often in an aisle. Put the physical sign on the verge.
-      const verge = signSite(x * scale, z * scale)
+      const verge = athleticsSigns[code] ?? signSite(x * scale, z * scale)
       if (!verge) continue
-      const [X, Z] = verge
-      label(root, code.toUpperCase(), X, 3.3, Z, 5, 1.7, Math.PI)
-      label(root, code.toUpperCase(), X, 3.3, Z, 5, 1.7, 0)
-      cyl(root, navy, X, 1.3, Z, 0.085, 2.6)
+      const [X, Z, angle = 0, size = 1] = verge
+      const height = 3.3 * size
+      for (const side of [Math.PI, 0])
+        label(root, code.toUpperCase(), X, height, Z, 5 * size, 1.7 * size, angle + side)
+      cyl(root, navy, X, 1.3 * size, Z, 0.085, 2.6 * size)
     }
 
   batch(root)
