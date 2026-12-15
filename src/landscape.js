@@ -242,11 +242,11 @@ import { lotSpaces, clearForProp } from './route.js'
 // Keep the original triangulation, including holes and long curb returns.
 // Group whole triangles so the renderer's frustum can reject distant roads
 // and walks without adding seams or changing the driving surface.
-function surfaceMesh(p, polys, y, material) {
+function surfaceMesh(p, polys, y, material, tileSize = 100) {
   const tiles = new Map()
   const split = material === tarmac || material === pavement
   // Group by centroid. The bounding sphere still covers each full face.
-  const size = 3 * 300
+  const size = 3 * tileSize
   for (const rings of polys) {
     const [outer, ...holes] = rings.map((r) => r.map(([x, z]) => new T.Vector2(x, z)))
     const tris = T.ShapeUtils.triangulateShape(outer, holes)
@@ -335,9 +335,8 @@ import { ribbon, paintStreets, crossings, inCrossing } from './markings.js'
 // Group all paint colors and curbs together by neighborhood. Keep each
 // entire quad in one tile, even across boundaries. Three derives the
 // culling sphere from the actual vertices, so long lines never pop off.
-function paintTiles(parent) {
-  const tiles = new Map(),
-    tileSize = 300
+function paintTiles(parent, tileSize) {
+  const tiles = new Map()
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   function stripe(color, y) {
     const { r: red, g: green, b: blue } = new T.Color(color)
@@ -370,16 +369,26 @@ function paintTiles(parent) {
     return { add }
   }
   function install() {
-    for (const { vertices, colors, indices } of tiles.values()) {
+    const parts = [...tiles.values()]
+    const paint = new T.BatchedMesh(
+      parts.length,
+      parts.reduce((total, p) => total + p.vertices.length / 3, 0),
+      parts.reduce((total, p) => total + p.indices.length, 0),
+      material,
+    )
+    for (const { vertices, colors, indices } of parts) {
       const geo = new T.BufferGeometry()
       geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
       geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
       geo.setIndex(indices)
       geo.computeVertexNormals()
-      const paint = mesh(parent, geo, material, 0, 0, 0)
-      paint.userData.ground = true
-      paint.receiveShadow = true
+      paint.addInstance(paint.addGeometry(geo))
+      geo.dispose()
     }
+    paint.sortObjects = false
+    paint.userData.ground = true
+    paint.receiveShadow = true
+    parent.add(paint)
   }
   return { stripe, install }
 }
@@ -462,7 +471,10 @@ function signSite(x, z) {
       if (clearForProp(X, Z, 1.35)) return [X, Z]
     }
 }
-export function roads(scene, plants) {
+export function roads(scene, plants, multiDraw = true) {
+  // On drivers that issue a separate draw for every tile, use coarser
+  // groups to bound command overhead. Both paths keep whole triangles.
+  const tileSize = multiDraw ? 100 : 300
   const root = group(scene)
   surfaceMesh(
     root,
@@ -479,8 +491,8 @@ export function roads(scene, plants) {
     -0.055,
     grass,
   )
-  surfaceMesh(root, walks, -0.012, pavement)
-  surfaceMesh(root, surface, 0.015, tarmac)
+  surfaceMesh(root, walks, -0.012, pavement, tileSize)
+  surfaceMesh(root, surface, 0.015, tarmac, tileSize)
   surfaceMesh(
     root,
     water.filter((rings) => !isLibraryLake(rings)),
@@ -506,7 +518,7 @@ export function roads(scene, plants) {
     [984, 364, 19.5, 44], // west service court
   ]
   const occupied = new Set(),
-    paint = paintTiles(root),
+    paint = paintTiles(root, tileSize),
     curb = paint.stripe(0xd8cfbb, 0.042)
   for (const poly of surface)
     for (const ring of poly) {

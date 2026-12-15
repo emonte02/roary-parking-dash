@@ -71,10 +71,10 @@ function garage(scene, g) {
   batch(roof, exterior)
   return { roof, ...garageFloor(scene, g, accent) }
 }
-export function campus(scene) {
+export function campus(scene, renderer) {
   const plants = garden(),
     p = group(scene)
-  roads(scene, plants)
+  roads(scene, plants, renderer?.extensions.has('WEBGL_multi_draw'))
   const roofs = garages.map((g) => garage(scene, g))
   complex(p, plants.surveyed)
   greenLibrary(p, plants.plant)

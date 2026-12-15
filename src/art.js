@@ -115,6 +115,10 @@ export function batch(p, finish = oceanPaint) {
       if (material === finish) batch.setColorAt(i, m.material.color)
       m.removeFromParent()
     })
+    // The tall and shallow parts of a facade can be far apart. Build
+    // one order-independent bound from all transformed corners.
+    batch.computeBoundingBox()
+    batch.boundingSphere = batch.boundingBox.getBoundingSphere(new T.Sphere())
     p.add(batch)
   }
   for (const items of solids.values()) if (items.length > 1) mergeParts(p, items, inv, basic)

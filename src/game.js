@@ -79,7 +79,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   $('world').append(renderer.domElement)
   const sun = lighting(scene, renderer),
-    { roofs, cutaway, createWalkingMap } = campus(scene)
+    { roofs, cutaway, createWalkingMap } = campus(scene, renderer)
   const car = convertible(),
     runner = group(scene)
   scene.add(car)
