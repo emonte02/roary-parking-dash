@@ -1,0 +1,18 @@
+[
+  {
+    "id": "rb-cw8",
+    "kind": "covered-walk",
+    "point": [909.35, 0, 472.2],
+    "width": 2.79,
+    "heading": 215,
+    "owner": "CW8-CW8"
+  },
+  {
+    "id": "rb-cbc",
+    "kind": "sidewalk",
+    "point": [918.5, 0, 435],
+    "width": 3.6,
+    "heading": 0,
+    "owner": "030-CBC"
+  }
+]
