@@ -93,6 +93,7 @@ export function sheet() {
     geo.setIndex(indices)
     geo.computeVertexNormals()
     const fabric = new Mesh(geo, surface())
+    fabric.userData.staticPanels = true
     fabric.userData.barriers = barriers
     fabric.castShadow = fabric.receiveShadow = true
     root.add(fabric)

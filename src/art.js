@@ -123,10 +123,12 @@ export function batch(p, finish = oceanPaint, faces) {
       }
     }
     // Share the box/plane draws across the long open fields in the west.
-    // The four-metre section culling still selects individual clusters.
+    // Keep both sides of the softball stand and cages in one batch. The
+    // aisle south of the tennis centre separates them from the soccer field.
     const pack = east < 7 && !o.material.envMap && !slice
+    const row = east < 5 && m[14] < 470 ? 0 : Math.floor(south / 3)
     const key = pack
-      ? 'W:' + o.geometry.uuid + ':' + Math.floor(east / 5) + ':' + Math.floor(south / 3)
+      ? 'W:' + o.geometry.uuid + ':' + Math.floor(east / 5) + ':' + row
       : (o.material.envMap ? o.material.uuid : '') + o.geometry.uuid + ':' + east + ':' + south + slice
     const items = byGeo.get(key) || []
     items.push(o)

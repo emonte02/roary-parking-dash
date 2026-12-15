@@ -12,6 +12,7 @@
     "test:medical": "node test/medical.mjs",
     "test:arena": "node test/arena.mjs",
     "test:fields": "node test/fields.mjs",
+    "test:diamonds": "node test/diamonds.mjs",
     "test:south": "node test/south.mjs",
     "test:west": "node test/west.mjs",
     "test:arts": "node test/arts.mjs",

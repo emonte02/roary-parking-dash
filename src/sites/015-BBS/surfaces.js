@@ -56,6 +56,7 @@ export function surfaces() {
     geometry.setIndex(indices)
     geometry.computeVertexNormals()
     const part = new Mesh(geometry, material)
+    part.userData.staticPanels = true
     part.receiveShadow = true
     installPart(root, part, detail)
   }

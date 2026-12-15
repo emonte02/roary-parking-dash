@@ -148,9 +148,9 @@ function terrace(root, s, plant) {
 }
 
 export function softballPark(root, plant) {
-  field(root)
-  stand(root)
   const s = panels(root)
+  field(root, s)
+  stand(root, s)
   clubhouse(root, s)
   terrace(root, s, plant)
   s.install()

@@ -141,8 +141,7 @@ function score(root, s) {
   s.panel(sign.flag, [340, 341.7], [337.6, 341.2], 12.05, 13.75)
 }
 
-export function field(root) {
-  const s = panels(root)
+export function field(root, s) {
   walks(s)
   lines(s)
   const net = panels(root, true)
@@ -178,5 +177,4 @@ export function field(root) {
   ])
     box(root, steel, x, 3.92, z, 0.08, 7.84, 0.08)
   score(root, s)
-  s.install()
 }

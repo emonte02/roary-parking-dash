@@ -140,12 +140,13 @@ test('swept car stays on the bend into the service apron, clear of the bullpen',
     [490.5, 861],
     [492.4, 856.5],
     [493.35, 853],
-    [494, 849.5],
-    [494.7, 845.8],
-    [494.8, 838],
+    // The car stops before the apron. The gate and the bullpen are on foot.
+    [493.7, 851.6],
   ])
-  for (let d = 0; d <= approach.length; d += 0.15) {
-    const { x, z, angle } = approach.sample(d)
+  assert.equal(onStreet(495, 845.6), false)
+  assert.equal(onStreet(495, 838), false)
+  for (let d = 0; d < approach.length + 0.15; d += 0.15) {
+    const { x, z, angle } = approach.sample(Math.min(d, approach.length))
     const c = Math.cos(angle),
       s = Math.sin(angle)
     assert.equal(nearby(x, z, false, 2.25), null)

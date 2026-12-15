@@ -96,7 +96,10 @@ test('Felsberg Field and the clubhouse share an open concourse', async (t) => {
     fixedBatches(scene)
     scene.onBeforeRender(null, scene, camera)
     const visible = sheets.filter((o) => o.visible)
-    const triangles = visible.reduce((count, o) => count + o.geometry.index.count / 3, 0)
+    const triangles = visible.reduce(
+      (count, o) => count + Math.min(o.geometry.drawRange.count, o.geometry.index.count) / 3,
+      0,
+    )
     scene.onAfterRender()
     assert.ok(visible.length <= 3 && triangles <= 700)
     assert.ok(sheets.every((o) => o.visible))

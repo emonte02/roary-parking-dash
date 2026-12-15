@@ -137,8 +137,8 @@ export function garden() {
       if (garage?.gates.some((t) => Math.hypot(x - t.x, z - t.z) < t.width / 2 + h * 0.86)) return
     }
     // Batch each species over a wider area. The renderer still selects
-    // individual four-meter cells before submitting the visible instances.
-    const key = Math.floor(x / 220) * 100 + Math.floor(z / 220)
+    // individual two-meter cells before submitting the visible instances.
+    const key = Math.floor(x / 440) * 100 + Math.floor(z / 440)
     if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
     const items = tiles.get(key),
       w = h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
@@ -189,6 +189,7 @@ export function garden() {
           i === 4 ? ao : i >= 5 ? shade : leaves,
           entries.length,
         )
+        obj.userData.range = i < 2 ? 239 : 135
         if (i < 4) obj.userData.billboard = true
         if (i < 2) obj.userData.trunk = i === 0 ? 0.19 : 0.32
         entries.forEach((m, j) => obj.setMatrixAt(j, m))
@@ -271,7 +272,7 @@ function surfaceMesh(p, polys, y, material, tileSize = 0) {
         b = pts[face[1]],
         c = pts[face[2]]
       const key = split
-        ? Math.floor((a.x + b.x + c.x) / size) * 100 + Math.floor((a.y + b.y + c.y) / size)
+        ? Math.floor((a.x + b.x + c.x) / size) * 1000 + Math.floor((a.y + b.y + c.y) / size)
         : 0
       if (!tiles.has(key)) tiles.set(key, { pos: [], uv: [], indices: [], vertices: new Map() })
       const { pos, uv, indices, vertices } = tiles.get(key)
@@ -356,7 +357,7 @@ function paintTiles(parent, tileSize) {
   function stripe(color, y) {
     const { r: red, g: green, b: blue } = new T.Color(color)
     function add([x, z, a, b], [u, v, c, d], o, width, end = o) {
-      const key = Math.floor((x + u) / (2 * tileSize)) * 100 + Math.floor((z + v) / (2 * tileSize))
+      const key = Math.floor((x + u) / (2 * tileSize)) * 1000 + Math.floor((z + v) / (2 * tileSize))
       if (!tiles.has(key)) tiles.set(key, { vertices: [], colors: [], indices: [] })
       const { vertices, colors, indices } = tiles.get(key)
       const l = o - width / 2,
@@ -503,7 +504,7 @@ function signSite(x, z) {
 export function roads(scene, plants, multiDraw = true) {
   // On drivers that issue a separate draw for every tile, use coarser
   // groups to bound command overhead. Both paths keep whole triangles.
-  const tileSize = multiDraw ? 20 : 300
+  const tileSize = multiDraw ? 12 : 300
   const root = group(scene)
   surfaceMesh(
     root,

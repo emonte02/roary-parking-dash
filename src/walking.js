@@ -1,3 +1,5 @@
+import { bbsFloor } from './sites/015-BBS/plan.js'
+import { softballFloor, softballEye } from './sites/W06H-SC/plan.js'
 import { northFieldEye, stair as fieldStair } from './sites/034A-34A/plan.js'
 import { studioFloor } from './sites/047-AS/plan.js'
 import { westWingFloor, westWingStairCamera } from './sites/036A-SIPA2/plan.js'
@@ -25,6 +27,8 @@ import { carLength, carWidth } from './vehicle.js'
 // Approaching on foot can use different public entrances from the street reveal.
 const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView, MARC: walkViewMARC }
 const exteriorFloors = [
+  bbsFloor,
+  softballFloor,
   studioFloor,
   westWingFloor,
   marcFloor,
@@ -297,7 +301,13 @@ export function walkingMap(architecture, foliage) {
 
   function cameraDistance(p, angle, distance, height) {
     // Narrow stairs and the folded shades leave no room behind Roary.
-    if (northFieldEye(p.x, p.z) || towerStairCamera(p.x, p.z) || westWingStairCamera(p.x, p.z)) return 0
+    if (
+      softballEye(p.x, p.z) ||
+      northFieldEye(p.x, p.z) ||
+      towerStairCamera(p.x, p.z) ||
+      westWingStairCamera(p.x, p.z)
+    )
+      return 0
     const dx = Math.sin(angle),
       dz = Math.cos(angle)
     for (let d = 0.25; d <= distance; d += 0.2) {

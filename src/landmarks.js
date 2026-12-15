@@ -4,8 +4,7 @@ import { pitbullStadium } from './sites/032-PBST/model.js'
 import { fountain } from './plazas.js'
 import { scale } from './streets.js'
 import * as T from 'three'
-import { photo } from './facades.js'
-import { box, cyl, group, mesh, navy, white, yellow, label } from './art.js'
+import { combine, box, cyl, group, mesh, navy, white, yellow, label } from './art.js'
 const pi = Math.PI
 export function landmarks(p, plant, surveyed = plant) {
   const at = (x, z) => group(p, x * scale, 0, z * scale)
@@ -30,19 +29,21 @@ export function landmarks(p, plant, surveyed = plant) {
 // Home plates and foul lines follow the diamonds on the Navigate plan.
 function sportsFields(at, p, surveyed) {
   const turf = 0x37794a
-  function diamond(x, z, r, dir, code) {
+  function diamond(x, z, r, dir) {
     const g = at(x, z)
     g.rotation.y = (-dir * pi) / 2
     const radius = r * scale
+    const turfLayers = group(g)
     const arc = (start, end, c, y, offset = 0) => {
       const disk = new T.RingGeometry(start, end, 36, 1, 0, pi / 2)
-      mesh(g, disk, c, offset, y, -offset).rotation.x = -pi / 2
+      mesh(turfLayers, disk, c, offset, y, -offset).rotation.x = -pi / 2
     }
     arc(0, radius, turf, 0.024)
     arc(radius - 3.3, radius, 0xca9963, 0.04)
-    const base = code === 'SC' ? 18.3 : 27.4
+    const base = 27.4
     arc(0, base * 1.72, 0xd69053, 0.047)
-    if (code !== 'SC') box(g, turf, base / 2, 0.055, -base / 2, base - 4, 0.011, base - 4)
+    combine(turfLayers)
+    box(g, turf, base / 2, 0.055, -base / 2, base - 4, 0.011, base - 4)
     cyl(g, 0xcd8448, base / 2, 0.071, -base / 2, 3.1, 0.02)
     for (const i of [0, base]) for (const j of [0, base]) box(g, white, i, 0.1, -j, 0.51, 0.04, 0.51)
     for (const j of [0, 1]) {
@@ -58,31 +59,9 @@ function sportsFields(at, p, surveyed) {
       )
       cyl(g, yellow, j * radius, 3.5, -(1 - j) * radius, 0.11, 7)
     }
-    if (!code) return
-    for (let i = 0; i < 28; i++) {
-      const a = ((i + 0.5) * pi) / 56
-      box(
-        g,
-        navy,
-        radius * Math.cos(a),
-        1.22,
-        -radius * Math.sin(a),
-        0.23,
-        2.45,
-        (radius * pi) / 56 + 0.1,
-      ).rotation.y = a
-    }
-    const stand = group(g, -6, 0, 6)
-    stand.rotation.y = (3 * pi) / 4
-    const width = code === 'SC' ? 24 : 36
-    for (let j = 0; j < 7; j++)
-      box(stand, j % 2 ? navy : 0xc6cfd9, 0, 0.5 + j * 0.39, -j * 0.61, width, 1, 0.67)
-    box(stand, navy, 0, 6, -4.6, width, 7, 1.4)
-    photo(stand, code, 0, 6, -3.84, width - 0.2, 6.9)
-    box(stand, white, 0, 9.6, -3, width + 0.5, 0.25, 4.8)
   }
-  softballPark(p, surveyed, diamond)
-  baseballPark(p, surveyed, diamond)
+  softballPark(p, surveyed)
+  baseballPark(p, surveyed)
   for (const [x, z, r, dir] of [
     [379, 952, 98, -1],
     [409, 952, 98, 0],

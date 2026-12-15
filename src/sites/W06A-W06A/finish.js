@@ -103,5 +103,7 @@ export function panels(root) {
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geo.setIndex(indices)
   geo.computeVertexNormals()
-  mesh(root, geo, (material ??= finish()), 0, 0, 0).receiveShadow = true
+  const surface = mesh(root, geo, (material ??= finish()), 0, 0, 0)
+  surface.receiveShadow = true
+  surface.userData.staticPanels = true
 }

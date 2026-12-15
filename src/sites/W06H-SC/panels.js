@@ -22,7 +22,7 @@ function material() {
   return (surface = new MeshLambertMaterial({ map, vertexColors: true, side: DoubleSide, alphaTest: 0.42 }))
 }
 
-// Folded sheets share one draw per zone, including the cutouts in the
+// The field and stand share one opaque draw, including cutouts in the
 // railings. Keep the physical screens in the same coordinates as their art.
 export function panels(root, net = false) {
   const xyz = [],
@@ -85,6 +85,7 @@ export function panels(root, net = false) {
         depthWrite: false,
       })
     const o = mesh(root, g, net ? wire : mat, 0, 0, 0)
+    o.userData.staticPanels = true
     o.receiveShadow = true
     o.userData.barriers = barriers
   }

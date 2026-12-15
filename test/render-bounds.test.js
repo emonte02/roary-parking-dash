@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   Group,
+  BatchedMesh,
   BufferGeometry,
   Float32BufferAttribute,
   Mesh,
@@ -252,4 +253,54 @@ test('One stand can cull faces outside either end without losing a long railing 
   check(29, 0.5, [])
   stand.castShadow = true
   check(29, 0.5, [6, 7, 8])
+})
+
+test('Camera changes select thin ground strips without changing their survey or hidden state', () => {
+  const scene = new Scene()
+  const road = new BatchedMesh(3, 4, 6, new MeshBasicMaterial())
+  road.sortObjects = false
+  road.userData.ground = true
+  road.position.x = 100
+  const lane = road.addGeometry(new PlaneGeometry(2, 80))
+  for (const x of [0, 12, 24]) {
+    const id = road.addInstance(lane)
+    road.setMatrixAt(id, new Matrix4().makeTranslation(x, 0, 0))
+  }
+  road.setVisibleAt(2, false)
+  scene.add(road)
+  scene.updateMatrixWorld(true)
+  fixedBatches(scene)
+  const camera = new OrthographicCamera(-2, 2, 2, -2, 0.1, 60)
+  const visibility = () => [0, 1, 2].map((i) => road.getVisibleAt(i))
+  for (const x of [100, 124, 112, 100]) {
+    camera.position.set(x, 0, 20)
+    camera.updateMatrixWorld()
+    scene.onBeforeRender(null, scene, camera)
+    assert.equal(road.visible, x !== 124)
+    assert.deepEqual(visibility(), [x === 100, x === 112, false])
+    scene.onAfterRender()
+    assert.equal(road.perObjectFrustumCulled, true)
+    assert.equal(road.visible, true)
+    assert.deepEqual(visibility(), [true, true, false])
+  }
+})
+
+test('Foliage range uses horizontal distance to the nearest crown edge across a large tile', () => {
+  const scene = new Scene()
+  const camera = new OrthographicCamera(-100, 100, 100, -100, 0.1, 500)
+  const trees = new InstancedMesh(new PlaneGeometry(8, 12), new MeshBasicMaterial(), 4)
+  trees.userData.billboard = true
+  trees.userData.range = 45
+  for (const [i, x] of [0, 47, 52, 66].entries()) trees.setMatrixAt(i, new Matrix4().makeTranslation(x, 0, 0))
+  scene.add(trees)
+  scene.updateMatrixWorld(true)
+  fixedBatches(scene)
+  camera.position.set(0, 240, 0)
+  camera.up.set(0, 0, -1)
+  camera.lookAt(0, 0, 0)
+  camera.updateMatrixWorld()
+  scene.onBeforeRender(null, scene, camera)
+  assert.equal(trees.count, 2)
+  scene.onAfterRender()
+  assert.equal(trees.count, 4)
 })

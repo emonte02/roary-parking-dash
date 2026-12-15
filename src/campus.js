@@ -299,7 +299,7 @@ export function campus(scene, renderer) {
   }
   for (const obj of foliage.children) {
     const { center, radius } = obj.boundingSphere
-    details.push({ obj, x: center.x, z: center.z, r: radius + (obj.material.transparent ? 135 : 239) })
+    details.push({ obj, x: center.x, z: center.z, r: radius + obj.userData.range })
   }
   function cutaway(camera, player, t = 0) {
     for (const { paint, roof } of roofs) paint.visible = camera.y > roof.position.y + paint.position.y

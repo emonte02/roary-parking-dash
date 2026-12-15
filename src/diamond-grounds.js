@@ -76,7 +76,6 @@ function felsbergTrees(plant) {
   for (const [x, z] of [
     [286.11, 305.5],
     [378.09, 338.5],
-    [260.51, 336.25],
   ])
     plant(1, x, z, 8.91)
   for (let j = 0; j < 19; j++) plant(2, 252.8 + 1.38 * j, 341.4 - 1.46 * j, 1.92)

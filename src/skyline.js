@@ -1,4 +1,3 @@
-import { baseballTower } from './sites/015-BBS/model.js'
 // Distinct silhouettes and public entrances. Anchors use the survey frame in metres.
 import * as T from 'three'
 import { box, cyl, group, mesh, label, white, navy, yellow } from './art.js'
@@ -24,7 +23,6 @@ function rotunda(p, x, z, r, h, finish, panes, levels) {
   return drum
 }
 export function skyline(root) {
-  baseballTower(root)
   rotunda(root, 918, 878, 7.6, 16.7, cream, 14, 4)
   const child = group(root, 355, 0, 545)
   for (const x of [-3.42, 3.42]) cyl(child, 0xbf4634, x, 2.26, 2.87, 0.47, 4.52)

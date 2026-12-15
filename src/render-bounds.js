@@ -14,6 +14,11 @@ function bounds(box) {
 // A single draw can contain several buildings. Partition by the horizontal
 // centers, but use the full transformed extents to reject a group. Preserve
 // the original order even when two walls share a face.
+function cellKey({ min, max }) {
+  // Two-metre cells. Bound the full object, including overhangs.
+  return Math.floor((min.x + max.x) / 4) * 2000 + Math.floor((min.z + max.z) / 4)
+}
+
 function sections(obj) {
   if (obj.count < 4 || ((obj.material.transparent || obj.material.map) && !obj.parent?.userData.garden))
     return
@@ -31,7 +36,7 @@ function sections(obj) {
       box.min.z -= radius
       box.max.z += radius
     }
-    const key = Math.floor((box.min.x + box.max.x) / 8) * 1000 + Math.floor((box.min.z + box.max.z) / 8)
+    const key = cellKey(box)
     if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0 })
     const cell = cells.get(key)
     cell.box.union(box)
@@ -71,10 +76,10 @@ function panels(obj) {
     }
     // Keep long faces out of small cells at their midpoint.
     const large = box.max.x - box.min.x > 8 || box.max.z - box.min.z > 8
-    const key = large
-      ? -i - 1
-      : Math.floor((box.min.x + box.max.x) / 8) * 1000 + Math.floor((box.min.z + box.max.z) / 8)
-    if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0 })
+    // Keep edge-on faces out of the same cell as treads and roofs.
+    const edge = box.min.x === box.max.x ? 1 : box.min.z === box.max.z ? 2 : 0
+    const key = large ? -i - 1 : cellKey(box) * 3 + edge
+    if (!cells.has(key)) cells.set(key, { box: new Box3(), count: 0, edge })
     const cell = cells.get(key)
     cell.box.union(box)
     cell.count += 3
@@ -92,11 +97,32 @@ function panels(obj) {
   }
 }
 
-function select(obj, parts, frustum) {
+// Horizontal distance keeps the overhead view independent of camera elevation.
+function inRange({ min, max }, x, z, range) {
+  const dx = Math.max(0, min.x - x, x - max.x)
+  const dz = Math.max(0, min.z - z, z - max.z)
+  return dx * dx + dz * dz <= range * range
+}
+
+function select(obj, parts, frustum, camera) {
+  const world = camera.matrixWorld.elements
+  const x = world[12],
+    z = world[14]
+  const range = obj.userData.range
   let count = 0,
     changed = false
   for (const cell of parts.cells) {
-    const visible = frustum.intersectsBox(obj.castShadow ? cell.shadow : cell.box)
+    // A zero-width projection cannot cover a pixel. Never discard a
+    // potential shadow caster, even when only its edge faces the lens.
+    const edgeOn =
+      cell.edge &&
+      !obj.castShadow &&
+      camera.isOrthographicCamera &&
+      Math.abs(world[cell.edge === 1 ? 8 : 10]) < 1e-12
+    const visible =
+      !edgeOn &&
+      frustum.intersectsBox(obj.castShadow ? cell.shadow : cell.box) &&
+      (!range || inRange(cell.box, x, z, range))
     if (visible !== cell.visible) changed = true
     cell.visible = visible
     if (visible) count += cell.count
@@ -127,8 +153,23 @@ function select(obj, parts, frustum) {
 // arrays before a collision index, cutaway or survey ray reads the scene.
 export function fixedBatches(scene) {
   const candidates = []
+  // Flat tiles have very loose bounding spheres, especially on long drives.
+  // Use their actual world extents and skip empty multi-draw submissions.
+  const surfaces = []
   scene.traverse((obj) => {
-    if (!obj.isMesh || obj.isBatchedMesh) return
+    if (!obj.isMesh) return
+    if (obj.isBatchedMesh) {
+      if (!obj.userData.ground || obj.castShadow) return
+      const tiles = [],
+        transform = new Matrix4()
+      for (let id = 0; id < obj.instanceCount; id++) {
+        const box = obj.getBoundingBoxAt(obj.getGeometryIdAt(id), new Box3())
+        obj.getMatrixAt(id, transform)
+        tiles.push(box.applyMatrix4(transform.premultiply(obj.matrixWorld)))
+      }
+      surfaces.push({ obj, tiles, skipped: [], cull: obj.perObjectFrustumCulled })
+      return
+    }
     if (!obj.isInstancedMesh) {
       if (
         obj.userData.staticPanels ||
@@ -167,16 +208,42 @@ export function fixedBatches(scene) {
     frustum.setFromProjectionMatrix(
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
+    for (const { obj, tiles, skipped } of surfaces) {
+      if (!obj.visible) continue
+      obj.perObjectFrustumCulled = false
+      let any = false
+      for (let i = 0; i < tiles.length; i++) {
+        if (!obj.getVisibleAt(i)) continue
+        if (frustum.intersectsBox(tiles[i])) {
+          any = true
+          continue
+        }
+        obj.setVisibleAt(i, false)
+        skipped.push(i)
+      }
+      if (!any) {
+        hidden.push(obj)
+        obj.visible = false
+      }
+    }
     for (const candidate of candidates) {
       const { obj, box, shadow, parts } = candidate
       if (!obj.visible) continue
-      if (!frustum.intersectsBox(obj.castShadow ? shadow : box) || (parts && !select(obj, parts, frustum))) {
+      if (
+        !frustum.intersectsBox(obj.castShadow ? shadow : box) ||
+        (parts && !select(obj, parts, frustum, camera))
+      ) {
         hidden.push(obj)
         obj.visible = false
       } else if (parts && (parts.drawRange || obj.count !== parts.count)) selections.push(candidate)
     }
   }
   scene.onAfterRender = () => {
+    for (const { obj, skipped, cull } of surfaces) {
+      obj.perObjectFrustumCulled = cull
+      for (const id of skipped) obj.setVisibleAt(id, true)
+      skipped.length = 0
+    }
     for (const obj of hidden) obj.visible = true
     for (const { obj, parts } of selections) {
       if (parts.drawRange) parts.drawRange.count = Infinity

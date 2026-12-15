@@ -126,5 +126,5 @@ export function softballStoreThree(root, plant) {
   geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
-  mesh(root, geometry, finish, center[0], 0, center[1])
+  mesh(root, geometry, finish, center[0], 0, center[1]).userData.staticPanels = true
 }

@@ -14,7 +14,6 @@ import {
   tread,
 } from './plan.js'
 import { sign } from './paint.js'
-import { panels } from './panels.js'
 
 const frame = 0x43515d,
   treadColor = 0x999f9f,
@@ -25,7 +24,7 @@ function inset([x, z], [u, v], r) {
   return [x + (u - x) * k, z + (v - z) * k]
 }
 
-function seats(s, west) {
+function seats(s) {
   // The centre is a bank of separate navy seats. The flanking wings
   // have continuous aluminium planks. Leave a gangway at each mitre.
   for (let row = 0; row < rows; row++) {
@@ -35,11 +34,10 @@ function seats(s, west) {
       back = section(d + run),
       seat = section(d + 0.49)
     for (let i = 0; i < 3; i++) {
-      const bank = i === 0 ? west : s
       const a = front[i],
         b = front[i + 1]
-      bank.panel(0x879399, a, b, y, y + rise)
-      bank.quad(
+      s.panel(0x879399, a, b, y, y + rise)
+      s.quad(
         treadColor,
         xyz(a, y + rise),
         xyz(b, y + rise),
@@ -49,12 +47,12 @@ function seats(s, west) {
       const p = inset(seat[i], seat[i + 1], i ? 0.9 : 0.25)
       const q = inset(seat[i + 1], seat[i], i === 2 ? 0.25 : 0.9)
       if (i === 1) {
-        if (row < rows - 1) bank.panel(sign.seats, q, p, y + 0.46, y + 0.98)
+        if (row < rows - 1) s.panel(sign.seats, q, p, y + 0.46, y + 0.98)
       } else {
         const u = inset(front[i], front[i + 1], i ? 0.9 : 0.25)
         const v = inset(front[i + 1], front[i], i === 2 ? 0.25 : 0.9)
-        bank.quad(alloy, xyz(p, y + 0.65), xyz(q, y + 0.65), xyz(v, y + 0.65), xyz(u, y + 0.65))
-        bank.panel(0xc1c6c6, u, v, y + 0.53, y + 0.65)
+        s.quad(alloy, xyz(p, y + 0.65), xyz(q, y + 0.65), xyz(v, y + 0.65), xyz(u, y + 0.65))
+        s.panel(0xc1c6c6, u, v, y + 0.53, y + 0.65)
       }
     }
   }
@@ -134,11 +132,7 @@ function stair(s, { x, start }) {
   s.panel(sign.brace, [lower, start - 4.12], [upper, start - 4.12], 0, 2.08, true)
 }
 
-export function stand(root) {
-  // The west flight and benches lie outside the approach from tennis.
-  // Give them separate bounds so a phone can skip the entire wing.
-  const s = panels(root),
-    west = panels(root)
+export function stand(root, s) {
   const lip = section(0),
     back = section(aisle)
   for (let i = 0; i < 3; i++) {
@@ -185,9 +179,7 @@ export function stand(root) {
     s.panel(frame, a, b, deck - 0.16, deck)
     s.panel(sign.rail, a, b, deck, deck + 1.15)
   }
-  stair(west, flights[0])
+  stair(s, flights[0])
   stair(s, flights[1])
-  seats(s, west)
-  west.install()
-  s.install()
+  seats(s)
 }
