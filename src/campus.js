@@ -1,3 +1,9 @@
+import { greekHouse } from './sites/GH1-GH1/model.js'
+import { jelke } from './sites/GH2-SPE/model.js'
+import { childCenter } from './sites/017-CCLC/model.js'
+import { centerAnnex } from './sites/M05-M05/model.js'
+import { shedA } from './sites/017A-17A/model.js'
+import { shedB } from './sites/017B-17B/model.js'
 import { apartmentGrounds } from './apartments-grounds.js'
 import { apartmentGazebo } from './sites/GZ8-GZ8/model.js'
 import { apartmentA } from './sites/THA-UAA/model.js'
@@ -107,7 +113,11 @@ import { soccerStadium } from './sites/018-18/model.js'
 import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
-const eastCourts = {
+const individualSites = {
+  GH1: greekHouse,
+  SPE: jelke,
+  CCLC: childCenter,
+  M05: centerAnnex,
   UAA: apartmentA,
   UAB: apartmentB,
   UAC: apartmentC,
@@ -234,8 +244,8 @@ export function campus(scene, renderer) {
       eastOneCutaway = eastOne(p, plants.surveyed, poly, mainFaces)
       continue
     }
-    if (eastCourts[name]) {
-      eastCourts[name](p, plants.surveyed, poly, mainFaces)
+    if (individualSites[name]) {
+      individualSites[name](p, plants.surveyed, poly, mainFaces)
       continue
     }
     if (name === 'LH') {
@@ -308,6 +318,8 @@ export function campus(scene, renderer) {
   arenaGrounds(p, plants.surveyed)
   fieldGrounds(p, plants.surveyed)
   residenceGrounds(p, plants.surveyed)
+  shedA(p, plants.surveyed)
+  shedB(p, plants.surveyed)
   apartmentGazebo(p, plants.surveyed)
   apartmentGrounds(p, plants.surveyed)
   housingGrounds(p, plants.surveyed)

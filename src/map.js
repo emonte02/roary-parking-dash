@@ -249,7 +249,7 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
         for (const [code, , a, b] of apartmentStops) text(code, a * scale, b * scale, 56, 'white')
         text('SIPA II', ...sipa2, 56, 'white')
         for (const [code, , a, b] of namedPlaces) {
-          if (code === 'LHN' || code === 'LHS') text(code, a * scale, b * scale, 60, 'white')
+          if (['LHN', 'LHS', 'GH1', 'SPE'].includes(code)) text(code, a * scale, b * scale, 60, 'white')
         }
       }
     }

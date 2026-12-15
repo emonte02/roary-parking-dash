@@ -24,6 +24,8 @@ export const apartmentStops = [
 export const namedPlaces = [
   ...labels,
   ...apartmentStops,
+  ['GH1', 'Greek Housing 1', 1566 / scale, 879 / scale],
+  ['SPE', 'Jelke Learning Community', 1589 / scale, 847 / scale],
   ['LHN', 'Lakeview Hall North', 1105 / scale, 786 / scale],
   ['LHS', 'Lakeview Hall South', 1105 / scale, 844 / scale],
   ['SIPA2', 'School of International & Public Affairs II', sipa2[0] / scale, sipa2[1] / scale],
