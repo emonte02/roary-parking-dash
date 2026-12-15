@@ -4,8 +4,7 @@ import { cscPoint } from './csc-site.js'
 import { roads, scale, labels, extent, areas, stalls } from './streets.js'
 import photos from '../data/photos.json' with { type: 'json' }
 import { garages } from './route.js'
-import water from '../data/water.json' with { type: 'json' }
-import paths from '../data/walks.json' with { type: 'json' }
+import { fountain, paths, water } from './court-site.js'
 import buildings from '../data/buildings.json' with { type: 'json' }
 import zones from '../data/zones.json'
 export function garageMap(m, g, upper = false) {
@@ -111,6 +110,7 @@ export function campusGuide(sheet, layer, current, teleport, parked) {
   const shops = cscPoint(-26, -27)
   const sipa2 = [884, 551]
   const places = [
+    ['Founders Court', fountain.name, fountain.x / scale, fountain.z / scale],
     ['SIPA II', 'School of International & Public Affairs II', sipa2[0] / scale, sipa2[1] / scale],
     ...labels.map(([code, name, a, b]) =>
       code === 'CSC' ? [code, name, admin[0] / scale, admin[1] / scale] : [code, name, a, b],

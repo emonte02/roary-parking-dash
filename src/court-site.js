@@ -1,0 +1,91 @@
+// Founders Court, registered between DM's east lecture hall, PC and GL.
+// Radii include the outer seat lip for collision. Angles run east to south.
+import walks from '../data/walks.json' with { type: 'json' }
+import original from '../data/water.json' with { type: 'json' }
+import { rect } from './plan-ring.js'
+
+export const fountain = { name: 'The Fountain', x: 1190.8, z: 595, radius: 7.86 }
+export const fountainView = [1180, 2, 582.5, fountain.x, 2, fountain.z]
+export function radial(radius, degrees) {
+  const a = (degrees * Math.PI) / 180
+  return [fountain.x + radius * Math.cos(a), fountain.z + radius * Math.sin(a)]
+}
+const pool = Array.from({ length: 64 }, (_, i) => radial(fountain.radius, (i * 360) / 64))
+export const water = original.map((rings) =>
+  rings[0].every(([x, z]) => Math.hypot(x - fountain.x, z - fountain.z) < 10) ? [pool] : rings,
+)
+
+// Continue the limestone walk over the slivers of turf at the four
+// approaches. Keep the map, paving and procedural planting mask in sync.
+export const paths = [
+  ...walks,
+  [rect(1200, 591.4, 1228, 594.8)],
+  [rect(1182.1, 605.8, 1189, 615.8)],
+  [rect(1176.1, 582.1, 1181.4, 591.6)],
+  [rect(1171.2, 591.3, 1180, 597.8)],
+  [rect(1134, 587.4, 1138.3, 615.8)],
+]
+
+// Planting islands leave gaps toward GL, GC and PC and the west path.
+export const beds = [
+  [-162, -148],
+  [-115, -62],
+  [-48, -16],
+  [16, 82],
+  [126, 161],
+]
+export function arcBed(start, end) {
+  const n = Math.ceil((end - start) / 6)
+  const edge = (r) => Array.from({ length: n + 1 }, (_, i) => radial(r, start + ((end - start) * i) / n))
+  return [...edge(12.3), ...edge(14.8).reverse()]
+}
+export const islands = beds.map(([start, end]) => arcBed(start, end))
+
+// The three chevron terraces face DM. Use identical outlines for the
+// visible treads and pedestrian elevations, including their diagonal ends.
+export const terraces = []
+for (let i = 0; i < 3; i++) {
+  const x = 1132.9 + i * 3
+  const z = 594.4 - i * 1.65
+  const nose = [
+    [x - 2.6, z],
+    [x, 596],
+    [x, 606],
+    [x - 2.6, 1202 - z],
+  ]
+  if (i === 2) {
+    // Carry the top landing to both flights along the second tier's bevel.
+    nose.unshift([1134, 592.365])
+    nose.push([1134, 609.635])
+  }
+  const rear =
+    i === 2
+      ? [
+          [1134, 590.75],
+          [1138.3, 590.75],
+          [1143, 595.6],
+          [1143, 606.4],
+          [1138.3, 611.25],
+          [1134, 611.25],
+        ]
+      : [
+          [x + 0.4, z - 1.65],
+          [x + 3, 596],
+          [x + 3, 606],
+          [x + 0.4, 1202 - z + 1.65],
+        ]
+  terraces.push({ ring: [...nose, ...rear.reverse()], nose, y: (i + 1) * 0.24 })
+}
+for (const side of [-1, 1]) {
+  for (let j = 0; j < 4; j++) {
+    const z = 601 + side * (10.25 + j * 0.52)
+    terraces.push({
+      ring: rect(1134, z, 1138.3, z + side * 0.52),
+      nose: [
+        [1134, z + side * 0.52],
+        [1138.3, z + side * 0.52],
+      ],
+      y: 0.72 - 0.15 * j,
+    })
+  }
+}

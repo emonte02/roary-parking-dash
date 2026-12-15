@@ -849,7 +849,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const sz = Math.round(T.MathUtils.lerp(p.z + 7 * cos(a), focus?.[5] ?? p.z, wide) * 8) / 8
     sun.position.set(sx - 45, 57, sz - 36)
     sun.target.position.set(sx, 0, sz)
-    cutaway(cam.position, p)
+    cutaway(cam.position, p, s.t)
     const current = garageAt(p.x, p.z)
     const incline = activeRamp(current, p)
     const behind = garageAt(cam.position.x, cam.position.z)

@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
+    "test:mall": "node test/mall.mjs",
     "test:mobile": "npm run build && node test/mobile.mjs",
     "site": "node scripts/sites/cli.mjs"
   },

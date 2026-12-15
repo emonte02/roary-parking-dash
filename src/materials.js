@@ -123,3 +123,35 @@ membrane.onBeforeCompile = (shader) => {
     `,
     )
 }
+
+// Warm cast stone at the fountain and amphitheater. Reuse the same grain
+// as the buildings, with expansion joints cut across the paving in plan.
+export const courtStone = new T.MeshLambertMaterial({ vertexColors: true })
+courtStone.onBeforeCompile = (shader) => {
+  shader.uniforms.aggregate = { value: grain }
+  shader.vertexShader =
+    'varying vec3 sitePoint;\n' +
+    shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `
+    #include <begin_vertex>
+    sitePoint=(modelMatrix * vec4(position,1.)).xyz;
+  `,
+    )
+  shader.fragmentShader =
+    'varying vec3 sitePoint; uniform sampler2D aggregate;\n' +
+    shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `
+    #include <color_fragment>
+    vec2 uvStone=sitePoint.xz + sitePoint.y;
+    float stone=texture2D(aggregate,uvStone*.28).r;
+    float mottle=texture2D(aggregate,uvStone*.016).r;
+    vec2 joint=abs(fract(sitePoint.xz / 2.8)-.5);
+    vec2 aa=max(fwidth(joint),vec2(.0001));
+    vec2 cut=smoothstep(.495-aa,.495+aa,joint)*(1.-smoothstep(.012,.06,aa));
+    float seam=max(cut.x,cut.y);
+    diffuseColor.rgb*=(.83+.2*stone+.10*mottle)*(1.-.27*seam);
+  `,
+    )
+}

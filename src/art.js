@@ -96,7 +96,7 @@ export function batch(p, finish = oceanPaint) {
     p.add(batch)
   }
 }
-export function combine(p) {
+export function combine(p, material = basic) {
   const parts = []
   p.updateWorldMatrix(true, true)
   const inv = p.matrixWorld.clone().invert()
@@ -110,7 +110,7 @@ export function combine(p) {
     parts.push([o, geo])
   })
   if (!parts.length) return
-  p.add(new T.Mesh(mergeGeometries(parts.map((a) => a[1])), basic))
+  p.add(new T.Mesh(mergeGeometries(parts.map((a) => a[1])), material))
   for (const [o] of parts) {
     o.removeFromParent()
   }

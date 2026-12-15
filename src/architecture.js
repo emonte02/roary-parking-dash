@@ -33,25 +33,42 @@ export function arcade(p, w, stone, height = 3.3, depth = 1.8, open = false) {
 // Reuse the arcade profile without glazing the openings between buildings.
 export function passages(root, scene) {
   for (const [j, path] of walks.entries()) {
+    const directions = path.slice(1).map(([x, z], i) => Math.atan2(z - path[i][1], x - path[i][0]))
+    // Miter the rows of piers on the bisector for both square and angled
+    // turns. The incoming leg builds the common post once at each corner.
+    const bend = (i) =>
+      i > 0 && i < directions.length ? Math.tan((directions[i] - directions[i - 1]) / 2) : 0
     for (let i = 1; i < path.length; i++) {
       const [x, z] = path[i - 1],
         [X, Z] = path[i]
       const length = Math.hypot(X - x, Z - z)
       const span = group(root, (x + X) / 2, 0, (z + Z) / 2)
-      span.rotation.y = Math.atan2(z - Z, X - x)
+      span.rotation.y = -directions[i - 1]
       const arched = j === 0 || j === 5
-      const count = Math.max(1, Math.round(length / (arched ? 4.85 : 6.25)))
-      const step = length / count
       const height = arched ? 4.4 : 3.9
-      box(span, 0xdbcbb5, 0, 0.033, 0, length + 0.45, 0.07, 4.12)
-      box(span, trim, 0, height, 0, length + 0.55, 0.38, 4.36)
-      box(span, 0xafa89c, 0, height + 0.22, 0, length + 0.26, 0.12, 3.97)
+      const start = bend(i - 1),
+        end = bend(i)
+      // The incoming slab owns the square elbow. Shallow bends need
+      // enough overlap at the outside edge to cover the corner post.
+      function slab(color, y, h, width, extra) {
+        const a = j === 0 && start ? width / 2 : -Math.max(Math.abs(start) * width, extra) / 2
+        const b = Math.max(Math.abs(end) * width, extra) / 2
+        box(span, color, (a + b) / 2, y, 0, length + b - a, h, width)
+      }
+      slab(0xdbcbb5, 0.033, 0.07, 4.12, 0.45)
+      slab(trim, height, 0.38, 4.36, 0.55)
+      slab(0xafa89c, height + 0.22, 0.12, 3.97, 0.26)
       for (const side of [-1, 1]) {
+        const v = side * 1.69
+        const left = -length / 2 + v * start
+        const right = length / 2 - v * end
+        const count = Math.max(1, Math.round((right - left) / (arched ? 4.85 : 6.25)))
+        const step = (right - left) / count
         for (let k = 0; k <= count; k++) {
-          const u = k * step - length / 2
-          const v = side * 1.69
+          const u = left + k * step
           const a = span.rotation.y
           if (
+            !(start && k === 0) &&
             clearForProp(
               span.position.x + Math.cos(a) * u + Math.sin(a) * v,
               span.position.z - Math.sin(a) * u + Math.cos(a) * v,

@@ -1,6 +1,6 @@
 import { Matrix4 } from 'three'
 import buildings from '../data/buildings.json' with { type: 'json' }
-import water from '../data/water.json' with { type: 'json' }
+import { fountain, fountainView, islands, terraces, water } from './court-site.js'
 import { caseFloor, lakeView } from './case-site.js'
 import { groundPlans, coreViews } from './core-plans.js'
 import { extent, labels } from './streets.js'
@@ -71,7 +71,7 @@ export function walkingMap(architecture, foliage) {
         cells.get(id).push(obstacle)
       }
   }
-  function polygon(rings, top) {
+  function polygon(rings, top, step = false) {
     const xs = rings[0].map(([x]) => x),
       zs = rings[0].map(([, z]) => z)
     const left = Math.min(...xs),
@@ -81,10 +81,13 @@ export function walkingMap(architecture, foliage) {
     add((left + right) / 2, (north + south) / 2, (right - left) / 2, (south - north) / 2, {
       low: -1,
       top,
+      step,
       hit: (x, z, pad) => touches(rings, x, z, pad),
     })
   }
   for (const rings of water) polygon(rings, 0.35)
+  for (const ring of islands) polygon([ring], 0.56)
+  for (const { ring, y } of terraces) polygon([ring], y, true)
   for (const [code, rings] of buildings) {
     if (groundPlans[code]) for (const ring of groundPlans[code]) polygon([ring], Infinity)
     else polygon(rings, Infinity)
@@ -201,7 +204,7 @@ export function walkingMap(architecture, foliage) {
 
   function landing(x, z, car, name, view) {
     const code = name && labels.find(([, title]) => title === name)?.[0]
-    const stop = code === 'CASE' ? lakeView : coreViews[code] || view
+    const stop = name === fountain.name ? fountainView : code === 'CASE' ? lakeView : coreViews[code] || view
     if (stop) {
       // Start at the public approach for named stops, facing the landmark.
       const [a, , b, u, , v] = stop

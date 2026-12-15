@@ -230,8 +230,7 @@ function grain(color, amount, kind) {
 const tarmac = grain(0x626773, 87, 'road')
 const grass = grain(0x82b053, 85, 'grass')
 const pavement = grain(0xf6ead7, 39, 'walk')
-import walks from '../data/walks.json' with { type: 'json' }
-import water from '../data/water.json' with { type: 'json' }
+import { paths as walks, water } from './court-site.js'
 import { lotSpaces, clearForProp } from './route.js'
 function surfaceMesh(p, polys, y, material) {
   const pos = [],

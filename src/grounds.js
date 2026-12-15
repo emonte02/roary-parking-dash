@@ -5,8 +5,7 @@ import { walks as coveredWalks, bridges } from './passages.js'
 import { inComplex } from './csc-site.js'
 import { extent, labels } from './streets.js'
 import { clearForProp } from './route.js'
-import water from '../data/water.json' with { type: 'json' }
-import walks from '../data/walks.json' with { type: 'json' }
+import { paths as walks, water } from './court-site.js'
 import footprints from '../data/buildings.json' with { type: 'json' }
 
 // Rasterize exclusions once at startup. A single lookup checks all courtyards,
@@ -45,6 +44,7 @@ function plantingMask() {
     [1235, 496, 38, 36],
     [1077, 636, 39, 24],
     [1141, 555, 61, 16],
+    [1128, 560, 100, 55],
     [1363, 646, 53, 49],
     [1090, 499, 165, 22],
     [1157, 601, 53, 44],
@@ -62,14 +62,14 @@ function plantingMask() {
 
 const pole = 0x37434b,
   cap = 0x878c88
-function lamp(g, x, z) {
+export function lamp(g, x, z) {
   cyl(g, pole, x, 2.27, z, 0.078, 4.54)
   cyl(g, pole, x, 0.35, z, 0.14, 0.7)
   cyl(g, 0xf6edd3, x, 4.56, z, 0.24, 0.34)
   cyl(g, cap, x, 4.8, z, 0.56, 0.14)
   cyl(g, cap, x, 4.91, z, 0.34, 0.12)
 }
-function bench(g) {
+export function bench(g) {
   for (const x of [-0.91, 0.91]) box(g, pole, x, 0.26, 0, 0.12, 0.52, 0.71)
   for (let j = -2; j <= 2; j++) box(g, 0x915f40, 0, 0.55, 0.138 * j, 2.47, 0.1, 0.124)
   for (const y of [0.81, 1.04]) box(g, 0x975c3e, 0, y, -0.31, 2.47, 0.18, 0.088)
@@ -187,7 +187,6 @@ export function grounds(root, plant) {
     [1042, 657],
     [1032, 677],
     [1098, 669],
-    [1156, 586],
     [1359, 679],
     [1320, 689],
     [863, 581],
@@ -213,7 +212,6 @@ export function grounds(root, plant) {
     [928, 425, 8, 0, 6],
     [807, 592, 0, 9, 7],
     [1462, 615, -3.3, 6, 7],
-    [1191, 574, 0, 8, 4],
   ])
     for (let i = 0; i < n; i++) {
       const X = x + i * dx,
@@ -222,9 +220,6 @@ export function grounds(root, plant) {
       for (let j = -2; j <= 2; j++) plant(2, X + (j * dx) / 9, Z + (j * dz) / 9, 1.17)
     }
   for (const [x, z] of [
-    [1182, 624],
-    [1175, 624],
-    [1192, 624],
     [661, 502],
     [661, 523],
     [1323, 687],

@@ -1,3 +1,4 @@
+import { foundersCourt } from './founders-court.js'
 import { groundPlans } from './core-plans.js'
 import { computing } from './case.js'
 import { stocker } from './science.js'
@@ -66,6 +67,7 @@ export function campus(scene) {
   landmarks(p, plants.plant)
   skyline(p)
   grounds(p, plants.plant)
+  const updateCourt = foundersCourt(p, plants.surveyed)
   const gateCutaway = gateways(scene, p, plants.plant)
   for (let k = 0; k < 280; k++) {
     const x = scale * (92 + 5 * k)
@@ -108,7 +110,8 @@ export function campus(scene) {
     const { center, radius } = obj.boundingSphere
     details.push({ obj, x: center.x, z: center.z, r: radius + (obj.material.transparent ? 135 : 239) })
   }
-  function cutaway(camera, player) {
+  function cutaway(camera, player, t = 0) {
+    updateCourt(camera, t)
     plants.clearCamera(camera, player)
     gateCutaway(camera, player)
     passageCutaway(camera, player)
