@@ -282,49 +282,62 @@ function arrow(p, x, z, vx, vz, movement) {
   }
 }
 import { ribbon, paintStreets, crossings, inCrossing } from './markings.js'
-function paintMesh(parent, color, y) {
-  const vertices = []
-  function add([x, z, a, b], [u, v, c, d], o, width, end = o) {
-    const l = o - width / 2,
-      r = o + width / 2,
-      left = end - width / 2,
-      right = end + width / 2
-    vertices.push(
-      x + l * a,
-      y,
-      z + l * b,
-      u + left * c,
-      y,
-      v + left * d,
-      u + right * c,
-      y,
-      v + right * d,
-      x + l * a,
-      y,
-      z + l * b,
-      u + right * c,
-      y,
-      v + right * d,
-      x + r * a,
-      y,
-      z + r * b,
-    )
+// Group all paint colors and curbs together by neighborhood. Keep each
+// entire quad in one tile, even across boundaries. Three derives the
+// culling sphere from the actual vertices, so long lines never pop off.
+function paintTiles(parent) {
+  const tiles = new Map(),
+    tileSize = 300
+  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  function stripe(color, y) {
+    const { r: red, g: green, b: blue } = new T.Color(color)
+    function add([x, z, a, b], [u, v, c, d], o, width, end = o) {
+      const key = Math.floor((x + u) / (2 * tileSize)) * 100 + Math.floor((z + v) / (2 * tileSize))
+      if (!tiles.has(key)) tiles.set(key, { vertices: [], colors: [], indices: [] })
+      const { vertices, colors, indices } = tiles.get(key)
+      const l = o - width / 2,
+        r = o + width / 2,
+        left = end - width / 2,
+        right = end + width / 2
+      const n = vertices.length / 3
+      vertices.push(
+        x + l * a,
+        y,
+        z + l * b,
+        u + left * c,
+        y,
+        v + left * d,
+        u + right * c,
+        y,
+        v + right * d,
+        x + r * a,
+        y,
+        z + r * b,
+      )
+      indices.push(n, n + 1, n + 2, n, n + 2, n + 3)
+      for (let i = 0; i < 4; i++) colors.push(red, green, blue)
+    }
+    return { add }
   }
   function install() {
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
-    geo.computeVertexNormals()
-    const paint = mesh(parent, geo, new T.MeshLambertMaterial({ color, side: T.DoubleSide }), 0, 0, 0)
-    paint.userData.ground = true
-    paint.receiveShadow = true
+    for (const { vertices, colors, indices } of tiles.values()) {
+      const geo = new T.BufferGeometry()
+      geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+      geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+      geo.setIndex(indices)
+      geo.computeVertexNormals()
+      const paint = mesh(parent, geo, material, 0, 0, 0)
+      paint.userData.ground = true
+      paint.receiveShadow = true
+    }
   }
-  return { add, install }
+  return { stripe, install }
 }
-export function lanePaint(p, plants) {
+function lanePaint(p, plants, stripe) {
   const twoWay = 0xf5b331,
     whiteLine = 0xfff6d9
-  const gold = paintMesh(p, twoWay, 0.063),
-    whitePaint = paintMesh(p, whiteLine, 0.058)
+  const gold = stripe(twoWay, 0.063),
+    whitePaint = stripe(whiteLine, 0.058)
   for (const [, count, , turns, line] of lanes) {
     if (turns) {
       let distance = 0
@@ -347,11 +360,8 @@ export function lanePaint(p, plants) {
       }
     }
   }
-  const studs = paintMesh(p, 0xffec9c, 0.071)
+  const studs = stripe(0xffec9c, 0.071)
   paintStreets(gold, whitePaint, studs)
-  studs.install()
-  gold.install()
-  whitePaint.install()
   for (const { x, z, a, bars } of crossings) {
     for (const offset of bars) {
       const u = x - offset * Math.sin(a),
@@ -431,7 +441,8 @@ export function roads(scene, plants) {
   )
   // Place vegetation along verges using the road edges, keeping the pavement clear.
   const occupied = new Set(),
-    curb = paintMesh(root, 0xd8cfbb, 0.042)
+    paint = paintTiles(root),
+    curb = paint.stripe(0xd8cfbb, 0.042)
   for (const poly of surface)
     for (const ring of poly) {
       const border = ribbon(ring, true)
@@ -458,8 +469,8 @@ export function roads(scene, plants) {
         }
       }
     }
-  curb.install()
-  lanePaint(root, plants)
+  lanePaint(root, plants, paint.stripe)
+  paint.install()
   for (const [code, , x, z] of labels)
     if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
       // The map pin is often in an aisle. Put the physical sign on the verge.

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import buildings from '../data/buildings.json' with { type: 'json' }
+import { fountain } from '../src/court-site.js'
 import { landingAt } from '../src/teleport.js'
 import { drivable, garages, nearby } from '../src/route.js'
 import { extent, labels, point, lanes } from '../src/streets.js'
@@ -27,6 +28,13 @@ test('Each building and lot has a clear Free Drive arrival', () => {
     const p = checkArrival(x, z, name)
     assert.ok(Math.hypot(p.x - x, p.z - z) < 140, name)
   }
+})
+
+test('The Fountain leaves drivers on pavement outside the pedestrian mall', () => {
+  const { x, z, name } = fountain
+  const p = checkArrival(x, z, name)
+  const d = Math.hypot(p.x - x, p.z - z)
+  assert.ok(d > fountain.radius && d < 140)
 })
 
 test('Map taps across the campus and its edges resolve to pavement', () => {
