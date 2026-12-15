@@ -1,0 +1,1 @@
+export const bridgePlan = null

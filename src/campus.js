@@ -1,3 +1,6 @@
+import { utilitiesTwo } from './sites/031-CU2/model.js'
+import { satelliteChiller } from './sites/031A-SCP/model.js'
+import { streetBridge } from './sites/074-74/model.js'
 import { duplicatingCenter } from './sites/C05-DC/model.js'
 import { innovationOne } from './sites/048-INV1/model.js'
 import { supportCanopy } from './sites/022A-22A/model.js'
@@ -117,6 +120,8 @@ import { fieldSupport } from './sites/034-FSB/model.js'
 import { tennisCenter } from './sites/040-TGC/model.js'
 import { northSupport } from './sites/034A-34A/model.js'
 const individualSites = {
+  CU2: utilitiesTwo,
+  SCP: satelliteChiller,
   DC: duplicatingCenter,
   INV1: innovationOne,
   '22A': supportCanopy,
@@ -303,6 +308,7 @@ export function campus(scene, renderer) {
     building(p, code, poly, mainFaces)
   }
   const passageCutaway = passages(p, scene)
+  streetBridge(p, plants.surveyed)
   pantherPool(p, plants.surveyed)
   arenaStorage(p, plants.surveyed)
   soccerStorage(p, plants.surveyed)

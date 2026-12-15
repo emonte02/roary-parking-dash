@@ -1,3 +1,6 @@
+import { CU2 } from './sites/031-CU2/plan.js'
+import { SCP } from './sites/031A-SCP/plan.js'
+import { bridgePlan } from './sites/074-74/plan.js'
 import { DC, view as viewDC } from './sites/C05-DC/plan.js'
 import { INV1, view as viewINV1 } from './sites/048-INV1/plan.js'
 import { canopyPlan } from './sites/022A-22A/plan.js'
@@ -98,6 +101,9 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 export const lakeviewIsNorth = ([rim]) => rim.some(([, z]) => z < 790)
 const lakeview = footprints.filter(([code]) => code === 'LH')
 export const groundPlans = {
+  ...(CU2 && { CU2 }),
+  ...(SCP && { SCP }),
+  ...(bridgePlan && { '74': bridgePlan }),
   ...(DC && { DC }),
   ...(INV1 && { INV1 }),
   ...(canopyPlan && { '22A': canopyPlan }),

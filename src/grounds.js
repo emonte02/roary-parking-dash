@@ -120,6 +120,8 @@ function plantedVerge(root, plant) {
         '22B',
         'DC',
         'INV1',
+        'CU2',
+        'SCP',
         'Annex',
         'E01',
         'M05',
