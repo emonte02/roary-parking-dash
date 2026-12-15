@@ -64,6 +64,26 @@ export function label(p, str, x, y, z, w, h, angle = 0, bg = '#092756', fg = '#f
   m.rotation.y = angle
   return m
 }
+// A campus block can be L-shaped or split by a street. The empty corners
+// of its combined box make entire neighboring buildings render behind us.
+// Bound the transformed corners of each individual instance at setup.
+function fitBounds(batch) {
+  batch.computeBoundingBox()
+  const center = batch.boundingBox.getCenter(new T.Vector3())
+  const corner = new T.Vector3(),
+    transform = new T.Matrix4()
+  const { min, max } = batch.geometry.boundingBox
+  let radiusSq = 0
+  for (let i = 0; i < batch.count; i++) {
+    batch.getMatrixAt(i, transform)
+    for (let j = 0; j < 8; j++) {
+      corner.set(j & 1 ? min.x : max.x, j & 2 ? min.y : max.y, j & 4 ? min.z : max.z).applyMatrix4(transform)
+      radiusSq = Math.max(radiusSq, corner.distanceToSquared(center))
+    }
+  }
+  batch.boundingSphere = new T.Sphere(center, Math.sqrt(radiusSq))
+}
+
 // Batch static shapes by geometry so buildings and props share draw calls.
 export function batch(p, finish = oceanPaint) {
   const byGeo = new Map()
@@ -115,10 +135,7 @@ export function batch(p, finish = oceanPaint) {
       if (material === finish) batch.setColorAt(i, m.material.color)
       m.removeFromParent()
     })
-    // The tall and shallow parts of a facade can be far apart. Build
-    // one order-independent bound from all transformed corners.
-    batch.computeBoundingBox()
-    batch.boundingSphere = batch.boundingBox.getBoundingSphere(new T.Sphere())
+    fitBounds(batch)
     p.add(batch)
   }
   for (const items of solids.values()) if (items.length > 1) mergeParts(p, items, inv, basic)

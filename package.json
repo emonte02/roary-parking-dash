@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
+    "test:business": "node test/business.mjs",
     "test:studio": "node test/studio.mjs",
     "test:north": "node test/north.mjs",
     "test:mall": "node test/mall.mjs",
