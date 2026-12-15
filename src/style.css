@@ -471,7 +471,7 @@ h2 {
 #map,
 #hint,
 #park,
-#pedals {
+#hud .controls {
   position: absolute;
 }
 #hud .tools {
@@ -498,6 +498,29 @@ h2 {
   flex-direction: column;
   padding: 7px 15px;
   min-width: 96px;
+}
+#explore {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.clock .lucide-paw-print,
+.clock .lucide-car-front,
+#hud.free .clock .lucide-timer,
+#hud.walking .clock .lucide-paw-print {
+  display: none;
+}
+#hud.free:not(.walking) .clock .lucide-paw-print,
+#hud.walking .clock .lucide-car-front {
+  display: block;
+}
+#hud.walking .clock {
+  font-size: 20px;
+  text-transform: uppercase;
+}
+.status:has(#explore:active) {
+  border-color: var(--yellow);
+  scale: 0.96;
 }
 .clock {
   gap: 5px;
@@ -553,32 +576,40 @@ h2 {
   bottom: var(--floor);
   left: var(--rim);
 }
-#pedals {
+.controls {
   display: flex;
   align-items: center;
   gap: clamp(10px, 1.5vw, 20px);
   right: max(var(--rim), env(safe-area-inset-right));
   bottom: var(--floor);
 }
-#pedals button {
+.controls button {
   width: clamp(65px, 8vw, 92px);
   font-size: 17px;
   flex-direction: column;
   gap: 2px;
   line-height: 1;
 }
-#pedals #gas {
+.controls #gas,
+.controls #walk {
   width: clamp(76px, 9vw, 105px);
   background: linear-gradient(#ffec66, var(--yellow) 60%, #ffb900);
   border-color: #fff5bc;
   color: var(--navy);
   font-size: 20px;
 }
-#gas svg {
+#gas svg,
+#walk svg,
+#run svg {
   height: 38%;
   stroke-width: 3.4;
 }
-#gas.pressed {
+#run svg {
+  color: var(--yellow);
+}
+#gas.pressed,
+#walk.pressed,
+#run.pressed {
   box-shadow:
     0 0 0 4px #ffcf1560,
     inset 0 3px 8px #cf720075;

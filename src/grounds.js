@@ -1,5 +1,7 @@
+import { scienceGardens } from './science-plans.js'
 import * as T from 'three'
 import { box, cyl, group, label, mesh, navy } from './art.js'
+import { walks as coveredWalks, bridges } from './passages.js'
 import { inComplex } from './csc-site.js'
 import { extent, labels } from './streets.js'
 import { clearForProp } from './route.js'
@@ -25,14 +27,27 @@ function plantingMask() {
     ctx.fill('evenodd')
     ctx.stroke()
   }
+  ctx.lineWidth = 7
+  for (const path of [...coveredWalks, ...bridges]) {
+    ctx.beginPath()
+    ctx.moveTo(...path[0])
+    for (const end of path.slice(1)) ctx.lineTo(...end)
+    ctx.stroke()
+  }
   // Reserve modeled plazas, sports fields and the library mall even where
   // they fall outside the map's pedestrian polygons.
   for (const [x, z, w, h] of [
+    ...scienceGardens,
     [672, 936, 188, 137],
-    [1267, 665, 56, 42],
+    [982, 276, 67, 35],
+    [829, 367, 59, 47],
+    [1245, 665, 108, 36],
+    [1235, 496, 38, 36],
+    [1077, 636, 39, 24],
+    [1141, 555, 61, 16],
     [1363, 646, 53, 49],
     [1090, 499, 165, 22],
-    [1164, 608, 40, 30],
+    [1157, 601, 53, 44],
     [642, 486, 22, 49],
     [444, 593, 114, 80],
     [425, 705, 138, 119],
@@ -172,9 +187,8 @@ export function grounds(root, plant) {
     [1042, 657],
     [1032, 677],
     [1098, 669],
-    [1061, 602],
     [1156, 586],
-    [1356, 687],
+    [1359, 679],
     [1320, 689],
     [863, 581],
     [756, 577],

@@ -130,8 +130,12 @@
         <div id="world"></div>
         <div id="hud">
           <div class="status">
-            <div class="clock"><i data-lucide="timer"></i><span id="time"></span></div>
+            <div class="clock">
+              <i data-lucide="timer"></i><i data-lucide="paw-print"></i><i data-lucide="car-front"></i>
+              <span id="time"></span>
+            </div>
             <div id="score"></div>
+            <button id="explore" data-act="explore" aria-keyshortcuts="E" hidden></button>
           </div>
           <div class="goal"><span id="target"></span><b id="distance"></b></div>
           <div class="tools">
@@ -150,10 +154,18 @@
             aria-label="Campus map"
           ></canvas>
           <div id="hint"></div>
-          <div id="pedals">
+          <div class="controls" id="pedals">
             <button id="pedal" class="circle"><i data-lucide="octagon"></i>Brake</button>
             <button id="gas" class="circle" aria-label="Hold Gas to accelerate" aria-keyshortcuts="W ArrowUp">
               <i data-lucide="chevrons-up"></i><span id="speed">Gas</span>
+            </button>
+          </div>
+          <div class="controls" id="footControls" hidden>
+            <button id="run" class="circle" aria-label="Hold to run" aria-keyshortcuts="Shift+W">
+              <i data-lucide="chevrons-up"></i>Run
+            </button>
+            <button id="walk" class="circle" aria-label="Hold to walk" aria-keyshortcuts="W ArrowUp">
+              <i data-lucide="footprints"></i>Walk
             </button>
           </div>
           <button id="park" class="primary" data-act="park">Park</button>

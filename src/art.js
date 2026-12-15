@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { carLength, carWidth } from './vehicle.js'
 
 export const navy = 0x092756,
   yellow = 0xffbb04,
@@ -125,6 +126,7 @@ export function roary(p, driver) {
   oval(r, tan, 0, 1.35, 0.27, 0.39, 0.34, 0.3)
   oval(r, black, 0, 1.35, 0.51, 0.27, 0.18, 0.07)
   oval(r, 0xfb6664, 0, 1.25, 0.55, 0.15, 0.07, 0.04)
+  if (!driver) p.arms = []
   for (const s of [-1, 1]) {
     oval(r, fur, 0.36 * s, 1.92, 0, 0.19, 0.2, 0.1)
     oval(r, tan, 0.36 * s, 1.93, 0.05, 0.13, 0.14, 0.08)
@@ -133,8 +135,18 @@ export function roary(p, driver) {
     oval(r, white, 0.175 * s, 1.7, 0.48, 0.018, 0.02, 0.02)
     oval(r, white, 0.16 * s, 1.4, 0.575, 0.035, 0.086, 0.033)
     oval(r, tan, 0.123 * s, 1.535, 0.509, 0.18, 0.134, 0.132)
-    oval(r, navy, s * 0.36, 0.96, 0.045, 0.16, 0.175, 0.2)
-    oval(r, fur, s * 0.385, 0.85, 0.24, 0.13, 0.13, 0.22)
+    if (driver) {
+      oval(r, navy, s * 0.36, 0.96, 0.045, 0.16, 0.175, 0.2)
+      oval(r, fur, s * 0.385, 0.85, 0.24, 0.13, 0.13, 0.22)
+    } else {
+      const arm = group(p, s * 0.36, 1, 0)
+      oval(arm, navy, 0, -0.06, 0, 0.16, 0.185, 0.165)
+      oval(arm, yellow, 0, -0.16, 0, 0.148, 0.045, 0.151)
+      oval(arm, fur, s * 0.045, -0.28, 0.05, 0.115, 0.195, 0.125).rotation.x = -0.37
+      oval(arm, tan, s * 0.047, -0.39, 0.14, 0.122, 0.125, 0.13)
+      combine(arm)
+      p.arms.push(arm)
+    }
   }
   oval(r, black, 0, 1.606, 0.623, 0.13, 0.077, 0.06)
   if (!driver) {
@@ -312,7 +324,13 @@ export function convertible() {
     box(p.brakeLamps, red, 0.697 * side, 0.752, -2.358, 0.51, 0.127, 0.027).rotation.z = side * 0.108
   box(p.brakeLamps, red, 0, 1.128, -2.236, 0.69, 0.048, 0.031)
   roary(driver, true)
-  driver.scale.setScalar(0.96)
+  // The original model spans 2.71 m at the mirrors and 4.743 m end to end.
+  // Keep the wheels round and scale the seated mascot uniformly in world space.
+  const across = carWidth / 2.71
+  const along = carLength / 4.743
+  p.scale.set(across, along, along)
+  const seated = (0.96 * across) / along
+  driver.scale.set(0.96, seated, seated)
   return p
 }
 // One shared, vertex-colored model for the white vehicles behind CSCS.

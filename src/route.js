@@ -213,7 +213,9 @@ export function walkRoute(g, dest) {
     4: [
       [1182, 158],
       [1181, 177],
-      [1181, 216],
+      [1187, 209],
+      [1187.5, 222],
+      [1181, 241],
     ],
     5: [
       [1332, 139],
@@ -227,6 +229,10 @@ export function walkRoute(g, dest) {
       [1022, 230],
     ],
   }[g.number]
-  if (g !== dest) via.push([dest.finish[0] - 12, 192 * scale])
+  // Coming from Red Garage, cross at the stripes and follow the footpath
+  // east from the CASE approach. Round the corner before the plaza.
+  if (g.number === 4 && dest.number === 5)
+    via.push([1193, 241], [1218, 229], [1248, 228], [1280, 226.5], [1317, 227])
+  else if (g !== dest) via.push([dest.finish[0] - 12, 192 * scale])
   return route([[g.x, g.z], ...g.approach.slice().reverse(), [gate.x, gate.z], ...via, dest.finish], false, g)
 }

@@ -68,3 +68,17 @@ test('Green Library arrival keeps the elevated camera outside the west wall', ()
   assert.ok(p.x < westWall)
   assert.ok(p.x - Math.sin(p.angle) * 13 * 1.62 < westWall)
 })
+
+import { coreViews } from '../src/core-plans.js'
+
+test('Named core arrivals show their plaza without changing where Roary can drive', () => {
+  for (const [code, view] of Object.entries(coreViews)) {
+    const [, name, a, b] = labels.find(([k]) => code === k)
+    const coords = point([a, b])
+    const p = checkArrival(...coords, name)
+    const raw = landingAt(...coords)
+    assert.deepEqual(p.view, view)
+    assert.equal(raw.view, undefined)
+    assert.deepEqual([p.x, p.z, p.angle], [raw.x, raw.z, raw.angle])
+  }
+})

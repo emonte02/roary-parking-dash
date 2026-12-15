@@ -5,12 +5,12 @@ import { glazing } from './materials.js'
 import { scale } from './streets.js'
 import { clearForProp } from './route.js'
 
-function paving(g, x, z, w, d) {
+export function paving(g, x, z, w, d) {
   box(g, 0xddd3c0, x, 0.005, z, w, 0.046, d)
   for (let i = 2; i < w; i += 2) box(g, 0xb5ab9e, x - w * 0.5 + i, 0.03, z, 0.036, 0.009, d)
   for (let i = 2; i < d; i += 2) box(g, 0xb5ab9e, x, 0.03, z - d * 0.5 + i, w, 0.009, 0.036)
 }
-function doors(g, x, z, n = 3) {
+export function doors(g, x, z, n = 3) {
   for (let i = 0; i < n; i++) {
     const center = x + (i - (n - 1) / 2) * 3.28
     box(g, 0x9faeb0, center, 1.66, z, 3.2, 3.32, 0.26)
@@ -20,14 +20,14 @@ function doors(g, x, z, n = 3) {
     }
   }
 }
-function benches(g, x, z) {
+export function benches(g, x, z) {
   for (const side of [-1, 1]) {
     for (const f of [-1, 1]) box(g, 0x444d53, x * side + f * 1.38, 0.29, z, 0.18, 0.58, 0.73)
     for (let j = -2; j <= 2; j++) box(g, 0x915835, x * side, 0.61, z + j * 0.15, 3.63, 0.11, 0.135)
     box(g, 0x955c35, x * side, 1.07, z - 0.31, 3.63, 0.43, 0.1).rotation.x = -0.2
   }
 }
-function planter(g, plant, x, z, r) {
+export function planter(g, plant, x, z, r) {
   const world = g.localToWorld(new T.Vector3(x, 0, z))
   if (!clearForProp(world.x, world.z, r + 1)) return
   cyl(g, 0xe8dfd0, x, 0.31, z, r, 0.62)
@@ -40,98 +40,6 @@ function planter(g, plant, x, z, r) {
       world.z + (r - 0.45) * Math.cos(j * 0.628),
       1.61,
     )
-}
-export function libraryPlaza(root, plant) {
-  const arch = new T.Shape()
-  arch.moveTo(-6.2, 12)
-  arch.bezierCurveTo(-5.55, 18.35, 5.55, 18.35, 6.2, 12)
-  arch.lineTo(6.2, 19.2)
-  arch.lineTo(-6.2, 19.2)
-  arch.closePath()
-  const stone = 0xe8e3d7
-  const soffit = new T.ExtrudeGeometry(arch, { depth: 4.6, bevelEnabled: false })
-  const mall = group(root, 1172, 0, 510)
-  mall.rotation.y = Math.PI / 2
-  paving(mall, 0, 0, 12.5, 126)
-  box(mall, 0xbd937a, 0, 0.038, 0, 7, 0.012, 126)
-  for (const side of [-1, 1]) {
-    box(mall, 0x80796d, side * 6.19, 3.53, 0, 0.2, 7.06, 71)
-    for (let j = -6; j <= 6; j++) {
-      box(mall, glazing, side * 6, 2.83, 2.5 + j * 5, 0.18, 5.52, 4.51)
-      box(mall, 0x615947, side * 5.94, 0.36, 2.5 + j * 5, 0.22, 0.72, 4.51)
-    }
-  }
-  box(mall, 0x69655c, 0, 7.29, 0, 12.5, 0.14, 73)
-  for (let i = -12; i <= 12; i++) {
-    box(mall, 0xeee2d4, 0, 0.048, 5 * i, 7, 0.016, 0.28)
-    if (Math.abs(i) > 7) continue
-    box(mall, stone, 0, 7.12, 5 * i, 12.6, 0.48, 0.6)
-    box(mall, 0xffebbf, 0, 6.86, 5 * i, 2.4, 0.06, 0.31)
-    for (const side of [-1, 1]) box(mall, stone, 5.83 * side, 3.6, 5 * i, 0.69, 7.2, 0.66)
-  }
-  // The two portals share one tower, whose long faces overlook the mall.
-  box(root, stone, 1172, 32.8, 510, 66, 18, 23.8)
-  for (const side of [-1, 1]) {
-    const face = group(root, 1172 + side * 37.6, 0, 510)
-    face.rotation.y = (side * Math.PI) / 2
-    mesh(face, soffit, stone, 0, 0, 0.4)
-    box(face, stone, 0, 24.5, -2, 15.2, 34.4, 5.4)
-    box(face, glazing, 0, 11.72, 0.94, 12.48, 8.63, 0.39)
-    for (let i = -3; i <= 3; i++) box(face, 0x889291, i * 1.73, 11.5, 1.19, 0.1, 8.27, 0.12)
-    box(face, 0xc4bbaa, 0, 7.63, 2.7, 12.5, 0.74, 5.19)
-    label(face, 'Steven and Dorothea Green Library', 0, 7.65, 5.31, 10, 0.55, 0, null, '#222932')
-    for (const sign of [-1, 1]) {
-      const x = sign * 10
-      box(face, stone, x, 18.7, -1.04, 7.52, 37.4, 12)
-      box(face, white, x, 37.42, -1, 7.95, 0.38, 12.34)
-      box(face, stone, sign * 6.66, 6, 2.4, 1.02, 12, 5.2)
-      for (let i = 0; i < 6; i++) {
-        box(face, glazing, x, 6 + i * 5.36, 4.97, 1.58, 2.61, 0.22)
-        box(face, white, x, 4.67 + i * 5.36, 5.04, 1.87, 0.21, 0.57)
-      }
-      for (let i = 0; i < 3; i++) {
-        const x = 1172 + side * (46 + i * 7.8)
-        plant(0, x, 510 + sign * 7.5, 13 + 0.72 * i)
-        for (let j = -2; j <= 2; j++) plant(2, x + j, 510 + sign * 7.5, 1.14)
-      }
-    }
-    for (let f = 0; f < 6; f++) {
-      box(face, glazing, 0, 20.74 + 3.05 * f, 1.09, 12.48, 2.7, 1.1)
-      box(face, white, 0, 19.26 + 3.05 * f, 1.37, 13.1, 0.41, 1.22)
-    }
-    for (let i = -3; i <= 3; i++) box(face, white, i * 2.13, 28.31, 1.61, 0.37, 18.64, 0.87)
-    label(face, 'FIU', 0, 39.5, 0.94, 11.44, 4.51, 0, null, '#112950', 'Georgia')
-    for (let f = 0; f < 4; f++) box(root, glazing, 1172, 26 + f * 3.9, 510 + side * 12, 62, 2.36, 0.22)
-    for (let j = -7; j <= 7; j++) box(root, stone, 1172 + j * 4.4, 32.76, 510 + side * 12.11, 1.53, 18, 0.48)
-  }
-  const south = group(root, 1174, 0, 554.5)
-  box(south, 0xa33525, 0, 1.87, 0, 14, 3.74, 0.42)
-  for (let x = -14; x <= 14; x += 3.5) cyl(south, stone, x, 3.7, 1.41, 0.24, 7.4)
-  box(south, stone, 0, 7.14, 0.72, 30, 0.61, 2.44)
-  for (const side of [-1, 1]) for (let i = 0; i < 4; i++) plant(0, 1174 + side * 11, 560 + i * 6, 12)
-}
-
-export function grahamPlaza(g, plant) {
-  const front = group(g, 0, 0, -24.2)
-  front.rotation.y = Math.PI
-  paving(front, 0, 13, 35, 26)
-  const landing = group(front, 0, 1.72, 0)
-  doors(landing, 0, 0.04, 3)
-  for (const s of [-1, 1]) {
-    box(front, 0xf1ddc6, s * 7.35, 3.48, 0.12, 1.41, 6.96, 1.99)
-    box(front, 0xfff5e2, s * 7.35, 6.21, 0.12, 1.77, 0.37, 2.33)
-    box(front, 0xc79e78, s * 7.35, 1.26, 0.12, 1.79, 2.52, 2.28)
-    for (const h of [3.25, 6.5, 10]) box(front, 0xddae8a, s * 9.54, h, -0.64, 2.91, 0.12, 0.33)
-    box(front, 0xb99776, s * 5.5, 0.042, 15, 0.31, 0.025, 22)
-    planter(front, plant, s * 12.4, 6.91, 2.31)
-    planter(front, plant, s * 13.65, 19.1, 2.12)
-  }
-  for (const h of [11.47, 13.88]) box(front, 0xf1ddc6, 0, h, -0.28, 22.46, 0.39, 1.55)
-  for (let j = -12; j <= 12; j++) {
-    const a = j * 0.057
-    box(front, 0xf8e6cd, 11.99 * Math.sin(a), 11.99 * Math.cos(a) - 2, 0.27, 0.66, 0.91, 1.81).rotation.z = -a
-  }
-  benches(front, 10.54, 13.67)
 }
 export function welcomePlaza(ss, plant) {
   paving(ss, 0, 13, 46, 23)
@@ -199,32 +107,73 @@ export function fountain(root, x = 1217, z = 839) {
   cyl(p, 0xeaeeee, 0, 2.53, 0, 0.14, 5.06)
 }
 
-export function collegeDetails(at) {
-  const marc = at(1025, 669)
-  cyl(marc, 0xf5c370, 0, 6, 0, 11, 12)
-  cyl(marc, white, 0, 12, 0, 11.2, 0.33)
+export function collegeDetails(at, plant) {
+  const marc = group(at(0, 0), 1246.5, 0, 794.9)
+  box(marc, glazing, 1.46, 5.16, -12, 13.8, 10.32, 10.2)
+  box(marc, white, 1.46, 10.44, -12, 14.21, 0.37, 10.8)
+  cyl(marc, 0xf5c370, 0, 6, 0, 12.6, 12)
+  cyl(marc, white, 0, 12, 0, 12.92, 0.33)
   for (let i = -6; i <= 6; i++) {
     const a = i * 0.232
-    box(marc, glazing, 11 * Math.sin(a), 2.48, 11 * Math.cos(a), 2.39, 4.92, 0.27).rotation.y = a
+    box(marc, glazing, 12.64 * Math.sin(a), 2.48, 12.64 * Math.cos(a), 2.97, 4.92, 0.27).rotation.y = a
   }
-  const pca = group(at(0, 0), 1014, 0, 264)
-  pca.rotation.y = 0.38
+  const facade = group(at(0, 0), 1221.46, 0, 779)
+  box(facade, glazing, 0, 5.33, 0.76, 39.1, 10.66, 1.7)
+  for (let i = -10; i <= 10; i++) box(facade, white, i * 1.95, 5.33, 1.65, 0.13, 10.66, 0.21)
+  for (const y of [3.72, 7.44, 10.66]) box(facade, white, 0, y, 1.65, 39.31, 0.36, 0.25)
+  doors(facade, -1.5, 1.77)
+  box(facade, 0xf2f0e9, 0, 17.43, 0.53, 18.24, 2.53, 0.54)
+  label(facade, 'FIU Foundation', 0, 17.43, 0.83, 16.2, 1.89, 0, null, '#162d45', 'Georgia')
+
+  // Paul Cejas. The two tiled volumes flank the palm court. Above the
+  // paving, narrow catwalks reach the studios at both ends.
+  const court = group(at(0, 0), 1018, 0, 293)
+  paving(court, 0, 0, 21, 32)
+  benches(court, 6.1, 0)
+  for (const x of [-6.2, 6.2]) for (const z of [-9, -4.7, 4.7, 9]) planter(court, plant, x, z, 1.16)
+  for (const [x, z, length] of [
+    [-22, -11.6, 11],
+    [-22, 12, 10],
+    [17, -11.6, 11],
+    [17, 12.7, 9],
+  ]) {
+    for (const y of [4.06, 8.13]) {
+      box(court, white, x, y, z, 2.38, 0.28, length)
+      for (const sign of [-1, 1]) {
+        const edge = x + sign * 1.11
+        for (const dy of [0.51, 1.05]) box(court, 0x454d50, edge, y + dy, z, 0.06, 0.058, length)
+        for (let j = -2; j <= 2; j++)
+          box(court, 0x454d50, edge, y + 0.53, z + (length * j) / 5, 0.071, 1.06, 0.071)
+      }
+    }
+  }
+  // Diagonal reflecting pool and crossed paths between the CBC wings.
+  const quad = group(at(0, 0), 857, 0, 391)
+  for (const angle of [0.74, -0.69]) box(quad, 0xd8c9b5, 0, 0.02, 0, 76, 0.08, 2.74).rotation.y = angle
+  const pool = group(quad, 0, 0, -1.8)
+  pool.rotation.y = -0.34
+  box(pool, 0xbeb6a7, 0, 0.047, 0, 61, 0.12, 4.25)
+  box(pool, 0x54bfc3, 0, 0.114, 0, 60.3, 0.04, 3.76)
+  for (const angle of [0.74, -0.69]) box(quad, 0xe7dccc, 0, 0.13, 0, 19, 0.13, 2.84).rotation.y = angle
+  for (const x of [-15, -7, 7, 15]) for (const z of [-16, 16]) planter(quad, plant, x, z, 1.33)
+  const ryder = group(at(0, 0), 947.34, 0, 439.12)
   for (const side of [-1, 1]) {
-    const cube = group(pca, side * 7.83, 5.86, side * 6.68)
-    cube.rotation.y = -side * 0.22
-    box(cube, side > 0 ? 0xd55439 : 0xf59d19, 0, 0, 0, 15.6, 11.72, 13.42)
-    for (let j = 0; j < 3; j++) box(cube, 0xffcd58, 0, 5.69 - j * 3.86, 0, 15.9, 0.31, 13.7)
-    for (let j = -5; j < 6; j++) box(cube, 0xf5b338, j * 1.34, 0, -6.72, 0.12, 11.37, 0.21)
-    box(cube, glazing, 0, 1.38, -6.86, 13.6, 2.12, 0.3)
+    const face = group(ryder, 3.95 * side, 0, 3.92)
+    face.rotation.y = Math.PI - (side * Math.PI) / 4
+    box(face, glazing, 0, 6.16, 0.49, 11.45, 12.32, 1.11)
+    for (const y of [0.33, 4.3, 8.16, 12.17]) box(face, 0x326576, 0, y, 1.14, 11.7, 0.29, 0.35)
+    for (let i = -3; i <= 3; i++) box(face, 0x4f747a, i * 1.82, 6.12, 1.14, 0.11, 12.24, 0.27)
+    doors(face, 0, 1.28, 2)
   }
-  const dome = at(1098, 340)
-  cyl(dome, 0xdeceb3, 0, 7.7, 0, 5.87, 15.4)
-  for (let i = 0; i < 8; i++) {
-    const rib = mesh(dome, new T.TorusGeometry(6.03, 0.074, 4, 20, Math.PI), 0x7b909d, 0, 14, 0)
-    rib.rotation.y = (i * Math.PI) / 8
-  }
-  box(dome, navy, 0, 17.31, 0, 1.37, 5.92, 4.36)
-  const studio = group(at(0, 0), 431, 0, 953)
+  const residence = group(at(0, 0), 1621.34, 0, 652.86)
+  residence.rotation.y = Math.PI
+  box(residence, 0xddad66, 0, 4.54, -2.02, 6, 9.08, 4.5)
+  doors(residence, 0, 0.26, 1)
+  for (const x of [-5.4, -3.3, 3.3, 5.4]) cyl(residence, white, x, 4.1, 2.87, 0.27, 8.2)
+  box(residence, white, 0, 8.43, 1.88, 13, 0.61, 4.4)
+  box(residence, 0xcc9049, 0, 8.78, 1.88, 13.6, 0.2, 4.65)
+  for (const x of [-8.7, 8.7]) planter(residence, plant, x, 4.2, 1.44)
+  const studio = group(at(0, 0), 429, 0, 955.7)
   box(studio, 0xb3343b, 0, 4, 2, 24, 0.4, 4.58)
   for (let j = -3; j <= 3; j++)
     box(studio, 0xae2737, j * 3.45, 2, 3.96, 0.26, 4, 0.26).rotation.z = j % 2 ? 0.18 : -0.18
