@@ -92,10 +92,9 @@ export function walkingMap(architecture, foliage) {
   for (const rings of water) polygon(rings, 0.35)
   for (const ring of islands) polygon([ring], 0.56)
   for (const { ring, y } of terraces) polygon([ring], y, true)
-  for (const [code, rings] of buildings) {
-    if (groundPlans[code]) for (const ring of groundPlans[code]) polygon([ring], Infinity)
-    else polygon(rings, Infinity)
-  }
+  // A custom ground plan already contains every wing of the complex.
+  for (const [code, rings] of buildings) if (!groundPlans[code]) polygon(rings, Infinity)
+  for (const floors of Object.values(groundPlans)) for (const ring of floors) polygon([ring], Infinity)
   function box(x, z, width, depth, angle, low, top, step = false) {
     const c = Math.cos(angle),
       s = Math.sin(angle)

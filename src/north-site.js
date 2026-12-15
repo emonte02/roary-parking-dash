@@ -34,7 +34,7 @@ export function roundBends(points, loop = false) {
 }
 
 // Start and finish on the existing plaza paving, overlapping at junctions.
-function ribbon(width, controls) {
+export function ribbon(width, controls) {
   const points = roundBends(controls)
   const left = [],
     right = []

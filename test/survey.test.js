@@ -47,6 +47,7 @@ test('The map includes a photo for every named MMC building and sports venue', (
 import footprints from '../data/buildings.json' with { type: 'json' }
 import exteriors from '../scripts/mmc-exteriors.json' with { type: 'json' }
 import { walks, bridges, obscuresPlayer } from '../src/passages.js'
+import { studioWalk, workshop } from '../src/sites/CW3-CW3/plan.js'
 import { garages } from '../src/route.js'
 import { onStreet } from '../src/streets.js'
 
@@ -156,6 +157,24 @@ test('Covered paths meet their buildings and stay off the driving surface', () =
   assert.equal(links.length, ends.length)
   for (const [i, link] of links.entries()) {
     const [a, b] = ends[i]
+    // CW3 joins the exterior stair and runs alongside the fabrication
+    // shop. Both ends must be outside the solid building footprints.
+    if (link === studioWalk) {
+      assert.equal(a, 'PCA')
+      assert.equal(b, 'Annex')
+      assert.deepEqual(link, [
+        [1042, 278],
+        [1103.7, 277],
+      ])
+      assert.ok(at([1039.9, 276.5], a))
+      assert.ok(shells(b).some((rings) => workshop(rings) && inside([1096, 272], rings)))
+      for (let i = 0; i <= 150; i++) {
+        const t = i / 150
+        const pt = [1042 + 61.7 * t, 278 - t]
+        assert.ok(!at(pt, a) && !at(pt, b))
+      }
+      continue
+    }
     assert.ok(at(link[0], a), a)
     if (b === 'PG1') {
       const g = garages.find((g) => g.number === 1)

@@ -62,40 +62,6 @@ function controlTower(p) {
   cyl(t, steel, 1.4, 17.76, 1.6, 0.048, 5.73)
   label(t, 'VETERAN AND MILITARY AFFAIRS', -10.75, 4.34, 5.77, 10.2, 0.81)
 }
-function conservatory(p) {
-  // Paired pitched glass ranges and the perpendicular lower propagation wing.
-  for (const [x, z, w, d, angle] of [
-    [1253.8, 248, 7.54, 20.75, 0],
-    [1261, 248, 7.12, 20.75, 0],
-    [1255, 272, 10.34, 29.2, 0],
-    [1242, 265.45, 10.62, 16.5, pi / 2],
-  ]) {
-    const ridge = group(p, x, 5.64, z)
-    ridge.rotation.y = angle
-    const slope = 0.38
-    for (const sign of [-1, 1]) {
-      const pane = group(ridge, (sign * w) / 4, w * 0.25 * Math.tan(slope), 0)
-      pane.rotation.z = -sign * slope
-      const length = (w * 0.5) / Math.cos(slope)
-      box(pane, glazing, 0, 0, 0, length, 0.13, d)
-      for (let i = 0; i <= d; i += 1.54) box(pane, aluminum, 0, 0.12, i - d * 0.5, length + 0.05, 0.13, 0.085)
-      for (let i = -1; i <= 1; i++) box(pane, steel, (i * length) / 3, 0.09, 0, 0.074, 0.12, d)
-      const gable = mesh(
-        ridge,
-        new T.CircleGeometry(w * 0.5, 3, pi / 2),
-        0x819a9d,
-        0,
-        0.58,
-        sign * d * 0.5,
-        1.15,
-        0.285,
-        1,
-      )
-      if (sign === -1) gable.rotation.y = pi
-    }
-    box(ridge, white, 0, w * 0.5 * Math.tan(slope), 0, 0.24, 0.25, d + 0.32)
-  }
-}
 const aluminum = 0xe2e6e2
 function rotunda(p, x, z, r, h, finish, panes, levels) {
   const drum = group(p, x, 0, z)
@@ -197,13 +163,9 @@ function bronzePanther(root) {
 export function skyline(root) {
   bronzePanther(root)
   controlTower(root)
-  conservatory(root)
   sports(root)
   rotunda(root, 897.4, 265.2, 8.57, 16.8, cream, 16, 3)
   rotunda(root, 886.4, 325.6, 9.6, 9.36, 0xe4dbcc, 18, 1)
-  const gallery = group(root, 1046.65, 0, 294.4)
-  gallery.rotation.y = Math.PI / 2
-  stair(gallery, 4, 7.46, 2.035)
   const gym = rotunda(root, 721, 601, 9.05, 13.06, 0xad473e, 12, 1)
   mesh(gym, new T.CylinderGeometry(9.6, 9.6, 8.35, 36), 0xac483b, 0, 8.75, 0)
   label(gym, 'WELLNESS & RECREATION', 0, 7.12, -9.81, 9.34, 0.87, Math.PI, null)

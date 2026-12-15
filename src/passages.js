@@ -1,3 +1,6 @@
+import { studioWalk } from './sites/CW3-CW3/plan.js'
+import { labWalk } from './sites/CW5-CW5/plan.js'
+
 // Ends of the visible spans in campus metres. Covered walks are open at grade.
 // A raised connector has no ground supports in the span, even over a drive.
 export const walks = [
@@ -15,19 +18,13 @@ export const walks = [
     [1136, 527],
     [1144, 527],
   ],
-  [
-    [1039, 273],
-    [1086, 273],
-  ],
+  studioWalk,
   [
     [1193, 533],
     [1213, 554],
   ],
   // Owa Ehan, the Gold Garage approach and the path beside MANGO
-  [
-    [1293, 359],
-    [1303, 359],
-  ],
+  labWalk,
   [
     [1208, 700],
     [1210, 703],

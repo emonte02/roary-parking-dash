@@ -125,28 +125,6 @@ export function collegeDetails(at, plant) {
   box(facade, 0xf2f0e9, 0, 17.43, 0.53, 18.24, 2.53, 0.54)
   label(facade, 'FIU Foundation', 0, 17.43, 0.83, 16.2, 1.89, 0, null, '#162d45', 'Georgia')
 
-  // Paul Cejas. The two tiled volumes flank the palm court. Above the
-  // paving, narrow catwalks reach the studios at both ends.
-  const court = group(at(0, 0), 1018, 0, 293)
-  paving(court, 0, 0, 21, 32)
-  benches(court, 6.1, 0)
-  for (const x of [-6.2, 6.2]) for (const z of [-9, -4.7, 4.7, 9]) planter(court, plant, x, z, 1.16)
-  for (const [x, z, length] of [
-    [-22, -11.6, 11],
-    [-22, 12, 10],
-    [17, -11.6, 11],
-    [17, 12.7, 9],
-  ]) {
-    for (const y of [4.06, 8.13]) {
-      box(court, white, x, y, z, 2.38, 0.28, length)
-      for (const sign of [-1, 1]) {
-        const edge = x + sign * 1.11
-        for (const dy of [0.51, 1.05]) box(court, 0x454d50, edge, y + dy, z, 0.06, 0.058, length)
-        for (let j = -2; j <= 2; j++)
-          box(court, 0x454d50, edge, y + 0.53, z + (length * j) / 5, 0.071, 1.06, 0.071)
-      }
-    }
-  }
   // Diagonal reflecting pool and crossed paths between the CBC wings.
   const quad = group(at(0, 0), 857, 0, 391)
   for (const angle of [0.74, -0.69]) box(quad, 0xd8c9b5, 0, 0.02, 0, 76, 0.08, 2.74).rotation.y = angle

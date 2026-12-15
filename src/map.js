@@ -59,11 +59,8 @@ export function mapLayer() {
     m.stroke()
   }
   m.restore()
-  for (const [code, poly] of buildings) {
-    const floors = groundPlans[code]
-    fill(poly, floors ? '#a5bda2' : '#549581')
-    if (floors) for (const ring of floors) fill([ring], '#549581')
-  }
+  for (const [code, poly] of buildings) fill(poly, groundPlans[code] ? '#a5bda2' : '#549581')
+  for (const floors of Object.values(groundPlans)) for (const ring of floors) fill([ring], '#549581')
   for (const g of garages) {
     m.fillStyle = '#20518a'
     m.fillRect(g.cx - g.w / 2, g.cz - g.h / 2, g.w, g.h)

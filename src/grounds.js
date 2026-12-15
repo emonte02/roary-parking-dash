@@ -1,5 +1,6 @@
 import { northReserves } from './north-site.js'
 import { garden as tenGarden } from './sites/010-BT/plan.js'
+import { studioReserves } from './studio-site.js'
 import { utilityReserve } from './sites/004A-CU1/plan.js'
 import { scienceGardens } from './science-plans.js'
 import * as T from 'three'
@@ -43,8 +44,8 @@ function plantingMask() {
     utilityReserve,
     tenGarden,
     ...northReserves,
+    ...studioReserves,
     [672, 936, 188, 137],
-    [982, 276, 67, 35],
     [829, 367, 59, 47],
     [1245, 665, 108, 36],
     [1235, 496, 38, 36],

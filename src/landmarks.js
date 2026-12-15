@@ -205,11 +205,6 @@ export function landmarks(p, plant) {
   for (let j = -4; j <= 4; j++) cyl(arenaEntry, white, 4.5 * j, 6, -2.42, 0.2, 12)
   const arena = at(493, 426)
   mesh(arena, new T.SphereGeometry(1, 32, 10, 0, 2 * pi, 0, pi / 2), 0xb4bbbf, 0, 16, 0, 43, 6, 34)
-  const pca = group(p, 988, 0, 295)
-  for (let i = 0; i < 3; i++) {
-    box(pca, 0xab3846, 0, 3.6 + i * 4.2, 0, 21, 1.8, 16)
-    box(pca, stone, 0, 4.6 + i * 4.2, 0, 21.3, 0.18, 16.35)
-  }
   for (let i = 0; i < 190; i++)
     plant(
       i % 7 === 0 ? 0 : 1,

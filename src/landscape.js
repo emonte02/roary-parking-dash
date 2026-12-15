@@ -1,5 +1,6 @@
 import { isLibraryLake, northReserves } from './north-site.js'
 import { garden as tenGarden } from './sites/010-BT/plan.js'
+import { studioReserves } from './studio-site.js'
 import { utilityReserve } from './sites/004A-CU1/plan.js'
 import * as T from 'three'
 import { roads as surface, circles, onStreet, lanes, labels, scale } from './streets.js'
@@ -236,27 +237,70 @@ const grass = grain(0x82b053, 85, 'grass')
 const pavement = grain(0xf6ead7, 39, 'walk')
 import { paths as walks, water } from './court-site.js'
 import { lotSpaces, clearForProp } from './route.js'
+// Keep the original triangulation, including holes and long curb returns.
+// Group whole triangles so the renderer's frustum can reject distant roads
+// and walks without adding seams or changing the driving surface.
 function surfaceMesh(p, polys, y, material) {
-  const pos = [],
-    uv = []
+  const tiles = new Map()
+  const split = material === tarmac || material === pavement
+  // Group by centroid. The bounding sphere still covers each full face.
+  const size = 3 * 300
   for (const rings of polys) {
     const [outer, ...holes] = rings.map((r) => r.map(([x, z]) => new T.Vector2(x, z)))
     const tris = T.ShapeUtils.triangulateShape(outer, holes)
     const pts = outer.concat(...holes)
-    for (const face of tris)
+    for (const face of tris) {
+      const a = pts[face[0]],
+        b = pts[face[1]],
+        c = pts[face[2]]
+      const key = split
+        ? Math.floor((a.x + b.x + c.x) / size) * 100 + Math.floor((a.y + b.y + c.y) / size)
+        : 0
+      if (!tiles.has(key)) tiles.set(key, { pos: [], uv: [], indices: [], vertices: new Map() })
+      const { pos, uv, indices, vertices } = tiles.get(key)
       for (const idx of face) {
-        const { x, y: z } = pts[idx]
-        pos.push(x, y, z)
-        uv.push(x / 9, z / 9)
+        const pt = pts[idx]
+        if (!vertices.has(pt)) {
+          vertices.set(pt, pos.length / 3)
+          pos.push(pt.x, y, pt.y)
+          uv.push(pt.x / 9, pt.y / 9)
+        }
+        indices.push(vertices.get(pt))
       }
+    }
   }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  geo.computeVertexNormals()
-  const surface = mesh(p, geo, material, 0, 0, 0)
-  surface.receiveShadow = !material.envMap
-  surface.userData.ground = true
+  // The road and path each use one multi-draw batch. The renderer can
+  // skip hidden tiles without re-uploading vertices as the camera moves.
+  const pieces = [...tiles.values()]
+  const terrain = split
+    ? new T.BatchedMesh(
+        pieces.length,
+        pieces.reduce((n, t) => n + t.pos.length / 3, 0),
+        pieces.reduce((n, t) => n + t.indices.length, 0),
+        material,
+      )
+    : null
+  for (const { pos, uv, indices } of pieces) {
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    geo.setIndex(indices)
+    geo.computeVertexNormals()
+    if (terrain) {
+      terrain.addInstance(terrain.addGeometry(geo))
+      geo.dispose()
+      continue
+    }
+    const surface = mesh(p, geo, material, 0, 0, 0)
+    surface.receiveShadow = !material.envMap
+    surface.userData.ground = true
+  }
+  if (terrain) {
+    terrain.sortObjects = false
+    terrain.receiveShadow = true
+    terrain.userData.ground = true
+    p.add(terrain)
+  }
 }
 function strip(p, color, x, z, X, Z, w = 0.13, y = 0.058) {
   const dx = X - x,
@@ -450,6 +494,7 @@ export function roads(scene, plants) {
     utilityReserve,
     tenGarden,
     ...northReserves,
+    ...studioReserves,
     [984, 364, 19.5, 44], // west service court
   ]
   const occupied = new Set(),

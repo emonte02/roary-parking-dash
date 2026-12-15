@@ -30,8 +30,12 @@ import { conservatory } from './sites/006A-WC/model.js'
 import { chemistryPhysics } from './sites/009-CP/model.js'
 import { buildingTen } from './sites/010-BT/model.js'
 import { cejas } from './sites/024-PCA/model.js'
+import { studioPlanting } from './studio-site.js'
+import { workshop } from './sites/CW3-CW3/plan.js'
+import { fabricationShop } from './sites/CW3-CW3/model.js'
 import { passages } from './architecture.js'
 import { walkingMap } from './walking.js'
+const complexes = { WC: conservatory, CP: chemistryPhysics, BT: buildingTen, PCA: cejas }
 const half = Math.PI / 2
 const exterior = masonry()
 function garage(scene, g) {
@@ -71,14 +75,21 @@ export function campus(scene) {
   const mainFaces = new Set()
   // These codes each own a whole complex. Pass every wing to the same
   // builder once, at its original place in the render order.
-  const complexes = { WC: conservatory, CP: chemistryPhysics, BT: buildingTen, PCA: cejas }
-  const drawn = new Set()
+  const wings = new Map()
+  for (const [name, rings] of footprints) {
+    if (!complexes[name]) continue
+    if (!wings.has(name)) wings.set(name, [])
+    wings.get(name).push(rings)
+  }
   for (const [name, poly] of footprints) {
+    if (name === 'Annex' && workshop(poly)) {
+      fabricationShop(p, poly)
+      continue
+    }
     if (complexes[name]) {
-      if (!drawn.has(name)) {
-        const parts = footprints.filter(([code]) => code === name).map(([, rings]) => rings)
-        complexes[name](p, plants.surveyed, parts, mainFaces)
-        drawn.add(name)
+      if (wings.has(name)) {
+        complexes[name](p, plants.surveyed, wings.get(name), mainFaces)
+        wings.delete(name)
       }
       continue
     }
@@ -90,6 +101,7 @@ export function campus(scene) {
   landmarks(p, plants.plant)
   skyline(p)
   grounds(p, plants.plant)
+  studioPlanting(plants.surveyed)
   const updateLake = libraryLake(p, plants.surveyed)
   const updateCourt = foundersCourt(p, plants.surveyed)
   const gateCutaway = gateways(scene, p, plants.plant)
@@ -103,8 +115,8 @@ export function campus(scene) {
     for (const s of [-1, 1]) {
       const X = x * scale,
         Z = (z + (s < 0 ? -24 : 1)) * scale
-      // Keep both the tree and the banner clear of the two class approaches.
-      if (s > 0 && (Math.abs(X - 1172) < 10 || Math.abs(X - 1319) < 7)) continue
+      // Keep both the tree and the banner clear of the studio gate and class approaches.
+      if (s > 0 && (Math.abs(X - 1044) < 6 || Math.abs(X - 1172) < 10 || Math.abs(X - 1319) < 7)) continue
       if (!clearForProp(X + 2, Z, 2)) continue
       plants.plant(0, X, Z, 10 + Math.sin(x))
       cyl(p, navy, X + 2, 4, Z, 0.13, 8)

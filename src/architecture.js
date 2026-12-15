@@ -2,6 +2,8 @@ import * as T from 'three'
 import { batch, box, group, cyl, mesh, label, white, navy } from './art.js'
 import { glazing } from './materials.js'
 import { walks, bridges, bridgeDeck, obscuresPlayer } from './passages.js'
+import { studioCanopy } from './sites/CW3-CW3/model.js'
+import { studioWalk } from './sites/CW3-CW3/plan.js'
 import { clearForProp } from './route.js'
 
 // All coordinates are in meters. A frontage has its origin on the wall,
@@ -33,6 +35,10 @@ export function arcade(p, w, stone, height = 3.3, depth = 1.8, open = false) {
 // Reuse the arcade profile without glazing the openings between buildings.
 export function passages(root, scene) {
   for (const [j, path] of walks.entries()) {
+    if (path === studioWalk) {
+      studioCanopy(root)
+      continue
+    }
     const directions = path.slice(1).map(([x, z], i) => Math.atan2(z - path[i][1], x - path[i][0]))
     // Miter the rows of piers on the bisector for both square and angled
     // turns. The incoming leg builds the common post once at each corner.

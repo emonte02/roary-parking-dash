@@ -8,7 +8,8 @@ import { clamp, nearby } from './route.js'
 // In portrait the elevated camera sits up to 21 m behind Roary. A clear
 // road can still put a wall between the camera and the convertible.
 const footprints = buildings
-  .flatMap(([code, [roof]]) => [roof, ...(groundPlans[code] || [])])
+  .map(([, [roof]]) => roof)
+  .concat(Object.values(groundPlans).flat())
   .map((ring) => {
     const xs = ring.map(([x]) => x),
       zs = ring.map(([, z]) => z)
