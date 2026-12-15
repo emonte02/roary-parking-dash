@@ -1,3 +1,4 @@
+import { studioFloor } from './sites/047-AS/plan.js'
 import { westWingFloor, westWingStairCamera } from './sites/036A-SIPA2/plan.js'
 import { porchHeight } from './west-site.js'
 import { marcFloor, walkView as walkViewMARC } from './sites/025-MARC/plan.js'
@@ -23,6 +24,7 @@ import { carLength, carWidth } from './vehicle.js'
 // Approaching on foot can use different public entrances from the street reveal.
 const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView, MARC: walkViewMARC }
 const exteriorFloors = [
+  studioFloor,
   westWingFloor,
   marcFloor,
   towerFloor,

@@ -205,5 +205,3 @@ export function wertheim(root, plant) {
   walk(east, -48, -24, 10, -18.8)
   walk(east, 40.5, 12.4, 3, 17.2)
 }
-
-export function hallDetails() {}

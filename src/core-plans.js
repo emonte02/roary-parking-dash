@@ -42,10 +42,10 @@ import { sciencePlans, scienceViews } from './science-plans.js'
 // A ring here bounds a solid mass, never a colonnade or an overhead span.
 
 export const groundPlans = {
-  ...(AS && { AS }),
+  AS,
   ...(NOAA && { NOAA }),
-  ...(RH && { RH }),
-  ...(WPAC && { WPAC }),
+  RH,
+  WPAC,
   SIPA2,
   SIPA,
   RDB,
@@ -81,10 +81,10 @@ export const groundPlans = {
 // Named Free Drive stops show the architecture before returning to a
 // normal street spawn. Raw taps on the map keep their immediate arrival.
 export const coreViews = {
-  ...(viewAS && { AS: viewAS }),
+  AS: viewAS,
   ...(viewNOAA && { NOAA: viewNOAA }),
-  ...(viewRH && { RH: viewRH }),
-  ...(viewWPAC && { WPAC: viewWPAC }),
+  RH: viewRH,
+  WPAC: viewWPAC,
   SIPA2: viewSIPA2,
   SIPA: viewSIPA,
   RDB: viewRDB,
