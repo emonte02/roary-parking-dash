@@ -1,0 +1,10 @@
+[
+  {
+    "id": "lakeview-plaza",
+    "kind": "sidewalk",
+    "point": [1105, 0, 813],
+    "width": 4,
+    "heading": 135,
+    "owner": "019CN-LHN"
+  }
+]
