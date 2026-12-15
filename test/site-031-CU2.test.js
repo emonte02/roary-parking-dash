@@ -146,16 +146,29 @@ test('the swept boulevard turn, service aisle and CU1 parking approach clear CU2
     ],
     drive,
   )
+  const sweepEnd = 379
   bothWays(
     [
       [1004, 444],
       [1007, 436],
       [1010, 429],
       [1012, 422],
-      [1012, 377],
+      [1012, sweepEnd],
     ],
     drive,
   )
+  // The mask already reserves bumper space at the north gate. Check the
+  // last two metres by car center and the northbound bumper against the gate.
+  const stopZ = 377,
+    gateFaceZ = 374.16
+  bothWays(
+    [
+      [1012, sweepEnd],
+      [1012, stopZ],
+    ],
+    (x, z, y) => (onStreet(x, z) && !nearby(x, z, false, 2.25) ? y : null),
+  )
+  assert.ok(stopZ - carLength / 2 > gateFaceZ, 'Front bumper must clear the compound gate')
   const bay = lotSpaces.find((b) => b.x > 1018 && b.x < 1023 && b.z > 377 && b.z < 420 && b.open && !b.use)
   assert.ok(bay)
   bothWays(
