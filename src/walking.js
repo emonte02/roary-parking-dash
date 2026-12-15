@@ -1,3 +1,10 @@
+import { apartmentACamera } from './sites/THA-UAA/plan.js'
+import { apartmentBFloor } from './sites/THB-UAB/plan.js'
+import { apartmentCFloor } from './sites/THC-UAC/plan.js'
+import { apartmentDFloor } from './sites/THD-UAD/plan.js'
+import { apartmentEFloor } from './sites/THE-UAE/plan.js'
+import { apartmentKFloor } from './sites/THK-UAK/plan.js'
+import { apartmentLFloor } from './sites/THL-UAL/plan.js'
 import { bbsFloor } from './sites/015-BBS/plan.js'
 import { softballFloor, softballEye } from './sites/W06H-SC/plan.js'
 import { northFieldEye, stair as fieldStair } from './sites/034A-34A/plan.js'
@@ -27,6 +34,12 @@ import { carLength, carWidth } from './vehicle.js'
 // Approaching on foot can use different public entrances from the street reveal.
 const walkingViews = { ...coreViews, PC: pcWalkView, CASE: lakeView, MARC: walkViewMARC }
 const exteriorFloors = [
+  apartmentBFloor,
+  apartmentCFloor,
+  apartmentDFloor,
+  apartmentEFloor,
+  apartmentKFloor,
+  apartmentLFloor,
   bbsFloor,
   softballFloor,
   studioFloor,
@@ -303,6 +316,7 @@ export function walkingMap(architecture, foliage) {
     // Narrow stairs and the folded shades leave no room behind Roary.
     if (
       softballEye(p.x, p.z) ||
+      apartmentACamera(p.x, p.z) ||
       northFieldEye(p.x, p.z) ||
       towerStairCamera(p.x, p.z) ||
       westWingStairCamera(p.x, p.z)
