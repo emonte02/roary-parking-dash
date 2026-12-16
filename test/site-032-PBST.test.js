@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Group, PerspectiveCamera, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
+import { readFileSync } from 'node:fs'
+import { Group, ImageLoader, PerspectiveCamera, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
 import { batch } from '../src/art.js'
 import { groundPlans, coreViews } from '../src/core-plans.js'
 import { walkingMap } from '../src/walking.js'
@@ -17,6 +18,9 @@ function near(value, expected, tolerance) {
 
 test('032 Pitbull Stadium and the Landon west frontage', async (t) => {
   t.mock.method(TextureLoader.prototype, 'load', () => new Texture())
+  const images = t.mock.method(ImageLoader.prototype, 'load', () => {})
+  const markings = []
+  const prints = []
   const labels = new Set()
   const old = globalThis.document
   globalThis.document = {
@@ -38,7 +42,12 @@ test('032 Pitbull Stadium and the Landon west frontage', async (t) => {
         arc() {},
         moveTo() {},
         bezierCurveTo() {},
-        fill() {},
+        fill() {
+          if (canvas.width === 2048) markings.push(this.fillStyle)
+        },
+        drawImage(...args) {
+          prints.push(args)
+        },
         stroke() {},
       })
       return canvas
@@ -86,7 +95,8 @@ test('032 Pitbull Stadium and the Landon west frontage', async (t) => {
     for (const word of [
       'PITBULL STADIUM',
       'R. KIRK LANDON FIELDHOUSE',
-      '¡DALE FIU!',
+      '¡DALE',
+      '!',
       'CALLE OCHO CORNER',
       '25',
       'FOOTBALL',
@@ -97,6 +107,30 @@ test('032 Pitbull Stadium and the Landon west frontage', async (t) => {
     assert.equal(walk.floor(670, 1025), null)
     assert.equal(walk.floor(771, 925), null)
     assert.equal(walk.floor(771, 1007), 0)
+  })
+
+  await t.test('two outlined FIU marks and the supplied Panther centered on the 50-yard line', () => {
+    assert.deepEqual(markings, ['#C8A15A', '#ffffff', '#C8A15A', '#ffffff'])
+    assert.equal(images.mock.callCount(), 1)
+    const [url, loaded] = images.mock.calls[0].arguments
+    assert.equal(url, './sites/032-PBST/panther.png')
+    const png = readFileSync(new URL('../public/' + url, import.meta.url))
+    const image = { naturalWidth: png.readUInt32BE(16), naturalHeight: png.readUInt32BE(20) }
+    assert.deepEqual(image, { naturalWidth: 960, naturalHeight: 1077 })
+    let turf
+    scene.traverse((part) => {
+      if (part.material?.map?.image?.width === 2048) turf = part.material.map
+    })
+    const version = turf.version
+    loaded(image)
+    assert.ok(turf.version > version)
+    assert.equal(prints.length, 1)
+    const [source, x, z, w, h] = prints[0]
+    assert.equal(source, image)
+    near(x + w / 2, 0, 0.001)
+    near(z + h / 2, 0, 0.001)
+    near(w, 14.34, 0.01)
+    near(w / h, image.naturalWidth / image.naturalHeight, 0.0001)
   })
 
   await t.test('instanced stadium stays below the original triangle count and shares print artwork', () => {

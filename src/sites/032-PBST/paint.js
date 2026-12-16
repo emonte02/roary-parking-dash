@@ -4,6 +4,7 @@ import {
   CanvasTexture,
   DoubleSide,
   Float32BufferAttribute,
+  ImageLoader,
   MeshLambertMaterial,
   SRGBColorSpace,
 } from 'three'
@@ -60,9 +61,15 @@ function football() {
     }
     g.translate(-50.29, 0)
     g.rotate(Math.PI / 2)
-    g.scale(1.38, 1)
-    g.font = '900 5.9px Georgia'
-    g.fillText('¡DALE FIU!', 0, 0, 31)
+    // The end-zone slogan uses the same white and gold FIU mark as the boards.
+    g.save()
+    g.scale(1.2, 1)
+    g.font = '900 7px Georgia'
+    g.textBaseline = 'alphabetic'
+    g.fillText('¡DALE', -7.1, 2.45, 19.8)
+    g.fillText('!', 15.46, 2.45)
+    g.restore()
+    drawFiu(g, 11, 0, 11.45, 5.3, true)
     g.restore()
   }
   g.fillStyle = white
@@ -75,64 +82,17 @@ function football() {
     g.font = 'bold 1.28px Georgia'
     g.fillText('MICCOSUKEE', s * 22.86, s * 12, 8.4)
   }
-  // Original angular big-cat midfield paint, mirrored at the nose.
-  g.scale(1.28, 1.28)
-  for (const s of [-1, 1]) {
-    g.save()
-    g.scale(s, 1)
-    function patch(color, points) {
-      g.fillStyle = color
-      g.beginPath()
-      for (const [x, z] of points) g.lineTo(x, z)
-      g.fill()
-    }
-    patch(ink, [
-      [-0.04, -5.4],
-      [3, -4.8],
-      [5.6, -5.3],
-      [5.4, -2.5],
-      [4.2, -1.5],
-      [4.6, 0.9],
-      [2.2, 3],
-      [1.5, 5.1],
-      [-0.04, 5.6],
-    ])
-    patch(gold, [
-      [-0.02, -4.8],
-      [2.9, -4.1],
-      [4.96, -4.7],
-      [4.7, -3],
-      [3.6, -2],
-      [3.9, 0.6],
-      [2, 2.15],
-      [0.2, 1.54],
-      [1.45, 0.48],
-      [0.49, 0.39],
-      [0.63, -0.6],
-      [2.72, -1.35],
-      [3.1, -2.58],
-      [0.2, -1.35],
-      [-0.02, -1.4],
-    ])
-    patch(white, [
-      [1, -1],
-      [2.38, -1.68],
-      [1.88, -1],
-    ])
-    patch(white, [
-      [0.72, 2.28],
-      [1.68, 2.45],
-      [1, 3.95],
-    ])
-    patch(gold, [
-      [-0.04, 4.6],
-      [1.54, 4.05],
-      [1.23, 4.69],
-      [-0.04, 5.04],
-    ])
-    g.restore()
-  }
-  return finish(g)
+  // Paint onto the existing turf in field metres so the source proportions
+  // survive the different horizontal and vertical scales of the canvas.
+  const material = finish(g)
+  new ImageLoader().load('./sites/032-PBST/panther.png', (image) => {
+    const width = 14.34
+    const height = (width * image.naturalHeight) / image.naturalWidth
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(image, -width / 2, -height / 2, width, height)
+    material.map.needsUpdate = true
+  })
+  return material
 }
 export function field(p) {
   mesh(p, labelPanel, football(), 0, 0.105, 0, 124, 76).rotation.x = -Math.PI / 2

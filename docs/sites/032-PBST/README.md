@@ -6,6 +6,10 @@ The [Athletics map](https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/fiu
 
 [Miami-Dade record 48765](https://services1.arcgis.com/6677msI40mnLuuLr/ArcGIS/rest/services/MiamiBuildingFeatures/FeatureServer/0) is from 2015. Its sparse height samples predate the current signage. The light arrays, gate trim, graphics, rail pitch and roof equipment are approximate. Upper seating and ramp flights are scenic. The playable route stays at grade.
 
+## Field graphics
+
+The 50-yard line bisects the supplied [Panther head](../../../public/sites/032-PBST/panther.png), facing the south stands. The turf canvas preserves the artwork's proportions in field metres. Both navy end zones use the shared white and gold FIU mark in “¡DALE FIU!”.
+
 ## Integration
 
 The gate table in [plan.js](../../../src/sites/032-PBST/plan.js) gives the local center and outward angle of each opening. Convert each center with `stadiumPoint(x, z)`. Leave the central five metres clear. The stadium provides interior paving and threshold pads. Shared assembly owns all outer walks, lot paint, traffic, crossings, planting, water and the scenic stop. Keep the eastbound named release near (770, 912) and the walk to gate 8 clear.
