@@ -1,3 +1,4 @@
+import bayEdges from '../data/bay-paint.json' with { type: 'json' }
 import { cscPoint, site } from './csc-site.js'
 import { garages } from './garages.js'
 import { eastCrossings, serviceCrossing } from './medical-site.js'
@@ -6,11 +7,12 @@ import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
-  // The open crossing stays east of the bridge construction area.
+  // PG6 east exit, between the garage apron and the planted island.
+  [1167.9 / scale, 151.2 / scale, 0, 9.8],
+  // SW 109th has a southern crossing only. Leave the north leg open.
   [1340.9 / scale, 26.7 / scale, 0.021, 18.55],
   [1341.37 / scale, 49.38 / scale, 0.021, 15.55],
-  [1321.8 / scale, 59.54 / scale, 1.55, 23.3],
-  [1320.28 / scale, 18.6 / scale, 1.55, 17.9],
+  [1321.8 / scale, 59.6 / scale, 1.53, 23.3],
   [1335.8 / scale, 89.57 / scale, -0.04, 11.65],
   // SW 10th Terrace and the service lane beside the chiller plant.
   [1581.19 / scale, 220.8 / scale, -0.04, 14.3],
@@ -82,9 +84,9 @@ export const crossings = [
   [1463.5 / scale, 535.8 / scale, 1.48, 11.4],
   [1477.4 / scale, 628.54 / scale, 1.7, 8.6],
   [1475.2 / scale, 671.3 / scale, Math.PI / 2, 8.3],
-  // The main and service footways between the garages face each other.
-  [1319.8 / scale, 789 / scale, 0, 8.9],
-  [1319.8 / scale, 811 / scale, 0, 8.9],
+  // East-west crossings across both garage drives.
+  [1319.8 / scale, 789 / scale, Math.PI / 2, 10.4],
+  [1319.8 / scale, 811 / scale, Math.PI / 2, 10.4],
   // Panther beside the main entry, then the walk from Tech Station to Red.
   [641.03 / scale, 318.34 / scale, 0, 8.58],
   [1182.27 / scale, 197.4 / scale, 0, 9.35],
@@ -94,9 +96,9 @@ export const crossings = [
   [1405.3 / scale, 795.36 / scale, Math.PI / 2, 8.08],
   [1405.3 / scale, 807.47 / scale, Math.PI / 2, 8.08],
   [1275.3 / scale, 907.7 / scale, -0.56, 9.1],
-  [1306 / scale, 905.6 / scale, 0.1, 8.6],
+  [1305.7 / scale, 905.5 / scale, 0.08, 8.6],
   // South arts routes from the drop-off, the east aisle and the studio bend.
-  [1293.6 / scale, 936.73 / scale, -0.01, 7.94],
+  [1292.7 / scale, 936.7 / scale, -0.01, 7.94],
   [1368.79 / scale, 941.53 / scale, Math.PI / 2, 8.2],
   [435.08 / scale, 965 / scale, 0.97, 4.82],
   [1572.24 / scale, 651.18 / scale, 1.23, 6.8],
@@ -106,7 +108,15 @@ export const crossings = [
   [1208, 669, 0, 8],
   [1208, 679, 0, 7],
   [1189, 568, 0.63, 8],
-  [548, 348, -0.32, 9],
+  // Panther Garage, SW 11th and the lot entrance. The diagonal
+  // crossings have short, unbordered bars inside the perimeter.
+  [662.8 / scale, 397.1 / scale, 1.19, 14, 'perimeter'],
+  [668.5 / scale, 416.1 / scale, 1.13, 15, 'perimeter'],
+  [658.1 / scale, 409 / scale, -0.24, 16, 'perimeter'],
+  [670.9 / scale, 403.7 / scale, -0.38, 15, 'perimeter'],
+  [664.6 / scale, 406.3 / scale, 0.38, 15, 'diagonal'],
+  [664.6 / scale, 406.3 / scale, -1.12, 12, 'diagonal'],
+  [698.6 / scale, 398.7 / scale, 0.99, 7, 'perimeter'],
   [662, 769, 0, 9],
   [730, 784, 1.05, 8],
   // SW 17th, at the main stadium gates and the west ticket plaza.
@@ -120,11 +130,12 @@ export const crossings = [
       z = v * scale,
       c = Math.cos(a),
       s = Math.sin(a),
+      step = style === 'perimeter' || style === 'diagonal' ? 1.22 : 0.87,
       bars = []
-    for (let j = -w / 2; j < w / 2; j += 0.87) {
+    for (let j = -w / 2; j < w / 2; j += step) {
       if ([-1.7, 0, 1.7].every((t) => onStreet(x - j * s + t * c, z + j * c + t * s))) bars.push(j)
     }
-    return { x, z, a, c, s, bars, style }
+    return { x, z, a, c, s, bars, style, step }
   })
   .filter(({ bars }) => bars.length >= 4)
 
@@ -137,13 +148,39 @@ export function inCrossing(x, z, pad = 0) {
     const along = dx * c + dz * s,
       offset = dz * c - dx * s
     return (
-      Math.abs(along) <= 1.7 + pad && offset >= bars[0] - 0.44 - pad && offset <= bars.at(-1) + 0.44 + pad
+      Math.abs(along) <= 1.7 + pad &&
+      offset >= bars[0] - cross.step / 2 - pad &&
+      offset <= bars.at(-1) + cross.step / 2 + pad
     )
   })
 }
 
 // Keep intersections clear, but paint straight through mere changes in lane count.
 const junctions = circles.map(([x, z]) => [x, z, 25])
+// Leave the full pedestrian scramble and the southeast exit mouth open.
+junctions.push([664.6, 406.3, 13], [655, 370, 4.8])
+// Between the two carriageways there is open asphalt. Suppress the
+// short edge stripes and divider fragments left between junction nodes.
+const openJunctions = [
+  // SW 8th at SW 109th, SW 112th and the Snapper Creek approach.
+  [1311, 29, 1330, 48],
+  [933, 38, 951, 56],
+  [713, 43, 724, 61],
+  // University Drive through the divided SW 109th approach.
+  [1320, 212, 1332, 222],
+  // SW 107th at SW 8th and SW 16th. The through carriageway
+  // crosses short turn connectors with duplicate upstream arrows.
+  [1708, 11, 1734, 49],
+  [1734, 795, 1758, 826],
+  // The slip lane merges here. Keep its arrow upstream of through traffic.
+  [1717, 233, 1724, 249],
+  // Between the two crossings on the garage approach.
+  [1314, 793, 1325, 807],
+]
+function inOpenJunction(x, z) {
+  return openJunctions.some(([west, north, east, south]) => x > west && x < east && z > north && z < south)
+}
+
 // Thresholds have their own directional arrows and divider.
 for (const g of garages) for (const t of g.gates) junctions.push([t.x, t.z, 4.4])
 const nodes = new Map()
@@ -179,7 +216,19 @@ export function ribbon(points, closed = false) {
 }
 
 export function paintStreets(gold, white, stud) {
-  for (const [, oneway, line] of corridors) {
+  // These narrow garage drives carry a single divider, without edge
+  // lines. End the eastern one before the Tech Station crossing.
+  clippedStripe(gold, 1021.64, 203.6, 0, 1, 11.4, 0.19)
+  clippedStripe(gold, 1181.4, 189.6, 0, 1, 2.4, 0.19)
+  for (const [road, oneway, line, painted = true] of corridors) {
+    if (!painted) continue
+    // The eastern SW 11th and SW 17th approaches and the south
+    // access drive have edge lines without a continuous yellow divider.
+    const edgeOnly =
+      !oneway &&
+      ((road === 'Southwest 11th Street' && line[0][0] === 1675) ||
+        (road === 'Southwest 17th Street' && line[0][0] === 1591.4) ||
+        (!road && line[0][1] === 1395.1))
     const edge = ribbon(line)
     let run = 0
     for (let i = 1; i < edge.length; i++) {
@@ -196,8 +245,13 @@ export function paintStreets(gold, white, stud) {
         const [x, z, nx, nz, w, m] = at((t + end) / 2)
         t = end
         if (junctions.some(([u, v, r]) => (x - u) ** 2 + (z - v) ** 2 < r * r)) continue
+        if (inOpenJunction(x, z)) continue
         if (inCrossing(x, z, 1)) continue
+        const divider = !oneway && !edgeOnly && !(road === 'Southwest 17th Street' && x > 1514.1 && z < 877)
+        // Leave the west edge of the southbound turn lane open at SW 109th.
+        const turnMouth = road === 'Southwest 109th Avenue' && x < 1320 && z > 50 && z < 108
         for (const side of [-1, 1]) {
+          if (turnMouth && side * nx < 0) continue
           const probe = side * (w + 2.2)
           // A neighboring crosswalk may clip just the edge of an
           // intersection, even when the median is well clear of it.
@@ -206,14 +260,21 @@ export function paintStreets(gold, white, stud) {
             !inCrossing(x + nx * side * w, z + nz * side * w, 0.8)
           )
             white.add(a, b, side * a[4], 0.13, side * b[4])
-          if (oneway) continue
-          gold.add(a, b, side * a[5], 0.135, side * b[5])
+          if (!divider) continue
+          // A skew crossing can meet the far divider before the road axis.
+          if (m < 0.6 || !inCrossing(x + nx * side * m, z + nz * side * m, 0.9))
+            gold.add(a, b, side * a[5], 0.135, side * b[5])
           if (phase < 3 && w - m > 4.95) white.add(a, b, side * (a[4] - 3.18), 0.145, side * (b[4] - 3.18))
         }
         if (oneway && phase < 3) {
-          for (let k = 3.18; k < 2 * w - 1.75; k += 3.18) white.add(a, b, k - a[4], 0.145, k - b[4])
+          if (turnMouth) {
+            // Preserve the through divider while the outside turn lane opens.
+            white.add(a, b, 3.18 - a[4], 0.145, 3.18 - b[4])
+          } else {
+            for (let k = 3.18; k < 2 * w - 1.75; k += 3.18) white.add(a, b, k - a[4], 0.145, k - b[4])
+          }
         }
-        if (!oneway && phase < 1e-5) {
+        if (divider && phase < 1e-5) {
           if (m > 0.63) {
             // Diagonal bars in the flush median.
             const l = Math.hypot(nx, nz)
@@ -222,11 +283,193 @@ export function paintStreets(gold, white, stud) {
             const shift = Math.min(0.85, m * 0.72)
             const u = x + normalZ * shift - normalX * (m - 0.05),
               v = z - normalX * shift - normalZ * (m - 0.05)
+            // A hatch can reach a zebra even when its centre is clear.
+            if (inCrossing(u, v, 0.1) || inCrossing(2 * x - u, 2 * z - v, 0.1)) continue
             gold.add([u, v, normalZ, -normalX], [2 * x - u, 2 * z - v, normalZ, -normalX], 0, 0.19)
           } else if (m < 0.19) stud.add(a, [a[0] + a[3] * 0.2, a[1] - a[2] * 0.2, a[2], a[3]], 0, 0.135)
         }
       }
       run += L
+    }
+  }
+}
+
+// Trim the actual ribbon at a curved curb. Testing only the bar centre
+// lets the two ends of an outline spill onto a landing or a traffic island.
+function clippedStripe(paint, x, z, dx, dz, length, width) {
+  const steps = Math.ceil(length / 0.08)
+  let start = 0,
+    lo = 0,
+    hi = 0
+  for (let i = 0; i <= steps; i++) {
+    const t = (length * i) / steps
+    let clear = true
+    for (let j = -3; j <= 3; j++) {
+      const w = (width * j) / 6
+      if (!onStreet(x + t * dx - w * dz, z + t * dz + w * dx)) {
+        clear = false
+        break
+      }
+    }
+    if (!clear) start = i + 1
+    else if (i - start > hi - lo) {
+      lo = start
+      hi = i
+    }
+  }
+  if (((hi - lo) * length) / steps < 0.15) return
+  const at = (i) => [x + dx * ((length * i) / steps), z + dz * ((length * i) / steps), -dz, dx]
+  paint.add(at(lo), at(hi), 0, width)
+}
+
+export function paintCrossings(paint) {
+  for (const { x, z, c, s, bars, style, step } of crossings) {
+    for (const [i, offset] of bars.entries()) {
+      const u = x - offset * s,
+        v = z + offset * c
+      if (style === 'perimeter' || style === 'diagonal') {
+        if (style === 'perimeter')
+          for (const side of [-1.35, 1.35])
+            clippedStripe(
+              paint,
+              u + (step / 2) * s + side * c,
+              v - (step / 2) * c + side * s,
+              -s,
+              c,
+              step,
+              0.15,
+            )
+        clippedStripe(paint, u - 0.94 * c, v - 0.94 * s, c, s, 1.88, 0.5)
+        continue
+      }
+      if (style !== 'spaced')
+        for (const side of [-1.62, 1.62])
+          clippedStripe(paint, u + 0.435 * s + side * c, v - 0.435 * c + side * s, -s, c, 0.87, 0.13)
+      if (style === 'outline' || (style === 'spaced' && (i % 2 === 0 || i === bars.length - 1))) continue
+      clippedStripe(paint, u - 1.575 * c, v - 1.575 * s, c, s, 3.15, style === 'spaced' ? 0.54 : 0.39)
+    }
+  }
+  // Stop bar at the single outbound portal approach, before the sidewalk.
+  clippedStripe(paint, 644.6, 367.8, 0, 1, 4.4, 0.34)
+  // Transverse approach stripe on the inside of the service drive bend.
+  const { x, z, angle } = serviceCrossing
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
+  clippedStripe(paint, x - 3.3 * c - 0.3 * s, z - 3.3 * s + 0.3 * c, -s, c, 2.2, 0.32)
+}
+
+function arrow(paint, x, z, vx, vz, move) {
+  if (!move || move === 'none') return
+  const lines = []
+  function stroke(a, b, c, d) {
+    const length = Math.hypot(c - a, d - b)
+    const nx = ((b - d) * vx - (c - a) * vz) / length,
+      nz = ((b - d) * vz + (c - a) * vx) / length
+    const point = (t, u) => [x + t * vx - u * vz, z + t * vz + u * vx, nx, nz]
+    lines.push([point(a, b), point(c, d)])
+  }
+  stroke(-1.6, 0, 0.46, 0)
+  if (move.startsWith('merge_to_')) {
+    const side = move.endsWith('left') ? -1 : 1
+    stroke(0.46, 0, 1.52, 0.86 * side)
+    stroke(0.77, 0.86 * side, 1.52, 0.86 * side)
+    stroke(1.42, 0.16 * side, 1.52, 0.86 * side)
+  } else {
+    if (move.includes('through')) {
+      stroke(0.45, 0, 1.65, 0)
+      for (const s of [-1, 1]) stroke(0.91, s * 0.43, 1.65, 0)
+    }
+    for (const s of [-1, 1]) {
+      if (!move.includes(s === 1 ? 'right' : 'left')) continue
+      stroke(0.42, 0, 0.42, s * 0.98)
+      stroke(0.05, s * 0.59, 0.42, s * 0.98)
+      stroke(0.79, s * 0.59, 0.42, s * 0.98)
+    }
+    if (move.includes('reverse')) {
+      stroke(0.42, -0.98, -0.64, -0.98)
+      for (const s of [-1, 1]) stroke(-0.18, -0.98 + s * 0.32, -0.64, -0.98)
+    }
+  }
+  // Keep an entire symbol together, including the arrowhead.
+  for (const [a, b] of lines)
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const u = a[0] + (b[0] - a[0]) * t,
+        v = a[1] + (b[1] - a[1]) * t
+      if (
+        inCrossing(u, v, 0.2) ||
+        inOpenJunction(u, v) ||
+        !onStreet(u, v) ||
+        !onStreet(u + 0.09 * a[2], v + 0.09 * a[3]) ||
+        !onStreet(u - 0.09 * a[2], v - 0.09 * a[3])
+      )
+        return false
+    }
+  for (const [a, b] of lines) paint.add(a, b, 0, 0.18)
+  return true
+}
+
+export function paintArrows(paint) {
+  // PG3 southeast exit is one way, straight out to East Campus Circle.
+  arrow(paint, 637, 370, 1, 0, 'through')
+  for (const [, count, , turns, line] of lanes) {
+    if (!turns) continue
+    const moves = turns.split('|')
+    // Walk back from the junction along the actual approach. If the first
+    // position straddles a crossing, move the symbol upstream within its lane.
+    for (const [k, move] of moves.entries()) {
+      if (!move || move === 'none') continue
+      let distance = 0,
+        target = 6
+      const d = (k - (count - 1) / 2) * 3.18
+      for (let i = line.length - 1; i > 0 && target <= 14; i--) {
+        const [a, b] = line[i - 1],
+          [x, z] = line[i],
+          L = Math.hypot(x - a, z - b)
+        if (L < 0.05) continue
+        const vx = (x - a) / L,
+          vz = (z - b) / L
+        while (target <= distance + L && target <= 14) {
+          if (
+            arrow(
+              paint,
+              x - (target - distance) * vx - vz * d,
+              z - (target - distance) * vz + vx * d,
+              vx,
+              vz,
+              move,
+            )
+          ) {
+            target = Infinity
+            break
+          }
+          target += 1
+        }
+        distance += L
+      }
+    }
+  }
+  // Student Health drop-off, beside the row of angled parking stalls.
+  arrow(paint, 876.17, 656.38, -0.663, -0.749, 'through')
+  arrow(paint, 873.05, 658.29, 0.663, 0.749, 'through')
+}
+
+// Key by ground position so the garage and parking-space ordering can change.
+const bayLimits = new Map(bayEdges.map(([x, z, side, ...limits]) => [x + ',' + z + ',' + side, limits]))
+const fullStripe = [0, -2.675, 2.675]
+
+export function paintBays(paint, spaces) {
+  for (const { x, z, angle, width } of spaces) {
+    if (width) continue
+    const u = Math.sin(angle),
+      v = Math.cos(angle)
+    for (const side of [-1, 1]) {
+      const [shift, start, end] = bayLimits.get(x + ',' + z + ',' + side) ?? fullStripe
+      paint.add(
+        [x + u * start, z + v * start, v, -u],
+        [x + u * end, z + v * end, v, -u],
+        side * 1.335 + shift,
+        0.105,
+      )
     }
   }
 }

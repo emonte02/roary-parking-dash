@@ -85,7 +85,7 @@ export const northPaths = [
   rect(1123.32, 438.54, 1124.08, 442.28),
   rect(1222.2, 433.72, 1227.9, 435.08),
   // Pedestrian links from the east and west arcades to the lawn
-  rect(1082, 507.65, 1139, 511.55),
+  rect(1106, 508, 1139, 513.7),
   rect(1207, 506.85, 1274, 512.35),
   ribbon(3.06, [
     [1255, 442],

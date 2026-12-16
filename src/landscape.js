@@ -10,23 +10,17 @@ import { brickStrip, housingHatch } from './housing-site.js'
 import { parkedProfiles } from './parking-art.js'
 import { residenceSigns, residenceHatch } from './residence-site.js'
 import { fieldReserves } from './field-site.js'
-import { arenaReserves, arenaHatch, athleticsSigns } from './arena-site.js'
+import { arenaHatch, athleticsSigns } from './arena-site.js'
 import { paintedBay } from './reserved-bays.js'
-import { southHatch, southReserves } from './south-site.js'
-import { westReserves, greenCourt } from './west-site.js'
-import { artsReserves, isMuseumLake } from './arts-site.js'
-import { businessReserves } from './business-site.js'
-import { islandReserve } from './sites/014A-MMCIC/plan.js'
-import { isLibraryLake, northReserves } from './north-site.js'
-import { garden as tenGarden } from './sites/010-BT/plan.js'
-import { studioReserves } from './studio-site.js'
-import { utilityReserve } from './sites/004A-CU1/plan.js'
+import { southHatch } from './south-site.js'
+import { greenCourt } from './west-site.js'
+import { isMuseumLake } from './arts-site.js'
+import { isLibraryLake } from './north-site.js'
 import * as T from 'three'
-import { roads as surface, circles, onStreet, lanes, labels, scale } from './streets.js'
+import { roads as surface, circles, onStreet, labels, scale } from './streets.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { box, group, cyl, navy, white, label, mesh, sedan, serviceVan, batch, combine } from './art.js'
 
-import { scienceGardens } from './science-plans.js'
 import { inComplex } from './csc-site.js'
 import { garageAt } from './garages.js'
 import { sky } from './materials.js'
@@ -384,34 +378,7 @@ function surfaceLayers(p, material, tileSize, layers) {
     p.add(terrain)
   }
 }
-function strip(p, color, x, z, X, Z, w = 0.13, y = 0.058) {
-  const dx = X - x,
-    dz = Z - z
-  box(p, color, (x + X) / 2, y, (z + Z) / 2, w, 0.018, Math.hypot(dx, dz)).rotation.y = Math.atan2(dx, dz)
-}
-// Draw the tagged movements of an approach lane in road-local coordinates.
-function arrow(p, x, z, vx, vz, movement) {
-  if (!movement || movement === 'none' || !onStreet(x, z) || inCrossing(x, z, 1.8)) return
-  function paint(a, b, c, d) {
-    const X = x + a * vx - b * vz,
-      Z = z + a * vz + b * vx,
-      U = x + c * vx - d * vz,
-      V = z + c * vz + d * vx
-    if (onStreet(X, Z) && onStreet(U, V)) strip(p, 0xfff6e3, X, Z, U, V, 0.18, 0.072)
-  }
-  paint(-1.6, 0, 0.46, 0)
-  if (movement.includes('through')) {
-    paint(0.45, 0, 1.65, 0)
-    for (const s of [-1, 1]) paint(0.91, s * 0.43, 1.65, 0)
-  }
-  for (const s of [-1, 1]) {
-    if (!movement.includes(s === 1 ? 'right' : 'left')) continue
-    paint(0.42, 0, 0.42, s * 0.98)
-    paint(0.05, s * 0.59, 0.42, s * 0.98)
-    paint(0.79, s * 0.59, 0.42, s * 0.98)
-  }
-}
-import { ribbon, paintStreets, crossings, inCrossing } from './markings.js'
+import { ribbon, paintStreets, paintCrossings, paintArrows, paintBays } from './markings.js'
 // Group all paint colors and curbs together by neighborhood. Keep each
 // entire quad in one tile, even across boundaries. Three derives the
 // culling sphere from the actual vertices, so long lines never pop off.
@@ -502,51 +469,10 @@ function lanePaint(p, plants, stripe) {
     whiteLine = 0xfff6d9
   const gold = stripe(twoWay, 0.063),
     whitePaint = stripe(whiteLine, 0.058)
-  for (const [, count, , turns, line] of lanes) {
-    if (turns) {
-      let distance = 0
-      for (let i = line.length - 1; i > 0; i--) {
-        const [a, b] = line[i - 1],
-          [x, z] = line[i],
-          L = Math.hypot(x - a, z - b)
-        if (L < 0.05) continue
-        if (distance + L < 6) {
-          distance += L
-          continue
-        }
-        const vx = (x - a) / L,
-          vz = (z - b) / L
-        turns.split('|').forEach((move, k) => {
-          const d = (k - (count - 1) / 2) * 3.18
-          arrow(p, x - (6 - distance) * vx - vz * d, z - (6 - distance) * vz + vx * d, vx, vz, move)
-        })
-        break
-      }
-    }
-  }
   const studs = stripe(0xffec9c, 0.071)
   paintStreets(gold, whitePaint, studs)
-  const crossing = stripe(white, 0.094)
-  for (const { x, z, c, s, bars, style } of crossings) {
-    for (const [i, offset] of bars.entries()) {
-      const start = [x + (offset - 0.435) * -s, z + (offset - 0.435) * c, c, s]
-      const end = [x + (offset + 0.435) * -s, z + (offset + 0.435) * c, c, s]
-      if (style !== 'spaced') for (const side of [-1.62, 1.62]) crossing.add(start, end, side, 0.13)
-      if (style === 'outline' || (style === 'spaced' && (i % 2 === 0 || i === bars.length - 1))) continue
-      const u = x - offset * s,
-        v = z + offset * c
-      crossing.add(
-        [u - 1.575 * c, v - 1.575 * s, s, -c],
-        [u + 1.575 * c, v + 1.575 * s, s, -c],
-        0,
-        style === 'spaced' ? 0.54 : 0.39,
-      )
-    }
-  }
-  // The Student Health drop-off is two-way. The arrows share the
-  // entrance throat with the row of angled parking stalls.
-  arrow(p, 876.17, 656.38, -0.663, -0.749, 'through')
-  arrow(p, 873.05, 658.29, 0.663, 0.749, 'through')
+  paintCrossings(stripe(white, 0.094))
+  paintArrows(stripe(0xfff6e3, 0.072))
   for (const [x, z] of circles) {
     const r = x < 1100 ? 16.8 : x < 1550 ? 14.5 : 9.25
     for (let k = 0; k < 30; k++) {
@@ -569,7 +495,7 @@ function signSite(x, z) {
       if (clearForProp(X, Z, 1.35)) return [X, Z]
     }
 }
-export function roads(scene, plants, multiDraw = true, deck) {
+export function roads(scene, plants, canPlant, multiDraw = true, deck) {
   const underDeck = (origin, view, d) => coveredCar(deck, origin, view, d)
   // On drivers that issue a separate draw for every tile, use coarser
   // groups to bound command overhead. Both paths keep whole triangles.
@@ -634,22 +560,8 @@ export function roads(scene, plants, multiDraw = true, deck) {
     }),
     multiDraw ? 100 : 0,
   )
-  // Place vegetation along verges using the road edges, keeping the pavement clear.
-  // These courts have no planted ledge on the roof side of the curb.
-  const reserves = [
-    ...scienceGardens,
-    ...artsReserves,
-    ...westReserves,
-    ...southReserves,
-    ...arenaReserves,
-    ...fieldReserves,
-    utilityReserve,
-    tenGarden,
-    ...northReserves,
-    ...studioReserves,
-    islandReserve,
-    ...businessReserves,
-  ]
+  // Use the same exclusions as the path-side plantings, including the
+  // clearance around covered walks. Check every shrub in a cluster.
   const occupied = new Set(),
     paint = paintTiles(root, tileSize),
     curb = paint.stripe(0xd8cfbb, 0.042)
@@ -670,14 +582,14 @@ export function roads(scene, plants, multiDraw = true, deck) {
             const x = a + ((c - a) * j + (d - b) * off) / L,
               z = b + ((d - b) * j - (c - a) * off) / L
             if (Math.abs(x / scale - 1088) < 20 && Math.abs(z / scale - 794) < 14) continue
-            if (reserves.some(([u, v, w, d]) => x >= u && x <= u + w && z >= v && z <= v + d)) continue
-            if (!clearForProp(x, z, 2.6)) continue
+            if (!canPlant(x, z, 2.6)) continue
             const k = Math.floor(x / 12) * 1000 + Math.floor(z / 12)
             if (occupied.has(k)) continue
             occupied.add(k)
             plants.plant(k % 5 ? 0 : 1, x, z, 8.9 + 2 * Math.sin(k))
             for (let q = -2; q <= 2; q++)
-              plants.plant(k % 3 === 1 ? 3 : 2, x + q, z, 1.12 + 0.29 * Math.sin(x + q))
+              if (canPlant(x + q, z, 1.15))
+                plants.plant(k % 3 === 1 ? 3 : 2, x + q, z, 1.12 + 0.29 * Math.sin(x + q))
           }
         }
       }
@@ -685,19 +597,7 @@ export function roads(scene, plants, multiDraw = true, deck) {
   lanePaint(root, plants, paint.stripe)
   // Share the flat road-paint tiles. A stall stripe needs just its top
   // face, with the same two endpoints as the rooftop markings.
-  const stallEdge = paint.stripe(0xf8eed5, 0.064)
-  for (const { x, z, angle, width } of lotSpaces)
-    if (!width) {
-      const u = Math.sin(angle),
-        v = Math.cos(angle)
-      for (const side of [-1.335, 1.335])
-        stallEdge.add(
-          [x - u * 2.675, z - v * 2.675, v, -u],
-          [x + u * 2.675, z + v * 2.675, v, -u],
-          side,
-          0.105,
-        )
-    }
+  paintBays(paint.stripe(0xf8eed5, 0.064), lotSpaces)
   for (const bay of lotSpaces) {
     const hatch =
       printHatch(bay) ??

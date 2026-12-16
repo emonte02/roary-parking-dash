@@ -112,7 +112,7 @@ import { grahamCenter } from './sites/003-GC/model.js'
 import { primeraCasa } from './sites/001-PC/model.js'
 import { deuxiemeMaison } from './sites/002-DM/model.js'
 import { masonry } from './materials.js'
-import { grounds } from './grounds.js'
+import { grounds, plantingMask } from './grounds.js'
 import * as gold from './sites/PG1-PG1/model.js'
 import * as blue from './sites/PG2-PG2/model.js'
 import * as panther from './sites/PG3-PG3/model.js'
@@ -127,7 +127,7 @@ import { landmarks } from './landmarks.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { batch, group, cyl, navy, label, labelPanel } from './art.js'
-import { garages, clearForProp } from './route.js'
+import { garages } from './route.js'
 import { scale, stalls } from './streets.js'
 import footprints from '../data/buildings.json' with { type: 'json' }
 import { complex } from './csc.js'
@@ -254,7 +254,8 @@ export function campus(scene, renderer) {
   const plants = garden(),
     p = group(scene)
   const residentDeck = group(scene)
-  const streets = roads(scene, plants, renderer?.extensions.has('WEBGL_multi_draw'), residentDeck)
+  const grass = plantingMask()
+  const streets = roads(scene, plants, grass, renderer?.extensions.has('WEBGL_multi_draw'), residentDeck)
   const roofs = garages.map((g) => garage(scene, g))
   complex(p, plants.surveyed)
   greenLibrary(p, plants.plant)
@@ -380,7 +381,7 @@ export function campus(scene, renderer) {
   thirdDugout(p, plants.surveyed)
   baseballStorage(p, plants.surveyed)
   landmarks(p, plants.plant, plants.surveyed)
-  grounds(p, plants.plant)
+  grounds(p, plants.plant, grass)
   studioPlanting(plants.surveyed)
   businessPlanting(plants.surveyed)
   informationCenter(p, plants.surveyed)
@@ -425,7 +426,7 @@ export function campus(scene, renderer) {
       if (s > 0 && (Math.abs(X - 1044) < 6 || Math.abs(X - 1172) < 10 || Math.abs(X - 1319) < 7)) continue
       // PG5's projecting storefront already shelters this stretch.
       if (s < 0 && X + 2 > 1339 && X + 2 < 1458) continue
-      if (!clearForProp(X + 2, Z, 2)) continue
+      if (!grass(X, Z, 2) || !grass(X + 2, Z, 2)) continue
       plants.plant(0, X, Z, 10 + Math.sin(x))
       cyl(p, navy, X + 2, 4, Z, 0.13, 8)
       for (const dir of [-1, 1])

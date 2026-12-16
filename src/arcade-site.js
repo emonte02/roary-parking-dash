@@ -51,13 +51,7 @@ export const arcadePaths = [
     [1193, 533],
     [1213, 554],
   ]),
-  // Through the high bay of CW7 and north to the sculpture walk.
-  ribbon(3.6, [
-    [1272.25, 754],
-    [1272.8, 719],
-    [1272.8, 693.05],
-  ]),
-  rect(1304.74, 692.6, 1307.12, 756.12),
+  // The shared south court supplies both approaches to the Gold arcade.
   rect(1304.42, 771.83, 1307.21, 776.7),
   // West approaches to the two facing entrances. The sidewalks on the
   // opposite side of each zebra diverge slightly towards the east.

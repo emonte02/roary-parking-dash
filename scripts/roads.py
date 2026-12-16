@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import arena
+import surfaces as ground
 import fields
 import diamonds
 import housing
@@ -22,7 +23,8 @@ import west_court
 import south
 import numpy as np
 import shapely as sh
-from corridors import build
+from bay_paint import stripe_limits
+from corridors import align_lanes, build, join_approaches, north_approaches, painted_medians
 from look import mpp, sc
 from shapely.geometry import LineString, Point, Polygon
 
@@ -314,12 +316,18 @@ def student_health(stalls):
 
 
 def main():
+    # Keep the original road envelope used by the curb corrections. Rebuild
+    # the traffic and paint together inside it, including their tapers.
     lines = list(lanes())
+    _, tapers = build(lines)
+    aligned = align_lanes(lines, json.loads(Path(__file__).with_name("lane-offsets.json").read_text()))
+    aligned, north_patches = north_approaches(join_approaches(aligned))
     save(
         "lanes",
-        [[n, c, o, t, np.round(l.coords, 2).tolist(), w] for n, c, o, t, l, w in lines],
+        [[n, c, o, t, np.round(l.coords, 2).tolist(), w] for n, c, o, t, l, w in aligned],
     )
-    corridors, tapers = build(lines)
+    corridors, _ = build(aligned, include_unmarked=True)
+    median_patches = painted_medians(corridors) + north_patches
     save("corridors", corridors)
     network = sh.union_all(
         [line.buffer(width, quad_segs=6) for *_, line, width in lines] + tapers
@@ -426,7 +434,9 @@ def main():
     surfaces = list(polygons(roads, 22))
     sh.prepare(roads)
     stalls = [b for b in stalls if b[3] or sh.contains_xy(roads, b[0], b[1])]
-    save("roads", [rings(p) for p in surfaces])
+    road_rings = ground.drives([rings(p) for p in surfaces], stalls)
+    # Use the same adjusted curbs for water and exterior clearance below.
+    roads = sh.union_all([area(r) for r in road_rings])
     save("gravel", [rings(p) for p in gravel])
     save("stalls", stalls)
     print("Lane segments", len(lines), "Surface bays", sum(b[3] == 0 for b in stalls))
@@ -480,7 +490,13 @@ def main():
             paths.extend(rings(q) for q in polygons(p.difference(exclusions), 12))
         else:
             paths.append(rings(p))
+    road_rings, paths = ground.median_surfaces(
+        road_rings, ground.campus_walks(paths, roads), median_patches
+    )
+    roads = sh.union_all([area(r) for r in road_rings])
+    save("roads", road_rings)
     save("walks", paths)
+    save("bay-paint", stripe_limits(stalls, roads, ground.bay_edges))
     # Use the individual MMC exterior traces in place of merged Navigate roofs.
     # Keep surrounding context and the softball stand beyond the traced walls.
     records = json.loads(Path(__file__).with_name("mmc-exteriors.json").read_text())

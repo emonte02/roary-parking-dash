@@ -20,7 +20,7 @@ import footprints from '../data/buildings.json' with { type: 'json' }
 
 // Rasterize exclusions once at startup. A single lookup checks all courtyards,
 // paths, lake edges and buildings. Driveways use the finer driving mask too.
-function plantingMask() {
+export function plantingMask() {
   const c = document.createElement('canvas')
   c.width = Math.ceil(extent[0])
   c.height = Math.ceil(extent[1])
@@ -104,10 +104,11 @@ function monument(g, code, title) {
   label(g, code, 0, 0.73, 0.24, 1.61, 0.45, 0, null, '#f4d493')
 }
 
-function plantedVerge(root, plant) {
-  const grass = plantingMask()
+function plantedVerge(root, plant, grass) {
   const titles = new Map(labels.map(([code, title]) => [code, title]))
-  const signed = new Set()
+  // Graham Center already has modeled signs at the entrances. Keep the
+  // generic monument from relocating onto its north approach as paths change.
+  const signed = new Set(['GC'])
   const occupied = new Set()
   const key = (x, z) => Math.floor(x / 10) * 1000 + Math.floor(z / 10)
   for (const [name, rings] of footprints) {
@@ -243,8 +244,8 @@ function plantedVerge(root, plant) {
   }
 }
 
-export function grounds(root, plant) {
-  plantedVerge(root, plant)
+export function grounds(root, plant, grass) {
+  plantedVerge(root, plant, grass)
   for (const [x, z] of [
     [1042, 657],
     [1032, 677],

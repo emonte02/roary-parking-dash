@@ -71,10 +71,6 @@ export const artsPaths = [
     const a = (i / 6 - 1) * Math.acos(5 / 5.65)
     return [1272 + 5.65 * Math.cos(a), 871 + 5.65 * Math.sin(a)]
   }),
-  ribbon(2.7, [
-    [1272, 758.95],
-    [1305.9, 776.96],
-  ]),
   ribbon(2.8, [
     [1272, 798.9],
     [1305.9, 777.72],
