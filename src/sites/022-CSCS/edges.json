@@ -1,0 +1,26 @@
+[
+  {
+    "id": "csc-west-arcade",
+    "kind": "pier",
+    "point": [289.47213, 0, 782.74411],
+    "heading": 178.77,
+    "width": 0.56,
+    "owner": "023-CSC"
+  },
+  {
+    "id": "csc-west-gallery",
+    "kind": "covered-walk",
+    "point": [335.94244, 0, 791.097],
+    "heading": 178.77,
+    "width": 2.58,
+    "owner": "022-CSCS"
+  },
+  {
+    "id": "csc-east-gallery",
+    "kind": "covered-walk",
+    "point": [348.28959, 0, 790.8315],
+    "heading": 178.77,
+    "width": 2.58,
+    "owner": "022-CSCS"
+  }
+]

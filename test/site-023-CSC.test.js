@@ -6,7 +6,7 @@ import { batch, group } from '../src/art.js'
 import { coreViews, groundPlans } from '../src/core-plans.js'
 import { cscPoint, site } from '../src/csc-site.js'
 import { lotSpaces, nearby } from '../src/route.js'
-import { CSC, view } from '../src/sites/023-CSC/plan.js'
+import { CSC, view, westArcade } from '../src/sites/023-CSC/plan.js'
 import { dancers } from '../src/sites/023-CSC/dancers.js'
 import { areas } from '../src/streets.js'
 import { landingAt } from '../src/teleport.js'
@@ -111,6 +111,33 @@ test('023 · assembled CSC in the rotated campus frame', async (t) => {
   }
   const near = (actual, expected) =>
     assert.ok(Math.abs(actual - expected) < 0.035, actual + ' vs ' + expected)
+  await t.test('Six open west bays continue the Lot 26 curve all the way to the shops', () => {
+    assert.deepEqual(westArcade[0], [-13.58, site.shops[0][1]])
+    assert.deepEqual(westArcade[6], site.arcade[0])
+    for (let j = 0; j < 6; j++) {
+      const [x, z] = westArcade[j],
+        [u, v] = westArcade[j + 1]
+      assert.equal(floor(x, z), null)
+      const rise = (t) => {
+        const a = x + (u - x) * t,
+          b = z + (v - z) * t
+        return cast(at(a, 1.7, b), at(a, 5, b))?.point.y
+      }
+      near(rise(0.5), 3.44)
+      for (const t of [0.19, 0.81]) assert.ok(rise(t) > 2.85 && rise(t) < 3.14)
+      assert.equal(floor((x + u) / 2, (z + v) / 2), 0)
+    }
+    both(
+      [
+        [-13, 2.44],
+        [-9.23, -0.205],
+        [-3.2, -4.45],
+        [1.25, -7.4],
+        [4.2, -8.45],
+      ],
+      walk.floor,
+    )
+  })
   await t.test('four-storey northwest return, bowed front, low wrap and tower have distinct caps', () => {
     for (const [x, z, h] of [
       [1.4, 1.35, 17.43],

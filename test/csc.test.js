@@ -7,6 +7,10 @@ import { flightHeightLayer } from '../src/flight.js'
 import { walkingMap } from '../src/walking.js'
 import { coreViews } from '../src/core-plans.js'
 import { cscPoint, inComplex, site } from '../src/csc-site.js'
+import { westArcade } from '../src/sites/023-CSC/plan.js'
+import { shopEntries } from '../src/sites/022-CSCS/plan.js'
+import shopsEdges from '../src/sites/022-CSCS/edges.json' with { type: 'json' }
+import adminEdges from '../src/sites/023-CSC/edges.json' with { type: 'json' }
 import { onStreet, stalls, areas } from '../src/streets.js'
 import { nearby } from '../src/route.js'
 import { landingAt } from '../src/teleport.js'
@@ -59,6 +63,28 @@ test('CSC jets and ripples follow the same game time and skip distant spray', ()
   assert.equal(water.uniforms.seconds.value, 2.25)
   update({ x, y: 100, z }, 3)
   assert.equal(spray.visible, false)
+})
+
+test('CSC and CSCS agree on the street pier and both gallery thresholds', () => {
+  const [pier, wall] = westArcade[0]
+  assert.equal(wall, site.shops[0][1])
+  assert.ok(shopEntries[1] < pier - 5)
+  for (const [id, x, z, width] of [
+    ['csc-west-arcade', pier, wall, 0.56],
+    ['csc-west-gallery', 32.7, 0, 2.58],
+    ['csc-east-gallery', 45.05, 0, 2.58],
+  ]) {
+    const [u, v] = cscPoint(x, z)
+    for (const [edges, heading] of [
+      [shopsEdges, 180],
+      [adminEdges, 360],
+    ]) {
+      const edge = edges.find((e) => e.id === id)
+      assert.ok(Math.hypot(edge.point[0] - u, edge.point[1], edge.point[2] - v) < 0.01)
+      assert.equal(edge.width, width)
+      assert.ok(Math.abs(edge.heading - heading + (site.angle * 180) / Math.PI) < 0.01)
+    }
+  }
 })
 
 test('Admin faces Lot 26 across the courtyard from the east–west Shops building', () => {

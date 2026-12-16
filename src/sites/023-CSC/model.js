@@ -2,7 +2,7 @@ import * as T from 'three'
 import { box, cyl, group, label, mesh } from '../../art.js'
 import { glazing } from '../../materials.js'
 import { site } from '../../csc-site.js'
-import { floor } from './plan.js'
+import { floor, westArcade } from './plan.js'
 import {
   stucco,
   ivory,
@@ -135,16 +135,7 @@ function offices(b, w, count, n = 2, blank = 0) {
   }
 }
 
-// The walking camera indexes boxes but can't see the arched extrusions.
-// Give the back of each opening a continuous lintel just over the crown.
-function arcade(p, points) {
-  archway(p, points)
-  run(p, points, (b, w) => {
-    box(b, ivory, 0, 3.7, -0.04, w - 0.52, 0.52, 0.52)
-  })
-}
-
-export function administration(p) {
+export function administration(p, arcade) {
   mass(p, floor, base, 0, 4.09)
   // The low wraparound wing projects beyond the three upper office floors.
   const east = site.admin.slice(1, 7).reverse()
@@ -172,10 +163,18 @@ export function administration(p) {
   label(sign, 'CAMPUS SUPPORT COMPLEX', 0, 0, 0.048, 10.8, 0.75, 0, null, '#515950')
   lower(group(side, -1.53), 19.74)
   for (const x of [-9.55, -5.58, -2.29, 1.08, 5.14]) pairs(side, x)
-  arcade(p, [
-    [60.75, 3.26],
-    [60.75, -0.05],
-  ])
+  archway(
+    p,
+    [
+      westArcade,
+      [
+        [60.75, 3.26],
+        [60.75, -0.05],
+      ],
+    ],
+    false,
+    arcade,
+  )
   box(side, stucco, 9.8, 4.41, 0, 3.44, 0.78, 0.58)
   box(p, ivory, 58.16, 3.89, 1.59, 5.11, 0.44, 3.31)
   box(p, 0xe7dacc, 58, 0.033, 1.28, 6.45, 0.087, 4.15)
@@ -238,6 +237,7 @@ export function administration(p) {
     band(b, w, 0.18, 0.29, 0xb8aca0, 0.15)
     for (const y of [0.89, 1.8, 2.85, 3.72]) band(b, w, y, 0.029, 0xb3a295)
   })
+  inset(wall(p, site.admin[16], site.admin[15]).bay, 0, 1.86, 1.04, 1.56)
   // The low windows opposite the fountain line up with the upper bays.
   const court = wall(p, rear[0], rear[1])
   for (let i = 0; i < 6; i++) inset(court.bay, court.w / 2 - ((i + 0.5) * court.w) / 17, 1.86, 1.04, 1.56)
@@ -245,7 +245,6 @@ export function administration(p) {
   box(p, base, cornerX, 3.91, cornerZ - 4, 0.55, 0.37, 8)
   box(p, stucco, cornerX, 2.15, cornerZ, 0.73, 4.3, 0.76)
   for (const h of [0.9, 1.8, 2.7, 3.6]) box(p, joint, cornerX, h, cornerZ, 0.75, 0.037, 0.79)
-  arcade(p, site.arcade.slice(0, -1).concat([[37.2, 25.78]]))
   box(p, ivory, 36.7, 2, 25.6, 1.41, 4.05, 0.76)
   label(p, 'CSC', 35.94, 3.05, 26.02, 0.89, 0.42, 0, '#244982')
   box(p, 0x40403e, 36.16, 1.39, 26.015, 0.46, 0.64, 0.08)

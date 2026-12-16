@@ -54,6 +54,8 @@ export const walls = [
   rim[15],
 ]
 export const annex = rect(...rim[13], ...rim[11])
+// The eastern awning faces the accessible bay, outside the first arch.
+export const shopEntries = [-41.87, -20.1]
 const world = ([x, z]) => cscPoint(x, z)
 // Only masonry at grade. The walking index adds individual columns,
 // fence, bollards and equipment from the placed meshes.

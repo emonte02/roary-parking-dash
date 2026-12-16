@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { box, group, mesh } from './art.js'
-import { glazing } from './materials.js'
+import { box, combinePanels, group, mesh } from './art.js'
+import { cscPoint, site } from './csc-site.js'
+import { glazing, masonry } from './materials.js'
 
 const stucco = 0xffedce,
   ivory = 0xfff8ec,
@@ -56,21 +57,86 @@ function crown(p, w, h, n) {
   band(p, w, h - 0.84, 0.038, joint)
   for (let i = 0; i < n; i++) medallion(p, ((i + 0.5) / n - 0.5) * w, h - 0.59, 0.39)
 }
-function archway(p, points, top = 4.05) {
-  run(p, points, (b, w, i) => {
-    const span = w - 0.53
-    mesh(b, arch, ivory, 0, 2.65, -0.27, span, 0.81, 0.54)
-    for (const side of [-1, 1]) {
-      const x = side * (w / 2 - 0.135)
-      box(b, ivory, x, top / 2, 0, 0.295, top, 0.55)
-      box(b, 0xf2e9d8, x, 0.19, 0, 0.37, 0.38, 0.66)
-    }
-    band(b, w, top - 0.047, 0.12, 0xe2ddcb, 0.67)
-    for (const side of [-1, 1])
-      box(b, 0xc3bbae, side * w * 0.25, 3.71, 0.276, 0.019, 0.66, 0.013).rotation.z = -side * 0.37
-    if (i === 0 || i === points.length - 2)
-      box(b, ivory, i === 0 ? -w / 2 : w / 2, top / 2, 0, 0.52, top, 0.55)
+// A common spring line and rise carry the Lot 26 profile through the court.
+// Only the freestanding street run has a coping. The other arches meet
+// the underside of the covered walks, leaving their flat roofs intact.
+// The top and two end faces disappear into the coping and square posts.
+const limestone = masonry(true)
+function archPanel(segments) {
+  const geometry = new T.ExtrudeGeometry(archShape, {
+    depth: 1,
+    bevelEnabled: false,
+    curveSegments: segments,
   })
+  const indices = []
+  const normals = geometry.attributes.normal
+  for (let i = 0; i < normals.count; i += 3)
+    if (normals.getY(i) < 0 || normals.getZ(i) !== 0) indices.push(i, i + 1, i + 2)
+  geometry.setIndex(indices)
+  return geometry
+}
+const courtPanel = archPanel(10),
+  streetPanel = archPanel(16)
+// Both buildings share a single indexed draw in the campus assembly.
+export function arcadeBatch(p) {
+  const stone = group(p)
+  const barriers = []
+  function finish() {
+    const arches = combinePanels(stone)
+    arches.material = limestone
+    arches.userData.slopedPanels = true
+    arches.userData.barriers = barriers
+  }
+  return { stone, barriers, finish }
+}
+function archway(p, runs, covered, batch) {
+  const parts = batch ?? arcadeBatch(p)
+  const { stone, barriers } = parts
+  const piers = new Set()
+  for (const points of runs) {
+    run(stone, points, (b, w, i) => {
+      const span = w - (covered ? 0.54 : 0.47)
+      mesh(b, covered ? courtPanel : streetPanel, ivory, 0, 2.65, -0.27, span, 0.81, 0.54)
+      const [x, z] = points[i],
+        [u, v] = points[i + 1]
+      const angle = b.rotation.y
+      const pierHeight = covered ? 3.72 : 4.02
+      for (const [a, c] of [points[i], points[i + 1]]) {
+        const key = a + ',' + c
+        if (piers.has(key)) continue
+        piers.add(key)
+        const post = group(p, a, 0, c)
+        post.rotation.y = angle
+        box(post, ivory, 0, pierHeight / 2, 0, 0.56, pierHeight, 0.56)
+        if (!covered)
+          for (const h of [0.81, 2.65])
+            box(post, 0xbdb5a8, 0, h, 0, 0.568, 0.02, 0.568).userData.detailDistance = 22
+      }
+      if (!covered) {
+        const cap = group(p, b.position.x, 0, b.position.z)
+        cap.rotation.y = angle
+        box(cap, ivory, 0, 4.1, 0, w + 0.05, 0.21, 0.56)
+        box(cap, 0xebe8dc, 0, 4.24, 0, w + 0.07, 0.105, 0.64)
+        for (const side of [-1, 1]) {
+          box(cap, 0xc3bbae, side * w * 0.23, 3.79, 0.275, 0.014, 0.8, 0.012).rotation.z = -side * 0.36
+        }
+      }
+      // Camera rays need the low haunches as well as the taller centre.
+      // The individual masonry piers above provide the ground collisions.
+      for (const j of [-1, 0, 1]) {
+        const t = 0.5 + (j * span) / (3 * w)
+        barriers.push([
+          ...cscPoint(x + (u - x) * t, z + (v - z) * t),
+          span / 3,
+          angle + site.angle,
+          j ? 2.65 : 3.34,
+          4.03,
+          0.54,
+        ])
+      }
+    })
+  }
+  if (!batch) parts.finish()
 }
 
 export {

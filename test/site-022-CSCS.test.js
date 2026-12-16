@@ -64,7 +64,7 @@ test('022 · shops in the rotated CSC assembly', async (t) => {
   const root = new Group()
   const local = group(root, site.origin[0], 0, site.origin[1])
   local.rotation.y = site.angle
-  shops(local, () => {})
+  shops(local)
   batch(root)
   root.updateMatrixWorld(true)
   const walk = walkingMap(root)
@@ -173,6 +173,41 @@ test('022 · shops in the rotated CSC assembly', async (t) => {
       walk.floor,
     )
   })
+  await t.test('The shops wall meets the first pier between the two nearest windows', () => {
+    const z = site.shops[0][1]
+    close(ray([-13.58, 1.72, -7], [-13.58, 1.72, -10]), -7 - z - 0.026)
+    for (const x of [-14.98, -10.73, -7.55, -4.48]) {
+      close(ray([x, 4, -9.14], [x, 0.4, -9.14]), 3.005)
+      close(ray([x, 1.7, -6], [x, 1.7, -10]), 3.22)
+    }
+    assert.ok(ray([-11.28, 2.92, -5], [-11.28, 2.92, -10]) > 4.2)
+  })
+  await t.test('Gallery roofs cover a clear walkway behind the curved openings', () => {
+    const up = (x, z) => ray([x, 1.7, z], [x, 5, z])
+    // One short end bay and ten full bays along the north walk.
+    const pitch = (31.13 + 0.25) / 10
+    for (const x of [-1.625, ...Array.from({ length: 10 }, (_, j) => -0.25 + (j + 0.5) * pitch)]) {
+      close(up(x, -16.71), 1.74)
+      assert.ok(up(x + 0.84, -16.71) < 1.5)
+      assert.equal(floor(x, -16.71), 0)
+    }
+    for (const x of [31.13, 34.27, 43.48, 46.62]) {
+      close(up(x, -1.915), 1.74)
+      assert.ok(up(x, -0.96) < 1.45)
+    }
+    for (const z of [-16.71, -3.53]) {
+      close(up(38.875, z), 1.74)
+      assert.ok(up(37.94, z) < 1.45)
+    }
+    close(up(38.875, -18.5), 1.97)
+    both(
+      [
+        [1.5, -18.55],
+        [45.05, -18.55],
+      ],
+      walk.floor,
+    )
+  })
   await t.test('The lot and west sidewalk reach the service leaves with the hoods overhead', () => {
     both(
       [
@@ -207,8 +242,24 @@ test('022 · shops in the rotated CSC assembly', async (t) => {
       ],
       walk.floor,
     )
-    for (const x of [-41.87, -11.28]) {
-      close(ray([x, 2.92, -5], [x, 2.92, -10]), 3.13)
+    both(
+      [
+        [-18, 2.44],
+        [-18, -7.55],
+        [-20.1, -7.55],
+        [-20.1, -8.45],
+      ],
+      walk.floor,
+    )
+    // The green canopy sits directly behind the accessible stall.
+    // The old door position is one of the three court-side windows.
+    const [, start, , , pitch] = site.rows[26].find(([side, , z, , w]) => side === 'N' && z < 0 && w > 3.5)
+    assert.ok(-20.1 > start && -20.1 < start + pitch)
+    close(ray([-20.1, 1.7, -7.6], [-20.1, 4, -7.6]), 0.48)
+    close(ray([-20.1, 5, -7.6], [-20.1, 0, -7.6]), 1.88)
+    close(ray([-20.1, 2.92, -5], [-20.1, 2.92, -10]), 2.04)
+    close(ray([-41.87, 2.92, -5], [-41.87, 2.92, -10]), 3.13)
+    for (const x of [-41.87, -20.1]) {
       close(ray([x, 1.7, -5], [x, 1.7, -10]), 4.145)
       assert.equal(floor(x, -9.1), null)
     }

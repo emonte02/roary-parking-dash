@@ -13,6 +13,10 @@
 
 The two covered walks end at closed thresholds on CSC’s north face. The east arch leads to a north turn under the low roof. The shops supply the covered walks. Shared grounds supply the courtyard paving, crossings, parking, lamps and vegetation. Keep the shared named-arrival test for CSC and CSCS when integrating the view. Run `node --test test/site-023-CSC.test.js test/csc.test.js` for the building and Lot 26 checks.
 
+At the west corner, six openings continue the street arcade northwest to the south wall of the [shops](../022-CSCS/README.md). The green awning stays on the parking side of the first pier. Count from the shops and follow the diamond paving through the fourth opening to the fountain. This stretch is open to the sky behind the arches. Inside the court the same curved openings support the gallery roofs. Some pier positions under the palms are approximate.
+
+Run `npm run site -- seams` to check the street pier and both covered walks. Use `npm run test:support` for the accessible aisle, the route through the arches and the return from the pool.
+
 ## Courtyard fountain
 
 Walk west from the two covered walks between administration and the shops. [FIU’s landscape inventory, photograph 16.69](https://facilities.fiu.edu/documents/planning/master-plans/masterplans2015-2035/InventoryAnalysis/Element_16.pdf#page=61) shows the pool at the end of the gridded lawn. The [April 2021 public lidar tile](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/10338/20210409_319038L.copc.laz) places the centre near local (6.8, −10.05), with stone returns around a 1.93 m radius. The game models the outer lip at 2.08 m.

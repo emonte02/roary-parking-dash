@@ -2,7 +2,7 @@ import * as T from 'three'
 import { box, cyl, group, mesh } from '../../art.js'
 import { site } from '../../csc-site.js'
 import { glazing } from '../../materials.js'
-import { walls, fields, loading, west, middle, east, link, annex, court, doors } from './plan.js'
+import { walls, fields, shopEntries, loading, west, middle, east, link, annex, court, doors } from './plan.js'
 import {
   stucco,
   ivory,
@@ -16,6 +16,7 @@ import {
   band,
   inset,
   crown,
+  archway,
 } from '../../csc-fabric.js'
 
 const plaster = 0xf9eed7
@@ -41,21 +42,41 @@ function louver(p, x, w) {
   box(p, sill, x, 1.41, 0.18, w + 0.1, 0.075, 0.32)
 }
 
-function hoodedDoor(p, x) {
+function hoodedDoor(p, x, accessible) {
   const b = group(p, x, 0, 0)
+  if (accessible) b.scale.set(0.76, 0.845, 1)
   box(b, frame, 0, 1.34, 0.08, 1.44, 2.68, 0.19)
   box(b, coping, 0, 1.33, 0.18, 1.24, 2.52, 0.05)
   box(b, 0xa99873, 0.48, 1.09, 0.23, 0.07, 0.24, 0.06)
-  box(b, shadow, 0, 2.64, 0.41, 2.46, 0.11, 0.81)
+  const rise = accessible ? 0.76 : 1.16
+  const depth = accessible ? 2.31 : 1.22
+  const lip = accessible ? 0.24 : 0
+  box(b, shadow, 0, 2.64, depth / 2, 2.46, 0.11, depth)
   const hood = new T.Shape()
-  hood.moveTo(-1.39, 0)
-  hood.lineTo(0, 1.16)
+  hood.moveTo(-1.39, -lip)
+  if (lip) hood.lineTo(-1.39, 0)
+  hood.lineTo(0, rise)
   hood.lineTo(1.39, 0)
+  if (lip) hood.lineTo(1.39, -lip)
   hood.closePath()
-  mesh(b, new T.ExtrudeGeometry(hood, { depth: 1.22, bevelEnabled: false }), coping, 0, 2.69, 0)
+  mesh(b, new T.ExtrudeGeometry(hood, { depth, bevelEnabled: false }), coping, 0, 2.69 + lip, 0)
   for (const side of [-1, 1]) {
-    box(b, 0x839b8f, side * 0.695, 3.27, 1.22, 1.84, 0.065, 0.095).rotation.z = -side * Math.atan2(1.16, 1.39)
-    box(b, frame, side * 1.36, 2.7, 0.64, 0.085, 0.11, 1.27)
+    box(
+      b,
+      0x839b8f,
+      side * 0.695,
+      2.69 + lip + rise / 2,
+      depth,
+      Math.hypot(1.39, rise) + 0.03,
+      0.065,
+      0.095,
+    ).rotation.z = -side * Math.atan2(rise, 1.39)
+    box(b, frame, side * 1.36, 2.7 + lip / 2, depth / 2, 0.085, 0.11 + lip, depth + 0.05)
+  }
+  if (accessible) {
+    box(b, frame, 0.91, 1.4, 0.093, 0.17, 0.19, 0.09)
+    box(b, sill, 0.91, 1.41, 0.148, 0.12, 0.04, 0.03)
+    box(b, ivory, 2.05, 2.98, 0.19, 0.44, 0.29, 0.34)
   }
   box(b, 0xd2c7b1, 0, 0.059, 0.49, 1.85, 0.118, 1.02)
 }
@@ -76,10 +97,13 @@ function streetEnds(p) {
   }
   const south = wall(p, site.shops[0], site.shops.at(-1))
   shopFace(south.bay, south.w, west)
-  for (const x of [-15.32, 15.27]) hoodedDoor(south.bay, x)
+  const face = group(p, 0, 0, site.shops[0][1])
+  hoodedDoor(face, shopEntries[0], false)
+  hoodedDoor(face, shopEntries[1], true)
   louver(south.bay, -20.5, 1.95)
   louver(south.bay, -16.9, 0.61)
-  inset(south.bay, 19.4, 1.83, 1.45, 1.65)
+  // One window between the awning and the arcade, three facing into the court.
+  for (const x of [-14.98, -10.73, -7.55, -4.48]) inset(face, x, 1.7, 1.06, 1.51)
 }
 
 // End the horizontal courses at each jamb. The wider pair has sidelights.
@@ -109,7 +133,7 @@ function courtFront(p) {
   courses(group(p, (left + end) / 2, 0, court), end - left, middle)
 }
 
-export function shops(p) {
+export function shops(p, arcade) {
   // The low middle field meets two taller shops. Its deck stops at the
   // court walk. The north loading apron is open below all three decks.
   mass(p, walls, plaster, 0, soffit)
@@ -132,7 +156,7 @@ export function shops(p) {
 
   serviceFront(p)
   roofDetails(p)
-  courtWalks(p)
+  courtWalks(p, arcade)
   westEquipment(p)
 }
 
@@ -212,8 +236,12 @@ function roofDetails(p) {
     vent(x, z)
 }
 
-function courtWalks(p) {
+function courtWalks(p, arcade) {
   // Breezeways around both sides of the planted court and the east return.
+  const arcades = []
+  const gardenSouth = -3.53,
+    gardenNorth = -16.71
+  const stations = [-0.3, gardenSouth, -6.76, -9.99, -13.22, gardenNorth, -19.68]
   for (const x of [32.7, 45.05]) {
     const left = x - 1.865,
       right = x + 1.865
@@ -227,16 +255,32 @@ function courtWalks(p) {
       box(p, ivory, (edge + right) / 2, link - 0.26, z / 2, right - edge, 0.52, -z)
     }
     for (const side of [-1, 1]) {
-      const length = abutsReturn && side > 0 ? 2 : 7
-      const z = length === 2 ? annex[1][1] : court
+      const endsAtWall = abutsReturn && side > 0
+      const z = endsAtWall ? annex[1][1] : court
       box(p, sill, x + side * 1.805, link - 0.12, z / 2, 0.16, 0.12, -z)
-      for (let j = 0; j < length; j++) box(p, ivory, x + side * 1.57, 1.84, -0.3 - j * 3.23, 0.41, 3.68, 0.41)
+      const u = x + side * 1.57
+      const row = endsAtWall ? [stations[0], gardenSouth, z] : stations
+      arcades.push(row.map((v) => [u, v]))
     }
   }
   box(p, ivory, 38.875, link - 0.26, -2.265, 8.62, 0.52, 4.53)
-  box(p, ivory, 13.8175, link - 0.26, -18.405, 34.035, 0.52, 3.45)
-  box(p, sill, 13.82, link - 0.12, -16.71, 34.03, 0.13, 0.12)
-  for (let i = 0; i < 10; i++) box(p, ivory, -2.7 + i * 3.35, 1.84, -16.99, 0.38, 3.68, 0.38)
+  box(p, ivory, 38.875, link - 0.26, (court - 16.43) / 2, 8.62, 0.52, -16.43 - court)
+  box(p, ivory, 13.8175, link - 0.26, (court - 16.43) / 2, 34.035, 0.52, -16.43 - court)
+  box(p, sill, 13.82, link - 0.12, -16.46, 34.03, 0.13, 0.12)
+  // Meet the side rows at their own corner piers. Keep the main corridor
+  // behind the arches clear from the fountain to the enclosed return.
+  const [outerWest, innerWest, innerEast] = arcades
+  function crossRun(left, right, z, count) {
+    return Array.from({ length: count + 1 }, (_, i) => [
+      i === count ? right : left + (i * (right - left)) / count,
+      z,
+    ])
+  }
+  // The gallery starts with a short return at the shop wall.
+  arcades.push([[-3, gardenNorth], ...crossRun(-0.25, outerWest[0][0], gardenNorth, 10)])
+  for (const z of [gardenNorth, gardenSouth, stations[0]])
+    arcades.push(crossRun(innerWest[0][0], innerEast[0][0], z, 3))
+  archway(p, arcades, true, arcade)
   // Colonnaded approach and recessed garden fence at the east end.
   for (let j = 0; j <= 5; j++) box(p, stucco, 58.12 + j * 3.51, 1.41, -15.66, 0.48, 2.82, 0.5)
   for (let j = 0; j <= 85; j++) box(p, frame, 58.12 + j * 0.205, 1.37, -15.66, 0.038, 2.69, 0.041)

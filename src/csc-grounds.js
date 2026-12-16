@@ -2,6 +2,7 @@ import { drawFiu } from './fiu.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { cscPoint, site } from './csc-site.js'
+import { shopEntries } from './sites/022-CSCS/plan.js'
 import { courtyardFountain } from './csc-fountain.js'
 import { box, cyl, group, label, mesh, white } from './art.js'
 
@@ -130,6 +131,11 @@ function hedging(p) {
   hedge(6.01, 14.31, 11.53, 17.56, 0.72, 0.81)
   hedge(16.67, 21.59, 26.17, 24.93, 0.73, 1.08)
   hedge(0.93, 15.28, 1.43, 21.89, 1.19, 1.89)
+  hedge(-7.42, 3.54, -3.34, 7.78, 0.61, 0.92)
+  hedge(-14.95, -7.56, -14.32, -6.7, 0.49, 1.02)
+  hedge(-14.21, -4.93, -12.33, -2.27, 0.48, 1.12)
+  hedge(-10.54, -6.42, -8.76, -3.61, 0.71, 1.39)
+  hedge(-4.01, -0.23, -0.4, -1.24, 0.62, 1.02)
   hedge(-2.23, 10.18, 0.89, 13.47, 0.77, 1.24)
   hedge(-52.4, -50.7, -52.4, -34.6, 2.55, 1.47)
   hedge(78.76, -49.5, 78.76, -19.85, 3.62, 2.62)
@@ -162,7 +168,18 @@ function hedging(p) {
     `,
       )
   }
-  const shrubs = new T.InstancedMesh(new RoundedBoxGeometry(1, 1, 1, 1, 0.29), mat, transforms.length)
+  // Keep the rounded crown. Extend the straight sides into the soil
+  // instead of drawing the lower bevel and bottom of every shrub.
+  const bush = new RoundedBoxGeometry(1, 1, 1, 1, 0.29)
+  const { position, normal } = bush.attributes
+  const indices = []
+  for (let i = 0; i < position.count; i += 3) {
+    if (Math.min(normal.getY(i), normal.getY(i + 1), normal.getY(i + 2)) < -0.001) continue
+    for (let j = i; j < i + 3; j++) if (position.getY(j) < 0) position.setY(j, -0.5)
+    indices.push(i, i + 1, i + 2)
+  }
+  bush.setIndex(indices)
+  const shrubs = new T.InstancedMesh(bush, mat, transforms.length)
   transforms.forEach((t, i) => shrubs.setMatrixAt(i, t))
   p.add(shrubs)
 }
@@ -188,9 +205,11 @@ function trees(plant) {
     [49.68, 25.06, 11.78],
     [55.78, 24.27, 12.21],
     [61.4, 23.51, 11.95],
-    [-14.6, -6.89, 11.2],
-    [-5.39, -5.25, 10.4],
-    [-1, -4.06, 12.54],
+    [-14.65, -7.06, 11.2],
+    [-5.95, -6.06, 10.4],
+    [-0.4, -2.04, 12.54],
+    [-12.44, -2.65, 10.93],
+    [-3.74, -0.61, 11.73],
     [40.37, -11.42, 10],
   ])
     palm(x, z, h)
@@ -230,9 +249,9 @@ function trees(plant) {
     palm(x, x < -12 ? 60.7 : 65.29, 10.87 + 1.55 * Math.sin(i * 11))
   }
   for (let i = 0; i < 5; i++) palm(79.83, 33.83 + i * 5.77, 7.3 + Math.sin(i))
-  for (let j = 0; j < 16; j++) {
+  for (let j = 0; j < 13; j++) {
     const x = -39.4 + j * 1.69
-    if (Math.abs(x + 41.87) < 1.58 || Math.abs(x + 11.28) < 1.58) continue
+    if (shopEntries.some((u) => Math.abs(x - u) < 1.58)) continue
     if (j % 3 === 0) palm(x, -8.34, 6.7 + Math.cos(j))
     plant(2, ...cscPoint(x, -8.36), 2.41 + 0.87 * Math.sin(j * 8))
   }
@@ -302,7 +321,8 @@ function flags(p) {
       uv.setXY(j, t, (2 - i + 0.01 + 0.98 * v) / 3)
     }
     fabric.computeVertexNormals()
-    mesh(p, fabric, material, x, 9.09, z)
+    // Let the solid administration wing hide the flags from the arcades.
+    mesh(p, fabric, material, x, 9.09, z).userData.staticPanels = true
   }
 }
 function court(p) {
@@ -312,6 +332,27 @@ function court(p) {
     const x = 16.83 + i * 3.1
     stripe(p, concrete, x, -12.84 - i * 0.64, x, -8.28 + i * 0.64, 0.41, 0.041)
   }
+  // Short flush walk between the striped aisle and the shops-side pier.
+  box(p, concrete, -15.42, 0.045, -8.13, 3.64, 0.014, 2.38)
+  box(p, concrete, -16.41, 0.044, -4.31, 1.66, 0.012, 5.32)
+  stripe(p, concrete, -16.31, -4.84, -12.2, -5.11, 1.52, 0.047)
+  // Mulched beds leave a paved slot from the access aisle to the first bay.
+  stripe(p, 0x976348, -14.97, -7.78, -14.29, -6.28, 1.5, 0.058)
+  stripe(p, 0x966247, -14.36, -5.04, -12.1, -2.03, 1.55, 0.058)
+  stripe(p, 0x996044, -11.83, -7.4, -9.08, -3.1, 2.03, 0.055)
+  // Two paving bands follow the curb up to the broad diagonal.
+  stripe(p, concrete, -15.9, -2.58, -14.02, -5.37, 1.48, 0.052)
+  stripe(p, concrete, -13.93, -2.06, -10.4, 1.54, 1.4, 0.052)
+  // The Lot 26 walk fans into the plaza through the fourth opening.
+  const walk = group(p, -9.23, 0, -0.205)
+  walk.rotation.y = 0.6
+  stripe(walk, concrete, -1.37, 0, 13.44, 0, 4.72, 0.058)
+  for (let i = 0; i < 8; i++)
+    for (const z of [-0.91, 0.91])
+      box(walk, 0xc6a795, 0.24 + i * 1.84, 0.069, z, 0.71, 0.009, 0.71).rotation.y = Math.PI / 4
+  // Pebble-finish bin beside the entrance pier.
+  box(p, 0xd5c6ad, -7.38, 0.43, 2.86, 0.55, 0.84, 0.55)
+  box(p, 0x303e43, -7.38, 0.91, 2.86, 0.56, 0.13, 0.56)
   // Diamond pavers in the two entrance walks.
   for (let j = 0; j < 7; j++)
     for (let k = 0; k < 3; k++)
@@ -324,6 +365,7 @@ function court(p) {
     [40.59, 26.32],
     [59.64, 25.7],
     [-3.81, 9.53],
+    [-13.85, -4.82],
     [62.69, 3.83],
     [5, -15],
   ])
