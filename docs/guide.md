@@ -8,7 +8,9 @@ With Node 22.12+ or 24, run `npm ci` and `npm run dev -- --host 0.0.0.0`. Open t
 
 ## Publish to GitHub Pages
 
-When ready to publish, choose **GitHub Actions** as the source in [Settings → Pages](https://github.com/emonte02/roary-parking-dash/settings/pages). Open [Publish game to GitHub Pages](https://github.com/emonte02/roary-parking-dash/actions/workflows/pages.yml) and select **Run workflow** on `main`. Each manual run tests the game, builds it and publishes only `dist/`. Pushing commits does not deploy the game.
+Every push to `main` automatically runs the tests and builds the game. If both steps pass, GitHub Pages publishes only `dist/`. Keep **GitHub Actions** selected as the source in [Settings → Pages](https://github.com/emonte02/roary-parking-dash/settings/pages).
+
+To check a deployment or republish without a new commit, open [Publish game to GitHub Pages](https://github.com/emonte02/roary-parking-dash/actions/workflows/pages.yml). For a manual run, select **Run workflow** on `main`.
 
 ## Pick a mode
 
