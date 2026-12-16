@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import {
   BufferGeometry,
   CanvasTexture,
@@ -114,9 +115,6 @@ function markings(g, fill) {
   // Chamfered counters and squared serifs keep the short words legible
   // even where the fence recedes sharply from the street camera.
   const glyphs = {
-    F: 'M0 0H10V4H7V3H4V5H8V8H4V10H5V13H0V10H1V3H0Z',
-    I: 'M0 0H10V3H7V10H10V13H0V10H3V3H0Z',
-    U: 'M0 0H4V3H3V10H7V3H6V0H10V11L8 13H2L0 11Z',
     B: 'M0 0H8L10 2V5L8.5 6.5L10 8V11L8 13H0V10H1V3H0ZM4 3V5H7V3ZM4 8V10H7V8Z',
     A: 'M0 13V10H1L3 0H7L9 10H10V13H6V10H4V13ZM4 7H6L5 3Z',
     S: 'M0 2L2 0H8L10 2V4H7V3H3V5H8L10 7V11L8 13H2L0 11V9H3V10H7V8H2L0 6Z',
@@ -143,7 +141,8 @@ function markings(g, fill) {
   fill(navy, 0, 0, 1024, 92)
   for (const y of [4, 86]) fill(gold, 0, y, 1024, 2)
   for (const y of [9, 82]) fill(chalk, 0, y, 1024, 1.5)
-  letters('FIU BASEBALL', 44, 72, 936, 51, chalk, gold)
+  drawFiu(g, 128, 46, 157, 62, true)
+  letters('BASEBALL', 236, 72, 733, 51, chalk, gold)
 
   // Original gold baseball and sweep below the initials on the bullpen grass.
   const arc = (x, y, r, start, end, color, weight) => {
@@ -161,7 +160,7 @@ function markings(g, fill) {
       arc(633 + sign * 67, 420, 43, a + i * 0.2 - 0.03, a + i * 0.2 + 0.03, gold, 14)
     }
   }
-  letters('FIU', 532, 373, 202, 62, navy, gold)
+  drawFiu(g, 633, 342, 202, 62, true)
   fill(navy, 756, 296, 256, 104)
   g.font = 'italic bold 50px Georgia'
   g.fillStyle = chalk

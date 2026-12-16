@@ -63,7 +63,7 @@ function wayfinding(root) {
   box(sign, navy, 0, 0.92, 0, 3.62, 1.34, 0.3)
   box(sign, 0xd6ae57, 0, 1.64, 0, 3.63, 0.095, 0.32)
   label(sign, 'UNIVERSITY APARTMENTS', 0, 0.74, 0.16, 3.34, 0.32, 0, null)
-  label(sign, 'FIU', 0, 1.23, 0.16, 0.9, 0.48, 0, null, '#f7d577', 'Georgia')
+  label(sign, 'FIU', 0, 1.23, 0.16, 0.9, 0.48, 0, null, '#f7d577')
 }
 
 export function apartmentGrounds(root, plant) {

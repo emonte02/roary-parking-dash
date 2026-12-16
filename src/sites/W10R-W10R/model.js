@@ -157,7 +157,7 @@ function longSide(face, west, close) {
   }
 }
 
-// The small direction board is separate from the existing Lot 29 sign.
+// The small direction board sits on the lawn beside Lot 29.
 // The shared box batch also indexes the board and its support for walking.
 function lawnSign(root, face) {
   const x = 203.26,

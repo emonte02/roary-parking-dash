@@ -137,7 +137,7 @@ function entryGarden(root, plant) {
   for (let i = 0; i < 10; i++) plant(i % 4 === 1 ? 3 : 2, 1102.95 + 0.74 * i, 352.26, 0.73, 0.62)
   box(root, navy, 1105, 1.52, 351.28, 3.2, 1.83, 0.32)
   box(root, 0xe3b748, 1105, 2.35, 351.25, 3.28, 0.28, 0.39)
-  label(root, 'FIU', 1105, 2.35, 351.04, 0.59, 0.25, Math.PI, null, '#142d50', 'Georgia')
+  label(root, 'FIU', 1105, 2.35, 351.04, 0.59, 0.25, Math.PI, null, '#142d50')
   label(root, 'Viertes Haus', 1105, 1.62, 351.09, 3.05, 0.52, Math.PI)
   plant(1, 1093.85, 351.65, 6.75)
   plant(0, 1102.65, 361.07, 5.6)

@@ -14,4 +14,4 @@ Use the corrected building IDs from `cc04627`. Register `jelkeFloor` in `exterio
 | Ramp, 1.6 m | 1546.82, 884.84 | Southwest sidewalk |
 | Side step walk, 1.7 m | 1555.34, 891.49 | Southwest sidewalk |
 
-Integration owns the side walk to the service apron near 1560.19, 895.35, the public street, parking and the Lot 23 marker. Check the marker against the ramp sightline and clear legacy court pavement and automatic planting before combined review. The site supplies its own court, hedges and palms. Its two mesh detail levels share a single original SVG atlas.
+Integration owns the side walk to the service apron near 1560.19, 895.35, the public street and Lot 23 parking. Keep the ramp sightline open and clear legacy court pavement and automatic planting before combined review. The site supplies its own court, hedges and palms. Its two mesh detail levels share a single original SVG atlas.

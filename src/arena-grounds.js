@@ -1,3 +1,4 @@
+import { fiuShapes } from './fiu.js'
 import { CircleGeometry, PlaneGeometry, RingGeometry, TorusGeometry } from 'three'
 import { box, combine, combinePanels, cyl, group, mesh, navy, white } from './art.js'
 
@@ -11,18 +12,8 @@ function panel(root, ink, x, y, z, w, d) {
 function centerMark(root, turn) {
   const mark = group(root)
   mark.rotation.y = turn
-  const bar = (x, z, w, d) => panel(mark, white, x, 0.088, z, w, d)
-  // The white block letters face opposite sidelines on the paired courts.
-  for (const x of [-1.05, -0.21, 0.34, 1.1]) bar(x, 0, 0.25, 1.18)
-  for (const z of [-0.52, 0.52]) {
-    bar(-0.21, z, 0.43, 0.15)
-    bar(-1.05, z, 0.42, 0.15)
-  }
-  bar(-0.85, -0.49, 0.7, 0.2)
-  bar(-0.78, -0.03, 0.48, 0.18)
-  bar(-0.56, -0.41, 0.15, 0.31)
-  bar(0.72, 0.48, 0.84, 0.22)
-  for (const x of [0.34, 1.1]) bar(x, -0.54, 0.44, 0.14)
+  for (const [layer, { geometry, color }] of fiuShapes(1.28, true).entries())
+    mesh(mark, geometry, color, 0, 0.088 + layer * 0.006, 0).rotation.x = -Math.PI / 2
 }
 
 export function basketball(parent, x, z, single = false) {

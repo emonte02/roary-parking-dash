@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import { westDrives } from './west-drives.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -58,6 +59,7 @@ function mockTextures(t) {
     createElement: () => ({
       getContext: () => ({
         scale() {},
+        ...canvasPaths,
         fillText() {},
         fillRect() {},
         createRadialGradient: () => ({ addColorStop() {} }),

@@ -136,7 +136,7 @@ function recreation(p) {
   box(fin, red, -0.54, 4.84, -0.2, 0.37, 9.68, 2.46)
   box(fin, 0xb4c6c1, 0, 7.44, 0.69, 1.35, 7.52, 0.19)
   label(fin, 'REC · CENTER', 0, 7.17, 0.8, 6.4, 1.02, 0, null, '#534b3d').rotation.z = -Math.PI / 2
-  label(fin, 'FIU', 0, 10.64, 0.8, 1.15, 0.7, 0, null, '#162f4a', 'Georgia')
+  label(fin, 'FIU', 0, 10.64, 0.8, 1.15, 0.7, 0, null, '#162f4a')
   // The red blade pierces the glass band. A second, shorter return
   // anchors its south end above the recessed ground-level glazing.
   box(p, red, 709.4, 4.65, 628, 0.27, 9.3, 1.25)

@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, PerspectiveCamera, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -23,6 +24,7 @@ test('Ziff Education courtyard and approaches', async (t) => {
   const context = {
     scale() {},
     fillRect() {},
+    ...canvasPaths,
     fillText() {},
     putImageData() {},
     createImageData: () => ({ data: new Uint8ClampedArray(0) }),

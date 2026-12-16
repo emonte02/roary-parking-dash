@@ -16,10 +16,6 @@ export const supportReserves = [
   [309, 667, 28, 69],
   [238, 681, 147, 167],
 ]
-export const supportSigns = {
-  'Lot 1': [1480.5, 107.63, -1.28, 0.44],
-  'Lot 15': [996.71, 636.81, -1.28, 0.42],
-}
 
 // Positive local Z faces into the aisle. Each pair shares a single hatch.
 export function printHatch({ x, z, use }) {

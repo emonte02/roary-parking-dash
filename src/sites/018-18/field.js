@@ -86,5 +86,5 @@ export function playingField(root) {
   for (const s of [-1, 1]) goal(field, sheet, s * d, s)
   sheet.install(field)
   // Face the wordmark toward the west grandstand.
-  label(field, 'FIU', 0, paint + 0.013, 0, 7.55, 3.8, -half, null, '#0c2e5d', 'Georgia').rotateX(-half)
+  label(field, 'FIU', 0, paint + 0.013, 0, 7.55, 3.8, -half, null, '#ffffff').rotateX(-half)
 }

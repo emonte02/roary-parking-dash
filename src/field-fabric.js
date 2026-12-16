@@ -1,3 +1,4 @@
+import { drawFiu } from './fiu.js'
 // One local texture for the competition and practice banks, their tape,
 // branding, woven nets and windbreaks. Coordinates below are canvas pixels.
 import {
@@ -64,8 +65,7 @@ function fabric() {
   ctx.fillRect(507, 961, 8, 63)
   ctx.fillStyle = '#fbf8ec'
   ctx.textAlign = 'center'
-  ctx.font = '900 122px Georgia'
-  ctx.fillText('FIU', 831, 127, 338)
+  drawFiu(ctx, 831, 82, 306, 128, true)
   ctx.font = '900 66px Arial'
   ctx.fillText('P A N T H E R S', 831, 227, 356)
   ctx.fillStyle = '#1b293b'

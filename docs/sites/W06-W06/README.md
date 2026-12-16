@@ -11,7 +11,7 @@ The [2015 county model](https://services1.arcgis.com/6677msI40mnLuuLr/ArcGIS/res
 | Approach         | Local edge                                | Shared work                                                                                              |
 | ---------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | North            | The 2.1 m apron reaches (351.92, 612.50). | Keep the service turn clear to SAAC, including x341.46 at z615–616.                                      |
-| First east walk  | Landing extends to x356.73.               | Meet the 3.18 m path at z641.43. Keep x365.14 clear behind the Lot 31 sign from the open bay at z634.11. |
+| First east walk  | Landing extends to x356.73.               | Meet the 3.18 m path at z641.43. Keep x365.14 clear toward Lot 31 from the open bay at z634.11. |
 | Second east walk | Landing extends to x357.35.               | Meet the 2.15 m path at z667.755. Preserve both accessible spaces and the aisle between them.            |
 | South            | Closed gable near (350.56, 684.47).       | Keep the return at z686 clear from the service passage toward the lot.                                   |
 

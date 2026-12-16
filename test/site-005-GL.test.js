@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, PerspectiveCamera, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -41,7 +42,9 @@ test('Green Library and its public approaches', async (t) => {
   t.mock.method(TextureLoader.prototype, 'load', () => new Texture())
   const previous = globalThis.document
   globalThis.document = {
-    createElement: () => ({ getContext: () => ({ scale() {}, fillRect() {}, fillText() {} }) }),
+    createElement: () => ({
+      getContext: () => ({ scale() {}, fillRect() {}, ...canvasPaths, fillText() {} }),
+    }),
   }
   t.after(() => {
     if (previous === undefined) delete globalThis.document

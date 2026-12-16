@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -16,7 +17,9 @@ test('CW2 sheltered diagonal and exposed walk from DM to Green Library', async (
   t.mock.method(TextureLoader.prototype, 'load', () => new Texture())
   const previous = globalThis.document
   globalThis.document = {
-    createElement: () => ({ getContext: () => ({ scale() {}, fillRect() {}, fillText() {} }) }),
+    createElement: () => ({
+      getContext: () => ({ scale() {}, fillRect() {}, ...canvasPaths, fillText() {} }),
+    }),
   }
   t.after(() => {
     if (previous === undefined) delete globalThis.document

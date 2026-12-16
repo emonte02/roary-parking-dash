@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import { CanvasTexture, MeshBasicMaterial, SRGBColorSpace } from 'three'
 import { box, labelPanel, mesh } from '../../art.js'
 import { face } from '../../core-art.js'
@@ -24,8 +25,7 @@ export function marker(root) {
     ctx.fillStyle = '#c6a054'
     ctx.fillRect(0, 0, 384, 288)
     ctx.fillStyle = '#0b1d3b'
-    ctx.font = '900 35px Georgia'
-    ctx.fillText('FIU', 192, 33)
+    drawFiu(ctx, 192, 20, 80, 34)
     const blue = ctx.createLinearGradient(0, 40, 0, 288)
     blue.addColorStop(0, '#123168')
     blue.addColorStop(1, '#323744')
@@ -62,8 +62,7 @@ export function glassLettering(end) {
         ctx.fill()
       }
       ctx.fillStyle = '#fffdef'
-      ctx.font = '900 38px Georgia'
-      ctx.fillText('FIU', x, 248, 87)
+      drawFiu(ctx, x, 234, 87, 36, true)
     }
   })
   mesh(end, labelPanel, ink, 0, 1.34, 0.037 - recess, 1.74, 2.6)

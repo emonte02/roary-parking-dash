@@ -7,6 +7,7 @@ export function mockTextures(t) {
     createElement: () => ({
       getContext: () => ({
         scale() {},
+        ...canvasPaths,
         fillText() {},
         fillRect() {},
         createRadialGradient: () => ({ addColorStop() {} }),
@@ -20,3 +21,5 @@ export function mockTextures(t) {
     else globalThis.document = doc
   })
 }
+
+export const canvasPaths = { beginPath() {}, moveTo() {}, lineTo() {}, fill() {} }

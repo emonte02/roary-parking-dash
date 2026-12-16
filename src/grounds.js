@@ -10,7 +10,7 @@ import { garden as tenGarden } from './sites/010-BT/plan.js'
 import { studioReserves } from './studio-site.js'
 import { utilityReserve } from './sites/004A-CU1/plan.js'
 import { scienceGardens } from './science-plans.js'
-import { box, cyl, group, label, navy } from './art.js'
+import { box, cyl, group } from './art.js'
 import { walks as coveredWalks, bridges } from './passages.js'
 import { inComplex } from './csc-site.js'
 import { extent, labels } from './streets.js'
@@ -95,20 +95,11 @@ export function bench(g) {
   for (const y of [0.81, 1.04]) box(g, 0x975c3e, 0, y, -0.31, 2.47, 0.18, 0.088)
   for (const x of [-0.91, 0.91]) box(g, pole, x, 0.82, -0.394, 0.1, 0.66, 0.09)
 }
-function monument(g, code, title) {
-  box(g, 0xb7afa0, 0, 0.14, 0, 3.36, 0.28, 0.74)
-  box(g, navy, 0, 1.09, 0, 3.12, 1.73, 0.45)
-  box(g, 0xdfb655, 0, 2.12, 0, 3.19, 0.44, 0.49)
-  label(g, 'FIU', 0, 2.12, 0.262, 1.25, 0.44, 0, null, '#142d50', 'Georgia')
-  label(g, title, 0, 1.37, 0.241, 2.99, 0.4, 0, null)
-  label(g, code, 0, 0.73, 0.24, 1.61, 0.45, 0, null, '#f4d493')
-}
-
 function plantedVerge(root, plant, grass) {
-  const titles = new Map(labels.map(([code, title]) => [code, title]))
-  // Graham Center already has modeled signs at the entrances. Keep the
-  // generic monument from relocating onto its north approach as paths change.
-  const signed = new Set(['GC'])
+  // Keep the former sign clearings open. Filling them with trees or lamps
+  // would change sight lines and add obstacles on building approaches.
+  const clearings = new Set(labels.map(([code]) => code))
+  clearings.delete('GC') // Graham Center never reserved a generic clearing.
   const occupied = new Set()
   const key = (x, z) => Math.floor(x / 10) * 1000 + Math.floor(z / 10)
   for (const [name, rings] of footprints) {
@@ -181,7 +172,6 @@ function plantedVerge(root, plant, grass) {
       if (len < 11) continue
       const u = (a - x) / len,
         v = (b - z) / len
-      const outward = Math.atan2(-v, u)
       const at = (d, r) => [x + u * d - v * r, z + v * d + u * r]
       const seed = Math.round(3 * x + 2 * z)
       for (let d = 2; d < len - 1; d += 2.4) {
@@ -195,17 +185,15 @@ function plantedVerge(root, plant, grass) {
         if (occupied.has(index) || !grass(X, Z, 2.8)) continue
         occupied.add(index)
         if (
-          !signed.has(code) &&
-          titles.has(code) &&
+          clearings.has(code) &&
           len > 15 &&
           grass(X + 1.56 * u, Z + 1.56 * v) &&
           grass(X - 1.56 * u, Z - 1.56 * v)
         ) {
-          const g = group(root, X, 0, Z)
-          g.rotation.y = outward
-          monument(g, code, titles.get(code))
-          signed.add(code)
-        } else if ((seed + Math.floor(d)) % 5 === 1) lamp(root, X, Z)
+          clearings.delete(code)
+          continue
+        }
+        if ((seed + Math.floor(d)) % 5 === 1) lamp(root, X, Z)
         else {
           const palm = seed % 4 === 0 || code.startsWith('AHC') || code === 'SASC' || code === 'LC'
           const height = (palm ? 9.9 : 8.25) + 1.69 * Math.sin(index)

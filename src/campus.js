@@ -430,7 +430,7 @@ export function campus(scene, renderer) {
       plants.plant(0, X, Z, 10 + Math.sin(x))
       cyl(p, navy, X + 2, 4, Z, 0.13, 8)
       for (const dir of [-1, 1])
-        label(p, 'FIU', X + 2 + 0.16 * dir, 6, Z + 1.1, 1.9, 1, dir * half, '#082656', '#fff', 'Georgia')
+        label(p, 'FIU', X + 2 + 0.16 * dir, 6, Z + 1.1, 1.9, 1, dir * half, '#082656', '#fff')
     }
   }
   parkviewDeck(residentDeck)

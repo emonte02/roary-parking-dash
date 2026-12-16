@@ -303,7 +303,7 @@ function arcade(p, length, g) {
     if (i === 4 || i === 6) {
       box(street, indigo, 2.04, 1.34, 0.51, 1.24, 2.46, 0.09)
       box(street, straw, 2.04, 0.49, 0.57, 1.24, 0.09, 0.04)
-      label(street, 'FIU', 2.04, 1.69, 0.58, 1, 0.51, 0, null, '#fff7eb', 'Georgia')
+      label(street, 'FIU', 2.04, 1.69, 0.58, 1, 0.51, 0, null, '#fff7eb')
     }
   }
   label(p, 'PG5   ·   MARKET STATION', 0, 0.26, cover + 0.015, 12.5, 0.77, 0, null, '#243650')

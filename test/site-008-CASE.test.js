@@ -52,6 +52,13 @@ test('CASE from University Drive, the west lot and the lake', async (t) => {
     assert.ok(ray(x, 0.135, z, 0, -1, 0) < 0.135, 'No local paving at ' + [x, z])
   }
 
+  await t.test('One low north marker leaves the lake approach open', () => {
+    assert.ok(ray(14.41, 1, -46, 0, 0, 1) < 2)
+    assert.ok(ray(14.41, 1.95, -46, 0, 0, 1) > 2.5)
+    assert.ok(ray(15.9, 1, -46, 0, 0, 1) > 2.5)
+    assert.ok(ray(-7.41, 1, 43, 0, 0, -1) > 1.3)
+  })
+
   await t.test('The lab bay projects on the east only, from pavement to roof', () => {
     assert.equal(groundPlans.CASE, CASE)
     for (const z of [-26.55, -24.35, -22.1]) {

@@ -52,7 +52,7 @@ function entryLawn(root, plant) {
   const marker = face(root, 1459.3, 404.67, 1.22)
   box(marker, 0xdaa645, 0, 0.78, 0, 2.22, 1.49, 0.31)
   box(marker, navy, 0, 0.65, 0.033, 2.15, 1.26, 0.34)
-  label(marker, 'FIU', 0, 1.4, 0.161, 0.74, 0.26, 0, null, '#132c54', 'Georgia')
+  label(marker, 'FIU', 0, 1.4, 0.161, 0.74, 0.26, 0, null, '#132c54')
   label(marker, 'Academic Health', 0, 0.96, 0.213, 2, 0.29, 0, null, '#ffffff', 'Georgia')
   label(marker, 'Center 2', 0, 0.63, 0.214, 1.23, 0.29, 0, null, '#ffffff', 'Georgia')
   label(marker, 'AHC 2', 0, 0.28, 0.215, 0.65, 0.17, 0, null)

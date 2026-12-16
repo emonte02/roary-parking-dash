@@ -15,6 +15,6 @@ The building supplies the covered walks, the door aprons and the planted strips 
 | Central quad | 1002, 759 | 4 m | 225° |
 | SW 14th Street | 1033, 728 | 4 m | 45° |
 
-Keep the west wing's two arcade runs connected around the south side of the blue wall via (960, 759.4) and (968.25, 759.4). The pool and its planting are separate. Suppress the legacy UH monument and duplicate landscaping, especially the large tree in the loop-side sight line. Recheck the lot sign, road markings, west walk, pool fence, shared path continuations and stall availability on the combined campus.
+Keep the west wing's two arcade runs connected around the south side of the blue wall via (960, 759.4) and (968.25, 759.4). The pool and its planting are separate. Suppress the legacy UH monument and duplicate landscaping, especially the large tree in the loop-side sight line. Recheck the road markings, west walk, pool fence, shared path continuations and stall availability on the combined campus.
 
 The named car stop uses the existing eastbound lane near (1036.02, 715.60). Its reveal looks southwest through the signed opening. Changing that release needs a new flight clearance check. The on-foot stop faces the same opening from the loop end. The tests cover the two camera modes, arcade openings, closed walls, bay access, the inbound turn and the four pavement joins.

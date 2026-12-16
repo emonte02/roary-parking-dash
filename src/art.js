@@ -1,3 +1,4 @@
+import { drawFiu } from './fiu.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -70,11 +71,27 @@ export function label(p, str, x, y, z, w, h, angle = 0, bg = '#092756', fg = '#f
       g.fillStyle = bg
       g.fillRect(0, 0, canvas.width, 170)
     }
-    g.font = '900 125px ' + family
-    g.textBaseline = 'middle'
-    g.textAlign = 'center'
-    g.fillStyle = fg
-    g.fillText(str, canvas.width / 2, 93, canvas.width * 0.92)
+    if (str === 'FIU' || String(str).startsWith('FIU ')) {
+      // Transparent panels inherit the contrast of the requested lettering.
+      const dark = bg ? new T.Color(bg).getHSL({}).l < 0.4 : new T.Color(fg).getHSL({}).l > 0.35
+      g.scale(detail, 1)
+      const width = canvas.width / detail
+      if (str === 'FIU') drawFiu(g, width / 2, 85, width * 0.92, 150, dark)
+      else {
+        drawFiu(g, width * 0.2, 85, width * 0.34, 150, dark)
+        g.fillStyle = fg
+        g.font = '900 115px ' + family
+        g.textBaseline = 'middle'
+        g.textAlign = 'left'
+        g.fillText(str.slice(4), width * 0.41, 91, width * 0.56)
+      }
+    } else {
+      g.font = '900 125px ' + family
+      g.textBaseline = 'middle'
+      g.textAlign = 'center'
+      g.fillStyle = fg
+      g.fillText(str, canvas.width / 2, 93, canvas.width * 0.92)
+    }
     const tex = new T.CanvasTexture(canvas)
     tex.colorSpace = T.SRGBColorSpace
     tex.anisotropy = 4
@@ -257,7 +274,7 @@ export function roary(p, driver) {
     fur = 0xce853b,
     tan = 0xffd894
   oval(r, navy, 0, 0.81, 0, 0.39, 0.48, 0.29)
-  label(r, 'FIU', 0, 0.86, 0.285, 0.5, 0.225, 0, null, '#fff4c8', 'Georgia')
+  label(r, 'FIU', 0, 0.86, 0.285, 0.5, 0.225, 0, null, '#fff4c8')
   label(r, '12', 0, 0.88, -0.29, 0.38, 0.41, Math.PI, null)
   oval(r, fur, 0, 1.56, 0, 0.53, 0.55, 0.48)
   oval(r, tan, 0, 1.35, 0.27, 0.39, 0.34, 0.3)

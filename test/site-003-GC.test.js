@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, PerspectiveCamera, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -73,6 +74,7 @@ test('Graham Center exterior and public thresholds', async (t) => {
     createElement: () => ({
       getContext: () => ({
         scale() {},
+        ...canvasPaths,
         fillText() {},
         fillRect() {},
         putImageData() {},

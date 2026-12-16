@@ -57,6 +57,8 @@ test('SAAC assembled exterior and both approaches', async (t) => {
     fillText() {},
     createLinearGradient: () => ({ addColorStop() {} }),
     beginPath() {},
+    moveTo() {},
+    lineTo() {},
     arc() {},
     fill() {},
   }

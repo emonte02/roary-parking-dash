@@ -120,7 +120,7 @@ function details(g) {
 
 function beds(g, plant) {
   // A clipped hedge rounds the parking side of the north entrance.
-  // The verge palms and the Lot 31 marker are already shared scenery.
+  // The verge palms are shared scenery.
   for (const [start, end] of [
     [0.4, 9.45],
     [22.12, 23.44],

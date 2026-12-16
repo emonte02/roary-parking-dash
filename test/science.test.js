@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -11,6 +12,7 @@ test('AHC4 bridge joins the AHC3 gallery on both shoulders with room below', asy
     createElement: () => ({
       getContext: () => ({
         scale() {},
+        ...canvasPaths,
         fillText() {},
         fillRect() {},
         createRadialGradient: () => ({ addColorStop() {} }),

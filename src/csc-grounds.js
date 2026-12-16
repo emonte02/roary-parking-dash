@@ -1,7 +1,8 @@
+import { drawFiu } from './fiu.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { cscPoint, site } from './csc-site.js'
-import { box, cyl, group, label, mesh, navy, white } from './art.js'
+import { box, cyl, group, label, mesh, white } from './art.js'
 
 const ink = 0x343c41,
   concrete = 0xddd4c2,
@@ -261,10 +262,7 @@ function flags(p) {
   ctx.fill()
   ctx.fillStyle = '#0b2348'
   ctx.fillRect(0, 384, 384, 192)
-  ctx.fillStyle = '#f7c04d'
-  ctx.font = 'bold 119px Georgia'
-  ctx.textAlign = 'center'
-  ctx.fillText('FIU', 192, 521)
+  drawFiu(ctx, 192, 480, 300, 140, true)
   const texture = new T.CanvasTexture(canvas)
   texture.colorSpace = T.SRGBColorSpace
   const material = new T.MeshLambertMaterial({ map: texture, side: T.DoubleSide })
@@ -333,26 +331,9 @@ function court(p) {
   ])
     lamp(p, x, z, true)
 }
-function signs(p) {
-  for (const [x, z, angle, lot] of [
-    [-56.4, 8.42, -half, 26],
-    [80.92, 38.34, half, 26],
-    [-52.4, -73, -half, 27],
-  ]) {
-    const b = group(p, x, 0, z)
-    b.rotation.y = angle
-    for (const side of [-0.61, 0.61]) box(b, ink, side, 0.92, 0, 0.071, 1.83, 0.1)
-    box(b, navy, 0, 1.93, 0, 1.62, 1.1, 0.133)
-    box(b, 0xe9b453, 0, 2.36, 0.073, 1.62, 0.21, 0.015)
-    label(b, 'FIU', 0, 2.36, 0.09, 0.68, 0.29, 0, null, '#11274a', 'Georgia')
-    label(b, 'LOT ' + lot, 0, 1.95, 0.085, 1.46, 0.47, 0, null)
-    label(b, 'CAMPUS SUPPORT', 0, 1.59, 0.085, 1.48, 0.22, 0, null)
-  }
-}
 export function complexGrounds(p, plant) {
   parking(p)
   court(p)
-  signs(p)
   hedging(p)
   trees(plant)
 }

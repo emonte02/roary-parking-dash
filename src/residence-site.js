@@ -6,11 +6,6 @@ export const residenceArrivals = {
   EH: [1031.8, 906.2, 0.79],
 }
 
-export const residenceSigns = {
-  'Lot 12x': [899.6, 728.13, -Math.PI / 2, 0.47],
-  'Lot 13': [966.4, 736.9, Math.PI, 0.47],
-}
-
 export function residenceHatch({ x, z, use }) {
   if (use !== 'accessible') return
   if (x > 940 && x < 957 && z > 729 && z < 731) return 1

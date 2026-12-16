@@ -3,7 +3,7 @@ import test from 'node:test'
 import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
 import { trace } from '../scripts/sites/checks.mjs'
 import { batch } from '../src/art.js'
-import { arenaArrivals, arenaHatch, arenaPaths, athleticsSigns } from '../src/arena-site.js'
+import { arenaArrivals, arenaHatch, arenaPaths } from '../src/arena-site.js'
 import { coreViews, groundPlans } from '../src/core-plans.js'
 import { floorAt } from '../src/garages.js'
 import { lotSpaces, nearby, route } from '../src/route.js'
@@ -33,8 +33,6 @@ test('West 6 keeps the low ridge, recessed thresholds and unobstructed Lot 31 ap
   function both(points) {
     for (const path of [points, points.toReversed()]) {
       const floor = (x, z, y) => {
-        const [sx, sz] = athleticsSigns['Lot 31']
-        if (Math.hypot(x - sx, z - sz) < 0.95) return null
         if (plants.some(([kind, a, b]) => kind < 2 && Math.hypot(x - a, z - b) < 0.73)) return null
         return walk.floor(x, z, y)
       }

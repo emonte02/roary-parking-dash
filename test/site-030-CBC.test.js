@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, PerspectiveCamera, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -24,6 +25,7 @@ test('College of Business Complex, both courts and their approaches', async (t) 
     createElement: () => ({
       getContext: () => ({
         scale() {},
+        ...canvasPaths,
         fillText() {},
         fillRect() {},
         createRadialGradient: () => ({ addColorStop() {} }),

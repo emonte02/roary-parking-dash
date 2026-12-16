@@ -81,7 +81,7 @@ export function gateways(scene, grounds, plant) {
       if (i < 12)
         box(bridge, 0x8b969c, x, 7.97, 2 * i + 1, 0.08, 0.075, 2.48).rotation.x = (i % 2 ? -1 : 1) * 0.63
     }
-    label(bridge, 'FIU', s * 2.33, 7.61, 0, 4.62, 1.94, (s * Math.PI) / 2, '#092342', '#ffcf20', 'Georgia')
+    label(bridge, 'FIU', s * 2.33, 7.61, 0, 4.62, 1.94, (s * Math.PI) / 2, '#092342', '#ffcf20')
   }
   for (const [x, z] of bridgePiers) cyl(grounds, white, x, 3.35, z, 0.51, 6.65)
   box(grounds, white, 1157, 6.62, 242, 5.8, 13.28, 5.82)

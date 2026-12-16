@@ -79,7 +79,7 @@ function storefront(root) {
     for (const y of [4.12, 7.43]) box(g, bronze, u, y, 2.35, 0.087, 0.077, 1.26)
     box(g, navy, u, 5.77, 2.87, 1.04, 3.36, 0.09)
     label(g, 'BARNES & NOBLE', u, 5.78, 2.94, 3.24, 0.54, 0, null, '#ffffff', 'Georgia').rotation.z = -pi / 2
-    label(g, 'FIU', u, 4.41, 2.95, 0.91, 0.28, 0, null, '#ffce70', 'Georgia')
+    label(g, 'FIU', u, 4.41, 2.95, 0.91, 0.28, 0, null, '#ffce70')
   }
   for (const x of [-8, -4, 0, 4, 8]) box(rake, steel, x, 0, 0, 0.075, 0.09, 5.17)
   const east = face(root, 1347.3, 654.2, pi / 2)

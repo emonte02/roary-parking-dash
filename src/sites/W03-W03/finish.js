@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import {
   BufferGeometry,
   CanvasTexture,
@@ -83,7 +84,8 @@ function material() {
   ]) {
     ctx.font = 'bold ' + size + 'px sans-serif'
     ctx.fillStyle = color
-    ctx.fillText(text, 99, y, 177)
+    if (text === 'FIU') drawFiu(ctx, 99, 389, 62, 25)
+    else ctx.fillText(text, 99, y, 177)
   }
   fill('#eeede7', 200, 368, 312, 144)
   for (let x = 206; x < 507; x += 50) fill('#a5a39b', x, 370, 1, 134)

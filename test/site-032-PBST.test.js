@@ -88,7 +88,9 @@ test('032 Pitbull Stadium and the Landon west frontage', async (t) => {
       'R. KIRK LANDON FIELDHOUSE',
       '¡DALE FIU!',
       'CALLE OCHO CORNER',
-      '25   FIU FOOTBALL   25',
+      '25',
+      'FOOTBALL',
+      'PANTHERS',
     ])
       assert.ok(labels.has(word))
     assert.equal(walk.floor(669, 981), null)

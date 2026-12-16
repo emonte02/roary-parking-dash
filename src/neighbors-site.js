@@ -20,9 +20,6 @@ export const neighborReserves = [
   [316, 553, 9, 11],
 ]
 
-// Sign on the grass verge at the eastern mouth of Lot 23.
-export const neighborSigns = { 'Lot 23': [1579.35, 914.17, 0.899, 0.48] }
-
 // The striped crossings meet either side of the median at the roundabout.
 // The palm walk separates the two Greek houses from SW 16th.
 const houses = [

@@ -1,3 +1,4 @@
+import { fiuShapes } from '../../fiu.js'
 import * as T from 'three'
 import { box, label, mesh } from '../../art.js'
 import { face, mass } from '../../core-art.js'
@@ -139,101 +140,16 @@ export function portal(g, width, y, h, depth, welcome = false) {
   }
 }
 
-// Original flat block lettering, outlined in gold. The strokes share one
-// mesh so all three glyphs remain legible at phone scale with no font load.
 function lettering(g) {
-  const positions = [],
-    colors = []
-  function polygon(points, z, tint) {
-    const shape = points.map(([x, y]) => new T.Vector2(x, y))
-    const color = new T.Color(tint)
-    for (const triangle of T.ShapeUtils.triangulateShape(shape, []))
-      for (const i of triangle) {
-        positions.push(shape[i].x, shape[i].y, z)
-        colors.push(color.r, color.g, color.b)
-      }
-  }
-  for (const [d, z, color] of [
-    [0.145, 0.187, 0xdac583],
-    [0, 0.206, 0x08274b],
-  ]) {
-    const a = 3.68 - d,
-      b = 10.12 + d,
-      t = 8.84 - d,
-      s = 4.87 + d
-    polygon(
-      [
-        [-7 - d, b],
-        [-2.31 + d, b],
-        [-2.31 + d, 8.37 - d],
-        [-3.8 - d, 8.37 - d],
-        [-3.8 - d, t],
-        [-4.86 + d, t],
-        [-4.86 + d, 7.5 + d],
-        [-3.09 + d, 7.5 + d],
-        [-3.09 + d, 6.16 - d],
-        [-4.86 + d, 6.16 - d],
-        [-4.86 + d, s],
-        [-4.21 + d, s],
-        [-4.21 + d, a],
-        [-7 - d, a],
-        [-7 - d, s],
-        [-6.49 - d, s],
-        [-6.49 - d, t],
-        [-7 - d, t],
-      ],
-      z,
-      color,
+  for (const [layer, { geometry, color }] of fiuShapes(6.7, false).entries())
+    mesh(
+      g,
+      geometry,
+      new T.MeshBasicMaterial({ color, side: T.DoubleSide }),
+      0.09,
+      6.9,
+      0.187 + layer * 0.019,
     )
-    polygon(
-      [
-        [-1.84 - d, b],
-        [0.97 + d, b],
-        [0.97 + d, t],
-        [0.43 + d, t],
-        [0.43 + d, s],
-        [0.97 + d, s],
-        [0.97 + d, a],
-        [-1.84 - d, a],
-        [-1.84 - d, s],
-        [-1.31 - d, s],
-        [-1.31 - d, t],
-        [-1.84 - d, t],
-      ],
-      z,
-      color,
-    )
-    polygon(
-      [
-        [1.43 - d, b],
-        [4.04 + d, b],
-        [4.04 + d, t],
-        [3.6 + d, t],
-        [3.6 + d, 5.36 + d],
-        [3.88 + d, 5.12 + d],
-        [4.75 - d, 5.12 + d],
-        [5.05 - d, 5.36 + d],
-        [5.05 - d, t],
-        [4.6 - d, t],
-        [4.6 - d, b],
-        [7.18 + d, b],
-        [7.18 + d, t],
-        [6.72 + d, t],
-        [6.72 + d, 4.83 - d],
-        [5.55 + d, a],
-        [3.06 - d, a],
-        [1.9 - d, 4.83 - d],
-        [1.9 - d, t],
-        [1.43 - d, t],
-      ],
-      z,
-      color,
-    )
-  }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  mesh(g, geo, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), 0, 0, 0)
   label(g, 'W E L C O M E   T O', 0, 11.79, 0.19, 15.6, 2.1, 0, null, '#20282a', 'Georgia')
 }
 

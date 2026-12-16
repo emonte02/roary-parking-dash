@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, Matrix4, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -17,6 +18,7 @@ test('Ambulatory Care Center and Market Station arrival', async (t) => {
     createElement: () => ({
       getContext: () => ({
         scale() {},
+        ...canvasPaths,
         fillText() {},
         fillRect() {},
         beginPath() {},

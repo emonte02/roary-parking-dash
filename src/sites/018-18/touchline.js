@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import { CanvasTexture, MeshBasicMaterial, SRGBColorSpace } from 'three'
 import { box, labelPanel, mesh } from '../../art.js'
 import { panels } from './panels.js'
@@ -53,7 +54,8 @@ function boardFace() {
     [480, 'TIME'],
     [822, 'GUEST'],
   ])
-    ctx.fillText(word, x, 51)
+    if (word === 'FIU') drawFiu(ctx, x, 35, 100, 42, true)
+    else ctx.fillText(word, x, 51)
   ctx.fillStyle = '#fcb44b'
   ctx.font = 'bold 111px monospace'
   for (const [x, digits] of [

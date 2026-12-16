@@ -1,25 +1,24 @@
 import { boatAprons, onBoatApron } from './campus-edge-site.js'
 import { westCourtAprons } from './west-court-site.js'
-import { yardAprons, yardSigns, yardHatch } from './yards-site.js'
+import { yardAprons, yardHatch } from './yards-site.js'
 import { servicePaving, works, canal, canalTiles } from './utilities-site.js'
 import gravel from '../data/gravel.json' with { type: 'json' }
-import { innovationBank, bankFaces, serviceAprons, supportSigns, printHatch } from './support-site.js'
-import { neighborSigns } from './neighbors-site.js'
+import { innovationBank, bankFaces, serviceAprons, printHatch } from './support-site.js'
 import { apartmentHatch } from './apartments-site.js'
 import { brickStrip, housingHatch } from './housing-site.js'
 import { parkedProfiles } from './parking-art.js'
-import { residenceSigns, residenceHatch } from './residence-site.js'
+import { residenceHatch } from './residence-site.js'
 import { fieldReserves } from './field-site.js'
-import { arenaHatch, athleticsSigns } from './arena-site.js'
+import { arenaHatch } from './arena-site.js'
 import { paintedBay } from './reserved-bays.js'
 import { southHatch } from './south-site.js'
 import { greenCourt } from './west-site.js'
 import { isMuseumLake } from './arts-site.js'
 import { isLibraryLake } from './north-site.js'
 import * as T from 'three'
-import { roads as surface, circles, onStreet, labels, scale } from './streets.js'
+import { roads as surface, circles, onStreet, scale } from './streets.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { box, group, cyl, navy, white, label, mesh, sedan, serviceVan, batch, combine } from './art.js'
+import { box, group, white, label, mesh, sedan, serviceVan, batch, combine } from './art.js'
 
 import { inComplex } from './csc-site.js'
 import { garageAt } from './garages.js'
@@ -482,18 +481,8 @@ function lanePaint(p, plants, stripe) {
       plants.plant(k % 2 ? 2 : 3, x + r * 0.53 * Math.cos(a), z + r * 0.53 * Math.sin(a), 1.35)
     }
     plants.plant(0, x + 2, z - 1, 10)
-    for (const s of [-1, 1])
-      label(p, 'FIU', x + s * 3, 1.8, z, 5.8, 2.7, (s * Math.PI) / 2, null, '#092553', 'Georgia')
+    for (const s of [-1, 1]) label(p, 'FIU', x + s * 3, 1.8, z, 5.8, 2.7, (s * Math.PI) / 2, null, '#092553')
   }
-}
-function signSite(x, z) {
-  for (let radius = 0; radius <= 45; radius += 1.5)
-    for (let j = 0; j < 32; j++) {
-      const a = (j * Math.PI) / 16,
-        X = x + Math.cos(a) * radius,
-        Z = z + Math.sin(a) * radius
-      if (clearForProp(X, Z, 1.35)) return [X, Z]
-    }
 }
 export function roads(scene, plants, canPlant, multiDraw = true, deck) {
   const underDeck = (origin, view, d) => coveredCar(deck, origin, view, d)
@@ -610,25 +599,7 @@ export function roads(scene, plants, canPlant, multiDraw = true, deck) {
     if (hatch !== undefined) paintedBay(paint.stripe, bay, hatch)
   }
   paint.install()
-  for (const [code, , x, z] of labels)
-    if (code.startsWith('Lot ') && !inComplex(x * scale, z * scale)) {
-      // The map pin is often in an aisle. Put the physical sign on the verge.
-      const verge =
-        yardSigns[code] ??
-        supportSigns[code] ??
-        neighborSigns[code] ??
-        athleticsSigns[code] ??
-        residenceSigns[code] ??
-        signSite(x * scale, z * scale)
-      if (!verge) continue
-      const [X, Z, angle = 0, size = 1] = verge
-      const height = 3.3 * size
-      for (const side of [Math.PI, 0])
-        label(root, code.toUpperCase(), X, height, Z, 5 * size, 1.7 * size, angle + side)
-      if (yardSigns[code]) box(root, navy, X, 1.3 * size, Z, 0.14, 2.6 * size, 0.14)
-      else cyl(root, navy, X, 1.3 * size, Z, 0.085, 2.6 * size)
-    }
-
+  // Parking pins belong on the map. Only site models supply physical signs.
   batch(root)
   parkedCars(
     scene,

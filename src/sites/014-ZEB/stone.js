@@ -87,7 +87,7 @@ export function marker(p) {
   const g = face(p, 36.18, -2.95, Math.PI * 0.735)
   box(g, 0xc59741, 0, 0.855, 0, 2.15, 1.49, 0.32)
   box(g, 0x1d4271, 0, 0.74, 0.03, 2.04, 1.38, 0.37)
-  label(g, 'FIU', 0, 1.52, 0.17, 0.44, 0.19, 0, null, '#1c2732', 'Georgia')
+  label(g, 'FIU', 0, 1.52, 0.17, 0.44, 0.19, 0, null, '#1c2732')
   label(g, 'Sanford L. Ziff Family', 0, 0.97, 0.23, 2, 0.218, 0, null, '#fff7e6', 'Georgia')
   label(g, 'Education Building', 0, 0.73, 0.23, 1.76, 0.218, 0, null, '#fff7e6', 'Georgia')
 }

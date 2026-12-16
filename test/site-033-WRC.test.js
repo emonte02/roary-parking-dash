@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, PerspectiveCamera, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -18,7 +19,9 @@ test('033 WRC public approaches and two generations of construction', async (t) 
   t.mock.method(TextureLoader.prototype, 'load', () => new Texture())
   const prior = globalThis.document
   globalThis.document = {
-    createElement: () => ({ getContext: () => ({ scale() {}, fillRect() {}, fillText() {} }) }),
+    createElement: () => ({
+      getContext: () => ({ scale() {}, fillRect() {}, ...canvasPaths, fillText() {} }),
+    }),
   }
   t.after(() => {
     if (prior === undefined) delete globalThis.document

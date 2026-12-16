@@ -51,7 +51,7 @@ export function informationCenter(root, plant) {
   box(door, coping, -1.81, 1.17, 0.12, 0.047, 0.35, 0.055)
   box(door, bronze, -1.33, 2.3, 0.12, 1.31, 0.054, 0.079)
   for (const u of [0.58, 1.98]) windowBay(door, u, 1.34)
-  label(door, 'FIU', 0, 3.82, 0.03, 1.2, 0.49, 0, null, '#152d4d', 'Georgia')
+  label(door, 'FIU', 0, 3.82, 0.03, 1.2, 0.49, 0, null, '#152d4d')
   for (const row of palms) plant(0, ...row)
   for (const [u, v] of [
     [916, 162.1],

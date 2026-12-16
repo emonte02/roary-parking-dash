@@ -680,15 +680,13 @@ function landscape(g, plant) {
       plant(2, X + x + 0.34, Z + 44.21, 1.36)
     }
   }
-  // Campus identification sits by the path, well below the window band.
-  box(g, 0x162f53, 14.41, 0.88, -44.19, 3.49, 1.76, 0.36)
-  box(g, 0xe3b453, 14.41, 1.78, -44.19, 3.52, 0.086, 0.4)
-  label(g, 'CASE', 14.41, 1.13, -44.39, 2.08, 0.72, Math.PI)
-  label(g, 'Computing, Arts, Sciences & Education', 14.41, 0.53, -44.39, 3.25, 0.35, Math.PI)
+  // The Navigate photo shows one low marker on the PG6 side.
+  const marker = face(g, 14.41, -44.19, Math.PI)
+  box(marker, 0x162f53, 0, 0.82, 0, 2.48, 1.64, 0.34)
+  box(marker, 0xd7ab55, 0, 1.74, 0, 2.5, 0.2, 0.36)
+  label(marker, 'Computing, Arts,', 0, 1.02, 0.18, 2.16, 0.29, 0, null, '#fff7e6', 'Georgia')
+  label(marker, 'Sciences & Education', 0, 0.71, 0.18, 2.27, 0.29, 0, null, '#fff7e6', 'Georgia')
   landingGarden(g, plant)
-  box(g, 0x213c59, -7.41, 0.64, 42.2, 1.73, 1.28, 0.21)
-  label(g, 'CASE', -7.41, 0.79, 42.32, 1.51, 0.62)
-  label(g, 'Building 08', -7.41, 0.33, 42.32, 1.31, 0.32)
 }
 
 export function computing(root, plant) {

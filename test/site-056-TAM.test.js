@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, PerspectiveCamera, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -19,7 +20,9 @@ test('056 Tamiami Hall', async (t) => {
   t.mock.method(TextureLoader.prototype, 'load', () => new Texture())
   const old = globalThis.document
   globalThis.document = {
-    createElement: () => ({ getContext: () => ({ scale() {}, fillText() {}, fillRect() {} }) }),
+    createElement: () => ({
+      getContext: () => ({ scale() {}, ...canvasPaths, fillText() {}, fillRect() {} }),
+    }),
   }
   t.after(() => {
     if (old === undefined) delete globalThis.document

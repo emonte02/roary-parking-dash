@@ -1,32 +1,12 @@
-import { box, group } from '../../art.js'
+import { fiuShapes } from '../../fiu.js'
+import { box, group, mesh } from '../../art.js'
 import { joints, ramps, top } from './plan.js'
 
-// Opposed collegiate block letters on the open deck. The second pass
-// leaves a thin light keyline around the blue strokes.
 function letters(root, z) {
   const mark = group(root, 0, top, z)
   if (z < 0) mark.rotation.y = Math.PI
-  mark.scale.z = 0.84
-  for (const [color, pad, y] of [
-    [0xe4ded0, 0.13, 0.013],
-    [0x334f74, 0, 0.024],
-  ]) {
-    const stroke = (x, z, w, d) => box(mark, color, x, y, z, w + pad, 0.018, d + pad)
-    stroke(-5.66, 0, 1.35, 6.25)
-    stroke(-4.55, -2.55, 4.44, 1.15)
-    stroke(-3.01, -2.05, 1.36, 1.55)
-    stroke(-4.66, -0.15, 2.6, 1.08)
-    stroke(-3.7, -0.15, 0.78, 1.72)
-    stroke(-5.65, 2.55, 2.28, 1.15)
-    stroke(-0.44, 0, 1.35, 6.25)
-    for (const s of [-1, 1]) {
-      stroke(-0.44, s * 2.55, 2.55, 1.15)
-      stroke(3.96 + s * 1.64, -0.26, 1.35, 5.72)
-      stroke(3.96 + s * 1.64, -2.55, 2.1, 1.15)
-      stroke(3.96 + s * 1.4, 2.33, 1.24, 1.14)
-    }
-    stroke(3.96, 2.55, 3.42, 1.15)
-  }
+  for (const [layer, { geometry, color }] of fiuShapes(5.65, false).entries())
+    mesh(mark, geometry, color, 0, 0.016 + layer * 0.015, 0).rotation.x = -Math.PI / 2
 }
 
 export function deck(root, g) {

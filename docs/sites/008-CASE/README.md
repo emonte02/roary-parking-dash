@@ -1,6 +1,6 @@
 # 008 · Computing, Arts, Sciences and Education
 
-The north arrival looks across the PG6 forecourt. The longer east laboratory has a projecting bay, and its paved apron leads into the sheltered east arcade. Along the west wall, pass between the palm beds and the glass.
+The north arrival looks across the PG6 forecourt. The Navigate photograph shows a low blue marker with a gold cap east of the north walk. Its dimensions and lettering are estimates. The lake approach has no confirmed second marker. The longer east laboratory has a projecting bay, and its paved apron leads into the sheltered east arcade. Along the west wall, pass between the palm beds and the glass.
 
 From the lake, either portico leads to a turn under the mosaic bridge. The two pairs of doors at grade sit farther back than the doors on the bridge. To reach the upper doors, use either outside flight, turn on the curved landing, and take the center flight through the gap in the artwork. All four thresholds are closed. The central covered stair and the PG6 overhead link remain scenery.
 

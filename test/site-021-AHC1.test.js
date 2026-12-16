@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -25,6 +26,7 @@ test('AHC1 from the lot, bridge and loop road', async (t) => {
       getContext: () => ({
         scale() {},
         fillRect() {},
+        ...canvasPaths,
         fillText() {},
         createRadialGradient: () => ({ addColorStop() {} }),
         createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),

@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import { CanvasTexture, MeshBasicMaterial, SRGBColorSpace } from 'three'
 import { box, cyl, mesh, labelPanel } from '../../art.js'
 import edges from './edges.json' with { type: 'json' }
@@ -100,7 +101,7 @@ function sign(root) {
   ctx.textAlign = 'center'
   ctx.font = 'bold 29px Georgia'
   ctx.fillStyle = '#132745'
-  ctx.fillText('FIU', 128, 26)
+  drawFiu(ctx, 128, 16, 65, 27)
   ctx.fillStyle = '#fffdf6'
   ctx.fillText('Academic Health', 128, 82, 230)
   ctx.fillText('Center 1', 128, 124)

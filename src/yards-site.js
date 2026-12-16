@@ -8,11 +8,6 @@ export const yardArrivals = {
   W10C: [271, 548.5, -Math.PI / 2],
 }
 
-export const yardSigns = {
-  'Lot 29': [193.6, 515.64, -0.24, 0.72],
-  'Lot 30': [252.53, 538.65, 0.12, 0.72],
-}
-
 export const yardReserves = [
   [153.5, 465, 63.5, 90],
   [249, 496, 34, 46.3],

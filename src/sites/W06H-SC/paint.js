@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import { plate } from './plan.js'
 
 export const sign = {
@@ -109,6 +110,7 @@ export function paint(g) {
     g.fillRect(...p)
   }
   function text(s, x, y, size, w, color = '#fffdf2', font = 'Arial') {
+    if (s === 'FIU') return drawFiu(g, x, y - size * 0.38, w, size * 0.84, true)
     g.font = '900 ' + size + 'px ' + font
     g.textAlign = 'center'
     g.fillStyle = color
@@ -141,7 +143,8 @@ export function paint(g) {
     text(s, 863, y, 19, 266, '#ff5141', 'monospace')
   }
   fill(blue, 650, 132, 374, 30)
-  text('FIU SPORTS       shopFIU       FIUsports.com', 835, 153, 17, 340)
+  drawFiu(g, 685, 147, 36, 17, true)
+  text('SPORTS       shopFIU       FIUsports.com', 858, 153, 17, 299)
   for (const [region, word] of [
     [sign.sponsor, 'Baptist Health Stadium'],
     [sign.field, 'Felsberg Field'],
@@ -224,7 +227,8 @@ export function paint(g) {
     fill(blue, 59, 44, 9, 8)
     g.restore()
   }
-  text('FIU   SOFTBALL', 506, 695, 49, 312, chalk, 'Georgia')
+  drawFiu(g, 400, 677, 92, 43, true)
+  text('SOFTBALL', 560, 695, 49, 205, chalk, 'Georgia')
   text('Panthers', 855, 698, 63, 298, gold, 'cursive')
   for (let x = 4; x < 554; x += 39.3) {
     g.fillStyle = '#112b43'

@@ -19,7 +19,7 @@ function monument(root, x, z, yaw) {
   box(g, navy, 0, 0.78, 0, 1.74, 1.02, 0.23)
   box(g, 0xe1ae46, 0, 1.37, 0, 1.74, 0.21, 0.25)
   label(g, 'Tamiami Hall', 0, 0.87, 0.129, 1.62, 0.29, 0, null)
-  label(g, 'FIU', 0, 1.38, 0.132, 0.52, 0.21, 0, null, '#173353', 'Georgia')
+  label(g, 'FIU', 0, 1.38, 0.132, 0.52, 0.21, 0, null, '#173353')
 }
 function table(root, x, z) {
   cyl(root, iron, x, 0.48, z, 0.06, 0.89)

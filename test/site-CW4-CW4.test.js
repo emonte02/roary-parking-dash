@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
@@ -96,6 +97,7 @@ test('Walk from west parking past the mall bench to GC and cross the last bay fr
     createElement: () => ({
       getContext: () => ({
         scale() {},
+        ...canvasPaths,
         fillText() {},
         fillRect() {},
         putImageData() {},

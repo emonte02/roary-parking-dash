@@ -93,8 +93,7 @@ function prow(p) {
     band(back, 2.15, 58.04, y + 0.88, 2.21)
   }
   for (const x of [4.96, 7.17]) box(north, 0xad9f92, x, 15.84, 0.056, 0.034, 14.45, 0.045)
-  label(north, 'FIU', 2.52, 21.99, 0.191, 4.38, 2.18, 0, null, '#847769', 'Georgia')
-  label(north, 'FIU', 2.48, 22.04, 0.208, 4.38, 2.18, 0, null, '#d4bda4', 'Georgia')
+  label(north, 'FIU', 2.48, 22.04, 0.208, 4.38, 2.18, 0, null, '#081e3f')
   glass(cheek, 0.03, 3.05, 0.1, 7.97, 3.19)
   glass(shoulder, 0, 3.1, 0.1, 7.97, 3.19)
   glass(shoulder, 5.42, 8.98, 0.1, 3.94, 3.19)
@@ -133,7 +132,7 @@ function arcade(p) {
   ]) {
     for (const y of [decks[1], decks[2]]) box(upper, precast, (a + b) / 2, y + 0.51, 0.01, b - a, 1.07, 0.22)
   }
-  label(upper, 'FIU', 2.15, 4.98, 0.143, 1.55, 0.73, 0, null, '#67625b', 'Georgia')
+  label(upper, 'FIU', 2.15, 4.98, 0.143, 1.55, 0.73, 0, null, '#67625b')
   label(upper, 'School of International & Public Affairs', 7.1, 4.98, 0.143, 7.94, 0.47, 0, null, '#67625b')
 }
 

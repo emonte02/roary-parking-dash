@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import {
   BufferGeometry,
   CanvasTexture,
@@ -76,7 +77,8 @@ function surface() {
   ]) {
     g.fillStyle = color
     g.font = 'bold ' + size + 'px sans-serif'
-    g.fillText(str, 338, y, 150)
+    if (str === 'FIU') drawFiu(g, 338, 79, 52, 22)
+    else g.fillText(str, 338, y, 150)
   }
 
   const glass = g.createLinearGradient(0, 262, 0, 405)

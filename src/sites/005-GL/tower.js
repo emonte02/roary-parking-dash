@@ -23,8 +23,7 @@ export function arch(g, x, spring, z, width, rise, depth, finish = stone) {
 }
 
 function letters(g, y, z) {
-  label(g, 'FIU', 0.06, y - 0.09, z, 6.75, 3.1, 0, null, '#bc8b42', 'Georgia')
-  label(g, 'FIU', 0, y, z + 0.03, 6.75, 3.1, 0, null, '#10264b', 'Georgia')
+  label(g, 'FIU', 0, y, z, 6.4, 3, 0, null, '#081e3f')
 }
 
 // White projecting bays have four stacked lights across, with one

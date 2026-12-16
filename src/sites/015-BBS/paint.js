@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import { CanvasTexture, DoubleSide, MeshLambertMaterial, SRGBColorSpace } from 'three'
 import { diagonal } from './plan.js'
 import { wall } from './surfaces.js'
@@ -48,6 +49,7 @@ export function paint() {
     g.fillRect(x, y, w, h)
   }
   function text(str, x, y, h, w, color = ivory, font = 'Georgia', stroke = 0) {
+    if (str === 'FIU') return drawFiu(g, x, y, w, h * 0.88, color !== ink)
     g.fillStyle = color
     g.font = '900 ' + h + 'px ' + font
     if (stroke) {
@@ -67,7 +69,7 @@ export function paint() {
     fn(w, h)
     g.restore()
   }
-  tile('letters', () => text('FIU', 143, 76, 153, 260, '#bfa373', 'Georgia', 6))
+  tile('letters', () => drawFiu(g, 143, 67, 260, 122, true))
   tile('crest', () => {
     for (const [r, c] of [
       [79, ivory],
@@ -108,7 +110,10 @@ export function paint() {
     text('HOME OF THE', 210, 34, 61, 402, '#f0d5ad', 'Georgia', 2)
     text('PANTHERS', 210, 88, 60, 327, '#f0d5ad', 'Georgia', 2)
   })
-  tile('baseball', () => text('FIU BASEBALL', 296, 50, 94, 571, ivory, 'Arial'))
+  tile('baseball', () => {
+    drawFiu(g, 97, 44, 167, 77, true)
+    text('BASEBALL', 389, 46, 89, 380, ivory, 'Arial')
+  })
   tile('panthers', () => {
     g.transform(1, -0.06, -0.2, 1, 12, 9)
     text('Panthers', 151, 41, 72, 265, gold, 'Georgia', 3)
@@ -168,7 +173,10 @@ export function paint() {
         g.fill()
       }
   })
-  tile('banner', () => text('FIU  BASEBALL', 261, 55, 92, 500, gold, 'Georgia', 3))
+  tile('banner', () => {
+    drawFiu(g, 90, 52, 152, 80, true)
+    text('BASEBALL', 345, 55, 92, 330, gold, 'Georgia', 3)
+  })
   for (const [i, [name, no]] of jerseys.entries())
     tile('shirt' + i, () => {
       g.fillStyle = ivory

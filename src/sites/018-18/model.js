@@ -98,7 +98,7 @@ function mediaDeck(root) {
   box(g, 0x1a3440, 437.36, 6.27, 0, 0.14, 1.42, 7.28)
   box(g, gold, 435.59, 6.96, 0, 0.16, 0.21, 7.7)
   box(g, 0x102038, 435.64, 5.02, 0, 0.13, 0.18, 7.71)
-  label(g, 'FIU', 435.61, 5.98, 0, 3.12, 1.88, -half, null, '#f6f0dd', 'Georgia')
+  label(g, 'FIU', 435.61, 5.98, 0, 3.12, 1.88, -half, null, '#f6f0dd')
   for (let k = -3; k <= 3; k++) skin.face(steel, 437.47, 5.59, k * 1.2, 1.45, 0.075)
   for (const s of [-1, 1]) {
     box(g, 0xb8b5a7, 439.08, 6.1, 3.76 * s, 0.084, 2.46, 0.084)

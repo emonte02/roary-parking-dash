@@ -1,3 +1,4 @@
+import { canvasPaths } from './textures.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Box3, Group, Raycaster, Vector3 } from 'three'
@@ -63,7 +64,7 @@ test('FIUS west road, north release and west parking turn have swept car clearan
 
 test('FIUS assembled ground solids, playable gates and both sides of the pitch', async (t) => {
   const previous = globalThis.document
-  const context = { scale() {}, fillRect() {}, fillText() {} }
+  const context = { scale() {}, fillRect() {}, ...canvasPaths, fillText() {} }
   globalThis.document = { createElement: () => ({ getContext: () => context }) }
   t.after(() => {
     if (previous === undefined) delete globalThis.document

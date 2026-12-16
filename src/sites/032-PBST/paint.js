@@ -1,3 +1,4 @@
+import { drawFiu } from '../../fiu.js'
 import {
   BufferGeometry,
   CanvasTexture,
@@ -161,7 +162,8 @@ export function printing(root) {
   function text(value, x, y, w, size, color, family = 'Arial') {
     g.font = '900 ' + size + 'px ' + family
     g.fillStyle = color
-    g.fillText(value, x, y, w)
+    if (value === 'FIU') drawFiu(g, x, y, w, size * 0.8, true)
+    else g.fillText(value, x, y, w)
   }
   gates.forEach(([n], i) =>
     tile(n, (i % 4) * 256, Math.floor(i / 4) * 76, 252, 72, (w, h) => {
@@ -183,22 +185,26 @@ export function printing(root) {
     ['north', 'SOUTH DADE KIA FIELD AT PITBULL STADIUM'],
     ['corner', 'CALLE OCHO CORNER'],
     ['garden', 'EVERGLADES'],
-    ['season', '25   FIU FOOTBALL   25'],
-    ['team', 'FIU   PANTHERS'],
+    ['season', 'FOOTBALL'],
+    ['team', 'PANTHERS'],
     ['concessions', 'CONCESSIONS'],
   ]
   bands.forEach(([key, value], i) =>
     tile(key, (i % 2) * 512, 308 + Math.floor(i / 2) * 66, 508, 62, (w, h) => {
       g.fillStyle = key === 'season' ? gold : ink
       g.fillRect(0, 0, w, h)
-      text(
-        value,
-        w / 2,
-        33,
-        w - 24,
-        51,
-        key === 'season' ? ink : key === 'shop' || key === 'team' ? gold : white,
-      )
+      if (key === 'season') {
+        for (const x of [36, 472]) text('25', x, 33, 50, 45, ink)
+        drawFiu(g, 131, 31, 105, 50)
+        text(value, 319, 33, 237, 51, ink)
+        return
+      }
+      if (key === 'team') {
+        drawFiu(g, 85, 31, 112, 51, true)
+        text(value, 322, 33, 324, 51, gold)
+        return
+      }
+      text(value, w / 2, 33, w - 24, 51, key === 'shop' ? gold : white)
     }),
   )
   tile('rail', 0, 709, 504, 64, (w, h) => {

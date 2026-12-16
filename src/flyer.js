@@ -1,3 +1,4 @@
+import { drawFiu } from './fiu.js'
 import * as T from 'three'
 import { group, roary } from './art.js'
 import { groundBlend } from './flight.js'
@@ -17,12 +18,7 @@ function capeFabric() {
   c.strokeRect(8, -16, 496, 520)
   c.lineWidth = 5
   c.strokeRect(28, -16, 456, 496)
-  c.textAlign = 'center'
-  c.font = 'bold 220px Georgia, serif'
-  c.fillStyle = '#041c4a'
-  c.fillText('FIU', 256, 364, 382)
-  c.fillStyle = '#ffdb54'
-  c.fillText('FIU', 256, 351, 382)
+  drawFiu(c, 256, 268, 382, 180, true)
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
