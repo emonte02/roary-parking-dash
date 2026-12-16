@@ -278,3 +278,43 @@ def median_surfaces(road_rings, paths, patches):
     fringe = extension.buffer(1.85).difference(asphalt.buffer(-0.02))
     outside = fringe.intersection(walk.buffer(1.5, quad_segs=3)).simplify(0.035)
     return updated, _merge(paths, [outside], [extension.buffer(-0.02)])
+
+
+def entrance_surfaces(roads, paths):
+    """Keep the two gateway gardens, arches and divided drives in one frame."""
+    # Continue the SW 112th splitter towards the crossing. Only the tapered
+    # nose changes. Keep both carriageways, including the exit turn pocket.
+    island = sh.Polygon([
+        (939.34, 105.12), (939.23, 79.5), (939.36, 79.12), (939.73, 78.92),
+        (940.05, 78.91), (940.48, 79.11), (940.66, 79.52), (940.86, 93),
+        (942.54, 104.99), (943.71, 110.48), (943.92, 116.4), (941, 116.4),
+        (939.6, 106.5),
+    ])
+    (splitter,) = (
+        hole for rings in roads for hole in rings[1:]
+        if any(x == 940.87 and z == 103.45 for x, z in hole)
+    )
+    extended = sh.Polygon(splitter).union(island, grid_size=0.01)
+    splitter[:] = list(sh.orient_polygons(extended).exterior.coords)[:-1]
+
+    # Remove automatic sidewalk loops around the palm beds. Run the two
+    # street walks through the stonework and preserve the crossing landings.
+    cuts = [
+        sh.box(937.9, 73.9, 946, 148),
+        sh.box(888, 78, 930.5, 116), sh.box(953.6, 78, 995, 116),
+        sh.box(1621, 771.6, 1720, 794.68), sh.box(1621, 802.6, 1710, 809.6),
+        sh.box(1621, 818.6, 1721.5, 835.1), sh.box(1719, 827, 1726, 835.5),
+    ]
+    links = [
+        _walk(1.84, (929.33, 76.8), (928.17, 111), (928.17, 116), (929.48, 122)),
+        _walk(1.84, (954.78, 76.8), (955.95, 111), (955.95, 116), (954.62, 122)),
+        _walk(1.85, (1620.5, 785.25), (1660, 786.4), (1703.24, 788.53), (1724, 789.54)),
+        _walk(1.85, (1701.45, 830.25), (1726, 831.49)),
+        # Keep the southern lawn spur at the palm walk, and the short
+        # approach to the north planting bed and curb beside the tower.
+        _walk(1.28, (1632, 827.4), (1632.65, 835.35)),
+        _walk(2, (1704.4, 792.7), (1704.6, 788.7)),
+        _walk(1.2, (1719.1, 783.2), (1715.3, 783)),
+        _walk(1.8, (1715.5, 783.1), (1713.5, 782), (1702.9, 781.2)),
+    ]
+    return roads, _merge(paths, links, cuts)

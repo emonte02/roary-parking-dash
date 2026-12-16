@@ -1,73 +1,17 @@
-import * as T from 'three'
-import { batch, box, cyl, group, label, mesh, navy, white } from './art.js'
+import { mainEntrance } from './sites/GATE-GATE/model.js'
+import { eastEntrance } from './sites/EAST-EAST/model.js'
+import { batch, box, cyl, group, label, navy, white } from './art.js'
 import { glazing } from './materials.js'
 import { northGate, bridgePiers } from './streets.js'
 
 // SW 112th Avenue and the PG6 footbridge, in ground metres from the
 // northwest corner of the aerial. Keep overhead spans separate for cutaways.
 export function gateways(scene, grounds, plant) {
-  const stone = 0xf1d09f
-  const { x: gateX, z: gateZ, piers } = northGate
-  const gate = group(scene, gateX, 0, gateZ)
+  const { x: gateX, z: gateZ } = northGate
+  const gate = group(scene)
   const bridge = group(scene, 1157, 0, 216)
-  const profile = new T.Shape()
-  profile.moveTo(-14.9, 12)
-  profile.lineTo(-14.9, 4.4)
-  for (const dx of [-7, 7]) {
-    profile.lineTo(dx - 6.2, 4.4)
-    profile.bezierCurveTo(dx - 6.2, 11.55, dx + 6.2, 11.55, dx + 6.2, 4.4)
-  }
-  profile.lineTo(14.9, 4.4)
-  profile.lineTo(14.9, 12)
-  profile.closePath()
-  const arch = new T.ExtrudeGeometry(profile, {
-    depth: 1.96,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    bevelSize: 0.065,
-    bevelThickness: 0.085,
-  })
-  mesh(gate, arch, stone, 0, 0, -0.98)
-  for (const dx of piers) {
-    box(grounds, stone, gateX + dx, 2.2, gateZ, 1.68, 4.42, 2.09)
-    box(grounds, 0xd4ac7a, gateX + dx, 0.52, gateZ, 2.06, 1.04, 2.36)
-    box(gate, white, dx, 4.5, 0, 1.96, 0.23, 2.32)
-  }
-  box(gate, white, 0, 12.15, 0, 30.5, 0.34, 2.4)
-  box(gate, 0xd7ae7e, 0, 11.8, 0, 30.2, 0.18, 2.15)
-  for (const sign of [-1, 1]) {
-    label(
-      gate,
-      'Florida International University',
-      0,
-      10.71,
-      sign * 1.13,
-      26.3,
-      1.92,
-      sign < 0 ? Math.PI : 0,
-      null,
-      '#162d49',
-    )
-    for (let j = 0; j < 7; j++) {
-      const x = gateX + sign * (16.61 + 4.12 * j),
-        z = gateZ - 0.25 - 0.247 * j * j
-      const bay = group(grounds, x, 0, z)
-      bay.rotation.y = sign * Math.atan(0.12 * j)
-      box(bay, stone, 0, 3.35, 0, 4.36, 6.7, 1.88)
-      box(bay, white, 0, 6.75, 0, 4.4, 0.27, 2.14)
-      box(bay, 0xe2bc8e, 2.04 * sign, 3.35, 0, 0.51, 6.92, 2.22)
-      plant(0, x, z - 6.2, 12 + (j % 3))
-      plant(1, x, z + 9, 10 + (j % 4))
-      for (let k = -1; k <= 1; k++) plant(j % 3 === 1 ? 3 : 2, x + k * 1.4, z - 2.94, 1.7)
-    }
-  }
-  for (let j = 0; j < 9; j++)
-    for (const s of [-1, 1]) {
-      const z = 125 + 10 * j,
-        x = 941 + s * (14.7 + Math.max(0, j - 2) * 1.74)
-      plant(0, x, z, 12 + (j % 4))
-      plant(1, x + s * 8, z, 14 + (j % 3))
-    }
+  mainEntrance(grounds, gate, plant)
+  eastEntrance(grounds, plant)
 
   // PG6's elevated pedestrian connection has open steel rails, silver
   // cross-bracing and an elevator beside the south landing.
@@ -89,7 +33,6 @@ export function gateways(scene, grounds, plant) {
   for (let i = 0; i < 5; i++) box(grounds, white, 1157, i * 2.91 + 1.11, 238.59, 4.76, 0.12, 0.21)
   box(grounds, 0x477737, 1153.91, 6.21, 242, 0.59, 12.4, 5.5)
   box(grounds, white, 1157, 13.41, 242, 6.65, 0.36, 6.65)
-  batch(gate)
   batch(bridge)
   // The low chase camera fits beneath both spans. Cut away the elevated
   // geometry only when the sight line to the player passes through it.

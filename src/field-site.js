@@ -17,6 +17,8 @@ import { ribbon } from './north-site.js'
 // Areas with individually placed planting. Keep the public approaches in
 // these limits too, so the generic benches cannot close off a gate.
 export const fieldReserves = [
+  [884, 68, 115, 90], // SW 8th entrance gardens
+  [1620, 772, 104, 77], // SW 16th palm rows and both towers
   ...diamondReserves,
   ...residenceReserves,
   ...housingReserves,

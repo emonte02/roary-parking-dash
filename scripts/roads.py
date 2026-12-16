@@ -493,6 +493,7 @@ def main():
     road_rings, paths = ground.median_surfaces(
         road_rings, ground.campus_walks(paths, roads), median_patches
     )
+    road_rings, paths = ground.entrance_surfaces(road_rings, paths)
     roads = sh.union_all([area(r) for r in road_rings])
     save("roads", road_rings)
     save("walks", paths)

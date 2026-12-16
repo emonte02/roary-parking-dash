@@ -1,3 +1,4 @@
+import { gateDriveHeight } from './sites/GATE-GATE/plan.js'
 import { parkingPose } from './vehicle.js'
 import { courtDriveHeight } from './west-court-site.js'
 import { bridgeDriveHeight } from './sites/074-74/plan.js'
@@ -842,7 +843,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const zoom = storageDriveZoom(p.x, p.z, approachZoom, v, a)
     const dist = (13 - v * 3.4) * zoom
     const rise = courtDriveHeight(p.x, p.z, a, dist, (11.55 - v * 8.02) * zoom)
-    const height = bridgeDriveHeight(p.x, p.z, a, dist, rise)
+    const bridgeHeight = bridgeDriveHeight(p.x, p.z, a, dist, rise)
+    const height = gateDriveHeight(p.x, p.z, a, dist, bridgeHeight)
     const y = p.y ?? 0
     const nearBay =
       run || s.free ? 0 : clamp((18 - Math.hypot(s.garage.x - p.x, s.garage.z - p.z)) / 12, 0, 1)
@@ -968,6 +970,14 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const rush = clamp((s.speed - (s.free ? 12 : 22)) / 10, 0, 1)
     s.rush = T.MathUtils.damp(s.rush || 0, rush, 4, dt)
     cam.fov = 52 + court * 30 + s.rush * 5 + wide * clamp((1.1 - cam.aspect) * 65, 0, 43)
+    // In portrait the normal chase view crops both gateposts on approach.
+    // Ease out from the wide arrival shot as the car enters campus.
+    if (s.free && !onFoot && cam.aspect < 0.8) {
+      const north = 1 - T.MathUtils.smoothstep(Math.hypot(p.x - 941, p.z - 74), 15, 62)
+      const east = 1 - T.MathUtils.smoothstep(Math.hypot(p.x - 1729, p.z - 810), 17, 58)
+      const approach = Math.max(0, north * cos(a), -east * sin(a))
+      cam.fov += (34 - s.rush * 5) * approach * (1 - wide) * clamp((0.8 - cam.aspect) * 3, 0, 1)
+    }
     cam.updateProjectionMatrix()
     const focus = wide ? s.point.view : null
     const sx = Math.round(T.MathUtils.lerp(p.x + 7 * sin(a), focus?.[3] ?? p.x, wide) * 8) / 8

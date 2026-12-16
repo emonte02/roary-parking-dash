@@ -1,3 +1,4 @@
+import { addFanPalm } from './gate-palm.js'
 import { boatAprons, onBoatApron } from './campus-edge-site.js'
 import { westCourtAprons } from './west-court-site.js'
 import { yardAprons, yardHatch } from './yards-site.js'
@@ -24,7 +25,7 @@ import { inComplex } from './csc-site.js'
 import { garageAt } from './garages.js'
 import { sky } from './materials.js'
 export { sky }
-const atlas = new T.TextureLoader().load('./garden.webp')
+const atlas = new T.TextureLoader().load('./garden.webp', addFanPalm)
 atlas.colorSpace = T.SRGBColorSpace
 atlas.anisotropy = 4
 const crops = [
@@ -58,7 +59,7 @@ const sprites = crops.map(([l, t, r, b], kind) => {
       const crown = (1 - trunk) * (kind === 0 ? 1 : 1.1)
       position.setY(i, 0.5 - crown / treeHeight)
     }
-    uv.setXY(i, (l + uv.getX(i) * (r - l)) / 1536, 1 - (b - v * (b - t)) / 1024)
+    uv.setXY(i, (l + uv.getX(i) * (r - l)) / 1920, 1 - (b - v * (b - t)) / 1024)
   }
   return geo
 })
@@ -106,23 +107,31 @@ leaves.onBeforeCompile = (s) => {
 // Each pair uses the same grid. Keep both sets of vertex coordinates on
 // it so switching between the two atlas crops is exact, including the
 // split below the palm or broadleaf crown in the projected shadows.
-function pairedSprites(kind, first, total) {
+function pairedSprites(kind, first, total, fans) {
   const geo = sprites[kind].clone()
   const { position, uv } = sprites[kind + 1].attributes
   const alternate = new T.Float32BufferAttribute(new Float32Array(uv.count * 3), 3)
   for (let i = 0; i < uv.count; i++) alternate.setXYZ(i, uv.getX(i), uv.getY(i), position.getY(i))
   geo.setAttribute('otherSprite', alternate)
-  geo.setAttribute('useOther', new T.InstancedBufferAttribute(new Uint8Array(total).fill(1, first), 1))
+  const species = new Uint8Array(total).fill(1, first).fill(2, total - fans)
+  geo.setAttribute('useOther', new T.InstancedBufferAttribute(species, 1))
   return geo
 }
 function selectSprite(shader) {
   shader.vertexShader =
     'attribute vec3 otherSprite;\nattribute float useOther;\n' +
     shader.vertexShader
-      .replace('#include <uv_vertex>', 'vMapUv = useOther > .5 ? otherSprite.xy : uv;')
+      // The silver fans use the last fifth of the atlas and have no trunk stretch.
+      .replace(
+        '#include <uv_vertex>',
+        `
+        vMapUv = useOther > .5 ? otherSprite.xy : uv;
+        if (useOther > 1.5) vMapUv = vec2((4.5 + position.x) / 5., 1. - (.5 - position.y) * 576. / 1024.);
+      `,
+      )
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nif(useOther > .5) transformed.y = otherSprite.z;',
+        '#include <begin_vertex>\nif(useOther == 1.) transformed.y = otherSprite.z;',
       )
 }
 
@@ -152,7 +161,9 @@ export function garden() {
   function surveyed(i, x, z, h, base = 0) {
     place(i, x, z, h, true, base)
   }
-  function place(i, x, z, h, measured, base = 0) {
+  function place(kind, x, z, h, measured, base = 0) {
+    const fan = kind === 4
+    const i = fan ? 0 : kind
     if (!measured && fieldReserves.some(([a, b, w, d]) => x >= a && x <= a + w && z >= b && z <= b + d))
       return
     if (!measured && i < 2 && x > 642 && x < 688 && Math.abs(z - 509) < 9.5) return
@@ -175,18 +186,22 @@ export function garden() {
     // the grove at the conference centre, across the tile boundary.
     const north = (column === 2 || (measured && x >= 851 && z >= 199 && z < 235)) && row <= 0
     const key = north || (column >= 3 && row < 3) ? 300 : row <= 0 ? 0 : column * 100 + row
-    if (!tiles.has(key)) tiles.set(key, [[], [], [], [], [], [], []])
+    if (!tiles.has(key))
+      tiles.set(
+        key,
+        Array.from({ length: 9 }, () => []),
+      )
     const items = tiles.get(key),
-      w = h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
-    const height = i < 2 ? h * treeHeight : h
+      w = fan ? (h * 2) / 3 : h * (measured && i === 0 ? 0.71 : [1.09, 1.69, 1.57, 1.72][i])
+    const height = i < 2 && !fan ? h * treeHeight : h
     const matrix = new T.Matrix4().makeScale(w, height, 1).setPosition(x, height * 0.49 + base, z)
-    items[i].push(matrix)
+    items[fan ? 7 : i].push(matrix)
     if (base > 0) return
     if (i < 2) {
       // Project tree silhouettes along the afternoon light onto the road.
       const ax = height * 0.92,
         az = height * 0.74
-      items[5 + i].push(
+      items[fan ? 8 : 5 + i].push(
         new T.Matrix4().set(
           -w * 0.63,
           ax,
@@ -219,19 +234,21 @@ export function garden() {
     root.userData.garden = true
     for (const tile of tiles.values())
       tile.forEach((entries, i) => {
-        if (i === 1 || i === 3 || i === 6) return
+        // The last two lists hold fan palms and their projected shadows.
+        if (i === 1 || i === 3 || i >= 6) return
         const first = entries.length
-        if (i !== 4) entries = entries.concat(tile[i + 1])
+        const fans = i === 0 ? tile[7] : i === 5 ? tile[8] : []
+        if (i !== 4) entries = entries.concat(tile[i + 1], fans)
         if (!entries.length) return
         const obj = new T.InstancedMesh(
-          i === 4 ? plane : pairedSprites(i === 2 ? 2 : 0, first, entries.length),
+          i === 4 ? plane : pairedSprites(i === 2 ? 2 : 0, first, entries.length, fans.length),
           i === 4 ? ao : i >= 5 ? shade : leaves,
           entries.length,
         )
         obj.userData.range = i < 2 ? 239 : 135
         if (i < 4) obj.userData.billboard = true
-        // Palms and shade trees share a draw. Their instance flag also selects the collision radius.
-        if (i === 0) obj.userData.trunk = [0.19, 0.32]
+        // Royal palms, shade trees and fans share a draw. Their instance flag also selects the collision radius.
+        if (i === 0) obj.userData.trunk = [0.19, 0.32, 0.23]
         entries.forEach((m, j) => obj.setMatrixAt(j, m))
         obj.computeBoundingSphere()
         obj.boundingSphere.radius += 10

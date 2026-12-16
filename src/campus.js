@@ -406,7 +406,7 @@ export function campus(scene, renderer) {
   const updateLake = libraryLake(p, plants.surveyed)
   const updateMuseum = museumLake(p)
   const updateCourt = foundersCourt(p, plants.surveyed)
-  const gateCutaway = gateways(scene, p, plants.plant)
+  const gateCutaway = gateways(scene, p, plants.surveyed)
   for (let k = 0; k < 280; k++) {
     const x = scale * (92 + 5 * k)
     // Follow the far canal bank, leaving both bridgeheads clear.

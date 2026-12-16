@@ -184,10 +184,11 @@ export function walkingMap(architecture, foliage) {
   const world = new Matrix4()
   function indexMesh(obj) {
     if (!obj.isMesh) return
-    // Netting and screens share a sheet, with boundaries in campus metres.
+    // Thin screens and solid masonry share panel batches. Preserve the
+    // actual depth of returns and piers for the shoulder and camera tests.
     if (obj.userData.barriers)
-      for (const [x, z, length, angle, low, top] of obj.userData.barriers)
-        box(x, z, length / 2, 0.036, angle, low, top)
+      for (const [x, z, length, angle, low, top, depth = 0.072] of obj.userData.barriers)
+        box(x, z, length / 2, depth / 2, angle, low, top)
     const trunk = obj.userData.trunk
     const cylinder = obj.geometry.type === 'CylinderGeometry'
     if (!trunk && !cylinder && obj.geometry.type !== 'BoxGeometry') return

@@ -7,6 +7,9 @@ import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
+  // Between the two entry sidewalks, just outside the brick paving.
+  [941.94 / scale, 76.06 / scale, 1.55, 23.16],
+  [1725.48 / scale, 810.45 / scale, -0.041, 29.63],
   // PG6 east exit, between the garage apron and the planted island.
   [1167.9 / scale, 151.2 / scale, 0, 9.8],
   // SW 109th has a southern crossing only. Leave the north leg open.
