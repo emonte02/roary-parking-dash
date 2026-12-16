@@ -7,10 +7,36 @@ import { coreViews, groundPlans } from '../src/core-plans.js'
 import { cscPoint, site } from '../src/csc-site.js'
 import { lotSpaces, nearby } from '../src/route.js'
 import { CSC, view } from '../src/sites/023-CSC/plan.js'
+import { dancers } from '../src/sites/023-CSC/dancers.js'
 import { areas } from '../src/streets.js'
 import { landingAt } from '../src/teleport.js'
 import { walkingMap } from '../src/walking.js'
 import { drive } from './drive.js'
+
+test('023 · the four dancers keep their heads and both feet in the distant silhouette', () => {
+  const { sculpture, silhouette } = dancers()
+  const {
+    index,
+    attributes: { position },
+  } = sculpture.geometry
+  assert.ok(silhouette < index.count)
+  const peaks = new Set(),
+    toes = new Set(),
+    raised = new Set()
+  for (let j = 0; j < silhouette; j++) {
+    const p = new Vector3().fromBufferAttribute(position, index.getX(j))
+    const quarter = (Math.round((Math.atan2(p.x, -p.z) * 2) / Math.PI) + 4) % 4
+    if (p.y > 2.65) peaks.add(quarter)
+    if (p.y < 0.4) {
+      assert.ok(Math.abs(Math.hypot(p.x, p.z) - 1.75) < 0.04)
+      toes.add(quarter)
+    }
+    if (p.y > 0.6 && p.y < 0.8) raised.add(quarter)
+  }
+  assert.equal(peaks.size, 4)
+  assert.deepEqual(toes, peaks)
+  assert.deepEqual(raised, peaks)
+})
 
 function both(local, floor) {
   const points = local.map(([x, z]) => cscPoint(x, z))

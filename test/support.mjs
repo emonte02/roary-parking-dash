@@ -11,6 +11,7 @@ const views = {
   dc3: { from: [940, 3, 630], to: [952, 2.4, 627], fov: 55, portrait: false },
   dc5: { from: [964, 2, 603], to: [958, 3, 615], fov: 55, portrait: false },
   admin1: { from: [339.895, 2.3, 830.74], to: [334.95, 8.1, 810], fov: 55, portrait: false },
+  dancers: { from: [316.9, 1.72, 783.2], to: [309.83, 1.45, 781.6], fov: 69, portrait: true },
   shops2: { from: [279, 2.4, 797], to: [276, 3, 780], fov: 61, portrait: true },
   cover2: { from: [310, 2.2, 707], to: [326, 2.6, 704], fov: 59, portrait: true },
   stock3: { from: [361, 2, 726], to: [370, 2, 727], fov: 55, portrait: false },
@@ -119,6 +120,15 @@ for (const d of [2.49, 11]) {
 pair('east-arch', path([58.5, 1.5], [58.5, -2.6], [45.05, -2.6], [32.7, -2.6]))
 for (const u of [32.7, 45.05]) pair('court-' + u, path([u, -0.75], [u, -18.5]))
 pair('gallery', path([32.7, -18.5], [45.05, -18.5]))
+pair('fountain-lawn', path([11.4, -5.45], [18, -5.45]))
+pair('fountain-approach', path([29, -10.6], [12, -10.6], [9.4, -10.6]))
+pair(
+  'fountain-paving',
+  Array.from({ length: 25 }, (_, i) => {
+    const a = (i * Math.PI) / 12
+    return cscPoint(6.8 + 2.8 * Math.cos(a), -10.05 + 2.8 * Math.sin(a))
+  }),
+)
 pair('flag', path([30.43, 38.85], [30.43, 27.99], [33.12, 27.42], [33.12, 19.3]))
 pair('front', path([30.43, 27.99], [34.5, 27.32], [46.5, 27.32], [64, 26.98]))
 pair('shop-west', path([-54.5, 2.44], [-54.5, -8], [-51, -8], [-41.87, -8]))

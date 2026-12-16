@@ -5,12 +5,17 @@ const { clamp, damp, lerp, smoothstep } = T.MathUtils
 const [width, depth] = extent
 const fov = 62
 
+// Extra clearance for open structures too thin for the one-metre roof scan.
+// Only the depth pass sees these surfaces.
+export const flightHeightLayer = 1
+
 // Sample the rendered roofs once, on first flight. A metre per pixel keeps
 // courtyards open without maintaining a second set of building footprints.
 export function flightFloor(scene, renderer, walk) {
   const w = Math.ceil(width),
     h = Math.ceil(depth)
   const camera = new T.OrthographicCamera(0, w, 0, -h, 1, 128.5)
+  camera.layers.enable(flightHeightLayer)
   camera.position.y = camera.far
   camera.rotation.x = -Math.PI / 2
   const target = new T.WebGLRenderTarget(w, h)

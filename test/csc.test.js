@@ -1,11 +1,65 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Group, Raycaster, ShaderLib, Vector3 } from 'three'
+import { batch, group } from '../src/art.js'
+import { courtyardFountain } from '../src/csc-fountain.js'
+import { flightHeightLayer } from '../src/flight.js'
+import { walkingMap } from '../src/walking.js'
 import { coreViews } from '../src/core-plans.js'
 import { cscPoint, inComplex, site } from '../src/csc-site.js'
 import { onStreet, stalls, areas } from '../src/streets.js'
 import { nearby } from '../src/route.js'
 import { landingAt } from '../src/teleport.js'
 import buildings from '../data/buildings.json' with { type: 'json' }
+
+test('CSC pool has a low coping, a recessed surface and clearance for a lap on foot', () => {
+  const world = new Group()
+  const court = group(world, site.origin[0], 0, site.origin[1])
+  court.rotation.y = site.angle
+  courtyardFountain(court)
+  batch(world)
+  world.updateMatrixWorld(true)
+  const walk = walkingMap(world)
+  const [x, z] = cscPoint(6.8, -10.05)
+  const height = (offset) =>
+    new Raycaster(new Vector3(x + offset, 4, z), new Vector3(0, -1, 0)).intersectObject(world)[0].point.y
+  assert.ok(Math.abs(height(0) - 0.395) < 0.01)
+  assert.ok(Math.abs(height(1.94) - 0.533) < 0.01)
+  const overhead = new Raycaster(new Vector3(x, 6, z), new Vector3(0, -1, 0))
+  overhead.layers.enable(flightHeightLayer)
+  assert.ok(Math.abs(overhead.intersectObject(world)[0].point.y - 2.81) < 0.01)
+  assert.equal(walk.floor(x, z), null)
+  for (let i = 0; i < 32; i++) {
+    const a = (i * Math.PI) / 16
+    const at = (r) => [x + r * Math.sin(a), z + r * Math.cos(a)]
+    assert.equal(walk.floor(...at(2.2)), null)
+    const [u, v] = at(2.8)
+    assert.equal(walk.floor(u, v), 0)
+    // Looking away must retract the chase camera before it crosses the metalwork.
+    assert.ok(walk.cameraDistance({ x: u, y: 0, z: v }, a, 5.65, 2.55) < 1.5)
+  }
+})
+
+test('CSC jets and ripples follow the same game time and skip distant spray', () => {
+  const court = new Group()
+  const update = courtyardFountain(court)
+  const pool = court.children[0]
+  const spray = pool.children.find((o) => o.isPoints)
+  const surface = pool.children.find((o) => o.geometry.type === 'LatheGeometry')
+  const jets = { ...ShaderLib.points, uniforms: {} },
+    water = { ...ShaderLib.lambert, uniforms: {} }
+  spray.material.onBeforeCompile(jets)
+  surface.material.onBeforeCompile(water)
+  const [x, z] = cscPoint(6.8, -10.05)
+  update({ x, y: 1.72, z: z + 5 }, 1.75)
+  assert.equal(spray.visible, true)
+  assert.equal(jets.uniforms.seconds.value, 1.75)
+  assert.equal(jets.uniforms.seconds, water.uniforms.seconds)
+  update({ x, y: 1.72, z: z + 5 }, 2.25)
+  assert.equal(water.uniforms.seconds.value, 2.25)
+  update({ x, y: 100, z }, 3)
+  assert.equal(spray.visible, false)
+})
 
 test('Admin faces Lot 26 across the courtyard from the east–west Shops building', () => {
   for (const [code, outline] of [

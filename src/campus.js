@@ -131,6 +131,7 @@ import { garages } from './route.js'
 import { scale, stalls } from './streets.js'
 import footprints from '../data/buildings.json' with { type: 'json' }
 import { complex } from './csc.js'
+import { courtyardWalls } from './csc-site.js'
 import { building } from './facades.js'
 import { conservatory } from './sites/006A-WC/model.js'
 import { chemistryPhysics } from './sites/009-CP/model.js'
@@ -257,7 +258,7 @@ export function campus(scene, renderer) {
   const grass = plantingMask()
   const streets = roads(scene, plants, grass, renderer?.extensions.has('WEBGL_multi_draw'), residentDeck)
   const roofs = garages.map((g) => garage(scene, g))
-  complex(p, plants.surveyed)
+  const updateCourtyard = complex(p, plants.surveyed)
   greenLibrary(p, plants.plant)
   grahamCenter(p, plants.plant)
   primeraCasa(p, plants.plant)
@@ -444,6 +445,7 @@ export function campus(scene, renderer) {
     ...neighborWalls,
     ...utilityWalls,
     ...westCourtWalls,
+    ...courtyardWalls,
     ...yardWalls,
     ...edgeWalls,
   ])
@@ -482,6 +484,7 @@ export function campus(scene, renderer) {
     updateLake(camera, t)
     updateMuseum(camera, t)
     updateCourt(camera, t)
+    updateCourtyard(camera, t)
     plants.clearCamera(camera, player)
     gateCutaway(camera, player)
     eastOneCutaway?.(camera, player)

@@ -12,3 +12,9 @@
 ## Shared approaches
 
 The two covered walks end at closed thresholds on CSC’s north face. The east arch leads to a north turn under the low roof. The shops supply the covered walks. Shared grounds supply the courtyard paving, crossings, parking, lamps and vegetation. Keep the shared named-arrival test for CSC and CSCS when integrating the view. Run `node --test test/site-023-CSC.test.js test/csc.test.js` for the building and Lot 26 checks.
+
+## Courtyard fountain
+
+Walk west from the two covered walks between administration and the shops. [FIU’s landscape inventory, photograph 16.69](https://facilities.fiu.edu/documents/planning/master-plans/masterplans2015-2035/InventoryAnalysis/Element_16.pdf#page=61) shows the pool at the end of the gridded lawn. The [April 2021 public lidar tile](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/10338/20210409_319038L.copc.laz) places the centre near local (6.8, −10.05), with stone returns around a 1.93 m radius. The game models the outer lip at 2.08 m.
+
+The four open metal figures meet at the wrists. The exact hidden ribs, metal finish, planting intervals and number of jets are estimates. Only the basin blocks walking. The camera also clears the dancers. The spray and surface use the game clock so both freeze on pause. Run `npm run test:support` to check the approach, open lawn and circuit around the rim with campus planting loaded.

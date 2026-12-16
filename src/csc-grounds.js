@@ -2,6 +2,7 @@ import { drawFiu } from './fiu.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { cscPoint, site } from './csc-site.js'
+import { courtyardFountain } from './csc-fountain.js'
 import { box, cyl, group, label, mesh, white } from './art.js'
 
 const ink = 0x343c41,
@@ -134,7 +135,9 @@ function hedging(p) {
   hedge(78.76, -49.5, 78.76, -19.85, 3.62, 2.62)
   hedge(-31.52, -88, -31.52, -56.52, 1.12, 0.66)
   hedge(36.5, -15.34, 41.59, -15.34, 0.71, 1)
-  hedge(26.51, -8.79, 11.52, -9.68, 0.57, 1.1)
+  // Flank the fan of turf panels, keeping the axis to the dancers open.
+  hedge(12.58, -12.55, 22.25, -14.6, 0.46, 1.05)
+  hedge(12.89, -8.59, 21.7, -6.53, 0.51, 1.07)
   const mat = new T.MeshLambertMaterial({ color: 0x608831 })
   mat.onBeforeCompile = (s) => {
     s.vertexShader =
@@ -205,9 +208,22 @@ function trees(plant) {
     [63.21, 42.88, 8.86],
     [79.42, 25.17, 10.27],
     [1.26, 25.42, 8.6],
-    [14.42, -5.45, 8.51],
   ])
     oak(x, z, h)
+  // Slender palms line the wall behind the pool, away from the lawn.
+  for (const [x, z, h] of [
+    [2.41, -2.44, 6.63],
+    [3.02, -3.36, 5.42],
+    [4.48, -2.9, 6.24],
+    [5.69, -3.57, 7.19],
+    [7.43, -2.74, 6.93],
+    [8.14, -3.48, 5.45],
+    [9.78, -2.56, 6.71],
+    [10.99, -3.18, 5.93],
+  ])
+    palm(x, z, h)
+  for (let i = 0; i < 18; i++)
+    plant(2, ...cscPoint(1.47 + i * 0.64, -3.42 + 0.46 * Math.sin(4 * i)), 1.36 + 0.24 * Math.cos(5 * i))
   for (let i = 0; i < 14; i++) {
     const x = -43.42 + i * 8.46
     if (x > 27 && x < 33) continue
@@ -290,16 +306,6 @@ function flags(p) {
   }
 }
 function court(p) {
-  const pool = group(p, 6.6, 0, -10.6)
-  cyl(pool, 0xc9b293, 0, 0.083, 0, 5.86, 0.103)
-  cyl(pool, 0xf3e2c7, 0, 0.151, 0, 4.79, 0.05)
-  cyl(pool, 0xc5ad91, 0, 0.19, 0, 3.04, 0.057)
-  cyl(pool, 0xebddc8, 0, 0.4, 0, 2.11, 0.68)
-  cyl(pool, 0x51a6af, 0, 0.749, 0, 1.86, 0.04)
-  for (let j = 0; j < 16; j++) {
-    const u = (j * Math.PI) / 8
-    box(pool, 0xaf9281, 3.91 * Math.cos(u), 0.183, 3.91 * Math.sin(u), 1.72, 0.026, 0.081).rotation.y = -u
-  }
   for (let i = -2; i <= 2; i++)
     stripe(p, concrete, 11.34, -10.56 + i * 0.55, 30.93, -10.6 + i * 2.63, 0.41, 0.043)
   for (let i = 0; i < 5; i++) {
@@ -336,4 +342,5 @@ export function complexGrounds(p, plant) {
   court(p)
   hedging(p)
   trees(plant)
+  return courtyardFountain(p)
 }

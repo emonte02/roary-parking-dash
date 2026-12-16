@@ -238,6 +238,9 @@ export function administration(p) {
     band(b, w, 0.18, 0.29, 0xb8aca0, 0.15)
     for (const y of [0.89, 1.8, 2.85, 3.72]) band(b, w, y, 0.029, 0xb3a295)
   })
+  // The low windows opposite the fountain line up with the upper bays.
+  const court = wall(p, rear[0], rear[1])
+  for (let i = 0; i < 6; i++) inset(court.bay, court.w / 2 - ((i + 0.5) * court.w) / 17, 1.86, 1.04, 1.56)
   const [cornerX, cornerZ] = front[0]
   box(p, base, cornerX, 3.91, cornerZ - 4, 0.55, 0.37, 8)
   box(p, stucco, cornerX, 2.15, cornerZ, 0.73, 4.3, 0.76)

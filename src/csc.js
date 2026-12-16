@@ -12,5 +12,5 @@ export function complex(p, plant) {
   administration(local, plant)
   shops(local, plant)
   supportStorage(local, plant)
-  complexGrounds(local, plant)
+  return complexGrounds(local, plant)
 }
