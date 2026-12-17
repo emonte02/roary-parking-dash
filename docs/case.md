@@ -2,6 +2,8 @@
 
 In Free Drive, choose **CASE** from the map while driving to see the north entrance from the PG6 crossing. Get out and select CASE again to start on the lawn facing the painted bridge. Walk around the curved flower bed and go under the painting. Turn back toward the lake, climb either side flight, then turn around on the rounded landing. The middle flight takes you up to the bridge. Turn left or right at the top and walk through the square concrete arch to the recessed doors of either wing. The doors mark the end of the playable path.
 
+To climb the **north staircase** from the PG6 side, stay on foot and enter the covered passage past the curved blue planter. Go up either short flight beside the tiled wall. When you reach the palms, turn around. The curved steps lead straight up to the second-floor gallery. The [courtyard view](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICs9OS2Cg&heading=358&pitch=4&fov=62) shows where to make the turn.
+
 ## Registering the floors
 
 All four drawings have north at the left edge. Rotate clockwise to put PG6 above the building and the lake below it. The drawings have different scales. Use the outer walls, stair towers and inside corners of the court to align them. The [model](../src/sites/008-CASE/model.js) uses local metres east and south of the [building origin](../src/sites/008-CASE/plan.js) at campus coordinates (1172.65, 280).
@@ -9,7 +11,7 @@ All four drawings have north at the left edge. Rotate clockwise to put PG6 above
 | Drawing | Exterior information used |
 | --- | --- |
 | CASE.pdf | [Ground walls](../src/science-plans.js), unequal north setbacks, service recesses, open walk past the lift and stair |
-| 1-8-02.pdf | Second-floor overhangs, 21.5 m wide palm court, two split stairs, 2.84 m deep pedestrian bridge and narrow projecting ends of the lake wings |
+| 1-8-02.pdf | Second-floor overhangs, 21.5 m wide palm court, north stair and gallery, lake stair, 2.84 m deep pedestrian bridge and narrow projecting ends of the lake wings |
 | 1-8-03.pdf | Transverse third floor, recessed ends of the north glass band, projecting center on the courtyard side |
 | 1-8-04.pdf | Fourth-floor setbacks around the atrium, south bay, outer returns and paired end towers |
 

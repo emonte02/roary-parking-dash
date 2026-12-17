@@ -23,7 +23,7 @@ import { flightFloor, flightCamera, flightHaze, campusView, takeoff, fly, flyTo 
 import { createFlyer } from './flyer.js'
 import * as T from 'three'
 import { campus } from './campus.js'
-import { bridge, caseX, caseZ } from './sites/008-CASE/plan.js'
+import { bridge, caseX, caseZ, caseStairAim } from './sites/008-CASE/plan.js'
 import { garages, nearby, driveRoute, walkRoute, clamp, obstacles, route } from './route.js'
 import { group, box, cyl, white, convertible, roary, sedan, label, combine } from './art.js'
 
@@ -887,7 +887,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     cam.position.set(p.x - d * sin(a), p.y + eye, p.z - d * cos(a))
     const ahead = runner.visible ? d * 0.3 : 4
     // Leave room above Roary for the bridge and both stair turns on phones.
-    const aim = runner.visible ? 1.35 + d * court * (0.32 - view * 0.23) : 1.5
+    const aim = runner.visible ? 1.35 + d * court * (0.32 - view * 0.23) : 1.5 + caseStairAim(p, cos(a))
     cam.lookAt(p.x + sin(a) * ahead, p.y + aim, p.z + cos(a) * ahead)
   }
   function showGarages(p, current, incline, behind) {
@@ -959,7 +959,11 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const a = s.yaw
     const y = p.y ?? 0
     const court = onFoot
-      ? (1 - T.MathUtils.smoothstep(Math.hypot(p.x - caseX, p.z - caseZ - 35), 17, 31)) *
+      ? (1 -
+          Math.min(
+            T.MathUtils.smoothstep(Math.hypot(p.x - caseX, p.z - caseZ - 35), 17, 31),
+            T.MathUtils.smoothstep(Math.hypot(p.x - caseX, p.z - caseZ - 7), 8, 15),
+          )) *
         clamp((1.16 - cam.aspect) * 1.6, 0, 1)
       : 0
     if (onFoot) followOnFoot(s, dt, court)

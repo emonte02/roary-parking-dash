@@ -35,7 +35,7 @@ import { ahc4Floor } from './sites/042-AHC4/plan.js'
 import { ahc5Floor } from './sites/043-AHC5/plan.js'
 import { cbcFloor } from './sites/030-CBC/plan.js'
 import { tenFloor } from './sites/010-BT/plan.js'
-import { caseFloor, lakeView } from './sites/008-CASE/plan.js'
+import { caseFloor, caseStairEye, lakeView } from './sites/008-CASE/plan.js'
 import { pcFloor, walkView as pcWalkView } from './sites/001-PC/plan.js'
 import { groundPlans, coreViews } from './core-plans.js'
 import { extent, namedPlaces } from './streets.js'
@@ -344,6 +344,7 @@ export function walkingMap(architecture, foliage) {
   function cameraDistance(p, angle, distance, height) {
     // Narrow stairs and the folded shades leave no room behind Roary.
     if (
+      caseStairEye(p.x, p.z, p.y) ||
       techCanopy(p.x, p.z) ||
       gazeboEye(p.x, p.z) ||
       softballEye(p.x, p.z) ||

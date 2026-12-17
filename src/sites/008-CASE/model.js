@@ -6,6 +6,7 @@ import { box, cyl, group, label, mesh } from '../../art.js'
 import { face, mass, windowGrid } from '../../core-art.js'
 import { glazing, membrane } from '../../materials.js'
 import { doors, paving } from '../../plazas.js'
+import { northStaircase } from './north-stair.js'
 import { CASE, caseX as X, caseZ as Z, bridge, wingPortal, portico, labBay, bayOutline } from './plan.js'
 
 const stone = 0xccc5b7,
@@ -32,8 +33,8 @@ const second = [
   [26.12, 40.74],
   [26.12, 43.59],
   [10.74, 43.59],
-  [10.74, 3.47],
-  [-10.74, 3.47],
+  [10.74, 0],
+  [-10.74, 0],
   [-10.74, 43.59],
   [-26.12, 43.59],
   [-26.12, 40.74],
@@ -246,9 +247,9 @@ function lakeWing(g, s) {
     // East arcade is recessed by almost three metres on the first floor.
     for (const z of [6, 13.73, 21.17, 28.32]) box(g, stone, 11.04, 2.04, z, 0.66, 4.08, 0.65)
   }
-  const lobby = face(g, s > 0 ? 13.65 : -10.65, 15, -s * half)
-  windowGrid(lobby, 0, 1.99, 0.08, 25.86, 3.71, 15, 2, shadow, 0.11)
-  for (const offset of [-6.6, 6.6]) doors(lobby, offset, 0.32, 1)
+  const lobby = face(g, s > 0 ? 13.65 : -10.65, 19.52, -s * half)
+  windowGrid(lobby, 0, 1.99, 0.08, 16.82, 3.71, 10, 2, shadow, 0.11)
+  doors(lobby, s * 2.08, 0.32, 1)
   const flank = face(g, 38.32 * s, 25.3, s * half)
   box(flank, stone, 0, 4.35, 0.01, 30.84, 8.71, 0.13)
   box(flank, glazing, 0, 7.25, 0.13, 27.8, 0.95, 0.18)
@@ -432,30 +433,6 @@ function southElevation(g) {
   box(g, shadow, 0, 8.65, 6.68, 21.49, 0.24, 6.48)
   box(g, stone, 0, 8.63, 9.98, 21.49, 0.58, 0.22)
   box(g, coping, 0, 8.98, 9.98, 21.52, 0.17, 0.26)
-  windowGrid(g, 0, 6.4, 3.55, 21.46, 4.01, 12, 2, metal, 0.1)
-  // The other split stair is under the spine. Its landing projects
-  // into the palm court and the two returns rise toward the side doors.
-  box(g, stone, 0, 2.06, 6.39, 4.69, 0.35, 3.26)
-  cyl(g, stone, 0, 2.05, 6.82, 2.34, 0.41)
-  box(g, shadow, 0, 1, 6.11, 3.65, 2, 2.27)
-  for (let j = -4; j <= 4; j++) {
-    const a = j * 0.315
-    const f = face(g, 2.23 * Math.sin(a), 6.82 + 2.23 * Math.cos(a), a)
-    box(f, rail, 0.33, 2.78, 0, 0.055, 1.08, 0.055)
-    for (let i = 1; i <= 4; i++) box(f, rail, 0, 2.26 + i * 0.26, 0, 0.73, 0.054, 0.054)
-  }
-  for (const s of sides) {
-    box(g, stone, s * 8.69, 4.24, 5.89, 4.15, 0.32, 4.85)
-    guard(g, s * 8.69, 4.4, 8.26, 4.15)
-    const flight = face(g, 4.48 * s, 6.4)
-    for (let j = 0; j < 13; j++)
-      box(flight, stone, s * (j - 6) * 0.337, 2.15 + j * 0.169, 0, 0.343, 0.34, 3.09)
-    box(flight, shadow, 0, 2.91, 0, 4.84, 0.28, 3.06).rotation.z = s * 0.464
-    for (const y of [3.32, 3.61, 3.91, 4.26])
-      box(flight, rail, 0, y, 1.51, 4.9, 0.064, 0.07).rotation.z = s * 0.464
-    for (const x of [-2.13, 0, 2.13]) box(flight, rail, x, 3.76 + s * x * 0.5, 1.51, 0.067, 1.04, 0.067)
-  }
-  for (const s of sides) box(g, stone, s * 7.51, 4.19, 7.57, 0.5, 8.38, 0.5)
 }
 
 function guard(g, x, y, z, width) {
@@ -643,7 +620,7 @@ function landscape(g, plant) {
     // to the two lower thresholds. The upper link ends much earlier.
     box(g, 0x99948a, 17.21 * s, 0.041, 29.85, 0.74, 0.012, 2.7)
   }
-  box(g, 0xa19d93, 0, 0.041, -4.16, 21.3, 0.012, 15.2)
+
   box(g, 0x99948a, 0, 0.041, 29.9, 33.7, 0.012, 2.84)
   bed(0, -41.8, 3.16, 6.34)
   bed(0, -32.63, 3.54, 5.64)
@@ -661,14 +638,6 @@ function landscape(g, plant) {
     }
     for (let j = 0; j < 10; j++) plant(2, X + s * (14.91 + j * 1.36), Z + (s < 0 ? -31.3 : -34), 1.38)
     for (let j = 0; j < 3; j++) palm(s * (16.9 + j * 4.06), s < 0 ? -32.14 : -34.75, 7.76 - j * 0.98)
-    for (const z of [14.14, 21.88, 26.53]) {
-      // The west glass is flush with the upper wall. Leave a full walking
-      // lane here as well as the wider covered arcade on the east.
-      const center = s < 0 ? -6.97 : 7.56
-      bed(center, z, s < 0 ? 2.62 : 3.28, z === 14.14 ? 4.51 : 3.48)
-      palm(center + s * 0.11, z, 10.94 + Math.cos(z + s))
-      if (z < 25) palm(s * 6.53, z - 0.77, 8.36 - s * 0.61)
-    }
     for (const z of [-9.7, -3, 2.5]) box(g, stone, s * 7.51, 2.15, z, 0.53, 4.3, 0.55)
     paving(g, s < 0 ? -13.96 : 15.28, 48.06, 3.38, 15.1)
     paving(g, s * 39.72, 25.34, 2.82, 30.88)
@@ -691,9 +660,8 @@ function landscape(g, plant) {
 
 export function computing(root, plant) {
   const g = group(root, X, 0, Z)
-  const [west, east, lift, stair] = CASE
+  const [west, east, lift] = CASE
   for (const ring of [west, east, lift]) mass(root, ring, 0, 4.36, stone)
-  mass(root, stair, 0, 2.02, shadow)
   mass(g, second, 4.16, 8.63, stone)
   mass(g, second, 8.63, 8.7, membrane)
   parapet(g, second, 8.7)
@@ -708,15 +676,11 @@ export function computing(root, plant) {
       [33, 13.5],
     ])
       vents(top, x * s, z)
-    const lobby = face(g, s * 10.65, -7.58, -s * half)
-    windowGrid(lobby, 0, 2, 0.09, 16.68, 3.78, 9, 2, metal, 0.1)
-    doors(lobby, 1.5, 0.33, 2)
+    const lobby = face(g, s * 10.65, -13.45, -s * half)
+    windowGrid(lobby, 0, 2, 0.09, 5, 3.78, 3, 2, metal, 0.1)
+    doors(face(g, s > 0 ? 13.65 : -10.65, s > 0 ? 2.7 : 2.24, -s * half), 0, 0.23, 1)
   }
-  box(g, shadow, 0, 4.11, -4.1, 21.33, 0.14, 15.34)
-  windowGrid(face(g, -2.05, -8, Math.PI), 0, 2, 0.09, 5.41, 3.97, 3, 2, metal, 0.11)
-  doors(face(g, -2.05, -8, Math.PI), 0, 0.32, 1)
-  for (let i = 0; i < 13; i++) box(g, stone, 0, 0.09 * (i + 1), 0.43 + i * 0.33, 3.26, 0.18 * (i + 1), 0.34)
-  for (const s of sides) box(g, rail, s * 1.6, 2, 2.36, 0.08, 0.08, 4.94).rotation.x = -0.482
+  northStaircase(g, plant, guard)
   spine(g)
   lakeStair(g)
   bridgeLanding(g)

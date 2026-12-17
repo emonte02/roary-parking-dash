@@ -42,6 +42,99 @@ export const bayOutline = [
 // gives the player a clear look at the artwork and the steps up to it.
 export const lakeView = [caseX + 7, 2, caseZ + 53, caseX, 4.4, caseZ + 30]
 
+// North entrance, looking south. Two low flights reach the palm court.
+// Turn around on the court to face the fan steps and the long flight.
+export const northStair = {
+  start: 7.26,
+  court: 8.94,
+  end: 25.46,
+  exit: 27.14,
+  inner: 3.4,
+  outer: 7.5,
+  middle: 5.45,
+  bed: 5.42,
+  bedStart: 12.45,
+  rear: 5.04,
+  rearRail: 1.5,
+  center: 6.5,
+  radius: 4.55,
+  fanRail: 1.22,
+  foot: 7.39,
+  top: 3.75,
+  half: 1.64,
+  back: 0.53,
+  tread: 0.28,
+  rise: bridge.height / 24,
+}
+export const courtPalms = [
+  [2.67, 16.3],
+  [2.84, 22.4],
+]
+const clamp = (t) => Math.max(0, Math.min(1, t))
+
+// Interpolate across the nosings, including half a tread before the
+// first and after the last. A level check keeps the underpass separate.
+function northFloor(u, v, previous, pad) {
+  const n = northStair
+  const { rise, tread } = n
+  const courtHeight = 7 * rise
+  if (v < n.back - pad || v > n.exit + pad || u > bridge.halfWidth) return
+  const reachable = (y) => (Math.abs(y - previous) <= 0.28 ? y : null)
+  if (previous > courtHeight && v <= n.foot + tread / 2) {
+    if (v <= n.top - pad) {
+      if (v < n.back + pad || u > 10.42 - pad) return null
+      return reachable(bridge.height)
+    }
+    if (u > n.half - pad) return null
+    return reachable(rise * (10 + 14 * clamp((n.foot + tread / 2 - v) / (14 * tread))))
+  }
+  if (v < n.start - pad) return
+  // Side handrails extend beyond the bottom step and return into the court.
+  if (v < n.court + 0.72 && u > n.inner - pad) {
+    if (u > n.outer + pad) return
+    if (u < n.inner + 0.08 + pad || u > n.outer - 0.1 - pad || Math.abs(u - n.middle) < pad) return null
+    return reachable(7 * rise * clamp((v - n.start + tread / 2) / (7 * tread)))
+  }
+  if (v < n.foot + pad && previous <= courtHeight) return
+  if (v < n.end) {
+    if (u > n.outer + pad) return
+    if (u > n.outer - pad || (v > n.bedStart - pad && u > n.bed - pad)) return null
+    if (v < 9.25 + pad && u > 2.84 - pad) return null
+    if (v < n.foot + pad && u > n.half - pad) return null
+    if (Math.abs(u - n.fanRail) < pad && v > 9.76 - pad && v < 11.32 + pad) return null
+    if (v < 11.3) {
+      const radial = Math.hypot(u, v - n.center)
+      return reachable(rise * (7 + 3 * clamp((n.radius + tread / 2 - radial) / (3 * tread))))
+    }
+    for (const [x, z] of courtPalms) if (Math.hypot(u - x, v - z) < pad + 0.2) return null
+    if (v < n.end - 0.72) return reachable(courtHeight)
+  }
+  if (u > n.rear + pad) return previous > 0.28 ? null : undefined
+  if (u > n.rear - 0.08 - pad || Math.abs(u - n.rearRail) < pad) return null
+  return reachable(7 * rise * clamp((n.exit + tread / 2 - v) / (7 * tread)))
+}
+
+export function caseStairEye(x, z, y) {
+  const u = Math.abs(x - caseX),
+    v = z - caseZ
+  return (y > 1.55 && u < bridge.halfWidth && v < 12 && v > 0) || (u < 8 && v > 3.2 && v < 11.9)
+}
+
+// Look along the run in the close camera. Back off the pitch at
+// each landing and when turning to look across the gallery.
+export function caseStairAim({ x, y, z }, south) {
+  const u = Math.abs(x - caseX),
+    v = z - caseZ
+  if (v < 0 || v > 12 || u > northStair.outer) return 0
+  const upper = u < 2.84 && y >= northStair.rise * 7
+  if (!upper && u < northStair.inner) return 0
+  const direction = upper ? -south : south
+  const weight = upper
+    ? clamp((v - 1.25) / 2.5) * clamp((11.6 - v) / 4)
+    : clamp((v - 4.8) / 2.4) * clamp((11.1 - v) / 2.2)
+  return weight * direction * (direction < 0 ? 2.02 : 1.16)
+}
+
 // The deck and ground overlap. Stay on the level Roary came from and
 // use continuous slopes over the treads, with a turn on the half-landing.
 // Undefined hands ordinary ground collision back to the campus index.
@@ -49,7 +142,8 @@ export function caseFloor(x, z, previous, pad) {
   const u = Math.abs(x - caseX),
     v = z - caseZ,
     b = bridge
-  if (u > b.halfWidth || v < b.back || v > b.center + b.radius + pad) return
+  if (v < b.back) return northFloor(u, v, previous, pad)
+  if (u > b.halfWidth || v > b.center + b.radius + pad) return
   const upper = previous > b.height - 0.3
   if (v < b.front && upper) {
     const atPier = u > wingPortal.inner - pad && u < wingPortal.outer + pad
@@ -123,7 +217,7 @@ export const CASE = [
     [1201.7, 247.2],
   ],
   rect(1167.9, 272, 1173.3, 274.9),
-  rect(1170.8, 283.7, 1175.6, 287.7),
+  rect(caseX - 3.4, caseZ + 6.45, caseX + 3.4, caseZ + 9.0),
 ]
 
 export const view = [1173.5, 3.2, 230, 1172.5, 8, 269]

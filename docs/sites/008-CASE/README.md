@@ -2,9 +2,13 @@
 
 The north arrival looks across the PG6 forecourt. The Navigate photograph shows a low blue marker with a gold cap east of the north walk. Its dimensions and lettering are estimates. The lake approach has no confirmed second marker. The longer east laboratory has a projecting bay, and its paved apron leads into the sheltered east arcade. Along the west wall, pass between the palm beds and the glass.
 
-From the lake, either portico leads to a turn under the mosaic bridge. The two pairs of doors at grade sit farther back than the doors on the bridge. To reach the upper doors, use either outside flight, turn on the curved landing, and take the center flight through the gap in the artwork. All four thresholds are closed. The central covered stair and the PG6 overhead link remain scenery.
+From the north crossing, walk south past the east side of the tiled planter and lift. Two short flights flank the blue-tiled base of the staircase. Climb either flight to the palm court, turn to face north and take the three curved steps and straight flight to the second-floor gallery. The gallery ends at closed doors. The PG6 pedestrian bridge is a separate structure.
+
+From the lake, either portico leads to a turn under the mosaic bridge. The two pairs of doors at grade sit farther back than the doors on the bridge. To reach the upper doors, use either outside flight, turn on the curved landing, and take the center flight through the gap in the artwork. All four thresholds are closed.
 
 ## Evidence and limits
+
+- Street View from [the north walk](https://www.google.com/maps/@?api=1&map_action=pano&pano=-zMLTQUquLua9gIJkSQhlA&heading=195&pitch=-2&fov=90) and [under the flight](https://www.google.com/maps/@?api=1&map_action=pano&pano=OQCLHUrDaMAJIGwIyqKB9w&heading=176&pitch=3&fov=90) in May 2012 shows the covered passage, side steps and tiled base. The [January 2020 view from the palm court](https://www.google.com/maps/@?api=1&map_action=pano&pano=CIHM0ogKEICAgICs9OS2Cg&heading=358&pitch=4&fov=62) shows the curved first steps, straight return and open gallery. No panorama from the top landing was available. The vertical rise, upper thresholds and current finishes are estimates.
 
 - [FIU Navigate](https://navigate.fiu.edu/?id=2317#!m/1185516) and the [Knight School](https://www.cis.fiu.edu/students/labs/) identify the building and its earlier ECS name. The [SCS archive](https://users.cis.fiu.edu/~flynnj/work/images/buildings/album1.html) uses the older name.
 - The [2008 FIU aerial](https://www.flickr.com/photos/fiu/2950213466/) shows the cool white sunshade and offset panel over glass. The [Navigate photograph](https://assets.concept3d.com/assets/2317/Concept-3D-Photos_CASE_1920x1080_6a5a8817ce632.jpg) takes precedence for the dark upper fascia and the approach from PG6.

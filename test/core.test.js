@@ -75,7 +75,7 @@ test('The modeled passages and both Free Drive camera paths stay clear', async (
       assert.ok(height(s * 39.57, 7.71) > 18, 'tower')
       assert.ok(Math.abs(height(s * 4, 30) - 4.4) < 0.1, 'mural bridge')
     }
-    assert.ok(height(0, 20) < 0.1, 'open court')
+    assert.ok(Math.abs(height(0, 20) - 1.28) < 0.05, 'open raised palm court')
     clear(new Vector3(caseX + 13, 1.8, caseZ + 41), new Vector3(caseX + 13, 1.8, caseZ + 34))
   })
   await t.test('Both CASE wing entrances have clear openings below the concrete lintels', () => {
@@ -130,8 +130,35 @@ test('The modeled passages and both Free Drive camera paths stay clear', async (
     assert.equal(walk.floor(caseX, caseZ + 37.65, 2.2), null, 'curved outer rail')
     assert.equal(walk.floor(caseX, caseZ + 28.63, 4.4), null, 'north bridge rail')
   })
+  await t.test('CASE north approach climbs the court and returns to grade before the mural', () => {
+    const x = caseX + 4.25
+    for (const eye of [1.75, 2.6]) {
+      const path = [
+        [-36, 0],
+        [7.12, 0],
+        [9.08, 1.28],
+        [25.32, 1.28],
+        [27.28, 0],
+        [46, 0],
+      ]
+      for (let i = 1; i < path.length; i++) {
+        const point = ([z, y]) => new Vector3(x, y + eye, caseZ + z)
+        clear(point(path[i - 1]), point(path[i]))
+      }
+    }
+    for (const dir of [-1, 1]) {
+      let y = 0
+      for (let i = 0; i <= 500; i++) {
+        const z = 5 + dir * 82 * (i / 500 - 0.5)
+        const next = walk.floor(x, caseZ + z, y)
+        assert.ok(Number.isFinite(next) && Math.abs(next - y) < 0.15, 'CASE passage at ' + z)
+        if (z < 7 || z > 27.3) assert.equal(next, 0)
+        if (z > 9.1 && z < 25.3) assert.ok(Math.abs(next - 1.28) < 0.01)
+        y = next
+      }
+    }
+  })
   for (const [code, x, z, u, v] of [
-    ['CASE', 1176.9, 244, 1176.9, 326],
     ['AHC1', 1447.68, 412, 1447.68, 446],
     ['AHC2', 1444, 408, 1444, 421],
     ['AHC3', 1449.87, 309.24, 1423.36, 335.76],

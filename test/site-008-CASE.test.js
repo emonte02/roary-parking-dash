@@ -112,11 +112,122 @@ test('CASE from University Drive, the west lot and the lake', async (t) => {
     }
   })
 
+  await t.test('North stair returns through three curved treads and a single straight flight', () => {
+    const surface = (x, z, y) => y - ray(x, y, z, 0, -1, 0)
+    function treadAt(x, z, number) {
+      const expected = (number * 4.4) / 24
+      assert.ok(
+        Math.abs(surface(x, z, expected + 0.35) - expected) < 0.01,
+        'Nosing ' + number + ' at ' + [x, z],
+      )
+      assert.ok(Math.abs(walk.floor(X + x, Z + z, expected) - expected) < 0.03, 'Walking height ' + number)
+    }
+    const plinth = ray(0, 1.7, 1, 0, 0, 1)
+    assert.ok(plinth > 4.8 && plinth < 5, 'Ground passage reaches the tiled plinth')
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 7; i++) for (const u of [4.25, 6.38]) treadAt(s * u, 7.4 + i * 0.28, i + 1)
+      for (let i = 0; i < 3; i++) {
+        const r = 4.41 - i * 0.28
+        for (const x of [0, s * 2.1]) treadAt(x, 6.5 + Math.sqrt(r * r - x * x), 8 + i)
+      }
+      for (let i = 0; i < 14; i++) treadAt(s * 0.68, 7.25 - i * 0.28, 11 + i)
+      assert.ok(ray(s * 4.25, 1.7, 1, 0, 0, 1) > 10, 'Open view up each side')
+      assert.equal(walk.floor(X + s * 4, Z + 2, 0), 0)
+      assert.equal(walk.floor(X + s * 4, Z + 2, 4.4), 4.4)
+      assert.equal(walk.floor(X + s * 5.45, Z + 8.12, 0.67), null, 'Middle handrail')
+      assert.equal(walk.floor(X + s * 3.12, Z + 8, 1.8), null, 'Concrete blade wall')
+      assert.equal(walk.floor(X + s * 1.22, Z + 10.4, 1.5), null, 'Curved step rail')
+      assert.equal(walk.floor(X + s * 1.52, Z + 5.51, 3.18), null, 'Upper flight edge')
+      assert.equal(walk.floor(X + s * 4.6, Z + 3.55, 4.4), null, 'Gallery rail')
+      assert.equal(walk.floor(X + s * 10.28, Z + 2, 4.4), null, 'Closed side doors')
+      assert.equal(walk.floor(X + s * 2.67, Z + 16.3, 1.28), null, 'Palm trunk')
+      assert.equal(walk.floor(X + s * 4.25, Z + 19, 0), null, 'No lift through pavement')
+    }
+  })
+
+  await t.test('Walk every lane to either gallery door and back under the north entrance', () => {
+    for (const s of [-1, 1])
+      for (const lane of [4.25, 6.38])
+        for (const wing of [-1, 1]) {
+          const path = [
+            [s * lane, -4],
+            [s * lane, 10.6],
+            [s * 4.25, 12.4],
+            [wing * 0.53, 12.4],
+            [wing * 0.53, 2.25],
+            [wing * 9.7, 2.25],
+          ]
+          const points = path.map(([x, z]) => [X + x, Z + z])
+          for (const up of [true, false]) {
+            let last = up ? 0 : 4.4
+            const blocked = trace(
+              { mode: 'walk', points: up ? points : points.slice().reverse(), y: last },
+              (x, z, y) => {
+                const h = walk.floor(x, z, y)
+                if (h === null) return null
+                assert.ok(Math.abs(h - y) < 0.16, 'Continuous rise at ' + [x, z])
+                if (z > Z + 3.9 && z < Z + 7 && Math.abs(x - X) < 1) {
+                  for (const height of [2.55, 5.6])
+                    assert.equal(walk.cameraDistance({ x, z, y: h }, up ? Math.PI : 0, 8, height), 0)
+                }
+                last = h
+                return h
+              },
+            )
+            assert.equal(blocked, null, 'Blocked at ' + blocked)
+            assert.equal(last, up ? 4.4 : 0)
+          }
+        }
+  })
+
+  await t.test('Reach the lifts from the passage and the side walks from the raised court', () => {
+    local([
+      [4.25, -49],
+      [4.25, -3.55],
+      [-2, -3.55],
+      [-2, -4.3],
+    ])
+    assert.equal(walk.floor(X - 2, Z - 10.65), null, 'Closed planter on the old lift approach')
+    local([
+      [-4.25, 46],
+      [-4.25, 0],
+      [-6.1, -4],
+      [-6.1, -10.7],
+      [-4.25, -13],
+      [-4.25, -49],
+    ])
+    for (const s of [-1, 1]) {
+      const u = s * 4.25,
+        side = s < 0 ? -9 : 12.18
+      // Reach the covered side walks via the court exit. The continuous
+      // seats now prevent crossing sideways through a palm bed at grade.
+      const points = [
+        [u, 18.3],
+        [u, 27.96],
+        [s * 6.36, 27.96],
+        [s * 6.36, 26.5],
+        [side, 26.5],
+        [side, 8.4],
+      ].map(([x, z]) => [X + x, Z + z])
+      const h = (7 * 4.4) / 24
+      assert.equal(trace({ mode: 'walk', points, y: h }, walk.floor), null)
+      assert.equal(trace({ mode: 'walk', points: points.slice().reverse() }, walk.floor), null)
+      assert.equal(walk.floor(X + s * 6.5, Z + 18.3, h), null)
+      assert.equal(walk.floor(X + s * 6.5, Z + 18.3, 0), null)
+      local([
+        [u, 46],
+        [u, 27],
+        [s * 2.07, 27],
+        [s * 2.07, 31.25],
+      ])
+    }
+  })
+
   await t.test('The glass, planters, columns and flowering border leave usable lanes', () => {
     for (const s of [-1, 1]) {
       local([
         [s * 4.25, 57],
-        [s * 4.25, 12],
+        [s * 4.25, 4],
       ])
       for (const [x, z, r] of shrubs)
         if (z > 38 && z < 44) assert.ok(Math.abs(x - s * 4.25) > r + 0.8, 'Lake walk foliage clearance')
