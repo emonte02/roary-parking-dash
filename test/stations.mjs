@@ -20,8 +20,8 @@ const views = {
   tech13: { from: [1057, 2, 41], to: [1093, 6, 117], fov: 56, portrait: false },
 }
 const routes = []
-function pair(id, points, mode = 'walk') {
-  routes.push({ id, points, mode }, { id: id + '-back', points: points.toReversed(), mode })
+function pair(id, points, mode = 'walk', endHeight = 0) {
+  routes.push({ id, points, mode }, { id: id + '-back', points: points.toReversed(), mode, y: endHeight })
 }
 
 // Both shoulders at each line of columns and all the way across the entries.
@@ -58,6 +58,36 @@ pair('tech-bridge', [
   [1157, 194],
   [1157, 224.61],
 ])
+pair(
+  'tech-upper',
+  [
+    [1168.4, 250],
+    [1168.4, 233.1],
+    [1160, 233.1],
+    [1160, 240.93],
+    [1161.96, 240.93],
+    [1161.96, 234.12],
+    [1157, 234.12],
+    [1157, 192.72],
+  ],
+  'walk',
+  6.06,
+)
+pair('tech-lift', [
+  [1157, 224.61],
+  [1157, 235.4],
+  [1155.72, 235.4],
+])
+for (const z of [219.1, 214.4])
+  pair(
+    'under-tech-' + z,
+    [
+      [1130, z + 3.06],
+      [1157, z],
+      [1177, z - 2.25],
+    ],
+    'drive',
+  )
 pair('case', [
   [1102, 194.85],
   [1102, 208],
@@ -159,6 +189,12 @@ const paving = [
   [1157, 196.5],
   [1157, 200],
   [1157, 206],
+  [1157, 226],
+  [1157, 232],
+  [1160, 233.1],
+  [1164.02, 233.1],
+  [1164.08, 233.1],
+  [1154.5, 241.4],
   [1162, 195.45],
   [1170, 197.4],
   [1192.4, 197.4],

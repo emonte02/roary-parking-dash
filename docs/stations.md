@@ -14,6 +14,8 @@ Keeping the working gates, ramps and parking controls in place puts the Panther 
 
 The roof paint follows each deck plane independently. Of the 1,604 stripes, 207 at Panther, 158 at Red and 186 at Tech Station follow an incline. The unit tests cast rays against the roof meshes along both edges and the center of every stripe. The exposed deck paint sits 30–34 mm above the concrete.
 
-Run `npm run test:stations` to check 74 directions and 43 paving contacts. The starting scene blocked two directions and missed 34 contacts. The combined scene clears all of them. The wider comparison covered 1,621 camera views, 1,465 ray checks and 2,550 route directions across 108 sites. All 43 starting ray misses cleared. The largest increases were 8.33% in draw calls and 4.78% in triangles. In the separate shadow-enabled approach views the increases peaked at 6.7% and 4.5%.
+Run `npm run test:stations` to check 82 directions and 49 paving contacts, including the Tech Station switchback, the crossing below it and both traffic lanes.
+
+The original garage comparison covered 1,621 camera views, 1,465 ray checks and 2,550 route directions across 108 sites. All 43 starting ray misses cleared. The largest increases were 8.33% in draw calls and 4.78% in triangles. In the separate shadow-enabled approach views the increases peaked at 6.7% and 4.5%.
 
 The closed SW 8th Street bridge also has short-range visibility checks inside its solid supports. All 14 comparison frames matched with those checks on and off. The two earlier over-budget views now fall within 10% of their original triangle counts. Phone checks use browser emulation.

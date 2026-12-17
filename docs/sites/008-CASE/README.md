@@ -2,7 +2,7 @@
 
 The north arrival looks across the PG6 forecourt. The Navigate photograph shows a low blue marker with a gold cap east of the north walk. Its dimensions and lettering are estimates. The lake approach has no confirmed second marker. The longer east laboratory has a projecting bay, and its paved apron leads into the sheltered east arcade. Along the west wall, pass between the palm beds and the glass.
 
-From the north crossing, walk south past the east side of the tiled planter and lift. Two short flights flank the blue-tiled base of the staircase. Climb either flight to the palm court, turn to face north and take the three curved steps and straight flight to the second-floor gallery. The gallery ends at closed doors. The PG6 pedestrian bridge is a separate structure.
+From the north crossing, walk south past the east side of the tiled planter and lift. Two short flights flank the blue-tiled base of the staircase. Climb either flight to the palm court, turn to face north and take the three curved steps and straight flight to the second-floor gallery. The gallery ends at closed doors. The [PG6 pedestrian bridge](../PG6-PG6/README.md#sw-10th-street-footbridge) has its own switchback staircase and elevator on the west side of the forecourt. PG6 owns the connecting pavement up to the edge of the court.
 
 From the lake, either portico leads to a turn under the mosaic bridge. The two pairs of doors at grade sit farther back than the doors on the bridge. To reach the upper doors, use either outside flight, turn on the curved landing, and take the center flight through the gap in the artwork. All four thresholds are closed.
 

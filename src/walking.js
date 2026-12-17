@@ -1,3 +1,4 @@
+import { bridgeFloor, bridgeEye } from './sites/PG6-PG6/bridge-plan.js'
 import { walkCamera as techCanopy } from './sites/PG6-PG6/plan.js'
 import { lobby as goldLobby } from './sites/PG1-PG1/plan.js'
 import { innovationFloor } from './sites/048-INV1/plan.js'
@@ -73,6 +74,7 @@ const exteriorFloors = [
   tenFloor,
   pcFloor,
   caseFloor,
+  bridgeFloor,
 ]
 const radius = 0.4
 const tile = (v) => Math.floor(v / 12)
@@ -345,6 +347,7 @@ export function walkingMap(architecture, foliage) {
     // Narrow stairs and the folded shades leave no room behind Roary.
     if (
       caseStairEye(p.x, p.z, p.y) ||
+      bridgeEye(p.x, p.z, p.y) ||
       techCanopy(p.x, p.z) ||
       gazeboEye(p.x, p.z) ||
       softballEye(p.x, p.z) ||

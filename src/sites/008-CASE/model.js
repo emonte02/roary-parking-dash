@@ -511,32 +511,6 @@ function lakeStair(g) {
   for (const s of sides) guard(face(g, outside * s, 35.41, s * half), 0, 2.2, 0, 0.72)
 }
 
-// The existing PG6 bridge terminates at the lift on the west side of
-// the forecourt. The two open flights are visible from the north drive.
-function bridgeLanding(g) {
-  const lift = group(g, -15.65, 0, -38)
-  const east = face(lift, 2.94, 0, half)
-  windowGrid(east, 0, 5.23, 0.03, 4.73, 10.42, 2, 4, metal, 0.11)
-  slats(east, 0, 11.63, 0.03, 4.73, 1.24, 7, metal)
-  doors(east, 0, 0.23, 1)
-  paving(lift, 5.76, 0, 3.13, 12.91)
-  for (const s of sides) {
-    const x = s < 0 ? 4.06 : 5.75
-    const h = s < 0 ? 5.31 : 1.77
-    const z = s < 0 ? -3.29 : 3.29
-    box(lift, stone, 4.87, h + 1.59, z, 4, 0.36, 1.79)
-    guard(lift, 4.87, h + 1.77, z + s * 0.85, 3.9)
-    for (const u of [3.37, 6.38]) box(lift, stone, u, h / 2 + 0.76, z, 0.34, h + 1.52, 0.34)
-    for (let i = 0; i < 20; i++)
-      box(lift, stone, x, h + (i - 9.5) * 0.177 - 0.11, s * (i - 9.5) * 0.25, 1.69, 0.22, 0.258)
-    box(lift, shadow, x, h - 0.26, 0, 1.69, 0.23, 6.12).rotation.x = -s * 0.616
-    for (const y of [0.26, 0.64, 1])
-      box(lift, metal, x + s * 0.83, h + y, 0, 0.067, 0.076, 6.12).rotation.x = -s * 0.616
-    for (const j of [-1, 0, 1])
-      box(lift, metal, x + s * 0.83, h + 0.51 + j * 1.74, 2.46 * j * s, 0.081, 1.03, 0.08)
-  }
-}
-
 // Long planters and slender palms lead from the PG6 crossing to the
 // shaded entrance. Keep both the sprint line and east through-walk clear.
 function forecourt(g) {
@@ -683,6 +657,5 @@ export function computing(root, plant) {
   northStaircase(g, plant, guard)
   spine(g)
   lakeStair(g)
-  bridgeLanding(g)
   landscape(g, plant)
 }

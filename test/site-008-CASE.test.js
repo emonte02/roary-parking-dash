@@ -6,6 +6,7 @@ import { batch, cyl } from '../src/art.js'
 import { groundPlans } from '../src/core-plans.js'
 import { floorAt } from '../src/garages.js'
 import { nearby, route } from '../src/route.js'
+import edges from '../src/sites/008-CASE/edges.json' with { type: 'json' }
 import { CASE, caseX as X, caseZ as Z, lakeView, view } from '../src/sites/008-CASE/plan.js'
 import { labels, point } from '../src/streets.js'
 import { landingAt } from '../src/teleport.js'
@@ -51,6 +52,21 @@ test('CASE from University Drive, the west lot and the lake', async (t) => {
   function paved(x, z) {
     assert.ok(ray(x, 0.135, z, 0, -1, 0) < 0.135, 'No local paving at ' + [x, z])
   }
+
+  await t.test('The PG6 stair approach meets the west edge of the paved forecourt', () => {
+    const {
+      point: [x, , z],
+      width,
+    } = edges.find((e) => e.id === 'pg6-case-forecourt')
+    for (const offset of [0, width / 2 - 0.02, 0.02 - width / 2]) {
+      paved(x - X + 0.02, z - Z + offset)
+      assert.equal(ray(x - X - 0.02, 0.15, z - Z + offset, 0, -1, 0), Infinity)
+      cross([
+        [x, z + offset],
+        [1168.4, z + offset],
+      ])
+    }
+  })
 
   await t.test('One low north marker leaves the lake approach open', () => {
     assert.ok(ray(14.41, 1, -46, 0, 0, 1) < 2)

@@ -1,3 +1,4 @@
+import { bridgeAim, techDriveHeight } from './sites/PG6-PG6/bridge-plan.js'
 import { gateDriveHeight } from './sites/GATE-GATE/plan.js'
 import { parkingPose } from './vehicle.js'
 import { courtDriveHeight } from './west-court-site.js'
@@ -844,7 +845,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const dist = (13 - v * 3.4) * zoom
     const rise = courtDriveHeight(p.x, p.z, a, dist, (11.55 - v * 8.02) * zoom)
     const bridgeHeight = bridgeDriveHeight(p.x, p.z, a, dist, rise)
-    const height = gateDriveHeight(p.x, p.z, a, dist, bridgeHeight)
+    const techHeight = techDriveHeight(p.x, p.z, a, dist, bridgeHeight)
+    const height = gateDriveHeight(p.x, p.z, a, dist, techHeight)
     const y = p.y ?? 0
     const nearBay =
       run || s.free ? 0 : clamp((18 - Math.hypot(s.garage.x - p.x, s.garage.z - p.z)) / 12, 0, 1)
@@ -887,7 +889,9 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     cam.position.set(p.x - d * sin(a), p.y + eye, p.z - d * cos(a))
     const ahead = runner.visible ? d * 0.3 : 4
     // Leave room above Roary for the bridge and both stair turns on phones.
-    const aim = runner.visible ? 1.35 + d * court * (0.32 - view * 0.23) : 1.5 + caseStairAim(p, cos(a))
+    const aim = runner.visible
+      ? 1.35 + d * court * (0.32 - view * 0.23)
+      : 1.5 + caseStairAim(p, cos(a)) + bridgeAim(p, cos(a))
     cam.lookAt(p.x + sin(a) * ahead, p.y + aim, p.z + cos(a) * ahead)
   }
   function showGarages(p, current, incline, behind) {

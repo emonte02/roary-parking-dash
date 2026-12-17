@@ -81,10 +81,7 @@ export function clearVerge(x, z, radius) {
 }
 // Shared positions for the north gate and PG6 skybridge clearance checks.
 export { northGate } from './sites/GATE-GATE/plan.js'
-export const bridgePiers = [199, 231].flatMap((z) => [
-  [1155.44, z],
-  [1158.56, z],
-])
+export { bridgePiers } from './sites/PG6-PG6/bridge-plan.js'
 export const circles = [
   [793.5, 204],
   [1299, 184],

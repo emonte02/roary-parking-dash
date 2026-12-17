@@ -4,6 +4,8 @@ import { Group, Raycaster, Texture, TextureLoader, Vector3 } from 'three'
 import { batch, group } from '../src/art.js'
 import { deckRise, fitsGarage, floorAt, garages, openGarageBay } from '../src/garages.js'
 import { stalls } from '../src/streets.js'
+import edges from '../src/sites/PG6-PG6/edges.json' with { type: 'json' }
+import { techDriveHeight } from '../src/sites/PG6-PG6/bridge-plan.js'
 import { walkCamera } from '../src/sites/PG6-PG6/plan.js'
 import { walkingMap } from '../src/walking.js'
 import { trace } from '../scripts/sites/checks.mjs'
@@ -217,5 +219,105 @@ test('Tech Station exterior in the garage assembly frame', async (t) => {
       assert.equal(trace({ mode: 'walk', points: points.toReversed() }, walk.floor), null)
     }
     near(distance(roof, [1157, 8.5, 196], [0, 0, -1]), 4.125)
+  })
+
+  const { techBridge } = await import('../src/sites/PG6-PG6/bridge.js')
+  const site = new Group()
+  const grounds = group(site)
+  techBridge(grounds, () => {})
+  batch(grounds)
+  site.updateMatrixWorld(true)
+  const walk = walkingMap(grounds)
+
+  await t.test('SW 10th has a shallow walking deck, curved steel cheeks and clear traffic lanes', () => {
+    for (const [z, y] of [
+      [198, 6.06],
+      [217, 6.15],
+      [225, 6.23],
+      [234, 6.12],
+    ]) {
+      near(9 - distance(site, [1157, 9, z], down), y, 0.02)
+      near(walk.floor(1157, z, y), y, 0.02)
+      assert.equal(walk.floor(1157, z, 0), 0)
+      assert.equal(walk.floor(1155.36, z, y), null)
+    }
+    for (const s of [-1, 1]) {
+      near(distance(site, [1157 + 5 * s, 6.4, 217], [-s, 0, 0]), 3.11, 0.05)
+      for (let z = 211; z <= 223; z += 0.5)
+        assert.ok(distance(site, [1157 + s * 1.52, 0.3, z], [0, 1, 0]) > 4.72)
+      for (const arm of [10.37, 14.04, 21.06])
+        for (let d = -arm; d <= 0; d += 0.5) {
+          const x = 1157 - d * s
+          assert.ok(techDriveHeight(x, 217, (s * Math.PI) / 2, arm, 18.7) < 4.1)
+        }
+    }
+    assert.equal(techDriveHeight(1157, 250, 0, 13, 11), 11)
+  })
+
+  await t.test('The exterior stair climbs south, doubles back north and reaches the upper PG6 doors', () => {
+    for (let i = 1; i <= 16; i++) {
+      const z = 235.4 + (i - 0.5) * 0.28
+      for (const [x, y] of [
+        [1160, i * 0.18],
+        [1161.96, 6.12 - i * 0.18],
+      ]) {
+        near(y + 1 - distance(site, [x, y + 1, z], down), y, 0.01)
+        near(walk.floor(x, z, y), y)
+        assert.equal(walk.cameraDistance({ x, z, y }, 0, 8, 5.6), 0)
+      }
+    }
+    for (const offset of [-0.32, 0, 0.32]) {
+      const points = [
+        [1160 + offset, 232],
+        [1160 + offset, 240.88],
+        [1161.96 + offset, 240.88],
+        [1161.96 + offset, 234.1],
+        [1157 + offset, 234.1],
+        [1157 + offset, 192.62],
+      ]
+      assert.equal(trace({ mode: 'walk', points }, walk.floor), null)
+      assert.equal(trace({ mode: 'walk', points: points.toReversed(), y: 6.06 }, walk.floor), null)
+    }
+    assert.equal(walk.floor(1160.98, 239.88, 3.06), null)
+    assert.equal(walk.floor(1160.98, 240.8, 3.06), 3.06)
+    assert.equal(walk.floor(1161.96, 237, 0), null)
+    assert.equal(walk.floor(1157, 192.15, 6.06), null)
+    near(walk.floor(1157, 192.15, 0), 0.18)
+    near(walk.floor(1157, 191.64, 0), 0.27)
+    assert.equal(walk.floor(1155.1, 235, 0), null)
+    assert.equal(walk.floor(1157, 235, 0), 0)
+  })
+
+  await t.test('The at-grade crossing and shop sidewalk stay open below the bridge', () => {
+    const {
+      point: [x, , z],
+      width,
+    } = edges.find((e) => e.id === 'pg6-case-forecourt')
+    for (const offset of [0, width / 2 - 0.02, 0.02 - width / 2]) {
+      near(0.5 - distance(grounds, [x - 0.02, 0.5, z + offset], down), 0.042)
+      assert.equal(distance(grounds, [x + 0.02, 0.5, z + offset], down), Infinity)
+    }
+    // Keep the low third-person view under the deck. Stop the high
+    // camera arm before it enters the steel or the garage canopy.
+    for (const z of [200, 217, 224]) {
+      const p = { x: 1157, y: 0, z }
+      assert.equal(walk.cameraDistance(p, 0, 6, 3), 6)
+      const d = walk.cameraDistance(p, 0, 8, 5.6)
+      assert.ok(d > 2.65 && d < 6.1)
+    }
+    function bothWays(points) {
+      assert.equal(trace({ mode: 'walk', points }, walk.floor), null)
+      assert.equal(trace({ mode: 'walk', points: points.toReversed() }, walk.floor), null)
+    }
+    bothWays([
+      [1157, 191.64],
+      [1157, 232.4],
+      [1165, 232.4],
+    ])
+    for (const line of [193, 194.34])
+      bothWays([
+        [1148, line],
+        [1163, line],
+      ])
   })
 })
