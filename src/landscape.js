@@ -284,8 +284,9 @@ function grain(color, amount, kind) {
       for (const v of [z - 256, z, z + 256]) {
         if (u + r < 0 || v + r < 0 || u - r > 256 || v - r > 256) continue
         const spot = ctx.createRadialGradient(u, v, 0, u, v, r)
+        // Mix deep green and straw patches into the St. Augustine lawn.
         const tint =
-          kind === 'grass' ? (j % 2 ? '54,82,10' : '244,248,130') : j % 2 ? '45,47,52' : '240,233,227'
+          kind === 'grass' ? (j % 2 ? '42,88,60' : '250,207,142') : j % 2 ? '45,47,52' : '240,233,227'
         spot.addColorStop(0, 'rgba(' + tint + ',' + (kind === 'grass' ? 0.2 : 0.075) + ')')
         spot.addColorStop(1, 'rgba(' + tint + ',0)')
         ctx.fillStyle = spot
@@ -316,7 +317,7 @@ function grain(color, amount, kind) {
   return new T.MeshLambertMaterial({ color, map: tex, side: T.DoubleSide })
 }
 const tarmac = grain(0x626773, 87, 'road')
-const grass = grain(0x82b053, 85, 'grass')
+const grass = grain(0x7b9950, 105, 'grass')
 const pavement = grain(0xf6ead7, 39, 'walk')
 import { paths as walks, water, isPantherPool } from './court-site.js'
 import { lotSpaces, clearForProp } from './route.js'

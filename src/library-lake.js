@@ -62,8 +62,9 @@ function bank(root, shore) {
     colors = [],
     index = []
   const wet = new T.Color(0x524e36),
-    edge = new T.Color(0x859644),
-    grass = new T.Color(0x87ae55)
+    edge = new T.Color(0x717c42),
+    // The untextured rim meets the average lawn color after the grain darkens it.
+    grass = new T.Color(0x6c8745)
   const n = shore.length
   for (const [i, [x, z]] of shore.entries()) {
     const [a, b] = shore[(i + n - 1) % n],
