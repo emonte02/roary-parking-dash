@@ -490,8 +490,9 @@ function lanePaint(p, plants, stripe) {
   paintStreets(gold, whitePaint, studs)
   paintCrossings(stripe(white, 0.094))
   paintArrows(stripe(0xfff6e3, 0.072))
-  for (const [x, z] of circles) {
-    const r = x < 1100 ? 16.8 : x < 1550 ? 14.5 : 9.25
+  // The SW 16th circle has its own surveyed island, sculpture and brick ring.
+  for (const [x, z] of circles.slice(0, 2)) {
+    const r = x < 1100 ? 16.8 : 14.5
     for (let k = 0; k < 30; k++) {
       const a = (k * Math.PI) / 15
       if (onStreet(x + r * Math.cos(a), z + r * Math.sin(a)))

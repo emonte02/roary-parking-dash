@@ -20,7 +20,7 @@ function approach(sheet, p, sections) {
 }
 
 // Short square concrete foot, dark shaft, cap and projecting lamp.
-function lamp(sheet, x, z, angle, banner = false) {
+export function lamp(sheet, x, z, angle, banner = false) {
   const p = frame(x, z, angle)
   sheet.course(p, 0xc4b8a3, 0.22, 0.22, 0, 0.68, true)
   sheet.course(p, 0x494344, 0.068, 0.068, 0.68, 8.1)

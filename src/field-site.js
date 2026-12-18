@@ -19,6 +19,7 @@ import { ribbon } from './north-site.js'
 export const fieldReserves = [
   [884, 68, 115, 90], // SW 8th entrance gardens
   [1620, 772, 104, 77], // SW 16th palm rows and both towers
+  [1543.5, 793.5, 18.5, 18.5], // SW 16th roundabout island
   ...diamondReserves,
   ...residenceReserves,
   ...housingReserves,

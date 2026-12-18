@@ -1,5 +1,6 @@
 import { mainEntrance } from './sites/GATE-GATE/model.js'
 import { eastEntrance } from './sites/EAST-EAST/model.js'
+import { roundabout } from './sites/SW16-SW16/model.js'
 import { group } from './art.js'
 import { techBridge } from './sites/PG6-PG6/bridge.js'
 import { northGate } from './streets.js'
@@ -11,6 +12,7 @@ export function gateways(scene, grounds, plant) {
   const gate = group(scene)
   mainEntrance(grounds, gate, plant)
   eastEntrance(grounds, plant)
+  roundabout(grounds, plant)
 
   techBridge(grounds, plant)
 
