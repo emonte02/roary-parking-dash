@@ -25,7 +25,9 @@ import { createFlyer } from './flyer.js'
 import * as T from 'three'
 import { campus } from './campus.js'
 import { bridge, caseX, caseZ, caseStairAim } from './sites/008-CASE/plan.js'
-import { garages, nearby, driveRoute, walkRoute, clamp, obstacles, route } from './route.js'
+import { garages, nearby, driveRoute, walkRoute, clamp, obstacles, route, lotSpaces } from './route.js'
+import { rivian } from './rivian.js'
+import { hideout, warmth, bearing, pingTime, pingCooldown, foundRadius, huntTime } from './hunt.js'
 import { group, box, cyl, white, convertible, roary, sedan, label, combine } from './art.js'
 
 const PI = Math.PI,
@@ -97,13 +99,32 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   const shadow = contact(scene, 0, 0, 4.3, 6.9, 0.126)
   const footShadow = contact(scene, 0, 0, 1.55, 1.2)
   const layer = mapLayer()
-  car.traverse((m) => {
-    if (m.material?.isMeshPhongMaterial) {
-      m.material.envMap = sky
-      m.material.reflectivity = 0.16
-      m.material.combine = T.MixOperation
-    }
-  })
+  const kat = rivian()
+  kat.visible = false
+  scene.add(kat)
+  // A tall light marks the direction of Kat's car after a key fob ping.
+  const beacon = new T.Mesh(
+    new T.CylinderGeometry(1, 1, 1, 10, 1, true),
+    new T.MeshBasicMaterial({
+      color: 0xffe36a,
+      transparent: true,
+      opacity: 0.6,
+      fog: false,
+      depthWrite: false,
+      depthTest: false,
+    }),
+  )
+  beacon.renderOrder = 5
+  beacon.visible = false
+  scene.add(beacon)
+  for (const model of [car, kat])
+    model.traverse((m) => {
+      if (m.material?.isMeshPhongMaterial) {
+        m.material.envMap = sky
+        m.material.reflectivity = 0.16
+        m.material.combine = T.MixOperation
+      }
+    })
   roary(runner, false)
   const spot = bay(scene),
     parked = group(scene)
@@ -134,6 +155,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     haze,
     flyer,
     active = false,
+    hidden,
     then,
     raf,
     drag,
@@ -168,8 +190,9 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     $('hud').hidden = false
     resize()
     const flying = mode === 'flight'
-    const day = mode === 'semester' ? prefs.level : 1
-    const index = mode === 'semester' ? [4, 3, 5, 1, 2, 0][(day - 1) % 6] : mode === 'class' ? 2 : 0
+    const hunt = mode === 'kat'
+    const day = 1
+    const index = mode === 'class' ? 2 : 0
     const garage = garages[index],
       path = driveRoute(garage, mode, day)
     state = {
@@ -187,12 +210,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       phase: flying ? 'flight' : 'drive',
       speed: 0,
       point: path.sample(0, 2.5),
-      time:
-        mode === 'quick'
-          ? 25
-          : mode === 'class'
-            ? 50
-            : Math.ceil(path.length / 17) + 29 - Math.min(day - 1, 9),
+      time: hunt ? huntTime : 50,
       view: +prefs.chase,
       yaw: path.sample(0).angle,
       passed: 0,
@@ -201,7 +219,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       boost: 0,
       parking: 0,
       near: false,
-      free: mode === 'free' || flying,
+      free: mode === 'free' || flying || hunt,
+      hunt,
     }
     const s = state
     s.destination = garage
@@ -227,7 +246,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     spot.g.rotation.y = garage.lateral ? PI / 2 : 0
     spot.g.visible = !s.free
     spot.g.position.set(garage.bayX, garage.y, garage.bayZ)
-    $('hud').classList.toggle('free', s.free)
+    $('hud').classList.toggle('free', s.free && !hunt)
     setControls()
     $('park').hidden = true
     $('park').textContent = 'Park'
@@ -252,6 +271,21 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       s.yaw = s.point.angle
       s.reveal = 2.7
     }
+    // Kat's car blocks its space during the search only.
+    if (hidden) hidden.open = true
+    hidden = hunt ? hideout(lotSpaces, s.point) : null
+    kat.visible = beacon.visible = kat.lamps.visible = false
+    $('fob').hidden = $('meter').hidden = !hunt
+    if (hunt) {
+      hidden.open = false
+      s.kat = { x: hidden.x, y: 0, z: hidden.z, angle: hidden.angle }
+      s.ping = s.recharge = 0
+      s.bell = 1
+      place(kat, s.kat)
+      kat.visible = true
+      $('fob').disabled = false
+      $('fobLabel').textContent = 'Fob'
+    }
     scene.traverse((o) => {
       if (o.isMesh && !o.material.map && !o.userData.ground && !o.userData.distant) {
         o.castShadow = o.scale.y > 0.19 || o.isInstancedMesh
@@ -267,7 +301,16 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         6,
       )
     } else
-      hint(s.free ? 'Drag to turn · Hold Gas to accelerate' : 'Slide to dodge · Hold Gas to accelerate', 3.6)
+      hint(
+        hunt
+          ? matchMedia('(pointer: coarse)').matches
+            ? 'Tap Fob to make her car honk · Follow the bells'
+            : 'Press F to make her car honk · Follow the bells'
+          : s.free
+            ? 'Drag to turn · Hold Gas to accelerate'
+            : 'Slide to dodge · Hold Gas to accelerate',
+        hunt ? 6 : 3.6,
+      )
     step(0)
     render(0)
     resume()
@@ -380,10 +423,40 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     s.speed = 0
     s.hit = 1.35
     s.score = Math.max(0, s.score - 50)
-    if (!s.free) s.time -= 1.5
+    if (!s.free || s.hunt) s.time -= 1.5
     beep(105, 0.21)
     navigator.vibrate?.(38)
     toast(msg, 1)
+  }
+  // The key fob makes Kat's car honk and flash, then it recharges.
+  function fob() {
+    const s = state
+    if (!active || !s.hunt || s.recharge > 0 || s.phase !== 'drive') return
+    s.ping = pingTime
+    s.recharge = pingTime + pingCooldown
+    const { distance, right } = bearing(s.point, s.yaw, s.kat)
+    const level = clamp(0.24 - distance / 6000, 0.07, 0.24)
+    for (const delay of [0, 0.34])
+      for (const tone of [392, 494]) beep(tone, 0.3, delay, clamp(right * 1.2, -1, 1), level)
+    navigator.vibrate?.(20)
+    toast(distance < 150 ? 'She is very near!' : 'Honk! Look for the light', 1.6)
+  }
+  function huntStep(dt) {
+    const s = state
+    s.ping = Math.max(0, s.ping - dt)
+    s.recharge = Math.max(0, s.recharge - dt)
+    const distance = Math.hypot(s.kat.x - s.point.x, s.kat.z - s.point.z)
+    const heat = warmth(distance)
+    s.heat = heat
+    s.bell -= dt
+    if (s.bell <= 0 && !(s.reveal > 0)) {
+      s.bell = heat.interval
+      const level = 0.02 + 0.09 * heat.level ** 2
+      beep(2637, 0.07, 0, 0, level)
+      beep(3136, 0.09, 0.07, 0, level)
+    }
+    if (distance < foundRadius) end(true)
+    return distance < foundRadius
   }
   function action() {
     if (!active) return
@@ -436,14 +509,28 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       for (const m of marks) m.visible = false
       $('hud').hidden = true
       const height = walking ? 1.4 : 1.15
-      if (walking) {
+      if (s.hunt) {
+        // Show the front and the decorated side of Kat's car.
+        kat.lamps.visible = true
+        beacon.visible = false
+        const a = s.kat.angle
+        cam.position.set(s.kat.x + sin(a) * 6.2 + cos(a) * 6.2, 4.6, s.kat.z + cos(a) * 6.2 - sin(a) * 6.2)
+        cam.fov = cam.aspect < 0.8 ? 70 : 42
+        cam.updateProjectionMatrix()
+        sun.target.position.set(s.kat.x, 0, s.kat.z)
+        sun.position.copy(sun.target.position).add(daylight)
+        sun.target.updateMatrixWorld()
+        for (const { obj } of crossTraffic) obj.visible = false
+        cutaway(cam.position, s.kat, s.t)
+      } else if (walking) {
         runner.rotation.y = PI
         cam.position.set(x + 0.58, 1.66, z - 4.7)
       } else {
         // Keep the car aligned with the painted bay in the victory shot.
         cam.position.set(x + 9.65, y + 4.15, z - 3.05)
       }
-      cam.lookAt(x, y + height, z)
+      if (s.hunt) cam.lookAt(s.kat.x, 0.95, s.kat.z)
+      else cam.lookAt(x, y + height, z)
       cam.setViewOffset(
         innerWidth,
         innerHeight,
@@ -454,11 +541,15 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       )
       renderer.render(scene, cam)
     }
-    const detail = won
-      ? s.garage.name + ' · ' + s.coins + ' tokens · ' + s.time.toFixed(1) + 's left'
-      : s.phase === 'run'
-        ? 'Almost at ' + s.destination.dest + '! Tap Sprint to cover the last stretch.'
-        : 'Dodge the cones and cars to save time. Tap Park at the green space.'
+    const detail = s.hunt
+      ? won
+        ? 'You found the reindeer Rivian with ' + s.time.toFixed(1) + 's left.'
+        : 'Kat’s car stayed hidden. Use the key fob and follow the bells.'
+      : won
+        ? s.garage.name + ' · ' + s.coins + ' tokens · ' + s.time.toFixed(1) + 's left'
+        : s.phase === 'run'
+          ? 'Almost at ' + s.destination.dest + '! Tap Sprint to cover the last stretch.'
+          : 'Dodge the cones and cars to save time. Tap Park at the green space.'
     finish(won, s.score, detail)
   }
   function parkStep(dt) {
@@ -472,10 +563,6 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         }
     s.point = parkingPose(s.from, spot.g.position, s.parkingAngle, s.parking, aisle)
     if (s.parking < 1) return
-    if (s.mode === 'quick') {
-      end(true)
-      return
-    }
     s.score += 200
     if (s.free) {
       s.phase = 'drive'
@@ -567,7 +654,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       spot.g.rotation.y = space.angle - PI / 2
       spot.g.position.set(space.x, s.surface ? 0 : inside.y, space.z)
     }
-    spot.g.visible = !!space && !s.cooldown
+    spot.g.visible = !!space && !s.cooldown && !s.hunt
     s.near =
       spot.g.visible &&
       (s.surface
@@ -681,7 +768,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     s.boost -= dt
     if (s.toast > 0 && (s.toast -= dt) <= 0) $('toast').textContent = ''
     if (s.hint > 0 && (s.hint -= dt) <= 0) $('hint').textContent = ''
-    if (!s.free && s.phase !== 'parking') {
+    if ((!s.free || (s.hunt && !(s.reveal > 0))) && s.phase !== 'parking') {
       s.time -= dt
       if (s.time <= 0) {
         end(false)
@@ -702,6 +789,9 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       else guidedStep(dt, steer, braking, accelerating)
       s.braking = braking
       s.accelerating = accelerating
+      if (s.hunt) {
+        if (huntStep(dt)) return
+      }
       $('park').hidden = !(s.near || s.offer)
       if (s.near && s.hint > 0) hint('', 0)
     } else if (s.phase === 'parking') parkStep(dt)
@@ -790,15 +880,22 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       m.stroke()
     }
     m.restore()
+    const pin = (target, gap, up = 70, down = up) => {
+      const dx = (target.x - p.x) * zoom,
+        dz = (target.z - p.z) * zoom
+      const u = dz * sin(p.angle) - dx * cos(p.angle)
+      const v = -dx * sin(p.angle) - dz * cos(p.angle)
+      const scale = Math.max(
+        Math.min(1, 150 / Math.abs(u), (v < 0 ? up : down) / Math.abs(v)),
+        gap / Math.hypot(u, v),
+      )
+      return Number.isFinite(scale) ? [180 + u * scale, center + v * scale] : null
+    }
     if (s.carPoint) {
       // Pin the car to the edge when it's off the map. Leave enough space
       // around the arrow to distinguish the two when standing at the door.
-      const dx = (s.carPoint.x - p.x) * zoom,
-        dz = (s.carPoint.z - p.z) * zoom
-      const u = dz * sin(p.angle) - dx * cos(p.angle)
-      const v = -dx * sin(p.angle) - dz * cos(p.angle)
-      const scale = Math.max(Math.min(1, 150 / Math.abs(u), 70 / Math.abs(v)), 48 / Math.hypot(u, v))
-      if (Number.isFinite(scale)) parkedPin(m, 180 + u * scale, center + v * scale, 22)
+      const at = pin(s.carPoint, 48)
+      if (at) parkedPin(m, ...at, 22)
     }
     if (!s.reveal && (s.phase === 'drive' || s.phase === 'walk')) {
       const garage = garageAt(p.x, p.z)
@@ -814,6 +911,25 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         m.textAlign = 'center'
         m.font = '600 39px Barlow'
         m.fillText(street, 180, 240, 318)
+      }
+    }
+    if (s.ping > 0) {
+      // A key fob ping shows the direction of Kat's car for a short time.
+      const at = pin(s.kat, 0, center - 20, 36)
+      if (at) {
+        const pulse = (s.t * 2.2) % 1
+        m.strokeStyle = 'rgba(255,255,255,' + (1 - pulse) + ')'
+        m.lineWidth = 5
+        m.beginPath()
+        m.arc(...at, 12 + pulse * 26, 0, 2 * PI)
+        m.stroke()
+        m.fillStyle = '#e8262d'
+        m.strokeStyle = 'white'
+        m.lineWidth = 4
+        m.beginPath()
+        m.arc(...at, 12, 0, 2 * PI)
+        m.fill()
+        m.stroke()
       }
     }
     m.fillStyle = '#ffcf18'
@@ -930,6 +1046,28 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     drawMap()
     renderer.render(scene, cam)
   }
+  function showHunt(s) {
+    const p = s.point
+    const on = s.ping > 0
+    kat.lamps.visible = on && (s.t * 5) % 1 < 0.55
+    beacon.visible = on
+    if (on) {
+      // Keep the light inside the view distance when the car is far away.
+      const { distance } = bearing(p, s.yaw, s.kat)
+      const reach = Math.min(distance, 300) / distance
+      const width = 1.2 + Math.min(distance, 300) * 0.012
+      beacon.scale.set(width, 240, width)
+      beacon.position.set(p.x + (s.kat.x - p.x) * reach, 120, p.z + (s.kat.z - p.z) * reach)
+      beacon.material.opacity = 0.35 + 0.3 * Math.abs(sin(s.t * 9))
+    }
+    const wait = Math.ceil(s.recharge - s.ping)
+    const text = s.ping > 0 ? 'Honk!' : s.recharge > 0 ? wait + 's' : 'Fob'
+    if ($('fobLabel').textContent !== text) $('fobLabel').textContent = text
+    $('fob').disabled = s.recharge > 0
+    const heat = s.heat || warmth(Math.hypot(s.kat.x - p.x, s.kat.z - p.z))
+    $('heat').style.width = Math.round(heat.level * 100) + '%'
+    $('heat').style.background = 'hsl(' + Math.round(215 - 215 * heat.level ** 1.5) + ' 90% 55%)'
+  }
   function render(dt) {
     const s = state,
       p = s.point,
@@ -996,6 +1134,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const current = garageAt(p.x, p.z)
     const incline = activeRamp(current, p)
     showGarages(p, current, incline, garageAt(cam.position.x, cam.position.z))
+    if (s.hunt) showHunt(s)
     spot.paint.rotation.y = a - PI - spot.g.rotation.y
     spot.banner.visible = !s.free || showBayBanner(cam.position, vehicle, spot.g.position)
     spot.banner.quaternion.copy(spot.g.quaternion).invert().multiply(cam.quaternion)
@@ -1005,36 +1144,47 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       const d = Math.floor(s.d / 6) * 6 + 6 * (i + 1)
       obj.visible = !s.free && d < s.path.length && d - s.d > 3
       if (obj.visible) place(obj, s.path.sample(d))
+      // After a key fob ping, three arrows on the ground point to Kat's car.
+      if (s.ping > 0 && i < 3) {
+        const angle = Math.atan2(s.kat.x - p.x, s.kat.z - p.z)
+        const reach = 6 + i * 3 + ((s.t * 3) % 1) * 3
+        obj.visible = true
+        place(obj, { x: p.x + sin(angle) * reach, y: y + 0.05, z: p.z + cos(angle) * reach, angle })
+      }
     })
     $('flash').style.opacity = clamp((s.hit - 0.92) * 2, 0, 1)
     const seconds = Math.ceil(s.time)
     $('time').textContent = onFoot
       ? 'Drive'
-      : s.free
+      : s.free && !s.hunt
         ? '∞'
         : Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-    $('time').style.color = !s.free && s.time < 8 ? '#ff856c' : 'white'
+    $('time').style.color = (!s.free || s.hunt) && s.time < (s.hunt ? 20 : 8) ? '#ff856c' : 'white'
     $('target').textContent = onFoot
       ? 'On foot'
-      : s.free
-        ? current?.name || 'Explore'
-        : run
-          ? s.destination.dest
-          : s.garage.name
+      : s.hunt
+        ? 'Kat’s car'
+        : s.free
+          ? current?.name || 'Explore'
+          : run
+            ? s.destination.dest
+            : s.garage.name
     $('score').textContent = s.score + ' PTS'
     $('distance').textContent = onFoot
       ? 'Car ' + Math.round(Math.hypot(p.x - s.carPoint.x, p.z - s.carPoint.z)) + ' m'
-      : s.free
-        ? current
-          ? incline
-            ? 'Ramp'
-            : y === current.y && y
-              ? 'L2'
-              : 'L1'
-          : 'MMC'
-        : s.near && !run
-          ? 'Park!'
-          : Math.ceil(s.path.length - s.d) + ' m'
+      : s.hunt
+        ? s.heat?.name || ''
+        : s.free
+          ? current
+            ? incline
+              ? 'Ramp'
+              : y === current.y && y
+                ? 'L2'
+                : 'L1'
+            : 'MMC'
+          : s.near && !run
+            ? 'Park!'
+            : Math.ceil(s.path.length - s.d) + ' m'
     drawMap()
     renderer.render(scene, cam)
   }
@@ -1090,7 +1240,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   window.addEventListener('keyup', (e) => keys.delete(e.code))
   function travel(destination) {
     const s = state
-    if (!s.free) return
+    if (!s.free || s.hunt) return
     if (s.phase === 'flight') {
       s.previousView = null
       flyTo(s.point, destination, floor, walkMap)
@@ -1149,6 +1299,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       return state.phase === 'walk'
     },
     action,
+    fob,
     travel,
     areas,
     guide(sheet, close) {
@@ -1160,7 +1311,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         sheet,
         layer,
         state.point,
-        state.free ? teleport : null,
+        state.free && !state.hunt ? teleport : null,
         state.carPoint,
         state.phase === 'flight',
       )

@@ -165,7 +165,7 @@ test('PG3 guided turn, free reverse, target bay and walks to shared connections'
   const target = openGarageBay(garage, arrival)
   assert.ok(target.target && target.open && walk.exit(arrival))
   assert.deepEqual([target.x, target.z], [575, 313.45])
-  const inbound = driveRoute(garage, 'semester')
+  const inbound = driveRoute(garage)
   const turns = [
     inbound,
     route([

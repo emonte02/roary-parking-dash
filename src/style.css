@@ -672,6 +672,50 @@ h2 {
   color: #ff7162;
   fill: currentColor;
 }
+#meter {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: calc(var(--roof) + 50px);
+  width: clamp(130px, 30vw, 240px);
+  height: 13px;
+  padding: 2px;
+  background: #051c42ed;
+  border: 2px solid #ffffffac;
+  border-radius: 9px;
+}
+#heat {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  transition:
+    width 0.3s,
+    background 0.3s;
+}
+#hud #fob {
+  position: absolute;
+  right: max(var(--rim), env(safe-area-inset-right));
+  bottom: calc(var(--floor) + clamp(76px, 9vw, 105px) + 14px);
+  width: clamp(62px, 7vw, 84px);
+  flex-direction: column;
+  gap: 1px;
+  font-size: 16px;
+  line-height: 1;
+  border-color: #ff9d9d;
+  background: linear-gradient(#e9353b, #b3151f);
+}
+#hud #fob svg {
+  height: 36%;
+}
+#hud #fob:disabled {
+  background: #051c42ed;
+  border-color: #ffffff70;
+  color: #ffffffb0;
+}
+#meter[hidden],
+#fob[hidden] {
+  display: none;
+}
 #park {
   left: 50%;
   translate: -50% 0;

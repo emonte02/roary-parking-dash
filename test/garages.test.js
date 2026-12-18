@@ -77,7 +77,7 @@ for (const g of garages) {
     const p = landingAt(g.cx, g.cz)
     assert.equal(p.y, level)
     assert.ok(fitsGarage(p.x, p.z, p.angle, p.y))
-    const drive = driveRoute(g, 'semester')
+    const drive = driveRoute(g)
     const gate = g.gates[0]
     for (const aim of [-5.8, 0, 5.8]) {
       const pt = drive.sample(drive.entry, aim)

@@ -14,9 +14,8 @@ To check a deployment or republish without a new commit, open [Publish game to G
 
 ## Pick a mode
 
-* **Last Spot** gives you 25 seconds to park on Level 2 at PG6.
+* **Find Kat’s Car** gives you 5 minutes to find a white Rivian R1S with reindeer antlers. The car parks in a different surface space each round. Tap **Fob** or press **F** to make the car honk and flash. A light, a map marker and three arrows then show its direction for 3 seconds. The key fob recharges for 10 seconds. The meter and the bells show how near you are. Drive within 8.5 m of the car to win.
 * **Late to Class** heads for Level 2 at PG5. You can take a spot at PG4 and run farther to AHC4.
-* **Semester** rotates through the six garages. Start on the east side of campus and head to PG2 for class at the Wertheim. Subsequent days take you to PG1, PG3, PG4, PG5 and PG6. The time allowance gets tighter as you progress.
 * **Free Drive** starts at the FIU arches on SW 112th Avenue. Tap the minimap, then tap anywhere to teleport to nearby clear pavement. Tap a garage to start in its parking aisle on Level 1 at PG1–PG4 or Level 2 at PG5 and PG6. Look for an open space in a surface lot or a green bay inside any garage. Parking earns 200 points, then returns you to the aisle to continue exploring.
 * **Free Flight** starts in the air facing Green Library. Explore the campus with Roary in his blue FIU cape, with no timer or score.
 
@@ -33,7 +32,7 @@ To check a deployment or republish without a new commit, open [Publish game to G
 * Collect gold tokens and avoid cones and cars. Collisions cost time. Tap the camera to toggle between elevated and chase views. The roof cuts away as you drive through a marked doorway. Follow the gold **Parking L2** signs at Market Station and Tech Station. The ground-floor through lanes stay on Level 1.
 * Tap Park when the green space is in reach. For class runs, tap Sprint repeatedly on the way to the building. A nearby garage can be quicker to reach but adds distance on foot.
 * In Free Drive, drag to turn. Release on a street for light steering assistance through gentle curves. Steer manually at turns and in parking lots. Holding Brake takes you into reverse.
-* On a keyboard use A/D or left/right to steer, W or up to accelerate, S or down to brake, Space for the current action, C to switch views and Escape to pause. Personal records, semester day and preferences stay in local browser storage.
+* On a keyboard use A/D or left/right to steer, W or up to accelerate, S or down to brake, Space for the current action, C to switch views and Escape to pause. Personal records and preferences stay in local browser storage.
 
 ## Exploring the campus
 

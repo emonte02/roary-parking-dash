@@ -171,7 +171,7 @@ export function driveRoute(g, mode) {
       [633, 307],
     ]
   } else if (g.number >= 4) {
-    const start = mode === 'quick' ? 4 : mode === 'class' ? 8 : 0
+    const start = mode === 'class' ? 8 : 0
     pts = north.slice(start).filter(([x]) => x < g.turn - 9)
     const bends = {
       6: [

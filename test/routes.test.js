@@ -6,7 +6,7 @@ import { nearby, lotSpaces, walkRoute, garages, driveRoute, drivable, obstacles 
 for (const g of garages) {
   for (const day of [1, 2]) {
     test(g.name + ' route ' + day + ' follows roads and ends alongside the available space', () => {
-      const route = driveRoute(g, 'semester', day)
+      const route = driveRoute(g)
       for (let d = 0; d < route.length; d++) {
         for (const lane of [-5.8, 0, 5.8]) {
           const p = route.sample(d, lane)
@@ -101,12 +101,7 @@ test('Survey contains six decks, numbered surface lots and tagged lane counts', 
       assert.ok(Math.abs(x - g.cx) <= g.w / 2 + 0.2 && Math.abs(z - g.cz) <= g.h / 2 + 0.2)
   }
 })
-test('Quick drive stays on roads and the PG4 choice shares the PG5 approach', () => {
-  const quick = driveRoute(garages[0], 'quick')
-  for (let d = 0; d < quick.length; d += 0.5) {
-    const p = quick.sample(d)
-    assert.ok(drivable(p.x, p.z))
-  }
+test('The PG4 choice shares the PG5 approach', () => {
   const first = driveRoute(garages[1], 'class'),
     last = driveRoute(garages[2], 'class')
   for (let d = 0; d < first.length - 155; d++) {

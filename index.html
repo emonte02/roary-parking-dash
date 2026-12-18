@@ -139,6 +139,7 @@
             <button id="explore" data-act="explore" aria-keyshortcuts="E" hidden></button>
           </div>
           <div class="goal"><span id="target"></span><b id="distance"></b></div>
+          <div id="meter" role="img" aria-label="Distance meter" hidden><i id="heat"></i></div>
           <button id="overview" data-act="overview" aria-keyshortcuts="H" hidden>
             <i data-lucide="maximize"></i><span id="overviewLabel">Full campus</span>
           </button>
@@ -180,6 +181,9 @@
               <i data-lucide="chevrons-up"></i>Up
             </button>
           </div>
+          <button id="fob" class="circle" data-act="fob" aria-label="Key fob" aria-keyshortcuts="F" hidden>
+            <i data-lucide="key-round"></i><span id="fobLabel">Fob</span>
+          </button>
           <button id="park" class="primary" data-act="park">Park</button>
           <div id="flash"></div>
         </div>

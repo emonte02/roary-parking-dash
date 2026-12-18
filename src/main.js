@@ -20,14 +20,14 @@ import {
   Maximize,
   X,
   ChevronRight,
-  Zap,
+  Search,
+  KeyRound,
   GraduationCap,
   Compass,
   Hand,
   CircleParking,
   RotateCcw,
   Home,
-  CalendarDays,
 } from 'lucide'
 
 const $ = (id) => document.getElementById(id)
@@ -53,14 +53,14 @@ const icons = () =>
       Maximize,
       X,
       ChevronRight,
-      Zap,
+      Search,
+      KeyRound,
       GraduationCap,
       Compass,
       Hand,
       CircleParking,
       RotateCcw,
       Home,
-      CalendarDays,
     },
   })
 const icon = (name) => '<i data-lucide="' + name + '"></i>'
@@ -71,7 +71,7 @@ let game,
   audio,
   motor,
   loading = false
-const prefs = { sound: true, chase: false, best: {}, wins: 0, level: 1 }
+const prefs = { sound: true, chase: false, best: {}, wins: 0 }
 try {
   Object.assign(prefs, JSON.parse(localStorage.getItem('roary-v1')))
 } catch {}
@@ -87,16 +87,20 @@ function soundIcon() {
   }
   icons()
 }
-function beep(freq = 500, length = 0.09, delay = 0) {
+function beep(freq = 500, length = 0.09, delay = 0, pan = 0, level = 0.15) {
   if (!audio || !prefs.sound) return
   const t = audio.currentTime + delay,
     o = audio.createOscillator(),
     gain = audio.createGain()
   o.type = 'triangle'
   o.frequency.value = freq
-  gain.gain.setValueAtTime(0.15, t)
+  gain.gain.setValueAtTime(level, t)
   gain.gain.exponentialRampToValueAtTime(0.001, t + length)
-  o.connect(gain).connect(audio.destination)
+  if (pan && audio.createStereoPanner) {
+    const side = audio.createStereoPanner()
+    side.pan.value = pan
+    o.connect(gain).connect(side).connect(audio.destination)
+  } else o.connect(gain).connect(audio.destination)
   o.start(t)
   o.stop(t + length)
 }
@@ -139,9 +143,12 @@ flag()
 soundIcon()
 
 const modes = {
-  quick: ['zap', 'Last Spot', '25 seconds. Beat traffic to the last space.'],
+  kat: [
+    'search',
+    'Find Kat’s Car',
+    'Search MMC for the reindeer Rivian. Use the key fob and follow the bells.',
+  ],
   class: ['graduation-cap', 'Late to Class', 'Take an early space or head for PG5. Sprint to AHC4.'],
-  semester: ['calendar-days', 'Semester', 'Master a new route each day of class.'],
   free: ['compass', 'Free Drive', 'Explore MMC. Tap anywhere on the map to teleport.'],
   flight: ['plane', 'Free Flight', 'Glide through alleyways or soar above campus with Roary.'],
 }
@@ -197,9 +204,7 @@ function menu() {
     'modes',
     'Choose a mode',
     Object.entries(modes)
-      .map(([key, [i, name, info]]) =>
-        row(i, name + (key === 'semester' ? ' · Day ' + prefs.level : ''), info, key),
-      )
+      .map(([key, [i, name, info]]) => row(i, name, info, key))
       .join(''),
   )
 }
@@ -211,7 +216,6 @@ function records() {
     'records',
     'Personal records',
     stats('On-time finishes', prefs.wins) +
-      stats('Semester progress', 'Day ' + prefs.level) +
       Object.entries(modes)
         .filter(([k]) => k !== 'free' && k !== 'flight')
         .map(([k, [, name]]) => stats(name + ' best', prefs.best[k] ? prefs.best[k] + ' pts' : '—'))
@@ -244,6 +248,11 @@ function help() {
         'Drag to fly and turn. Hold Down to reach 0 m and glide through open doorways. Hold Up in the open to climb. Tap Full campus to see it all.',
       ) +
       '<p>Flight keys · W/S fly, A/D turn, Space climbs, Shift descends, C switches views, H shows all of MMC.</p>' +
+      row(
+        'key-round',
+        'Find Kat’s Car',
+        'Drag to turn and look for the white reindeer Rivian. Tap Fob or press F to make it honk and flash. The meter and the bells show how near you are.',
+      ) +
       '<p>Free Drive secret · Look for a paw beside ∞.</p>' +
       '<p>Keyboard · ← → steer, ↑ or W for gas, ↓ brake, Space to park or sprint, C for camera, Esc to pause.</p>' +
       button('modes', 'Play', 'play', true),
@@ -326,24 +335,18 @@ function finish(won, score, detail) {
   if (won) {
     prefs.wins++
     if (best) prefs.best[mode] = score
-    if (mode === 'semester') prefs.level++
     save()
   }
   ;(won ? [523, 659, 784, 1046] : [330, 220, 146]).forEach((f, i) => beep(f, 0.36, 0.13 * i))
   panel(
     'end',
-    won ? (mode === 'quick' ? 'Spot secured!' : 'Made it to class!') : 'Time’s up!',
+    won ? (mode === 'kat' ? 'You found Kat’s car!' : 'Made it to class!') : 'Time’s up!',
     '<p>' +
       detail +
       '</p>' +
       stats('Score', score + ' pts') +
       stats(best && won ? 'New best!' : 'Personal best', prefs.best[mode] || '—') +
-      button(
-        'retry',
-        won && mode === 'semester' ? 'Next day' : 'Play again',
-        won ? 'play' : 'rotate-ccw',
-        true,
-      ) +
+      button('retry', 'Play again', won ? 'play' : 'rotate-ccw', true) +
       button('home', 'Main menu', 'home'),
     false,
   )
@@ -416,6 +419,7 @@ document.addEventListener('click', (e) => {
     overview: () => game.overview(),
     explore: () => game.explore(),
     park: () => game.action(),
+    fob: () => game.fob(),
   }
   actions[a]?.()
 })
@@ -436,6 +440,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyC') camera()
   if (mode === 'flight' && e.code === 'KeyH') game.overview()
   if (mode === 'free' && e.code === 'KeyE') game.explore(true)
+  if (mode === 'kat' && e.code === 'KeyF') game.fob()
   if (e.code === 'Space') {
     e.preventDefault()
     if (mode !== 'flight') game.action()
