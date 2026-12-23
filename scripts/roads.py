@@ -27,6 +27,7 @@ from parking_curbs import parking_curbs
 from parking_access import align_spaces, access_curbs
 from east_avenue import divided_avenue, reservation
 from bay_paint import stripe_limits
+from campus_alignment import align_edges, align_parking, align_traffic
 from corridors import align_lanes, build, join_approaches, north_approaches, painted_medians
 from look import mpp, sc
 from shapely.geometry import LineString, Point, Polygon
@@ -331,6 +332,7 @@ def main():
     corridors, _ = build(aligned, include_unmarked=True)
     median_patches = painted_medians(corridors) + north_patches
     divided_avenue(lane_records, corridors)
+    align_traffic(lane_records, corridors)
     save("lanes", lane_records)
     save("corridors", corridors)
     network = sh.union_all(
@@ -499,9 +501,12 @@ def main():
     )
     road_rings, paths = ground.entrance_surfaces(road_rings, paths)
     align_spaces(stalls, ground.bay_edges)
-    save("stalls", stalls)
     road_rings = reservation(access_curbs(parking_curbs(road_rings, stalls)))
     paths = ground.crossing_landings(paths)
+    align_edges(road_rings, "curbs")
+    align_edges(paths, "walks")
+    align_parking(stalls)
+    save("stalls", stalls)
     roads = sh.union_all([area(r) for r in road_rings])
     save("roads", road_rings)
     save("walks", paths)
