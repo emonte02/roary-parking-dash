@@ -93,8 +93,12 @@ function staircase(root) {
     oval(lamp, 0xffefba, s * 0.39, 5.08, 0.66, 0.285, 0.285, 0.285)
   }
   const name = face(root, 1164.3, 632.76, Math.PI)
-  label(name, 'CHARLES E. PERRY', 0, 4.6, 0.04, 5.76, 0.43, 0, null, '#332d27')
-  label(name, 'PRIMERA CASA', 0, 4.07, 0.04, 5.2, 0.43, 0, null, '#332d27')
+  label(name, 'CHARLES E. PERRY BUILDING', 0, 4.6, 0.04, 5.75, 0.35, 0, null, '#332d27')
+  // Narrow vertical formwork marks carry down the exposed stair faces.
+  for (const x of [1164.3, 1202.5]) {
+    const z = x < 1180 ? 632.84 : 633.04
+    for (let j = -6; j <= 6; j++) box(root, 0xcac4b8, x + j * 0.45, 12.56, z, 0.014, 25, 0.025)
+  }
 }
 
 export function entrance(root) {

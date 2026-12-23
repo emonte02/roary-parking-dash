@@ -261,7 +261,7 @@ export function campus(scene, renderer) {
   const updateCourtyard = complex(p, plants.surveyed)
   greenLibrary(p, plants.plant)
   grahamCenter(p, plants.plant)
-  primeraCasa(p, plants.plant)
+  primeraCasa(p, plants.plant, plants.surveyed)
   deuxiemeMaison(p, plants.plant)
   computing(p, plants.surveyed)
   caseYard(p, plants.surveyed)

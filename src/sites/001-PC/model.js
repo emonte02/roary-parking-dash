@@ -1,3 +1,4 @@
+import { lobby, service } from './portals.js'
 import { approaches } from './grounds.js'
 import { entrance } from './entrance.js'
 import { box } from '../../art.js'
@@ -21,7 +22,7 @@ function floors(root) {
     const lip = top ? 0.62 : i === 1 ? 0 : -0.85
     const thick = top ? 0.36 : 0.6
     box(root, concrete, center, y - thick / 2, 661.4, 81.9 + lip * 2, thick, 36.4 + Math.min(0, lip) * 2)
-    box(root, concrete, center, y - thick / 2, 684.65, 69.4, thick, 10.1)
+    box(root, concrete, top ? center : 1184.55, y - thick / 2, 684.65, top ? 69.4 : 59.4, thick, 10.1)
     box(
       root,
       concrete,
@@ -43,7 +44,7 @@ function floors(root) {
     for (const s of [-1, 1]) {
       // Short links to the southern stairs. A recessed slot separates
       // each link from the outside face of the central wing.
-      box(root, concrete, center + s * 28.8, y + h / 2, 682.5, 11.6, h, 6)
+      box(root, concrete, s < 0 ? 1157.7 : 1210.08, y + h / 2, 682.5, s < 0 ? 5.8 : 7.46, h, 6)
       box(root, glazing, center + s * 25.4, y + h / 2, 687.52, 4.9, h, 0.23)
     }
   }
@@ -51,22 +52,32 @@ function floors(root) {
     screens(face(root, center + s * 40.95, 661.4, (s * pi) / 2), 4)
     screens(face(root, center + s * 31.85, 643.2, pi), 2)
     box(root, concrete, center + s * 31.85, 14, 679.35, 18.2, 18.84, 0.5)
+    box(root, concrete, center + s * 32.6, 23.6, 682.36, 4.8, 3.4, 6.15)
     box(root, concrete, center + s * 37.7, 23.66, 679.3, 6.5, 3.28, 0.6)
     // Narrow, raised end coping and the north return behind each stair.
     box(root, concrete, center + s * 40.95, 23.7, 661.4, 1.14, 3.2, 36.4)
     box(root, concrete, center + s * 19.35, 23.7, 643.72, 7, 3.2, 1)
   }
   screens(face(root, center, 691.8), 5, 9.22, 3)
-  // The low roof has expansion ribs, small grouped vents and stepped curbs.
-  for (const x of [1169.75, 1197.05]) box(root, 0xc1bcae, x, 22.39, 661.4, 0.26, 0.29, 36.4)
-  for (const x of [1151, 1215.8, 1183.4]) {
-    const z = x === center ? 675.5 : 672.6
-    box(root, shade, x, 22.51, z, 5.1, 0.52, 2.8)
-    for (const dx of [-1.56, 0, 1.56]) {
-      box(root, 0xcac8be, x + dx, 23.05, z, 1.32, 0.87, 2.25)
-      box(root, bronze, x + dx, 23.51, z, 1, 0.08, 1.68)
+  // Roof layout from the aerial. The main equipment bank sits immediately
+  // north of the lower service roof, off center toward the west.
+  for (const x of [1169.75, 1197.05]) box(root, 0xb7b3a8, x, 22.39, 661.4, 0.26, 0.29, 36.4)
+  for (const x of [1178.9, 1188]) box(root, concrete, x, 22.71, 645.9, 0.66, 0.94, 13.65)
+  for (const [x, z, n] of [
+    [1179.1, 676.4, 4],
+    [1162.3, 670.6, 1],
+    [1205.8, 652.6, 2],
+  ]) {
+    box(root, shade, x, 22.45, z, 2.35 * n, 0.4, 4.45)
+    for (let i = 0; i < n; i++) {
+      const u = x + 2.35 * (i - (n - 1) / 2)
+      box(root, 0xcac8be, u, 23.14, z, 2.19, 1.02, 4.18)
+      for (const dz of [-0.97, 0.97]) box(root, 0x514c47, u, 23.68, z + dz, 1.36, 0.08, 1.42)
     }
   }
+  for (const x of [1175.8, 1179, 1182.4]) box(root, 0xbab5a7, x, 22.46, 681.48, 0.25, 0.37, 5.96)
+  box(root, bronze, 1186.6, 22.46, 683.85, 12.35, 0.35, 1.21)
+  box(root, concrete, 1186.6, 22.71, 683.85, 12.48, 0.18, 1.32)
 }
 
 function tower(root, ring, north) {
@@ -81,6 +92,7 @@ function tower(root, ring, north) {
   box(g, 0xd5d2c9, 0, 25.24, -depth * 0.2, width + 0.08, 0.96, depth * 0.412).rotation.x = 0.18
   const side = x > center ? 1 : -1
   windowGrid(g, side * (north ? -2.58 : 2.25), 12.5, 0.07, 0.72, 18.95, 1, 9, bronze, 0.073)
+  if (!north) return
   const edge = face(root, side > 0 ? u : x, (v + z) / 2, (side * pi) / 2)
   box(edge, glazing, side * (north ? 2.65 : -2.65), 12.3, 0.06, 0.92, 19.13, 0.18)
   for (const y of levels.slice(1)) box(edge, 0xb7b1a5, 0, y, 0.015, depth, 0.062, 0.06)
@@ -116,11 +128,11 @@ function shelteredWalks(root) {
     const wall = face(root, x, 662.6, (side * pi) / 2)
     for (let i = -1; i <= 1; i++) {
       box(wall, concrete, i * 9.1, 2.3, 1.66, 0.66, 4.6, 1.06)
-      windowGrid(wall, i * 9.1, 2.37, 0.1, 8.42, 3.36, 5, 2, bronze, 0.09)
+      windowGrid(wall, i * 9.1, 2.27, 0.1, 9.06, 4.48, 6, 2, bronze, 0.09)
     }
-    doors(wall, -side * 4.55, 0.2, 1)
+    lobby(root, side)
     windowGrid(face(root, center + side * 26.75, 648.65, pi), 0, 2.27, 0.1, 22, 3.6, 12, 2, bronze, 0.09)
-    windowGrid(root, center + side * 13, 2.2, 691.6, 14.25, 2.7, 8, 2, bronze, 0.1)
+
     for (const z of [679.65, 682.8]) {
       windowGrid(
         face(root, center + side * 11.6, z, z > 681 ? pi : 0),
@@ -138,15 +150,15 @@ function shelteredWalks(root) {
   }
   windowGrid(face(root, center, 648.65, pi), 0, 2.26, 0.1, 31.45, 4.35, 18, 2, bronze, 0.09)
   for (const x of [1174.3, 1183.4, 1192.5]) doors(face(root, x, 648.4, pi), 0, 0, 1)
-  windowGrid(root, center, 2.3, 691.6, 9, 4.45, 6, 2, bronze, 0.09)
+  service(root)
   doors(root, center, 691.84, 2)
   for (const i of [1, 2, 4, 5]) tower(root, PC[i], i < 3)
   southeast(root)
 }
 
-export function primeraCasa(root, plant) {
+export function primeraCasa(root, plant, surveyed = plant) {
   floors(root)
   shelteredWalks(root)
-  approaches(root, plant)
+  approaches(root, plant, surveyed)
   entrance(root)
 }

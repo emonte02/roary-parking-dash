@@ -61,10 +61,14 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
     architecture = new Group()
   const trees = garden()
   const trunks = []
-  primeraCasa(pc, (i, x, z, h) => {
-    if (i < 2) trunks.push([x, z])
-    trees.plant(i, x, z, h)
-  })
+  primeraCasa(
+    pc,
+    (i, x, z, h) => {
+      if (i < 2) trunks.push([x, z])
+      trees.plant(i, x, z, h)
+    },
+    trees.surveyed,
+  )
   const foliage = trees.install(scene)
   passages(links, scene)
   scene.add(architecture)
@@ -117,6 +121,16 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
     close(ray([1184, 1.8, 643], [0, 0, 1]).point.z, 648.2, 0.25)
   })
 
+  await t.test('recessed side glazing, sheltered thresholds, service canopy and roof plant', () => {
+    close(ray([1235, 12, 682.5], [-1, 0, 0]).point.x, 1215.25, 0.3)
+    close(ray([1130, 12, 682.5], [1, 0, 0]).point.x, 1154.4, 0.3)
+    for (const x of [1220, 1147]) close(ray([x, 1, 682], [0, 1, 0]).point.y, 2.97)
+    close(ray([1183, 1, 693], [0, 1, 0]).point.y, 3.905)
+    close(ray([1179, 35, 676.4], [0, -1, 0]).point.y, 23.65)
+    const banner = new Box3().setFromObject(pc.getObjectByName('PC east FIU banner'))
+    close(banner.max.y - banner.min.y, 13.6)
+  })
+
   // Build the collision index from the same instances the player encounters.
   batch(pc)
   batch(links)
@@ -147,6 +161,31 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
     close(traverse(points), y)
     close(traverse(points.slice().reverse(), y), 0)
   }
+  await t.test('Perry memorial faces the GC approach and leaves the Gold walk open', () => {
+    const rock = pc.getObjectByName('Charles E. Perry memorial')
+    const bounds = new Box3().setFromObject(rock)
+    close(bounds.max.y, 1.48, 0.12)
+    assert.equal(floor(1234, 699.2), null)
+    assert.equal(floor(1232.45, 695.5), null)
+    assert.equal(onStreet(1234, 699.2), false)
+    // Aim from the path, checking that the lettering is in front of the rock.
+    const eye = [1235.03, 1.85, 690.98]
+    const hit = ray(eye, [1234.2 - eye[0], 1.1 - eye[1], 698.76 - eye[2]])
+    assert.ok(hit.object.material.map?.isCanvasTexture)
+    assert.ok(hit.object.parent.rotation.x < -0.5)
+    both([
+      [1226, 690],
+      [1235, 691],
+      [1235, 696.5],
+    ])
+    both([
+      [1245, 693],
+      [1245, 700],
+      [1253.35, 705],
+      [1253.35, 710],
+      [1220, 710],
+    ])
+  })
   await t.test('both stair approaches, gallery doors, rails and passage below', () => {
     for (const x of [1173, 1175.8]) {
       both(
