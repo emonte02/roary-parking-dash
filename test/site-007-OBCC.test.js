@@ -53,6 +53,33 @@ test('Ocean Bank Convocation Center and Panther Plaza', async (t) => {
     const missed = trace({ points, mode: 'walk' }, (x, z) => (hit([x, 0.12, z], [0, -1, 0]) < 0.1 ? 0 : null))
     assert.equal(missed, null, 'Missing pavement at ' + missed)
   }
+  await t.test('Panther Plaza keeps four planted paws and a hooked tail at every viewing distance', () => {
+    const bronze = scene.getObjectByName('Panther Plaza bronze')
+    const stone = scene.getObjectByName('Panther Plaza outcrop')
+    assert.equal(bronze.levels.length, 3)
+    let budget = 4000
+    for (const { object } of bronze.levels) {
+      const geo = object.geometry
+      const triangles = geo.index.count / 3
+      assert.ok(triangles > 0 && triangles < budget)
+      budget = triangles
+      geo.computeBoundingBox()
+      near(geo.boundingBox.min.x, -1.68)
+      near(geo.boundingBox.max.x, 1.74)
+      near(geo.boundingBox.max.y, 2.26)
+      for (const [x, z] of [
+        [0.39, -0.48],
+        [1.21, 0.37],
+        [-1.1, -0.29],
+        [-0.39, 0.34],
+      ]) {
+        const up = new Raycaster(object.localToWorld(new Vector3(x, -0.1, z)), new Vector3(0, 1, 0))
+        const paw = up.intersectObject(object)[0].distance
+        const ledge = up.intersectObject(stone).at(-1).distance
+        assert.ok(paw <= ledge + 0.005 && paw >= ledge - 0.05, 'paw should rest on its ledge')
+      }
+    }
+  })
   await t.test('The stepped high roof clears the wings and sheltered walks', () => {
     assert.equal(groundPlans.OBCC, OBCC)
     for (const [x, z, y] of [
