@@ -1,7 +1,7 @@
 import { lobby, service } from './portals.js'
 import { approaches } from './grounds.js'
 import { entrance } from './entrance.js'
-import { box } from '../../art.js'
+import { box, cyl } from '../../art.js'
 import { glazing } from '../../materials.js'
 import { PC, casaColumns, levels, parapet } from './plan.js'
 import { mass, face, windowGrid, concrete, bronze, shade } from '../../core-art.js'
@@ -101,16 +101,34 @@ function tower(root, ring, north) {
 
 function southeast(root) {
   mass(root, PC[6], 0, soffit, concrete)
-  // Later elevator addition with a tall wraparound glass corner, distinct
-  // from the smaller slit windows in the four existing stair towers.
-  box(root, concrete, 1206.3, 15.35, 697.05, 5.8, 21.54, 10.6)
-  box(root, concrete, 1204.5, 26.5, 696.45, 2.2, 0.78, 9.4)
-  windowGrid(root, 1207.05, 13.26, 702.42, 4.3, 17.3, 4, 8, bronze, 0.105)
-  windowGrid(face(root, 1209.27, 701.14, pi / 2), 0, 13.26, 0, 2.42, 17.3, 2, 8, bronze, 0.105)
-  box(root, concrete, 1208.3, 13.37, 693.94, 6.7, 17.58, 4.2)
-  windowGrid(face(root, 1209.22, 694.65, pi / 2), 0, 2.22, 0, 4.5, 4.22, 3, 2, bronze, 0.09)
-  doors(face(root, 1206.45, 700, pi / 2), 0, 0, 1)
-  for (const y of levels.slice(1)) box(root, 0xbdb7ab, 1204.12, y, 702.365, 1.45, 0.06, 0.05)
+  // The upper return steps down behind the glass tower. The low arcade
+  // runs along its east face and turns past the doors at the inside corner.
+  box(root, concrete, 1207.925, 15.35, 699.25, 9.05, 21.54, 15.5)
+  box(root, concrete, 1206.2, 26.5, 701.6, 4.34, 0.78, 10.78)
+  box(root, concrete, 1215.6, 12.76, 697.75, 6.3, 16.36, 4.1)
+  const frame = 0x302b2a
+  // Set the lower mullions back from the two service spaces.
+  windowGrid(root, 1209.43, 13.22, 707.04, 6.04, 17.4, 5, 8, frame, 0.085)
+  windowGrid(root, 1209.43, 2.29, 706.24, 6.04, 4.36, 5, 2, frame, 0.085)
+  const east = face(root, 1212.45, 702, pi / 2)
+  windowGrid(east, -1.38, 13.22, 0.035, 7.15, 17.4, 6, 8, frame, 0.08)
+  windowGrid(east, -2.98, 2.29, 0.035, 2.36, 4.36, 3, 2, frame, 0.075)
+  // Dark paired entry leaves directly behind the end arch.
+  windowGrid(east, 0, 1.22, 0.02, 1.81, 2.34, 2, 1, frame, 0.097)
+  for (const sign of [-1, 1]) {
+    box(east, bronze, sign * 0.13, 1.16, 0.4, 0.045, 0.46, 0.06)
+    box(east, frame, sign * 0.46, 0.16, 0.135, 0.83, 0.17, 0.04)
+  }
+  box(east, 0x273655, -0.46, 1.44, 0.14, 0.31, 0.19, 0.028)
+  for (let i = 0; i < 3; i++)
+    box(east, 0xdedbc6, -0.46, 1.47 - i * 0.034, 0.157, 0.21 - i * 0.02, 0.012, 0.008)
+  for (const y of levels.slice(1)) box(root, 0xbdb7ab, 1205.85, y, 707.015, 4.87, 0.06, 0.045)
+  const end = face(root, 1214.8, 699.8, 0)
+  for (let i = -6; i <= 10; i++) box(end, 0xb2a899, i * 0.36, 2.25, 0.007, 0.014, 4.5, 0.016)
+  box(end, 0x756e62, -0.72, 0.94, 0.038, 0.36, 0.19, 0.07)
+  cyl(end, 0x8f3025, 0.16, 1.34, 0.12, 0.11, 0.26).rotation.x = pi / 2
+  cyl(end, 0x9a3525, 0.16, 1.34, 0.24, 0.065, 0.54).rotation.z = pi / 2
+  for (const x of [-0.1, 0.42]) cyl(end, 0x70271e, x, 1.34, 0.28, 0.083, 0.14).rotation.x = pi / 2
 }
 
 function shelteredWalks(root) {

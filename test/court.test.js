@@ -79,7 +79,8 @@ test('The mall remains traversable with the actual arcade piers, benches, slopes
   // Test the actual turns, not just the straight sections between them.
   both([[1109, 642], ...walks[0].slice(1, -1), [1142, 670]])
   both([
-    [1210, 703],
+    [1213.5, 702],
+    [1214.8, 703],
     [1305, 703],
   ])
   both([

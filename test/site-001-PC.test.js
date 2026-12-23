@@ -131,6 +131,19 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
     close(banner.max.y - banner.min.y, 13.6)
   })
 
+  await t.test('Gold arcade terminates at PC doors and the glazed elevator corner', () => {
+    close(ray([1215, 1.5, 702], [-1, 0, 0]).point.x, 1212.8, 0.1)
+    close(ray([1215, 1.5, 705], [-1, 0, 0]).point.x, 1212.6, 0.25)
+    close(ray([1214.8, 1.8, 704], [0, 0, -1]).point.z, 699.8, 0.05)
+    for (const [x, z] of [
+      [1205.43, 707.85],
+      [1205.29, 710.15],
+    ]) {
+      for (const dx of [-carLength / 2, 0, carLength / 2])
+        assert.ok(!ray([x + dx, 1, z], [0, 0, -1], carWidth / 2 + 0.1), 'clear parked car')
+    }
+  })
+
   // Build the collision index from the same instances the player encounters.
   batch(pc)
   batch(links)
@@ -310,6 +323,16 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
         assert.ok(ray([1186, 0.8, z], [0, 1, 0], 4))
       }
     }
+    // The second east doorway opens into the same east-west passage.
+    for (const z of [683.15, 683.5, 683.85]) {
+      both([
+        [1224, z],
+        [1214, z],
+        [1210, 681],
+        [1207, 681],
+      ])
+      assert.equal(ray([1224, 1.2, z], [-1, 0, 0], 10), undefined)
+    }
     // Keep the outer route around the arcade bends open alongside
     // the centerline and shortcut tests in court.test.js.
     both([
@@ -347,12 +370,26 @@ test('PC exterior, upper arrival and two open walks', async (t) => {
     for (let i = 0; i < 6; i++) assert.equal(floor(1178.7 + 1.55 * i, 693.95), null)
     both([
       [1226, 703],
-      [1212.5, 703],
-      [1211.6, 703.55],
-      [1210, 703.55],
-      [1210, 702.5],
-      [1208, 702.5],
-      [1208, 700],
+      [1214.8, 703],
+      [1214.8, 702],
+      [1213.5, 702],
+    ])
+    assert.equal(floor(1208, 700), null, 'old landing is inside the elevator')
+    assert.equal(floor(1212.45, 705), null, 'solid glass return')
+    for (const x of [1214.8, 1220.8])
+      both([
+        [1213.5, 702],
+        [x, 702],
+        [x, 710],
+        ...(x === 1214.8 ? [] : [[1214.8, 710]]),
+        [1214.8, 712],
+        [1212.4, 715],
+      ])
+    both([
+      [1213.5, 702],
+      [1220.8, 702],
+      [1220.8, 683],
+      [1216, 681],
     ])
     for (const [x, z] of trunks) {
       assert.ok(clearForProp(x, z, 2.6))

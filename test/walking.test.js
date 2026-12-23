@@ -65,7 +65,7 @@ test('First-floor passages beneath roof outlines stay open to pedestrians', () =
     [1137, 509.6, 1207],
     [1145, 646, 1221],
     [1084, 599, 1102],
-    [1212, 703, 1305],
+    [1214, 703, 1305],
   ]) {
     const p = { x, y: 0, z, angle: Math.PI / 2 }
     for (let i = x; i < end; i++) {

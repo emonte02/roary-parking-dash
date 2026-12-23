@@ -18,14 +18,17 @@ export const PC = [
   rect(1160.1, 682.8, 1206.3, 691.5),
   rect(1148.5, 685, 1154.9, 695.2),
   rect(1211.5, 685.3, 1217.9, 695.7),
-  // The sheltered arcade arriving from Gold ends in the recessed corner.
+  // Elevator and the return behind the first three Gold arcade bays.
+  // The ground glass follows the upper corner down to the gravel strip.
   [
     [1203.4, 691.5],
-    [1203.4, 702.35],
-    [1206.4, 702.35],
-    [1206.4, 697.5],
-    [1209.2, 697.5],
-    [1209.2, 691.5],
+    [1203.4, 706.2],
+    [1212.45, 706.2],
+    [1212.45, 699.8],
+    [1218.75, 699.8],
+    [1218.75, 695.7],
+    [1211.5, 695.7],
+    [1211.5, 691.5],
   ],
 ]
 export const casaColumns = Array.from({ length: 10 }, (_, i) => 1142.45 + i * 9.1)

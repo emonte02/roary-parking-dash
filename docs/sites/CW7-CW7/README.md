@@ -9,3 +9,9 @@
 CW7 owns the covered walk and paving to `gold-arcade` at `[1305, 0, 710]`. The last pair of posts stands back from the perpendicular walk. The map line continues to the garage at x 1307. PG1 completes the threshold. The shared walking mask must admit pedestrians only and the shared landscape must keep the PC landing and southwest court corner free of road palms.
 
 Keep both PC returns open, along with the route north of the arcade at z 703 and the crossing at x 1272.8. The adjacent bench is east of that crossing. Recheck the link to the first parking aisle with the complete PG1 shell and the paired edge in place.
+
+### PC elevator corner
+
+From Gold, turn right along either side of the planted opening and then left to the dark double doors. The [May 2012 view toward the wall](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=25.7552093%2C-80.3734626&heading=347&pitch=0&fov=90) shows the fire connection, recessed wall, pier bands and ceiling fixture. The [view into the glass corner](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=25.7552093%2C-80.3734626&heading=291&pitch=5&fov=90) and [reverse view](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=25.7552093%2C-80.3734626&heading=167&pitch=0&fov=90) show the narrow border and the path emerging from the south bay. The low roof meets the door recess. The longer leg runs alongside the glass.
+
+The elevator doors are an exterior destination. The eastern branch continues north to the main lobby. The game sets back the ground glass slightly from the upper face to clear both parking spaces. Check the threshold from both ends after changing either site. Use the PC ground model for this contact because the older general campus footprint misses the projecting corner.

@@ -88,13 +88,19 @@ function sideGardens(root, plant) {
   box(root, 0x544534, 1231, 0.433, 667, 4.8, 0.05, 20.6)
   for (const z of [658.8, 667.2, 675.2]) plant(1, 1231, z, 10.9)
   for (let i = 0; i < 14; i++) for (const x of [1229.7, 1231.9]) plant(2, x, 657.7 + 1.43 * i, 1.19)
+  // Paved route from the north side of the arcade to the PC canopy.
+  paving(root, 1220.95, 694.45, 4.36, 11.9)
+  box(root, concrete, 1218.49, 0.21, 692.04, 1.05, 0.42, 6.4)
+  for (let i = 0; i < 7; i++) plant(2, 1218.54, 689.5 + i * 0.83, 1.22)
   for (const [x, z] of [
-    [1220.2, 694.1],
-    [1223.3, 694.6],
+    [1224.5, 697.1],
+    [1224.2, 694.6],
     [1226.6, 695.4],
   ])
-    plant(1, x, z, 9.5)
-  for (let j = 0; j < 8; j++) plant(2, 1219.5 + j * 1.06, 691.1, 1.1)
+    plant(0, x, z, 9.5)
+  for (let j = 0; j < 7; j++) plant(2, 1224.1, 692.5 + j * 1.13, 1.43)
+  for (let j = 0; j < 9; j++) plant(2, 1216.42 + j * 1.15, 712.8, 1.15)
+  for (let j = 0; j < 8; j++) plant(2, 1223.65 + j * 0.86, 691.1, 1.1)
   box(root, concrete, 1138, 0.31, 674.4, 5.7, 0.62, 6.3)
   for (const x of [1136.6, 1138.4, 1140]) plant(0, x, 674.2, 11.8)
   for (let i = 0; i < 6; i++) plant(3, 1135.7 + i * 0.9, 676.9, 1.08)
@@ -106,5 +112,11 @@ export function approaches(root, plant, surveyed) {
   forecourt(root, plant)
   court(root, plant)
   sideGardens(root, surveyed)
+  for (const [x, z] of [
+    [1217.35, 705.1],
+    [1218.55, 706.9],
+  ])
+    surveyed(0, x, z, 7.1)
+  for (let i = 0; i < 4; i++) for (const x of [1217.2, 1218.4]) surveyed(2, x, 704.25 + i * 1.12, 1.24)
   perryMemorial(root, surveyed)
 }

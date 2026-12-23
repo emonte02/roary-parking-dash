@@ -195,11 +195,19 @@ test('Covered paths meet their buildings and stay off the driving surface', () =
       assert.ok(at(link[1], b))
       continue
     }
-    assert.ok(at(link[0], a), a)
     if (b === 'PG1') {
+      // The map line starts one shoulder outside the elevator doors.
+      // Test the modeled ground wall, which extends beyond the old roof polygon.
+      assert.equal(a, 'PC')
+      const [x, z] = link[0]
+      const inPC = (u) => groundPlans.PC.some((ring) => inside([u, z], [ring]))
+      assert.ok(!inPC(x) && inPC(x - 1.1))
       const g = garages.find((g) => g.number === 1)
       assert.equal(link.at(-1)[0], g.cx - g.w / 2)
-    } else assert.ok(at(link.at(-1), b), b)
+    } else {
+      assert.ok(at(link[0], a), a)
+      assert.ok(at(link.at(-1), b), b)
+    }
   }
   for (const path of walks)
     for (let i = 1; i < path.length; i++) {

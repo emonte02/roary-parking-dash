@@ -92,15 +92,33 @@ test('Both colonnades have solid posts, curved open bays and a continuous walkin
   }
   for (const x of [1214.8, 1220.8])
     both([
-      [1208, 700],
-      [1210.6, 701.8],
+      [1213.5, 702],
       [x, 702],
       [x, 710],
     ])
   both([
-    [1208, 700],
-    [1210, 703],
+    [1213.5, 702],
+    [1214.8, 703],
     [1305, 703],
+  ])
+})
+
+test('PC threshold has an end arch, continuous shelter and a clear branch to the east lobby', () => {
+  near(vertical(1213.15, 702, 1, 1), 2.78)
+  near(vertical(1213.15, 710, 1, 1), 2.78)
+  for (let x = 1212.85; x < 1215; x += 0.1) {
+    assert.ok(vertical(x, 702, 1, 1) > 2.7)
+    near(vertical(x, 702.5, 1), 0.062, 0.012)
+  }
+  both([
+    [1213.5, 702],
+    [1220.8, 702],
+    [1220.8, 688],
+  ])
+  both([
+    [1212.4, 715],
+    [1214.8, 712],
+    [1214.8, 710],
   ])
 })
 

@@ -1,5 +1,5 @@
 import { ExtrudeGeometry, Shape } from 'three'
-import { box, mesh } from '../../art.js'
+import { box, cyl, mesh } from '../../art.js'
 import edges from './edges.json' with { type: 'json' }
 
 const cream = 0xffe7c4
@@ -74,10 +74,22 @@ function joints(root, stations, z) {
   }
 }
 
+function pier(root, x, z, width, depth) {
+  box(root, cream, x, 1.39, z, width, 2.78, depth)
+  for (const y of [1.1, 2.23]) box(root, 0xb49c78, x, y, z, width + 0.009, 0.019, depth + 0.009)
+}
+
+function bay(root, x, z) {
+  box(root, 0x50463a, x, 2.86, z, 0.34, 0.1, 0.39)
+  box(root, 0xfff4d9, x, 2.78, z, 0.285, 0.104, 0.335)
+  box(root, 0xa8a094, x, 0.064, z, 2.23, 0.006, 2.23)
+  box(root, 0xbeb6a9, x, 0.068, z, 2.18, 0.005, 2.18)
+}
+
 function row(root, stations, z) {
   for (const [i, x] of stations.entries()) {
     if (i) arch(root, stations[i - 1] + 0.3, x - 0.3, z)
-    box(root, cream, x, 1.39, z, 0.6, 2.78, 0.3)
+    pier(root, x, z, 0.6, 0.3)
     // Extend into the adjoining arch haunch, stopping at a free end.
     const left = i ? 0.65 : 0.3
     const right = i < stations.length - 1 ? 0.65 : 0.3
@@ -89,19 +101,47 @@ const court = [1213.3, 1216.3, 1219.3, 1222.3]
 function casa(root, z) {
   // The two returns surround a small open light well. Neither route
   // requires walking through it. Keep the PC elevator landing flush.
-  strip(root, stone, 1206.55, 1213, 0.023, 701.45, 0.078, 4.8)
+  // Face the elevator through an arch. Leave a narrow stone bed between
+  // the glass and the western piers instead of paving through the tower.
+  strip(root, stone, 1212.45, 1213, 0.023, 701.78, 0.078, 3.48)
+  strip(root, 0x8b8171, 1212.46, 1212.99, 0.017, 704.85, 0.06, 2.7)
+  strip(root, 0x8b8171, 1212.47, 1218.75, 0.017, 699.93, 0.06, 0.26)
+  strip(root, soffit, 1212.45, 1213, 3.05, 702, 0.28, 3.6)
+  strip(root, roof, 1212.45, 1213, 3.2, 702, 0.06, 3.04)
+  for (const x of [1214.8, 1217.8, 1220.8]) {
+    bay(root, x, 702)
+    bay(root, x, z)
+  }
+  cyl(root, 0x49453d, 1214.42, 0.073, 702.1, 0.286, 0.01)
+  for (let i = -2; i <= 2; i++) box(root, 0x292824, 1214.42 + i * 0.083, 0.08, 702.1, 0.031, 0.005, 0.38)
+  // An open west bay reveals the side of the elevator. Its gravel border
+  // runs back to the paving that serves the two parking spaces.
+  strip(root, 0x8b8171, 1208.15, 1213, 0.012, 707.1, 0.058, 1.8)
+  box(root, 0x524a3f, 1222.25, 0.45, 701.92, 0.52, 0.9, 0.53)
+  box(root, 0x272628, 1222.25, 0.97, 701.92, 0.58, 0.16, 0.57)
+  // Carry the diagonal approach to the open southern bay.
+  const path = box(root, 0xddd3c0, 1213.34, 0.009, 713.31, 2.42, 0.052, 5.46)
+  path.rotation.y = -0.62
   canopy(root, 1213, 1222.6, 702)
   joints(root, court, 702)
   for (const line of [700.35, 703.65]) row(root, court, line)
-  for (const line of [702, z]) {
-    strip(root, cream, line - 1.5, line + 1.5, 3.34, 1213.15, 0.32, 0.3, true)
-    strip(root, shade, line - 1.48, line + 1.48, 3.53, 1213.15, 0.06, 0.34, true)
-    strip(root, coping, line - 1.395, line + 1.395, 3.64, 1213.15, 0.16, 0.51, true)
+  // The garden end also has an arch. Continue the long southern walk
+  // through to the garage, leaving its east end open.
+  for (const [line, face] of [
+    [702, 1213.15],
+    [702, 1222.45],
+    [z, 1213.15],
+  ]) {
+    arch(root, line - 1.5, line + 1.5, face, true)
+    strip(root, cream, line - 1.5, line + 1.5, 3.14, face, 0.726, 0.3, true)
+    strip(root, shade, line - 1.48, line + 1.48, 3.53, face, 0.06, 0.34, true)
+    strip(root, coping, line - 1.395, line + 1.395, 3.64, face, 0.16, 0.51, true)
   }
   for (const center of [1214.8, 1220.8]) {
     canopy(root, 703.8, z - 1.8, center, true)
     for (const x of [center - 1.65, center + 1.65]) {
-      arch(root, 703.8, z - 1.8, x, true)
+      for (const line of [703.96, z - 1.96]) pier(root, x, line, 0.3, 0.32)
+      arch(root, 704.12, z - 2.12, x, true)
     }
   }
 }
@@ -142,6 +182,13 @@ export function goldArcade(root, path) {
   canopy(root, 1213, x - 4.22, z)
   canopy(root, x + 4.22, end, z)
   joints(root, [...west, ...east], z)
+  for (const stations of [west, east]) {
+    for (let i = 1; i < stations.length; i++) {
+      if (stations[i] <= 1222.3) continue
+      const mid = (stations[i - 1] + stations[i]) / 2
+      if (i % 2 === 0) bay(root, mid, z)
+    }
+  }
   crossing(root, x, z)
   for (const side of [-1, 1]) {
     const face = z + side * 1.65
