@@ -318,3 +318,55 @@ def entrance_surfaces(roads, paths):
         _walk(1.8, (1715.5, 783.1), (1713.5, 782), (1702.9, 781.2)),
     ]
     return roads, _merge(paths, links, cuts)
+
+
+def crossing_landings(paths):
+    # Concrete only. Stop just beneath the asphalt lip so the car mask,
+    # edge stripes and the protected verge between crossings stay intact.
+    links = [
+        (3.2, (953.1, 75.8), (955.3, 75.8)),
+        (3.2, (1726.1, 825), (1726.2, 827.2)),
+        (3.2, (1028.3, 226.1), (1032.3, 226.1)),
+        (3.2, (1105.6, 235.5), (1103.7, 236.5)),
+        (3.2, (1324.6, 789), (1326.2, 789)),
+        (3.2, (1420.7, 730.5), (1422.5, 730.5)),
+        (3.2, (787.7, 906.4), (787.7, 904.6)),
+        (3.2, (646, 952.2), (643.2, 952.7)),
+    ]
+    # The east walk crosses the side streets at grade. Rejoin the
+    # ramps while keeping the concrete below the asphalt.
+    east = _walk(
+        2.1,
+        (1741.5, 54),
+        (1742, 215),
+        (1747.7, 343),
+        (1750, 381),
+        (1768.6, 787),
+        (1769.2, 835),
+        (1785, 1150),
+        (1798.5, 1427),
+    )
+    links.extend(
+        [
+            (3.2, (1709.4, 342.4), (1712, 342.5)),
+            (3.2, (1745.6, 343), (1748, 343)),
+            (3.2, (1747.3, 381), (1750, 381)),
+            (3.2, (1763.5, 789), (1768.8, 789)),
+            (3.2, (1766.2, 834), (1769.6, 834)),
+            (3.2, (1727.4, 834), (1730, 834)),
+        ]
+    )
+    # Carry the lake-side walk around the change in direction behind
+    # the ball-field stalls. Stay on the verge through the entire bend.
+    field = _walk(1.85, (544, 945.6), (560.2, 952), (565, 953.6),
+                  (575.8, 956.7), (595.5, 961.4), (601.8, 962.2))
+    # Lot 9 has a single walk following the long diagonal median. Remove
+    # the two disconnected pieces, one of which crossed the parking row.
+    median = _walk(
+        1.8, (701.6, 396.8), (713, 389.6), (717.2, 385.8),
+        (767, 354.8), (783, 345.1), (792, 341.3), (805.8, 338.1),
+    )
+    return _merge(
+        paths, [east, field, median, *[_walk(width, a, b) for width, a, b in links]],
+        [sh.box(725, 373, 739, 383), sh.box(757, 344, 783, 361)],
+    )

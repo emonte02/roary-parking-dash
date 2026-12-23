@@ -395,7 +395,7 @@ function surfaceLayers(p, material, tileSize, layers) {
     p.add(terrain)
   }
 }
-import { ribbon, paintStreets, paintCrossings, paintArrows, paintBays } from './markings.js'
+import { ribbon, paintStreets, paintCrossings, paintArrows, paintParkingRows } from './markings.js'
 // Group all paint colors and curbs together by neighborhood. Keep each
 // entire quad in one tile, even across boundaries. Three derives the
 // culling sphere from the actual vertices, so long lines never pop off.
@@ -602,10 +602,49 @@ export function roads(scene, plants, canPlant, multiDraw = true, deck) {
         }
       }
     }
+  // The stadium and Lot 9 tree rows have narrow curb beds. Place the
+  // trunks on the islands, where the broad roadside scatter cannot fit.
+  for (const [x, z] of [
+    [684, 1107],
+    [723, 1106],
+    [742, 1110],
+    [760, 1112],
+    [780, 1113],
+    [798, 1111],
+    [817, 1106],
+    [684, 1140],
+    [703, 1131],
+    [722, 1130],
+    [760, 1129.5],
+    [797, 1127],
+    [835, 1126],
+    [854, 1125.5],
+    [685, 1160],
+    [704, 1159],
+    [723, 1156.5],
+    [741, 1156],
+    [762, 1157],
+    [779, 1155],
+    [854, 1153],
+    [702, 312.5],
+    [722, 296],
+    [722, 326],
+    [741.5, 288],
+    [741, 318],
+    [761.5, 282.5],
+    [761.5, 310],
+    [780.5, 279.5],
+    [780.5, 304.5],
+    [800, 282.5],
+    [800, 302],
+    [819.5, 299],
+  ]) {
+    if (canPlant(x, z, 0.28)) plants.surveyed(1, x, z, 5.4 + 0.6 * Math.sin(x + z))
+  }
   lanePaint(root, plants, paint.stripe)
   // Share the flat road-paint tiles. A stall stripe needs just its top
   // face, with the same two endpoints as the rooftop markings.
-  paintBays(paint.stripe(0xf8eed5, 0.064), lotSpaces)
+  paintParkingRows(paint.stripe(0xf8eed5, 0.064), lotSpaces)
   for (const bay of lotSpaces) {
     const hatch =
       printHatch(bay) ??

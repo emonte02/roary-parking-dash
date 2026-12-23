@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
 import { clearVerge, point, stalls, scale, north, west } from './streets.js'
-import { garages, garageAt, floorAt, rampAt, rampHeight } from './garages.js'
+import { garages, garageAt, floorAt, fitsGarage, rampAt, rampHeight } from './garages.js'
 export { garages }
 export function clearForProp(x, z, radius) {
   return clearVerge(x, z, radius) && !garageAt(x, z, radius + 1)
@@ -18,6 +18,11 @@ for (const row of [218, 223, 237]) {
 // Keep the parking approaches open after a resurvey. Reserved spaces stay
 // clear of parked cars and remain excluded from scoring in nearby().
 for (const [x, z] of [
+  // Lot 27 has perpendicular end stalls in the same turning envelope
+  // as the side rows. Keep those corners open for the accessible pair.
+  [261.1, 706.16],
+  [254.71, 732.28],
+  [254.77, 735.02],
   [387.728, 920.54],
   [295.58, 920.148],
   [307.06, 919.896],
@@ -123,13 +128,19 @@ export function route(points, keepOnRoad = false, garage = null) {
       }
       if (keepOnRoad) {
         const inside = (offset) => drivable(p.x - f.z * offset, p.z + f.x * offset)
+        const angle = Math.atan2(f.x, f.z)
+        const fits = (offset) => {
+          const x = p.x - f.z * offset,
+            z = p.z + f.x * offset
+          return fitsGarage(x, z, angle, floorAt(x, z))
+        }
         const direction = Math.sign(side)
         while (
           Math.abs(side) > 0.1 &&
-          !(inside(side) && inside(side + direction * 1.15) && inside(side - direction * 1.15))
+          !(inside(side) && inside(side + direction * 1.15) && inside(side - direction * 1.15) && fits(side))
         )
           side -= direction * 0.1
-        if (!inside(side)) side = 0
+        if (!inside(side) || !fits(side)) side = 0
       }
       const x = p.x - f.z * side,
         z = p.z + f.x * side

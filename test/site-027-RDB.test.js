@@ -173,10 +173,13 @@ test('RDB roof steps, two courts and public approaches', async (t) => {
         for (const side of [-1, 1])
           assert.ok(drivable(x + (sign * carLength) / 2, 467.4 + (side * carWidth) / 2))
     }
-    const bay = nearby(754.5, 435.3, true, 8)
+    // Approach on the centreline of the repainted diagonal stall.
+    const bay = nearby(753.7, 435.3, true, 8)
+    close(bay?.x, 748.28)
+    close(bay?.z, 429.99)
     assert.ok(bay?.open)
     for (let i = 0; i <= 50; i++) {
-      const x = 754.5 + ((bay.x - 754.5) * i) / 50,
+      const x = 753.7 + ((bay.x - 753.7) * i) / 50,
         z = 435.3 + ((bay.z - 435.3) * i) / 50
       assert.ok(drivable(x, z))
       assert.equal(nearby(x, z, false, 2.25), null)

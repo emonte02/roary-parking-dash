@@ -123,8 +123,8 @@ export const areas = [
   view: view.map((v, i) => (i % 3 === 1 ? v : v * scale)),
 }))
 export const north = [
-  [668, 189],
-  [704, 199],
+  [668, 192.2],
+  [704, 201.9],
   [750, 209],
   [769, 210],
   [780, 216],

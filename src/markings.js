@@ -10,6 +10,13 @@ export const crossings = [
   // Between the two entry sidewalks, just outside the brick paving.
   [941.94 / scale, 76.06 / scale, 1.55, 23.16],
   [1725.48 / scale, 810.45 / scale, -0.041, 29.63],
+  // SW 107th at the SW 11th and SW 16th junctions. Split the
+  // northern crossing at the raised pedestrian refuge.
+  [1720.1 / scale, 342.8 / scale, 1.55, 18.9, 'spaced'],
+  [1740 / scale, 343.2 / scale, 1.55, 12.8, 'spaced'],
+  [1732 / scale, 381 / scale, 1.59, 32.4, 'spaced'],
+  [1744.7 / scale, 788.7 / scale, 1.58, 40, 'spaced'],
+  [1748.3 / scale, 833.7 / scale, 1.58, 37.6, 'spaced'],
   // At grade beneath the Tech Station bridge on SW 10th Street.
   [1157 / scale, 216.92 / scale, -0.116, 11.8, 'spaced'],
   // PG6 east exit, between the garage apron and the planted island.
@@ -175,8 +182,10 @@ const openJunctions = [
   [1320, 212, 1332, 222],
   // SW 107th at SW 8th and SW 16th. The through carriageway
   // crosses short turn connectors with duplicate upstream arrows.
-  [1708, 11, 1734, 49],
-  [1734, 795, 1758, 826],
+  [1704, 11, 1741, 52],
+  [1712, 344, 1748, 380],
+  [1732, 790, 1766, 832],
+  [1736, 922, 1770, 960],
   // The slip lane merges here. Keep its arrow upstream of through traffic.
   [1717, 233, 1724, 249],
   // Between the two crossings on the garage approach.
@@ -188,6 +197,10 @@ function inOpenJunction(x, z) {
 
 // Thresholds have their own directional arrows and divider.
 for (const g of garages) for (const t of g.gates) junctions.push([t.x, t.z, 4.4])
+// The two ends of the stadium splitter are tight turns in one closed
+// source way. Break the paint at the merge before its inside edge folds.
+junctions.push([900.4, 970.9, 5.4], [869.71, 931.63, 4.8])
+const fixedJunctions = junctions.slice()
 const nodes = new Map()
 for (const [, , , , path, width] of lanes) {
   for (const end of [path[0], path.at(-1)]) {
@@ -220,6 +233,94 @@ export function ribbon(points, closed = false) {
   })
 }
 
+function streetRibbon(edge) {
+  // Sample at uniform physical distances. Tiny survey segments can reverse
+  // a miter on the inside of a bend when the road is wider than its radius.
+  const distances = [0]
+  for (let i = 1; i < edge.length; i++) {
+    const a = edge[i - 1],
+      b = edge[i]
+    distances.push(distances.at(-1) + Math.hypot(b[0] - a[0], b[1] - a[1]))
+  }
+  const length = distances.at(-1)
+  const count = Math.max(1, Math.ceil(length / 1.2))
+  const samples = []
+  for (let j = 0, i = 1; j <= count; j++) {
+    const d = length * (j / count)
+    while (distances[i] < d) i++
+    const t = (d - distances[i - 1]) / (distances[i] - distances[i - 1])
+    const a = edge[i - 1],
+      b = edge[i]
+    samples.push(a.map((v, k) => v + t * (b[k] - v)))
+  }
+  // Symmetric triangular filter leaves straight lines and constant tapers
+  // unchanged. Reflect about the endpoints so the joins stay fixed.
+  const smooth = samples.map((p, i) =>
+    p.map((v, k) => {
+      let sum = 0
+      for (let r = 1; r <= 4; r++) {
+        const left = samples[i - r]?.[k] ?? 2 * samples[0][k] - samples[Math.min(count, r - i)][k]
+        const right =
+          samples[i + r]?.[k] ?? 2 * samples[count][k] - samples[Math.max(0, 2 * count - i - r)][k]
+        sum += (left + right - 2 * v) * (5 - r)
+      }
+      return v + sum / 25
+    }),
+  )
+  return ribbon(smooth)
+}
+
+// Work along each shoulder independently. A T junction opens just one
+// edge. Check two distances to avoid hitting pavement beyond a thin verge.
+function paintShoulder(paint, samples, road, side) {
+  const points = samples.map(([x, z, nx, nz, w]) => [x + side * nx * w, z + side * nz * w])
+  const line = ribbon(points)
+  const open = samples.map(([, , u, v], i) => {
+    const nx = side * u,
+      nz = side * v
+    const [x, z] = points[i]
+    if (inCrossing(x, z, 0.72) || inOpenJunction(x, z)) return null
+    if (road === 'Southwest 109th Avenue' && x < 1320 && z > 50 && z < 108 && nx < 0) return null
+    if (fixedJunctions.some(([u, v, r]) => (x - u) ** 2 + (z - v) ** 2 < r * r)) return null
+    if (!onStreet(x, z)) return null
+    if (road === 'SW 107th Ave') {
+      // Leave the University Drive slip lane and median turnouts clear.
+      if ((z > 221 && z < 245) || (z > 637 && z < 659) || (z > 1205 && z < 1243)) return null
+      return false
+    }
+    return onStreet(x + nx * 1.65, z + nz * 1.65) && onStreet(x + nx * 2.55, z + nz * 2.55)
+  })
+  // A long parallel strip of asphalt is a shoulder, not a driveway.
+  // Keep a break at actual branch nodes (including unnamed access roads).
+  for (let i = 0; i < open.length;) {
+    if (open[i] !== true) {
+      i++
+      continue
+    }
+    const start = i
+    while (open[i] === true) i++
+    if (i - start < 23) continue
+    for (let j = start; j < i; j++) {
+      const [x, z] = points[j]
+      if (!junctions.some(([u, v, r]) => (x - u) ** 2 + (z - v) ** 2 < (r + 2) ** 2)) open[j] = false
+    }
+  }
+  // Ignore isolated probe hits, but never bridge crossings or junctions.
+  for (let i = 1; i < open.length - 1; i++) {
+    if (open[i] === true && open[i - 1] === false && open[i + 1] === false) open[i] = false
+  }
+  for (let i = 0; i < open.length;) {
+    if (open[i] !== false) {
+      i++
+      continue
+    }
+    const start = i
+    while (open[i + 1] === false) i++
+    if (i - start >= 3) for (let k = start; k < i; k++) paint.add(line[k], line[k + 1], 0, 0.13)
+    i++
+  }
+}
+
 export function paintStreets(gold, white, stud) {
   // These narrow garage drives carry a single divider, without edge
   // lines. End the eastern one before the Tech Station crossing.
@@ -234,7 +335,11 @@ export function paintStreets(gold, white, stud) {
       ((road === 'Southwest 11th Street' && line[0][0] === 1675) ||
         (road === 'Southwest 17th Street' && line[0][0] === 1591.4) ||
         (!road && line[0][1] === 1395.1))
-    const edge = ribbon(line)
+    const edge = streetRibbon(line)
+    for (const side of [-1, 1]) {
+      const color = road === 'SW 107th Ave' && side === -1 ? gold : white
+      paintShoulder(color, edge, road, side)
+    }
     let run = 0
     for (let i = 1; i < edge.length; i++) {
       const from = edge[i - 1],
@@ -257,14 +362,6 @@ export function paintStreets(gold, white, stud) {
         const turnMouth = road === 'Southwest 109th Avenue' && x < 1320 && z > 50 && z < 108
         for (const side of [-1, 1]) {
           if (turnMouth && side * nx < 0) continue
-          const probe = side * (w + 2.2)
-          // A neighboring crosswalk may clip just the edge of an
-          // intersection, even when the median is well clear of it.
-          if (
-            !onStreet(x + nx * probe, z + nz * probe) &&
-            !inCrossing(x + nx * side * w, z + nz * side * w, 0.8)
-          )
-            white.add(a, b, side * a[4], 0.13, side * b[4])
           if (!divider) continue
           // A skew crossing can meet the far divider before the road axis.
           if (m < 0.6 || !inCrossing(x + nx * side * m, z + nz * side * m, 0.9))
@@ -354,6 +451,14 @@ export function paintCrossings(paint) {
       clippedStripe(paint, u - 1.575 * c, v - 1.575 * s, c, s, 3.15, style === 'spaced' ? 0.54 : 0.39)
     }
   }
+  // Stop bars on the approaching carriageway only, ahead of each zebra.
+  for (const [x, z] of [
+    [1718.4, 339],
+    [1735.7, 385],
+    [1734.8, 785],
+    [1753.8, 837.5],
+  ])
+    clippedStripe(paint, x, z, 1, -0.03, 9.6, 0.36)
   // Stop bar at the single outbound portal approach, before the sidewalk.
   clippedStripe(paint, 644.6, 367.8, 0, 1, 4.4, 0.34)
   // Transverse approach stripe on the inside of the service drive bend.
@@ -477,4 +582,36 @@ export function paintBays(paint, spaces) {
       )
     }
   }
+}
+
+// A pair of adjacent stalls describes the same stripe twice, sometimes
+// from opposite ends. Draw one checked edge instead of two diverging ones.
+// Keep distinct stripes at access aisles and on opposite sides of a row.
+export function paintParkingRows(paint, spaces) {
+  const cells = new Map()
+  const key = (x, z) => x * 8192 + z
+  const close = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.44
+  const end = ([x, z, nx, nz], offset) => [x + nx * offset, z + nz * offset]
+  paintBays(
+    {
+      add(a, b, offset, width) {
+        const from = end(a, offset),
+          to = end(b, offset)
+        const x = Math.floor((from[0] + to[0]) / 2),
+          z = Math.floor((from[1] + to[1]) / 2)
+        for (let i = x - 1; i <= x + 1; i++)
+          for (let j = z - 1; j <= z + 1; j++) {
+            const pairs = cells.get(key(i, j))
+            if (!pairs) continue
+            for (const [u, v] of pairs)
+              if ((close(from, u) && close(to, v)) || (close(from, v) && close(to, u))) return
+          }
+        const id = key(x, z)
+        if (!cells.has(id)) cells.set(id, [])
+        cells.get(id).push([from, to])
+        paint.add(a, b, offset, width)
+      },
+    },
+    spaces,
+  )
 }

@@ -236,7 +236,16 @@ export function fitsGarage(x, z, angle, y) {
   const g = garageAt(x, z, 3)
   // The resident lot uses street-level bays under the Parkview deck.
   // Check the whole car at its single entrance and both stair corners.
-  if (!g && (x < 814 || x > 858 || z < 734 || z > 832)) return true
+  if (!g && (x < 814 || x > 858 || z < 734 || z > 832)) {
+    // At grade the centre alone can straddle a grass island. Check the
+    // tyres as well, leaving room for bumper overhang while parking.
+    const u = Math.sin(angle),
+      v = Math.cos(angle)
+    for (const axle of [-1.4, 1.4])
+      for (const wheel of [-0.85, 0.85])
+        if (!onStreet(x + axle * u + wheel * v, z + axle * v - wheel * u)) return false
+    return true
+  }
   const dx = Math.sin(angle),
     dz = Math.cos(angle)
   for (const forward of longitudinal) {

@@ -23,6 +23,9 @@ import west_court
 import south
 import numpy as np
 import shapely as sh
+from parking_curbs import parking_curbs
+from parking_access import align_spaces, access_curbs
+from east_avenue import divided_avenue, reservation
 from bay_paint import stripe_limits
 from corridors import align_lanes, build, join_approaches, north_approaches, painted_medians
 from look import mpp, sc
@@ -322,12 +325,13 @@ def main():
     _, tapers = build(lines)
     aligned = align_lanes(lines, json.loads(Path(__file__).with_name("lane-offsets.json").read_text()))
     aligned, north_patches = north_approaches(join_approaches(aligned))
-    save(
-        "lanes",
-        [[n, c, o, t, np.round(l.coords, 2).tolist(), w] for n, c, o, t, l, w in aligned],
-    )
+    lane_records = [
+        [n, c, o, t, np.round(l.coords, 2).tolist(), w] for n, c, o, t, l, w in aligned
+    ]
     corridors, _ = build(aligned, include_unmarked=True)
     median_patches = painted_medians(corridors) + north_patches
+    divided_avenue(lane_records, corridors)
+    save("lanes", lane_records)
     save("corridors", corridors)
     network = sh.union_all(
         [line.buffer(width, quad_segs=6) for *_, line, width in lines] + tapers
@@ -438,7 +442,7 @@ def main():
     # Use the same adjusted curbs for water and exterior clearance below.
     roads = sh.union_all([area(r) for r in road_rings])
     save("gravel", [rings(p) for p in gravel])
-    save("stalls", stalls)
+
     print("Lane segments", len(lines), "Surface bays", sum(b[3] == 0 for b in stalls))
     # Smooth footpaths and fit a continuous sidewalk to the main curbs.
     # Interior paths retain the original plaza shapes from Navigate.
@@ -494,6 +498,10 @@ def main():
         road_rings, ground.campus_walks(paths, roads), median_patches
     )
     road_rings, paths = ground.entrance_surfaces(road_rings, paths)
+    align_spaces(stalls, ground.bay_edges)
+    save("stalls", stalls)
+    road_rings = reservation(access_curbs(parking_curbs(road_rings, stalls)))
+    paths = ground.crossing_landings(paths)
     roads = sh.union_all([area(r) for r in road_rings])
     save("roads", road_rings)
     save("walks", paths)
