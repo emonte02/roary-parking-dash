@@ -1,35 +1,7 @@
 import * as T from 'three'
 import { box, cyl, group, rounded, oval, combine, roary, navy, white, black, yellow, label } from './art.js'
 import { ringRadius } from './shuttle.js'
-
-function rider(parent, id, seated) {
-  const p = group(parent)
-  const skin = [0xae6441, 0x743c28, 0xefad7d][id % 3],
-    shirt = [0xff633f, 0x00b2a4, 0x8357e9, 0xffbc14][id % 4]
-  oval(p, shirt, 0, 1.12, 0, 0.29, 0.38, 0.2)
-  rounded(p, navy, 0, 1.14, -0.18, 0.44, 0.56, 0.25)
-  oval(p, skin, 0, 1.62, 0, 0.205, 0.25, 0.205)
-  oval(p, black, 0, 1.76, -0.035, 0.224, 0.17, 0.22)
-  for (const side of [-1, 1]) {
-    oval(p, black, side * 0.08, 1.63, 0.19, 0.025, 0.033, 0.02)
-    const wave = side === 1 && !seated
-    cyl(p, skin, side * 0.34, wave ? 1.6 : 1.03, 0, 0.074, 0.64).rotation.z = wave ? -0.32 : side * 0.14
-    oval(p, skin, side * (wave ? 0.45 : 0.39), wave ? 1.94 : 0.74, 0, 0.09, 0.11, 0.09)
-    cyl(
-      p,
-      navy,
-      side * 0.14,
-      seated ? 0.86 : 0.53,
-      seated ? 0.21 : 0,
-      0.116,
-      seated ? 0.47 : 0.84,
-    ).rotation.x = seated ? Math.PI / 2 : 0
-    if (seated) cyl(p, navy, side * 0.14, 0.64, 0.42, 0.105, 0.44)
-    oval(p, white, side * 0.14, seated ? 0.39 : 0.12, seated ? 0.47 : 0.05, 0.135, 0.105, 0.19)
-  }
-  combine(p)
-  return p
-}
+import { student, studentCount } from './students.js'
 
 export function shuttleArt(scene) {
   const cart = group(scene),
@@ -97,12 +69,18 @@ export function shuttleArt(scene) {
     return { root, pointer, mat }
   }
   const goal = zone(0x25ffac)
-  // Reuse the twelve colour combinations for students and seated passengers.
-  const models = Array.from({ length: 12 }, (_, id) => {
-    const guest = rider(cart, id, true)
-    guest.position.set(-0.42, 0.21, -1.28)
-    return { guest, person: rider(new T.Group(), id, false) }
-  })
+  // Share the same student meshes across markers. Build each pose on first use.
+  const standing = new Map(),
+    seated = new Map()
+  function passenger(id) {
+    if (!seated.has(id)) {
+      const guest = student(id, true)
+      guest.position.set(-0.42, 1.075 - 0.82 * guest.scale.y, 0.12)
+      cart.add(guest)
+      seated.set(id, guest)
+    }
+    return seated.get(id)
+  }
   // Reuse a small pool of signs and students even on long runs.
   const people = []
   function createMarker() {
@@ -115,7 +93,7 @@ export function shuttleArt(scene) {
     texture.colorSpace = T.SRGBColorSpace
     const sign = new T.Sprite(new T.SpriteMaterial({ map: texture, depthWrite: false }))
     marker.root.add(sign)
-    let current, person
+    let current, person, arm
     return (offer, p, t) => {
       const { root, mat, pointer } = marker
       root.visible = !!offer
@@ -123,7 +101,10 @@ export function shuttleArt(scene) {
       if (current !== offer) {
         current = offer
         if (person) root.remove(person)
-        person = models[offer.id % models.length].person.clone()
+        const id = offer.id % studentCount
+        if (!standing.has(id)) standing.set(id, student(id, false))
+        person = standing.get(id).clone()
+        arm = person.getObjectByName('wave')
         root.add(person)
         root.position.set(offer.x, 0, offer.z)
         mat.color.setHex(offer.tier.color)
@@ -150,11 +131,13 @@ export function shuttleArt(scene) {
       sign.scale.set(size, size / 4, 1)
       sign.position.y = 4.75 + size / 8
       pointer.position.y = 3.35 + Math.sin(t * 5) * 0.28
+      arm.rotation.z = -0.13 + 0.33 * Math.sin(t * 5.6 + offer.id)
       person.rotation.y = Math.atan2(p.x - offer.x, p.z - offer.z)
     }
   }
   function update(s) {
-    models.forEach(({ guest }, i) => (guest.visible = s.passenger?.id % models.length === i))
+    const guest = s.passenger && passenger(s.passenger.id % studentCount)
+    for (const model of seated.values()) model.visible = model === guest
     goal.root.visible = !!s.passenger
     if (s.target) goal.root.position.set(s.target.x, 0, s.target.z)
     goal.pointer.position.y = 5 + Math.sin(s.t * 5) * 0.42
