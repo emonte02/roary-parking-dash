@@ -1,3 +1,6 @@
+import { shuttleImpacts, launch, contactDepth } from './shuttle-impact.js'
+import { shift, driveCart, dispatch, rotation } from './shuttle.js'
+import { shuttleArt } from './shuttle-art.js'
 import { bridgeAim, techDriveHeight } from './sites/PG6-PG6/bridge-plan.js'
 import { gateDriveHeight } from './sites/GATE-GATE/plan.js'
 import { parkingPose } from './vehicle.js'
@@ -8,7 +11,7 @@ import { sipaDriveZoom } from './sites/036-SIPA1/plan.js'
 import { showBayBanner } from './parking-art.js'
 import { daylight } from './render-bounds.js'
 import { sky, contact } from './landscape.js'
-import { areas, traffic, coastAngle, streetAt, extent, scale } from './streets.js'
+import { areas, corridors, traffic, coastAngle, streetAt, extent, scale } from './streets.js'
 import {
   activeRamp,
   garageAt,
@@ -50,9 +53,9 @@ function token() {
   combine(p)
   return p
 }
-function cones() {
+function cones(offsets = [-0.61, 0.61]) {
   const p = new T.Group()
-  for (const s of [-0.61, 0.61]) {
+  for (const s of offsets) {
     box(p, 0xde4e11, s, 0.093, 0, 0.91, 0.18, 0.91)
     for (let k = 0; k < 5; k++)
       cyl(p, k % 2 ? white : 0xff5005, s, k * 0.27 + 0.26, 0, 0.45 - k * 0.089, 0.28)
@@ -86,15 +89,17 @@ export function lighting(scene, renderer) {
   sun.shadow.bias = -0.00038
   return sun
 }
-export function createGame({ $, finish, beep, prefs, engine }) {
+export function createGame({ $, finish, beep, prefs, engine, audio }) {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(52, 1, 0.18, 420)
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   $('world').append(renderer.domElement)
   const sun = lighting(scene, renderer),
     { roofs, cutaway, createWalkingMap } = campus(scene, renderer)
-  const car = convertible(),
-    runner = group(scene)
+  const convertibleCar = convertible()
+  let car = convertibleCar,
+    shuttle
+  const runner = group(scene)
   scene.add(car)
   const shadow = contact(scene, 0, 0, 4.3, 6.9, 0.126)
   const footShadow = contact(scene, 0, 0, 1.55, 1.2)
@@ -140,6 +145,20 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       return { obj, path, start: 37 + i * 143, side: i % 2 ? 1 : -1 }
     })
   })
+  // The short lane fragments along East Campus Circle never qualify for Free Drive traffic.
+  function circleTraffic() {
+    return corridors
+      .filter(([name, oneWay]) => name === 'East Campus Circle' && !oneWay)
+      .flatMap(([, , points]) => {
+        const path = route(points, true)
+        const count = Math.ceil(path.length / 92)
+        return Array.from({ length: count }, (_, i) => {
+          const obj = sedan(scene, [0x3582ac, 0xffcb50, 0xc83440, 0xd9ecf3][i % 4])
+          combine(obj)
+          return { obj, path, start: ((i + 0.3) * path.length) / count, side: i % 2 ? 1 : -1, dashOnly: true }
+        })
+      })
+  }
   const marks = Array.from({ length: 14 }, () => {
     const p = group(scene)
     for (let s of [-1, 1]) box(p, 0x67efff, s * 0.52, 0.146, 0, 1.34, 0.04, 0.29).rotation.y = s * 0.57
@@ -149,6 +168,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   const lotCars = garages.map((g) => sedan(parked, 0x98bad1, g.bayX, g.bayZ, g.lateral ? 0 : PI / 2))
   lotCars.forEach((car, i) => (car.position.y = garages[i].y + 0.05))
   const map = $('map').getContext('2d')
+  // Keep the destination rotation through retries in this session.
+  const rideRequests = rotation()
   let state,
     walkMap,
     floor,
@@ -187,10 +208,28 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     cam.clearViewOffset()
     cam.near = 0.18
     cam.far = 420
+    $('distance').style.color = ''
     $('hud').hidden = false
     resize()
     const flying = mode === 'flight'
     const hunt = mode === 'kat'
+    const dash = mode === 'shuttle'
+    car.visible = false
+    if (dash) {
+      walkMap ??= createWalkingMap()
+      if (!shuttle) {
+        shuttle = shuttleArt(scene)
+        crossTraffic.push(...circleTraffic())
+        shuttle.impacts = shuttleImpacts(scene, crossTraffic, cones([0]), walkMap, collision)
+      }
+    }
+    if (shuttle) {
+      shuttle.markers.visible = dash
+      shuttle.impacts.reset(dash)
+    }
+    car = dash ? shuttle.cart : convertibleCar
+    $('request').hidden = true
+    $('hud').classList.toggle('shuttle', dash)
     const day = 1
     const index = mode === 'class' ? 2 : 0
     const garage = garages[index],
@@ -219,7 +258,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       boost: 0,
       parking: 0,
       near: false,
-      free: mode === 'free' || flying || hunt,
+      dash,
+      free: dash || mode === 'free' || flying || hunt,
       hunt,
     }
     const s = state
@@ -246,7 +286,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     spot.g.rotation.y = garage.lateral ? PI / 2 : 0
     spot.g.visible = !s.free
     spot.g.position.set(garage.bayX, garage.y, garage.bayZ)
-    $('hud').classList.toggle('free', s.free && !hunt)
+    $('hud').classList.toggle('free', s.free && !hunt && !dash)
     setControls()
     $('park').hidden = true
     $('park').textContent = 'Park'
@@ -266,6 +306,9 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       haze ??= flightHaze(scene)
       flyer ??= createFlyer(scene)
       $('score').textContent = 'Altitude'
+    } else if (dash) {
+      Object.assign(s, shift(Math.random, rideRequests))
+      s.pushCar = (bay) => shuttle.impacts.parkedHit(s, bay)
     } else if (s.free) {
       s.point = { ...areas.find((a) => a.code === 'GATE') }
       s.yaw = s.point.angle
@@ -311,6 +354,13 @@ export function createGame({ $, finish, beep, prefs, engine }) {
             : 'Slide to dodge · Hold Gas to accelerate',
         hunt ? 6 : 3.6,
       )
+    if (dash)
+      hint(
+        matchMedia('(pointer: coarse)').matches
+          ? 'Hold Gas · Drag to steer · Choose a colored ring'
+          : 'WASD or arrows · Choose a colored ring',
+        5,
+      )
     step(0)
     render(0)
     resume()
@@ -325,7 +375,36 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     $('climb').classList.remove('pressed')
     $('descend').classList.remove('pressed')
   }
+  // Use the same unlocked Web Audio context as the engine and pickup chime.
+  // A late download must never play over a different ride or the pause menu.
+  let requestVoice
+  function stopVoice() {
+    if (requestVoice?.onended) requestVoice.stop()
+    requestVoice = null
+  }
+  async function speakRequest(s) {
+    if (!prefs.sound || !audio) return
+    stopVoice()
+    const source = audio.createBufferSource()
+    requestVoice = source
+    try {
+      const response = await fetch(import.meta.env.BASE_URL + 'voices/' + s.request.file)
+      if (!response.ok) throw new Error('Missing student recording')
+      source.buffer = await audio.decodeAudioData(await response.arrayBuffer())
+      if (requestVoice !== source || !prefs.sound || s.requestTime <= 0) return
+      source.connect(audio.destination)
+      source.onended = () => {
+        if (requestVoice === source) requestVoice = null
+      }
+      source.start(audio.currentTime + 0.13)
+    } catch (error) {
+      console.warn('Student audio unavailable', error)
+    } finally {
+      if (requestVoice === source && !source.onended) requestVoice = null
+    }
+  }
   function pause() {
+    stopVoice()
     engine(0, false)
     active = false
     cancelAnimationFrame(raf)
@@ -419,14 +498,22 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   function collision(msg) {
     const s = state
     if (s.hit > 0) return
-    s.stun = 0.63
-    s.speed = 0
-    s.hit = 1.35
-    s.score = Math.max(0, s.score - 50)
+    if (!s.dash) {
+      s.stun = 0.63
+      s.speed = 0
+    }
+    s.hit = s.dash ? 0.48 : 1.35
+    const penalty = Math.min(50, s.score)
+    s.score -= penalty
+    if (s.dash) {
+      s.chain = 0
+      s.clean = false
+    }
     if (!s.free || s.hunt) s.time -= 1.5
     beep(105, 0.21)
     navigator.vibrate?.(38)
-    toast(msg, 1)
+    if (!s.dash) toast(msg, 1)
+    else if (penalty && s.toast <= 0) toast('−' + penalty + ' pts', 0.5)
   }
   // The key fob makes Kat's car honk and flash, then it recharges.
   function fob() {
@@ -785,7 +872,20 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     else if (s.phase === 'drive') {
       const braking = pedal !== null || keys.has('ArrowDown') || keys.has('KeyS')
       const accelerating = !braking && (gas !== null || keys.has('ArrowUp') || keys.has('KeyW'))
-      if (s.free) freeStep(dt, steer, braking, accelerating)
+      if (s.dash) {
+        driveCart(s, dt, steer, braking, accelerating, walkMap, collision, s.pushCar)
+        shuttle.impacts.step(s, dt)
+        const before = s.passenger
+        if (dispatch(s, dt, toast, beep)) {
+          finish(s.rides > 0, s.score, s.rides + ' on time · ' + s.late + ' late')
+          return
+        }
+        if (!before && s.passenger) {
+          hint('', 0)
+          speakRequest(s)
+        } else if (before && !s.passenger) stopVoice()
+        s.garage = garageAt(s.point.x, s.point.z) || garages[0]
+      } else if (s.free) freeStep(dt, steer, braking, accelerating)
       else guidedStep(dt, steer, braking, accelerating)
       s.braking = braking
       s.accelerating = accelerating
@@ -806,17 +906,25 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     }
     for (const vehicle of crossTraffic) {
       const { obj, path, start, side } = vehicle
-      if (s.t === 0) vehicle.wait = 0
+      if (vehicle.dashOnly && !s.dash) {
+        obj.visible = false
+        continue
+      }
+      if (s.t === 0) {
+        vehicle.wait = 0
+        vehicle.close = false
+      }
       const d = (start + (s.t - vehicle.wait) * 7.8) % path.length
       const pos = path.sample(side === 1 ? d : path.length - d, side * 1.66)
       const distance = Math.hypot(pos.x - s.point.x, pos.z - s.point.z)
+      if (s.dash && shuttle.impacts.displaced(vehicle, s, pos, dt)) continue
       // Keep traffic already at the arrival point out of play until it clears.
       if (s.t === 0) vehicle.hiddenOnArrival = distance < 14
       if (distance > 16) vehicle.hiddenOnArrival = false
       obj.visible = !vehicle.hiddenOnArrival && distance < 196 && s.free && d > 4 && d < path.length - 4
       if (!obj.visible) continue
       if (side < 0) pos.angle += PI
-      if (s.carPoint || s.hold) {
+      if (s.carPoint || s.hold || (s.dash && Math.abs(s.speed) < 2)) {
         // Yield to Roary and the stationary convertible while on foot.
         for (const point of [s.point, s.carPoint]) {
           if (!point) continue
@@ -831,7 +939,25 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         }
       }
       place(obj, pos)
-      if (s.free && !s.hold && distance < 3.2 && s.phase === 'drive') collision('Watch the traffic!')
+      if (s.dash) {
+        if (s.point.y > 2 || !s.ready) continue
+        const hit = distance < 6 && contactDepth(s.point, pos)
+        if (hit) {
+          vehicle.close = false
+          vehicle.body = launch(s, pos, hit)
+          collision('Traffic hit!')
+        } else if (distance < 5.4 && s.speed > 17 && s.passenger && s.hit <= 0) vehicle.close = s.passenger
+        else if (distance > 7 && vehicle.close) {
+          if (vehicle.close === s.passenger && s.hit <= 0) {
+            s.score += 40
+            toast('Close pass · +40', 0.7)
+            beep(960)
+          }
+          vehicle.close = false
+        }
+      }
+      if (!s.dash && s.free && !s.hold && distance < 3.2 && s.phase === 'drive')
+        collision('Watch the traffic!')
     }
   }
   function drawMap() {
@@ -913,6 +1039,18 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         m.fillText(street, 180, 240, 318)
       }
     }
+    if (s.dash && s.target) {
+      const at = pin(s.target, 30, 150, 14)
+      if (at) {
+        m.fillStyle = '#25ffac'
+        m.strokeStyle = '#082247'
+        m.lineWidth = 4
+        m.beginPath()
+        m.arc(...at, 12, 0, 2 * PI)
+        m.fill()
+        m.stroke()
+      }
+    }
     if (s.ping > 0) {
       // A key fob ping shows the direction of Kat's car for a short time.
       const at = pin(s.kat, 0, center - 20, 36)
@@ -954,7 +1092,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
       ? 0
       : clamp((s.garage.h / 2 + 8 - Math.abs(p.z - s.garage.cz)) / 14, 0, 1) *
         clamp((s.garage.w / 2 + 8 - Math.abs(p.x - s.garage.cx)) / 14, 0, 1)
-    const v = s.view * (1 - inGarage)
+    const v = (s.dash ? 0.74 + 0.26 * s.view : s.view) * (1 - inGarage)
     const baseZoom = (run ? 0.66 : 1) * (cam.aspect < 0.78 ? 1.62 - v * 0.39 : 1.08)
     const approachZoom = sipaDriveZoom(p.x, p.z, baseZoom, v)
     const zoom = storageDriveZoom(p.x, p.z, approachZoom, v, a)
@@ -969,7 +1107,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const center = p.x + (spot.g.position.x - p.x) * nearBay * inGarage * 0.38
     const centerZ = p.z + (spot.g.position.z - p.z) * nearBay * inGarage * 0.38
     cam.position.set(center - dist * sin(a), y + height + inGarage * 4, centerZ - dist * cos(a))
-    const ahead = (6.5 + v * 1.5 - inGarage * 3.7) * zoom
+    const ahead = ((s.dash ? 11 : 6.5) + v * 1.5 - inGarage * 3.7) * zoom
     cam.lookAt(center + sin(a) * ahead, y + 0.35 + v * 0.39, centerZ + cos(a) * ahead)
     if (s.reveal > 0) {
       const view = s.point.view
@@ -1090,6 +1228,10 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const lean = onFoot ? 0 : clamp(delta(s.yaw, p.angle), -0.21, 0.21)
     car.rotation.z = T.MathUtils.damp(car.rotation.z, lean * Math.min(0.21, Math.abs(s.speed) * 0.014), 9, dt)
     car.driver.rotation.y = T.MathUtils.damp(car.driver.rotation.y, lean * 1.65, 9, dt)
+    if (s.dash) {
+      const slip = clamp(delta(s.heading ?? p.angle, p.angle), -0.35, 0.35)
+      car.rotation.z += slip * 0.12 * dt * 10
+    }
     const vehicle = s.carPoint || p
     shadow.visible = !run && car.visible
     shadow.position.set(vehicle.x, (vehicle.y ?? 0) + 0.128, vehicle.z)
@@ -1116,6 +1258,8 @@ export function createGame({ $, finish, beep, prefs, engine }) {
     const rush = clamp((s.speed - (s.free ? 12 : 22)) / 10, 0, 1)
     s.rush = T.MathUtils.damp(s.rush || 0, rush, 4, dt)
     cam.fov = 52 + court * 30 + s.rush * 5 + wide * clamp((1.1 - cam.aspect) * 65, 0, 43)
+    // Keep the roadside offers in view on a portrait phone.
+    if (s.dash) cam.fov += 13 * clamp((0.8 - cam.aspect) / 0.35, 0, 1)
     // In portrait the normal chase view crops both gateposts on approach.
     // Ease out from the wide arrival shot as the car enters campus.
     if (s.free && !onFoot && cam.aspect < 0.8) {
@@ -1152,14 +1296,14 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         place(obj, { x: p.x + sin(angle) * reach, y: y + 0.05, z: p.z + cos(angle) * reach, angle })
       }
     })
-    $('flash').style.opacity = clamp((s.hit - 0.92) * 2, 0, 1)
+    $('flash').style.opacity = s.dash ? clamp((s.hit - 0.34) * 1.4, 0, 0.2) : clamp((s.hit - 0.92) * 2, 0, 1)
     const seconds = Math.ceil(s.time)
     $('time').textContent = onFoot
       ? 'Drive'
-      : s.free && !s.hunt
+      : s.free && !s.hunt && !s.dash
         ? '∞'
         : Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-    $('time').style.color = (!s.free || s.hunt) && s.time < (s.hunt ? 20 : 8) ? '#ff856c' : 'white'
+    $('time').style.color = (!s.free || s.hunt || s.dash) && s.time < (s.hunt ? 20 : 8) ? '#ff856c' : 'white'
     $('target').textContent = onFoot
       ? 'On foot'
       : s.hunt
@@ -1185,6 +1329,25 @@ export function createGame({ $, finish, beep, prefs, engine }) {
           : s.near && !run
             ? 'Park!'
             : Math.ceil(s.path.length - s.d) + ' m'
+    if (s.dash) {
+      shuttle.update(s)
+      $('request').hidden = !(s.requestTime > 0)
+      if (s.requestTime > 0) $('request').textContent = s.request.text
+      $('bearing').hidden = !s.target
+      if (s.target) {
+        const gap = Math.ceil(Math.hypot(s.target.x - p.x, s.target.z - p.z))
+        $('bearing').style.transform =
+          'rotate(' + delta(Math.atan2(s.target.x - p.x, s.target.z - p.z), p.angle) + 'rad)'
+        $('target').textContent = s.target.name
+        $('distance').textContent =
+          gap + ' m · ' + Math.ceil(s.deadline) + 's · +' + s.passenger.tier.bonus + 's'
+      } else {
+        $('target').textContent = 'Look for riders'
+        $('distance').textContent = s.rides + ' on time'
+      }
+      $('distance').style.color = s.passenger && s.deadline < 7 ? '#ff856c' : ''
+      $('pace').textContent = s.ground + ' · ' + Math.round(Math.abs(s.speed) * 3.6) + ' km/h'
+    }
     drawMap()
     renderer.render(scene, cam)
   }
@@ -1240,7 +1403,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
   window.addEventListener('keyup', (e) => keys.delete(e.code))
   function travel(destination) {
     const s = state
-    if (!s.free || s.hunt) return
+    if (!s.free || s.hunt || s.dash) return
     if (s.phase === 'flight') {
       s.previousView = null
       flyTo(s.point, destination, floor, walkMap)
@@ -1311,7 +1474,7 @@ export function createGame({ $, finish, beep, prefs, engine }) {
         sheet,
         layer,
         state.point,
-        state.free && !state.hunt ? teleport : null,
+        state.free && !state.hunt && !state.dash ? teleport : null,
         state.carPoint,
         state.phase === 'flight',
       )

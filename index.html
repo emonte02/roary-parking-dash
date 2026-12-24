@@ -138,7 +138,10 @@
             <div id="score"></div>
             <button id="explore" data-act="explore" aria-keyshortcuts="E" hidden></button>
           </div>
-          <div class="goal"><span id="target"></span><b id="distance"></b></div>
+          <div class="goal">
+            <span id="target"></span><b id="distance"></b>
+            <div id="compass"><i id="bearing"></i><span id="pace"></span></div>
+          </div>
           <div id="meter" role="img" aria-label="Distance meter" hidden><i id="heat"></i></div>
           <button id="overview" data-act="overview" aria-keyshortcuts="H" hidden>
             <i data-lucide="maximize"></i><span id="overviewLabel">Full campus</span>
@@ -150,6 +153,7 @@
             <button class="circle" data-act="pause" aria-label="Pause"><i data-lucide="pause"></i></button>
           </div>
           <div id="toast"></div>
+          <div id="request" hidden></div>
           <canvas
             tabindex="0"
             role="button"

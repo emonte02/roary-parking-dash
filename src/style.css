@@ -989,3 +989,116 @@ dialog small {
   text-align: center;
   padding-bottom: 6px;
 }
+#compass {
+  display: none;
+}
+.shuttle #compass {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(100% + 10px);
+  width: max-content;
+  filter: drop-shadow(0 2px 3px #031c40aa);
+}
+#bearing {
+  width: 43px;
+  height: 43px;
+  clip-path: polygon(50% 0, 100% 100%, 50% 77%, 0 100%);
+  background: var(--yellow);
+}
+#pace {
+  font: 800 14px 'Barlow Condensed';
+  background: #031c40dc;
+  border-radius: 12px;
+  padding: 3px 10px;
+  text-transform: uppercase;
+  color: white;
+}
+.shuttle #toast {
+  top: calc(var(--roof) + 135px);
+}
+.shuttle .goal {
+  max-width: min(58vw, 620px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.05;
+  font-size: 18px;
+}
+.shuttle #target {
+  text-transform: none;
+}
+.shuttle #distance {
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .shuttle .goal {
+    max-width: calc(100vw - 216px);
+    font-size: 15px;
+    padding: 5px 6px;
+  }
+
+  .shuttle #toast {
+    top: calc(var(--roof) + 165px);
+  }
+}
+
+@media (max-width: 365px) {
+  .shuttle #toast {
+    top: calc(var(--roof) + 201px);
+  }
+}
+@media (max-height: 500px) {
+  #bearing {
+    width: 32px;
+    height: 32px;
+  }
+  .shuttle #toast {
+    font-size: 17px;
+  }
+}
+#request {
+  position: absolute;
+  left: 50%;
+  bottom: 46%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(74vw, 330px);
+  padding: 10px 16px;
+  border: 3px solid #092756;
+  border-radius: 20px;
+  background: #fffefa;
+  color: #092756;
+  box-shadow: 0 4px 10px #05255340;
+  font: 700 18px/1.15 Barlow;
+  text-align: center;
+}
+#request::after {
+  content: '';
+  position: absolute;
+  left: 54%;
+  bottom: -11px;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border: solid #092756;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+@media (max-height: 500px) {
+  #request {
+    left: 26%;
+    bottom: 43%;
+    max-width: 37vw;
+    font-size: 15px;
+  }
+  #request::after {
+    left: auto;
+    right: -11px;
+    bottom: 25%;
+    transform: rotate(-45deg);
+  }
+}
