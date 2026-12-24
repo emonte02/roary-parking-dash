@@ -3,8 +3,9 @@ import { box, cyl, group, label, mesh, navy, white } from '../../art.js'
 import { mass, face, steps, windowGrid, concrete } from '../../core-art.js'
 import { glazing } from '../../materials.js'
 import { benches, paving, planter } from '../../plazas.js'
+import { shellStone } from './stone.js'
 import { south } from './plan.js'
-import { bronze, cafe, entry, limestone, pi, pink, reveal, roof } from './detail.js'
+import { bronze, entry, limestone, pi, pink, reveal, roof } from './detail.js'
 import { bookstore } from './store.js'
 
 function dial(g) {
@@ -68,43 +69,39 @@ function arch(g) {
     center = -0.12
   const shape = new T.Shape()
   shape.absarc(0, center, r, pi / 2 + end, pi / 2 - end, true)
-  shape.lineTo(span, 6.73)
-  shape.lineTo(-span, 6.73)
+  shape.lineTo(span, 0)
+  shape.lineTo(4.14, 0)
+  shape.lineTo(4.14, 6.73)
+  shape.lineTo(-4.14, 6.73)
+  shape.lineTo(-4.14, 0)
+  shape.lineTo(-span, 0)
   shape.closePath()
-  mesh(
-    g,
-    new T.ExtrudeGeometry(shape, { depth: 2.53, bevelEnabled: false, curveSegments: 12 }),
-    0xd0bfa4,
-    0,
-    0,
-    -2.53,
-  )
-  const stone = [0xceb99f, 0xd6c7b1, 0xbfae94, 0xd0c2af, 0xc3b79f]
+  const stone = new T.ExtrudeGeometry(shape, { depth: 2.53, bevelEnabled: false, curveSegments: 20 })
+  mesh(g, stone, shellStone(stone), 0, 0, -2.53)
   for (const s of [-1, 1]) {
-    box(g, 0xc7baa2, s * 3.51, 3.365, -1.265, 1.26, 6.73, 2.53)
+    // Keep box contacts just inside the cut-stone jambs for the walker.
+    box(g, reveal, s * 3.51, 3.35, -1.265, 1.24, 6.7, 2.5)
     cyl(g, bronze, s * 3.51, 1.83, 0.39, 0.052, 2.17)
     mesh(g, new T.SphereGeometry(0.215, 10, 7), white, s * 3.51, 3.02, 0.39)
   }
-  for (let j = 0; j < 11; j++) {
-    const n = j % 2 ? 9 : 10
-    for (let i = 0; i < n; i++) {
-      const x = 8.28 * ((i + 0.5) / n - 0.5),
-        y = (j + 0.5) * 0.61
-      if (y < 4.85 && Math.abs(x) < 3.31) continue
-      box(g, stone[(i * 3 + 2 * j) % 5], x, y, 0.008, 8.28 / n - 0.017, 0.596, 0.046)
-    }
-  }
-  for (let j = -12; j <= 12; j++) {
-    const a = j * 0.061
-    box(g, limestone, 4.68 * Math.sin(a), center + 4.68 * Math.cos(a), 0.076, 0.313, 0.71, 0.202).rotation.z =
-      -a
-  }
-  const sign = label(g, 'ERNEST R. GRAHAM UNIVERSITY CENTER', 0, 0, 0.192, 6.99, 0.57, 0, null, '#252120')
+  const band = new T.Shape()
+  band.absarc(0, center, 4.35, pi / 2 + 0.765, pi / 2 - 0.765, true)
+  band.absarc(0, center, 5.01, pi / 2 - 0.765, pi / 2 + 0.765, false)
+  band.closePath()
+  mesh(
+    g,
+    new T.ExtrudeGeometry(band, { depth: 0.18, bevelEnabled: false, curveSegments: 20 }),
+    limestone,
+    0,
+    0,
+    -0.01,
+  )
+  const sign = label(g, 'ERNEST R. GRAHAM UNIVERSITY CENTER', 0, 0, 0.192, 6.99, 0.43, 0, null, '#252120')
   const text = new T.PlaneGeometry(1, 1, 36, 1)
   const p = text.attributes.position
   for (let i = 0; i < p.count; i++) {
     const a = p.getX(i) * 1.49,
-      rad = 4.68 + p.getY(i) * 0.57
+      rad = 4.68 + p.getY(i) * 0.43
     p.setXY(i, rad * Math.sin(a), center + rad * Math.cos(a))
   }
   text.computeBoundingSphere()
@@ -112,6 +109,7 @@ function arch(g) {
   sign.scale.setScalar(1)
   box(g, pink, 0, 8, -4.43, 7.71, 2.58, 7.8)
   box(g, 0xc79684, 0, 8.1, -0.525, 7.71, 0.038, 0.035)
+  for (const x of [-2.56, -1.28, 1.28, 2.56]) box(g, 0xc79684, x, 8, -0.52, 0.021, 2.58, 0.035)
   hip(face(g, 0, -4.43), 8.56, 9.34, 1.17)
   dial(group(g, 0, 7.95, -0.43))
 }
@@ -121,7 +119,8 @@ function access(root) {
   // west flight across the slope so every tread spans the whole ramp.
   const g = face(root, 1271.85, 670)
   box(g, 0xd7cfc1, 2.35, 0.4, -2.48, 16.94, 0.8, 14.36)
-  steps(group(g, 2.35, 0, 4.7), 16.94, 5, [-5.8, -3.94, -2.12, 1.52, 3.36, 5.35, 8.21])
+  steps(group(g, 2.35, 0, 4.7), 16.94, 5, [-4.74, -2.35, 0.04, 2.43])
+  for (let j = 0; j < 5; j++) box(g, 0xc2a798, 2.35, 0.78 - j * 0.16, 5.1 + j * 0.39, 16.94, 0.041, 0.024)
   const ramp = face(g, -6.12, 1.95, -pi / 2)
   for (let j = 0; j < 23; j++) {
     const h = 0.8 * (1 - j / 23)
@@ -132,63 +131,41 @@ function access(root) {
     for (const y of [1.15, 1.48, 1.78])
       box(ramp, bronze, x, y - 0.4, 6.325, 0.054, 0.053, 12.74).rotation.x = Math.atan2(0.8, 12.65)
   }
+  for (const side of [-1, 1])
+    box(ramp, concrete, side * 2.58, 0.49, 6.325, 0.24, 0.94, 12.72).rotation.x = Math.atan2(0.8, 12.65)
+  label(ramp, '♿', 2.58, 0.69, 12.7, 0.23, 0.23)
   arch(g)
   box(g, reveal, 0, 4.43, -6.02, 6.15, 0.53, 7.14)
   box(g, pink, 0, 5.71, -5.68, 8.28, 2.15, 6.39)
   box(g, limestone, 7.13, 3.77, -4.89, 6.05, 0.22, 9.19)
   box(g, pink, 7.13, 4.8, -4.92, 6.05, 1.97, 9.05)
   box(g, 0xe2c6b7, 7.13, 6.54, -6.06, 6.33, 1.57, 5.09)
-  box(g, concrete, 8.49, 2.21, -1.39, 0.31, 2.92, 0.39)
+  // Deep shaded jambs extend to the back wall of the two door bays.
+  for (const s of [-1, 1]) {
+    box(g, 0x998778, s * 3.51, 2.49, -6.05, 1.26, 3.38, 7.04)
+    box(g, bronze, s * 2.83, 2.32, -6.48, 0.1, 3.04, 5.83)
+    box(g, glazing, s * 2.77, 2.3, -6.51, 0.03, 2.78, 5.62)
+    for (let j = 0; j < 4; j++) box(g, bronze, s * 2.74, 2.3, -4.42 - j * 1.39, 0.06, 2.84, 0.065)
+  }
+  for (const z of [-3.1, -5.3, -7.5]) {
+    box(g, bronze, 0, 4.13, z, 0.45, 0.087, 0.45)
+    box(g, 0xffefd5, 0, 4.07, z, 0.36, 0.044, 0.36)
+  }
+  box(g, 0x605249, 0, 0.81, -7.87, 5.42, 0.025, 2.91)
+  box(g, 0x605249, 7.12, 0.81, -7.87, 4.86, 0.025, 2.91)
   windowGrid(g, 3.05, 2.58, -9.54, 14.21, 3.61, 8, 2, bronze, 0.098)
-  entry(g, 0, -9.32, 0.8)
-  entry(g, 7.12, -9.32, 0.8)
-}
-
-function pcElevation(root, plant) {
-  // Follow the three steps in plan as seen on the approach from PC.
-  // Glass remains behind the projecting shoulder, including at the corner.
-  const west = face(root, 1242.6, 650.31, -pi / 2)
-  windowGrid(west, 0, 2.28, 0.055, 21.96, 4.28, 13, 2, bronze, 0.095)
-  for (let i = -3; i <= 3; i++) {
-    const x = i * 3.47
-    box(west, limestone, x, 2.4, 0.61, 0.46, 4.8, 1.16)
-    box(west, 0xd6c7b6, x, 4.34, 0.86, 0.52, 0.68, 1.64)
-  }
-  for (const y of [3.64, 3.99, 4.34]) box(west, limestone, 0, y, 1.26, 22.48, 0.135, 2.35).rotation.x = 0.088
-  box(west, 0xe2cab9, 0, 5.87, 0.13, 22.46, 2.89, 0.46)
-  box(west, glazing, -2.41, 6.09, 0.37, 10.28, 1.04, 0.21)
-  box(west, limestone, -2.41, 6.81, 1.11, 10.64, 0.33, 2.04)
-  box(west, concrete, -2.41, 5.39, 1.11, 10.64, 0.23, 2.04)
-  for (let i = -2; i <= 2; i++) box(west, limestone, -2.41 + i * 2.55, 6.09, 1.11, 0.15, 1.44, 2.04)
-  roof(root, 1244.93, 636.59, 5.31, 5.69, 3.7, 3.54, 0xdcc9b8)
-  const corner = face(root, 1247.65, 634.9, -pi / 2)
-  windowGrid(corner, 0, 1.97, 0.04, 8.69, 3.84, 5, 2, bronze, 0.088)
-  box(corner, concrete, -2.35, 3.78, 1.11, 4.31, 0.29, 2.35)
-  for (const x of [-4.22, -0.91, 3.81]) box(corner, limestone, x, 1.87, 0.43, 0.37, 3.74, 0.94)
-  for (const [x, z, w] of [
-    [1247.24, 632.2, 3.71],
-    [1250.85, 628.5, 3.84],
-  ]) {
-    const bay = face(root, x, z, -pi / 2)
-    box(bay, 0xe0cab5, 0, 5.4, -0.5, w, 3.52, 1.15)
-    box(bay, limestone, 0, 7.23, -0.42, w + 0.31, 0.26, 1.58)
-    for (let i = -2; i <= 2; i++) box(bay, 0xb6a694, i * 0.69, 5.51, 0.085, 0.035, 3.13, 0.052)
-    box(bay, 0x70675e, 0, 3.8, 0.26, w, 0.11, 0.64)
-  }
-  const north = face(root, 1259.42, 626.6, pi)
-  windowGrid(north, 0, 2.05, 0.05, 16.21, 3.91, 10, 2, bronze, 0.112)
-  box(north, limestone, 0, 4.33, 0.74, 16.4, 0.39, 1.69)
-  paving(root, 1244.4, 636, 6.44, 6.38)
-  // Raised wall south of the canopy, short of the returning mall path.
-  box(root, concrete, 1258.2, 0.38, 623.32, 15.83, 0.76, 1.66)
-  box(root, 0x775d49, 1258.2, 0.77, 623.32, 15.41, 0.08, 1.35)
-  for (let j = 0; j < 10; j++) plant(2, 1251.5 + 1.44 * j, 623.32, 1.58)
-  for (const x of [1239.1, 1247.65]) planter(root, plant, x, 625, 1.15)
+  entry(g, -0.58, -9.23, 0.8, 1, 0.88)
+  box(g, 0x55473a, -0.58, 3.86, -9.2, 4.21, 0.39, 0.16)
+  label(g, 'GRAHAM CENTER', -0.58, 3.86, -9.1, 2.34, 0.23, 0, null, '#ede1c7')
+  entry(g, 8.92, -9.32, 0.8, 1, 0.88)
 }
 
 function auditorium(root) {
-  mass(root, south, 0, 7.24, pink)
-  roof(root, 1288.75, 649.3, 41.67, 39.39, 7.23, 1.86, pink)
+  // Lower west and side-entry shoulders leave the clock tower in relief.
+  mass(root, south, 0, 5.4, pink)
+  box(root, pink, 1299.83, 6.32, 656.45, 35.54, 1.84, 25.1)
+  box(root, pink, 1259.45, 5.56, 666.9, 16.6, 0.44, 4.1)
+  roof(root, 1295.79, 649.3, 27.59, 39.39, 5.39, 3.7, pink)
   roof(root, 1287.23, 645.13, 17.58, 9.54, 9.17, 1.03, 0xe8ded1)
   const front = face(root, 1295.9, 669)
   for (let i = -2; i <= 2; i++) {
@@ -198,11 +175,13 @@ function auditorium(root) {
     box(front, limestone, x, 5.69, 0.139, 2.66, 0.13, 0.38)
   }
   const left = face(root, 1259.46, 668.95)
-  for (let j = 1; j <= 3; j++) box(left, 0xbb9385, 0, 1.8 * j, 0.013, 16.55, 0.041, 0.025)
-  for (let i = -2; i <= 2; i++) box(left, 0xbb9385, i * 3.53, 3.61, 0.012, 0.038, 7.23, 0.027)
+  for (let j = 1; j <= 3; j++) box(left, 0xbb9385, 0, 1.43 * j, 0.013, 16.55, 0.018, 0.025)
+  for (let i = -6; i <= 6; i++) box(left, 0xbb9385, i * 1.26, 2.89, 0.012, 0.019, 5.77, 0.027)
+  for (const y of [1.43, 2.86, 4.29]) box(front, 0xbb9385, 0, y + 4.14, 0.012, 27.08, 0.018, 0.027)
+  for (let i = -10; i <= 10; i++) box(front, 0xbb9385, i * 1.26, 6.89, 0.012, 0.019, 4.38, 0.027)
   for (const x of [-4.91, 3.9]) {
-    box(left, reveal, x, 6.34, 0.12, 0.52, 0.73, 0.22)
-    box(left, bronze, x, 6.34, 0.24, 0.25, 0.45, 0.07)
+    box(left, reveal, x, 5.46, 0.12, 0.23, 0.31, 0.22)
+    box(left, bronze, x, 5.46, 0.24, 0.16, 0.23, 0.07)
   }
   // Shallow limestone arches on the south facade end at a small hip.
   const profile = new T.Shape()
@@ -248,11 +227,26 @@ function southCourt(root, plant) {
   }
   for (const s of [-1, 0, 1]) {
     const x = 1253.42 + s * 2.69
-    cyl(root, 0xbbad8a, x, 4.87, 677, 0.062, 9.74)
+    cyl(root, 0xaaa9a4, x, 4.87, 677, 0.062, 9.74)
     cyl(root, 0xcfb16c, x, 9.82, 677, 0.109, 0.17)
-    box(root, [navy, 0xaf4841, white][s + 1], x + 0.65, 9.08, 677, 1.28, 1.01, 0.046)
+    box(root, s === -1 ? navy : white, x + 0.78, 9.08, 677, 1.56, 0.94, 0.036)
+    if (s === 1) {
+      for (let i = -3; i <= 3; i++) box(root, 0xb12b36, x + 0.78, 9.08 + i * 0.144, 677, 1.56, 0.072, 0.043)
+      box(root, navy, x + 0.32, 9.29, 677, 0.64, 0.51, 0.05)
+    } else if (!s) {
+      for (const dir of [-1, 1])
+        box(root, 0xae2737, x + 0.78, 9.08, 677, 1.72, 0.091, 0.044).rotation.z = dir * 0.49
+      cyl(root, 0xd4a537, x + 0.78, 9.08, 677, 0.19, 0.06).rotation.x = pi / 2
+    } else label(root, 'FIU', x + 0.78, 9.08, 677.026, 0.75, 0.38, 0, null)
   }
-  for (const x of [1252.9, 1257.2]) cafe(root, x, 681.6, 0xeec341)
+  // Flush against the outside of the ramp retaining wall, clear of the stairs.
+  const hoop = new T.TorusGeometry(0.34, 0.024, 5, 10, pi)
+  for (let i = 0; i < 7; i++) {
+    const x = 1254.1 + i * 0.63
+    mesh(root, hoop, bronze, x, 0.5, 675.43).rotation.y = pi / 2
+    for (const z of [675.09, 675.77]) box(root, bronze, x, 0.25, z, 0.05, 0.5, 0.05)
+  }
+
   for (const x of [1294.7, 1305.3, 1315.8]) {
     planter(root, plant, x, 683.81, 1.56)
     plant(1, x + 1.85, 676, 8.7)
@@ -267,7 +261,7 @@ function southCourt(root, plant) {
 
 export function southWing(root, plant) {
   auditorium(root)
-  pcElevation(root, plant)
+
   southCourt(root, plant)
   access(root)
   bookstore(root, plant)

@@ -14,16 +14,16 @@ function tower(root) {
   const g = face(root, x, z)
   const octagon = new T.CylinderGeometry(1, 1, 1, 8)
   for (const [finish, y, h, radius] of [
-    [limestone, 6.18, 12.36, r],
-    [concrete, 9.12, 0.29, r + 0.14],
-    [white, 12.42, 0.32, r + 0.34],
-    [0xbdb7a9, 12.65, 0.19, r + 0.48],
+    [limestone, 5.48, 10.96, r],
+    [concrete, 8.42, 0.29, r + 0.14],
+    [white, 11.02, 0.32, r + 0.34],
+    [0xbdb7a9, 11.25, 0.19, r + 0.48],
   ])
     mesh(g, octagon, finish, 0, y, 0, radius, h, radius).rotation.y = pi / 8
   for (let j = 0; j < 8; j++) {
     const side = face(g, 0, 0, (j * pi) / 4)
-    windowGrid(side, 0, 7.17, 3.34, 2.39, 3.66, 2, 1, bronze, 0.066)
-    windowGrid(side, 0, 10.64, 3.34, 2.06, 1.73, 2, 2, bronze, 0.081)
+    windowGrid(side, 0, 6.85, 3.34, 2.39, 3, 2, 1, bronze, 0.066)
+    windowGrid(side, 0, 9.68, 3.34, 2.06, 1.73, 2, 2, bronze, 0.081)
     box(side, limestone, 0, 5.26, 3.35, 2.91, 0.17, 0.27)
     box(side, navy, 0, 4.86, 3.36, 2.83, 0.72, 0.21)
     if (j < 4 || j === 7) {
@@ -58,11 +58,15 @@ function tower(root) {
 function storefront(root) {
   mass(root, shop, 0, 8.74, limestone)
   roof(root, 1332.35, 656.16, 29.48, 24.86, 8.65, 0.63)
-  roof(root, 1333.96, 656.45, 17.77, 10.18, 9.27, 1.05, 0xe0ded7)
+  roof(root, 1333.96, 656.45, 17.77, 10.18, 9.27, 2.07, 0xe0ded7)
   const g = face(root, 1331.17, 668.7)
   windowGrid(g, 0, 4.27, 0.045, 24.93, 7.83, 14, 2, bronze, 0.104)
   box(g, concrete, 0, 4.32, 0.31, 24.93, 0.41, 0.78)
   box(g, awning, 0, 4.16, 0.94, 25.1, 0.17, 1.9)
+  for (const x of [-8, -4, 0, 4, 8]) {
+    box(g, 0x764737, x, 4.72, 0.21, 3.14, 0.32, 0.2)
+    box(g, 0x764737, x, 7.89, 0.21, 3.14, 0.27, 0.2)
+  }
   // Blue rake with exposed purlins and a forked bracket at each pier.
   const rake = group(g, 0, 9.65, 2.44)
   box(rake, 0x7b9fb3, 0, -0.048, 0, 24.22, 0.044, 5.05)

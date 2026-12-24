@@ -1,13 +1,16 @@
 import { box, label } from '../../art.js'
 import { mass, face, windowGrid, concrete } from '../../core-art.js'
 import { glazing } from '../../materials.js'
+import { northArcade } from './arcade.js'
 import { paving } from '../../plazas.js'
 import { rotunda, regular } from './plan.js'
-import { bronze, cafe, entry, limestone, pi, reveal } from './detail.js'
+import { bronze, entry, limestone, pi, reveal } from './detail.js'
 
 function rotundaEnd(root) {
   const [x, z, r] = rotunda
   const g = face(root, x, z, 0.75 * pi)
+  // Keep the barrel cap below the two central mechanical enclosures.
+  g.scale.y = 11.84 / 13.43
   // The glass is only the NE half of a long barrel-ended pavilion.
   // Individual facets catch different parts of the sky as the player turns.
   const n = 18,
@@ -81,15 +84,8 @@ function diagonal(root) {
   paving(g, 27.9, -0.66, 55.8, 6.49)
 }
 
-function northDoors(root, plant) {
-  const g = face(root, 1284.95, 526.6, pi)
-  windowGrid(g, 0, 3.87, 0.035, 19.16, 7.46, 11, 3, 0x889599, 0.088)
-  entry(g, 0, 0.235)
-  box(g, limestone, 0, 7.8, -3.79, 19.63, 0.33, 8.16)
-  box(g, limestone, 0, 3.64, 2.02, 19.46, 0.28, 4.28)
-  for (const u of [-9, -3.34, 3.34, 9]) box(g, concrete, u, 1.82, 3.68, 0.3, 3.64, 0.31)
-  const side = face(root, 1275.3, 530.7, -pi / 2)
-  windowGrid(side, 0, 3.5, 0.04, 7.97, 6.78, 4, 2, 0x9daab0, 0.1)
+function northDoors(root) {
+  northArcade(root)
   const wall = face(root, 1271, 534.8, pi)
   box(wall, 0xe2c184, 0, 4.66, -0.9, 8.41, 9.32, 1.86)
   box(wall, limestone, 0, 9.34, -0.76, 8.55, 0.19, 1.95)
@@ -98,16 +94,15 @@ function northDoors(root, plant) {
     ['Center', 6.27],
   ])
     label(wall, name, 0.55, y, 0.081, 4.1, 1.04, 0, null, '#fff7d4')
-  entry(wall, 0, 0.09)
-  paving(root, 1271.05, 525.52, 8.22, 18.57)
-  paving(root, 1285.1, 521.12, 19.7, 11.01)
-  paving(root, 1286, 515, 18.73, 6.23)
-  for (const z of [513.62, 516.54]) for (const x of [1281.64, 1288, 1291.15]) cafe(root, x, z, 0xe8cb90)
-  for (let j = 0; j < 14; j++) plant(2, 1297.5 + 1.6 * j, 515.2, 1.25)
+  // Return the wall into the glass frame so the recessed side faces
+  // meet the door when viewed from the terrace.
+  for (const x of [-0.79, 1.27]) box(wall, limestone, x, 1.52, 0.29, 0.12, 3.04, 0.55)
+  box(wall, limestone, 0.24, 3, 0.29, 2.18, 0.16, 0.55)
+  entry(wall, 0.24, 0.49, 0, 1, 0.89)
 }
 
-export function foodCourt(root, plant) {
+export function foodCourt(root) {
   diagonal(root)
   rotundaEnd(root)
-  northDoors(root, plant)
+  northDoors(root)
 }

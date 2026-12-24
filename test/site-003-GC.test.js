@@ -7,7 +7,7 @@ import { walkingMap } from '../src/walking.js'
 import { lotSpaces, nearby, route } from '../src/route.js'
 import { onStreet } from '../src/streets.js'
 import { carLength, carWidth } from '../src/vehicle.js'
-import { view } from '../src/sites/003-GC/plan.js'
+import { northArcadeReserve, view } from '../src/sites/003-GC/plan.js'
 import joins from '../src/sites/003-GC/edges.json' with { type: 'json' }
 import walks from '../data/walks.json' with { type: 'json' }
 
@@ -130,25 +130,92 @@ test('Graham Center exterior and public thresholds', async (t) => {
     'The central shoulders, two high returns and long glass end break the old flat silhouette',
     () => {
       for (const [x, z, h] of [
-        [1259, 522, 13.4],
-        [1251, 530, 13.4],
-        [1240, 576, 16.7],
-        [1298, 576, 16.7],
-        [1252, 589, 14],
-        [1253, 601, 9.3],
-        [1344, 516, 10.6],
-        [1326, 561, 6.3],
+        [1259, 522, 11.84],
+        [1251, 530, 11.84],
+        [1240, 576, 15.24],
+        [1298, 576, 15.24],
+        [1252, 589, 12.81],
+        [1253, 601, 8.69],
+        [1344, 516, 6.27],
+        [1344, 533, 8.4],
+        [1326, 561, 4.98],
         [1298, 656, 9.2],
       ]) {
         close(hit([x, 30, z], [x, 0, z]).point.y, h, 0.25)
       }
       assert.equal(walk.floor(1259, 522), null)
       assert.equal(walk.floor(1345.85, 667.37), null)
-      assert.equal(hit([1215, 2, 631.64], [1256, 2.82, 631.64]).object.material, glazing)
+      close(hit([1215, 2, 631.64], [1256, 2, 631.64]).point.x, 1247.46, 0.1)
     },
   )
 
-  await t.test('Walk across the seam, along the palm arcade and under the CW4 cantilever', () => {
+  await t.test('PC approach passes the fenced yard and reaches the recessed stone doorway', () => {
+    const front = (z, y = 1.15) => hit([1238, y, z], [1243, y, z]).point.x
+    close(front(647.9), 1242.37)
+    for (const side of [-1, 1]) {
+      close(front(647.9 + side * 1.48), 1241.19)
+      close(front(647.9 + side * 1.28), 1242.51)
+      close(front(647.9 + side * 3.28, 2), 1241.34)
+      assert.equal(walk.floor(1240, 647.9 + side * 3.28), null)
+    }
+    close(front(647.9, 2.88), 1241.19)
+    close(hit([1245, 15, 648], [1245, 0, 648]).point.y, 5.4)
+    crossing([
+      [1237.4, 680],
+      [1237.4, 632],
+    ])
+    crossing([
+      [1237.4, 647.9],
+      [1241.82, 647.9],
+    ])
+    assert.equal(walk.floor(1239.41, 636), null)
+  })
+
+  await t.test('The fountain stairs lead east to both recessed door pairs below the window band', () => {
+    for (const z of [581.7, 584.9]) {
+      crossing(
+        [
+          [1225, 583.5],
+          [1249, 583.5],
+          [1249, z],
+          [1250.64, z],
+        ],
+        0.64,
+      )
+      for (const dz of [-0.425, 0.425]) {
+        const leaf = hit([1246, 2.05, z + dz], [1252, 2.05, z + dz])
+        assert.equal(leaf.object.material, glazing)
+        close(leaf.point.x, 1251.21)
+      }
+      assert.equal(walk.floor(1251.5, z, 0.64), null)
+    }
+    for (let i = 0; i < 4; i++) close(walk.floor(1231.89 + 0.39 * (i + 0.5), 583.5, 0.16 * i), 0.16 * (i + 1))
+    close(hit([1227, 15, 578], [1227, 0, 578]).point.y, 4.5)
+    close(hit([1246, 4, 583.3], [1252, 4, 583.3]).point.x, 1247.59)
+    assert.equal(hit([1246, 5.5, 583.3], [1252, 5.5, 583.3]).object.material, glazing)
+    crossing([
+      [1218, 593],
+      [1218, 602.8],
+      [1236, 602.8],
+      [1236, 593],
+    ])
+    assert.equal(walk.floor(1226, 594.84), null)
+    for (const x of [1223.42, 1225.14, 1229.87, 1231.55])
+      assert.equal(hit([x, 2.12, 582], [x, 2.12, 580]).object.material, glazing)
+  })
+
+  await t.test('Both diagonal flights meet the raised service landing', () => {
+    const span = Math.hypot(10.5, 6.5)
+    function point(u, v) {
+      return [1217.25 + (10.5 * u - 6.5 * v) / span, 577.35 + (6.5 * u + 10.5 * v) / span]
+    }
+    for (const s of [-1, 1]) {
+      const u = s < 0 ? -2 : 1.72
+      crossing([point(s * (span / 2 + 2.7), 2.64), point(u, 2.64), point(u, 0.91)], 0.96)
+    }
+  })
+
+  await t.test('Walk across the seam, along the open palm walk and under the CW4 cantilever', () => {
     const [
       {
         point: [x, , z],
@@ -179,26 +246,87 @@ test('Graham Center exterior and public thresholds', async (t) => {
       [1214.5, 555.5],
     ])
     for (const x of [1242, 1257, 1265]) {
-      assert.ok(hit([x, 2.6, 615], [x, 4, 615]))
+      for (const z of [613.25, 615, 616.75]) assert.equal(hit([x, 0.3, z], [x, 8, z]), undefined)
       assert.equal(hit([x, 2.6, 614], [x, 2.6, 616]), undefined)
+    }
+    for (const z of [612.62, 613.5]) {
+      crossing([
+        [1261, 615],
+        [1264, 615],
+        [1266.3, z],
+        [1266.94, z],
+      ])
+      const leaf = hit([1265, 1.7, z], [1268, 1.7, z])
+      assert.equal(leaf.object.material, glazing)
+      close(leaf.point.x, 1267.46)
     }
     assert.equal(walk.floor(1268, 615), null)
     crossing([
       [1285, 508],
-      [1285, 525.45],
+      [1285, 517.7],
+    ])
+    crossing([
+      [1280.4, 508],
+      [1280.4, 517.65],
     ])
     crossing([
       [1269, 509],
       [1271, 519],
       [1271, 533.6],
     ])
-    for (const x of [1335.92, 1352.28])
+    // The ballroom has one central pair at the apex of a solid bow.
+    crossing([
+      [1344.45, 502],
+      [1344.45, 512.2],
+    ])
+    for (const x of [1344, 1344.9]) {
+      const door = hit([x, 1.7, 510], [x, 1.7, 514])
+      assert.equal(door.object.material, glazing)
+      close(door.point.z, 512.73)
+    }
+    for (const x of [1335.92, 1352.28]) {
       crossing([
         [x, 511],
-        [x, 519.7],
+        [x, 513.1],
       ])
+      assert.equal(walk.floor(x, 515), null)
+    }
     assert.equal(walk.floor(1285, 526.8), null)
     assert.equal(walk.floor(1271, 535), null)
+  })
+
+  await t.test('North arcade wraps the low café wing and leads to the ballroom doors', () => {
+    const [left, top, width, depth] = northArcadeReserve
+    for (const [x, z] of [
+      [1316.69, 517.86],
+      [1281.46, 518.41],
+      [1303.84, 516.52],
+    ]) {
+      assert.ok(x > left && x < left + width && z > top && z < top + depth)
+    }
+    crossing([
+      [1321, 516.9],
+      [1274, 516.9],
+      [1274, 529],
+    ])
+    for (const x of [1279.35, 1304.3, 1318.4]) {
+      crossing([
+        [x, 516.9],
+        [x, 517.7],
+      ])
+      for (const dx of [-0.44, 0.44]) {
+        const pane = hit([x + dx, 1.67, 517], [x + dx, 1.67, 520])
+        assert.equal(pane.object.material, glazing)
+        close(pane.point.z, 518.54, 0.06)
+      }
+    }
+    for (const x of [1274, 1285, 1304, 1318]) {
+      close(hit([x, 2.15, 516.9], [x, 5, 516.9]).point.y, 3.395, 0.16)
+    }
+    close(hit([1285, 10, 523], [1285, 0, 523]).point.y, 4.67)
+    assert.equal(walk.floor(1285, 519.3), null)
+    assert.equal(walk.floor(1309, 513.66), null)
+    assert.equal(walk.floor(1274, 524), 0)
   })
 
   await t.test('Stairs and the low west ramp reach both shaded entrances without crossing a pier', () => {
@@ -222,6 +350,11 @@ test('Graham Center exterior and public thresholds', async (t) => {
       assert.ok(hit([x, 2, 672], [x, 2, 669]))
     }
     close(hit([1271.85, 2, 669.4], [1271.85, 7, 669.4]).point.y, 4.23)
+    for (const x of [1270.83, 1271.71, 1280.33, 1281.21]) {
+      const leaf = hit([x, 2.5, 664], [x, 2.5, 660])
+      assert.equal(leaf.object.material, glazing)
+      close(leaf.point.z, x < 1275 ? 660.89 : 660.8)
+    }
     const landing = walk.landing(1272, 668, undefined, undefined, view)
     assert.ok(landing.z > 688 && Math.cos(landing.angle) < -0.97)
     assert.equal(walk.cameraDistance(landing, landing.angle, 4, 2.6), 4)
@@ -278,7 +411,26 @@ test('Graham Center exterior and public thresholds', async (t) => {
       const first = hit(cam.position.toArray(), p)
       if (first) assert.ok(first.point.distanceTo(new Vector3(...p)) < 0.54)
     }
-    assert.ok(hit([1240, 1.7, 615], [1267.4, 3.1, 615]).object.material.map)
+    assert.ok(hit([1240, 1.7, 615], [1267.4, 3.1, 613.06]).object.material.map)
+  })
+
+  await t.test('Ballroom return and dock pedestrian doors remain clear of the shutters', () => {
+    crossing([
+      [1369, 544.5],
+      [1365.4, 544.5],
+    ])
+    crossing([
+      [1351.8, 557],
+      [1351.8, 553.2],
+    ])
+    for (const dx of [-0.44, 0.44]) {
+      const east = hit([1371, 1.5, 544.5 + dx], [1364, 1.5, 544.5 + dx])
+      const dock = hit([1351.8 + dx, 1.5, 558], [1351.8 + dx, 1.5, 552])
+      assert.equal(east.object.material, glazing)
+      assert.equal(dock.object.material, glazing)
+      close(east.point.x, 1364.69)
+      close(dock.point.z, 552.595)
+    }
   })
 
   await t.test('Both service approaches fit a swept car, including a turn into the unoccupied bay', () => {

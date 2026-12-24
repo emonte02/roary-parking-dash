@@ -1,33 +1,39 @@
+import { westCourt } from './west.js'
 import { box, label } from '../../art.js'
 import { glazing } from '../../materials.js'
 import { mass, face, windowGrid, concrete } from '../../core-art.js'
 import { paving, planter } from '../../plazas.js'
-import { dining, shore } from './plan.js'
-import { bronze, cafe, entry, frontage, limestone, pi, reveal, roof } from './detail.js'
+import { ballroomX, bow, dining, diningUpper, dockWing, shore } from './plan.js'
+import { bronze, entry, frontage, limestone, pi, reveal, roof } from './detail.js'
 import { southWing } from './south.js'
 import { foodCourt } from './north.js'
 
 function centralTerraces(root) {
   // A broad low shoulder, a taller cross with short arms, then two small
   // towers. The north shoulder extends considerably farther to the west.
-  roof(root, 1261.4, 559, 62.8, 8.7, 6, 3.25)
-  roof(root, 1270, 584.4, 44.6, 41.8, 6, 3.15)
-  roof(root, 1269.9, 579, 44.4, 31.6, 9.1, 4.72, 0xe3ded2)
-  roof(root, 1265.9, 575.9, 71.7, 9.4, 6, 7.5, 0xdcd7ca)
+  roof(root, 1261.4, 559, 62.8, 8.7, 6, 2.53)
+  roof(root, 1240.25, 572.1, 15.5, 17, 6.21, 1.86, 0xe7e4db)
+  roof(root, 1270, 584.4, 44.6, 41.8, 6, 2.55)
+  roof(root, 1269.9, 579, 44.4, 31.6, 8.49, 4.17, 0xe3ded2)
+  roof(root, 1275.5, 575.9, 52.5, 9.4, 6, 6.62, 0xdcd7ca)
   for (const [x, w] of [
     [1242.2, 13.3],
     [1296.5, 10],
   ]) {
-    roof(root, x, 575.9, w, 10.1, 13.47, 3.12, 0xeeeae0)
+    if (x < 1250) roof(root, x, 573.2, w, 5.7, 6, 6.62)
+    const center = x < 1250 ? 573.2 : 575.9,
+      depth = x < 1250 ? 5.7 : 10.1
+    roof(root, x, center, w, depth, 12.61, 2.48, 0xeeeae0)
     for (const dir of [-1, 1]) {
-      const side = face(root, x, 575.9 + dir * 5.05, dir === 1 ? 0 : pi)
+      const side = face(root, x, center + (dir * depth) / 2, dir === 1 ? 0 : pi)
       for (let j = -2; j <= 2; j++) {
-        box(side, reveal, j * 1.66, 15.07, 0.04, 1.29, 1.62, 0.11)
-        for (let h = 0; h < 4; h++) box(side, 0xb0aaa0, j * 1.66, 14.52 + h * 0.36, 0.15, 1.35, 0.095, 0.19)
+        box(side, reveal, j * 1.66, 13.92, 0.04, 1.29, 1.62, 0.11)
+        for (let h = 0; h < 4; h++) box(side, 0xb0aaa0, j * 1.66, 13.37 + h * 0.36, 0.15, 1.35, 0.095, 0.19)
       }
     }
   }
   for (let j = 0; j < 4; j++) {
+    if (j === 3) continue // Separate west window groups facing the garden
     const eastWest = j % 2 === 1
     const g = face(root, 1269.9, 579, (j * pi) / 2)
     const d = eastWest ? 22.2 : 15.8
@@ -37,45 +43,23 @@ function centralTerraces(root) {
           [11, 7.5],
         ]
       : [[0, 41.6]]) {
-      box(g, glazing, x, 11.86, d + 0.03, w, 1.56, 0.14)
-      box(g, limestone, x, 10.97, d + 0.31, w + 0.32, 0.27, 0.88)
-      box(g, limestone, x, 12.87, d + 0.44, w + 0.37, 0.22, 1.13)
+      box(g, glazing, x, 10.87, d + 0.03, w, 1.56, 0.14)
+      box(g, limestone, x, 9.98, d + 0.31, w + 0.32, 0.27, 0.88)
+      box(g, limestone, x, 11.88, d + 0.44, w + 0.37, 0.22, 1.13)
       const n = Math.round(w / 3.52)
-      for (let i = 0; i <= n; i++) box(g, concrete, x + w * (i / n - 0.5), 11.91, d + 0.18, 0.24, 1.98, 0.52)
+      for (let i = 0; i <= n; i++) box(g, concrete, x + w * (i / n - 0.5), 10.92, d + 0.18, 0.24, 1.98, 0.52)
     }
   }
-  // Deep returns along the palm court. Thin blades shade each bank.
-  const west = face(root, 1248.2, 595.45, -pi / 2)
-  windowGrid(west, 0, 3, 0.05, 18.7, 5.49, 10, 2, bronze, 0.1)
-  for (let i = -3; i <= 3; i++) box(west, limestone, i * 3.08, 2.9, 0.74, 0.42, 5.8, 1.61)
-  for (const y of [3.31, 5.69, 6.08]) box(west, concrete, 0, y, 0.9, 19.2, 0.21, 2.05)
-  box(west, glazing, 0, 7.65, 0.56, 17.6, 1.45, 0.16)
-  box(west, concrete, 0, 7.8, 0.45, 19, 3, 0.19)
-  box(west, limestone, 0, 8.45, 1.05, 19.44, 0.18, 1.2)
-  const terrace = face(root, 1235.5, 580.6)
-  windowGrid(terrace, 0, 2.66, 0.05, 25.4, 4.97, 14, 2, bronze, 0.1)
-  box(terrace, limestone, 0, 5.53, 1.45, 26, 0.47, 3.23)
-  for (let j = -3; j <= 3; j++) box(terrace, concrete, j * 4.1, 2.71, 2.61, 0.45, 5.42, 0.46)
-  paving(root, 1238, 584.3, 18.8, 7.3)
 }
 
-function shadedWalk(root, plant) {
+function palmWalk(root, plant) {
   const g = face(root, 1267.8, 615, -pi / 2)
   windowGrid(g, 0, 2.89, 0.04, 10.64, 5.68, 6, 2, bronze, 0.11)
-  entry(g, 0, 0.22)
-  box(g, 0x374961, 0, 3.1, 0.29, 3.79, 0.39, 0.58)
-  label(g, 'GRAHAM CENTER', 0, 3.1, 0.595, 3.61, 0.36, 0, null)
-  // The covered branch ends at the mall walk. Leave the PC seam and
-  // through paving to the campus, including the junction at the fountain.
-  const walk = face(root, 1251.8, 615)
+  entry(g, -1.94, 0.22, 0, 1, 0.88)
+  box(g, 0x374961, -1.94, 3.1, 0.29, 3.79, 0.39, 0.58)
+  label(g, 'GRAHAM CENTER', -1.94, 3.1, 0.595, 3.61, 0.36, 0, null)
+  // The palms flank an open walk. The light strip on the aerial is paving.
   for (const s of [-1, 1]) {
-    box(walk, 0xede6d3, 0, 3.57, 1.18 * s, 32.3, 0.14, 2.56).rotation.x = s * 0.24
-    box(walk, bronze, 0, 3.25, 2.33 * s, 32, 0.16, 0.14)
-    for (let j = 0; j <= 8; j++) {
-      const x = -15.6 + 3.9 * j
-      box(walk, 0xb4aea2, x, 3.66, 1.18 * s, 0.105, 0.19, 2.6).rotation.x = s * 0.24
-      if (j % 2 === 0) box(walk, concrete, x, 1.65, 2.03 * s, 0.27, 3.3, 0.27)
-    }
     for (let j = 0; j < 8; j++) {
       const x = 1240 + j * 3.33,
         z = 615 + s * 4.7
@@ -83,42 +67,72 @@ function shadedWalk(root, plant) {
       plant(2, x, z, 1.13)
     }
   }
-  box(walk, 0xd1c098, 0, 3.89, 0, 32.4, 0.14, 0.19)
+
   paving(root, 1264, 615, 7.5, 9.6)
-  for (const x of [1231.2, 1235]) cafe(root, x, 586.35, 0xe6c078)
 }
 
 function ballroom(root) {
-  roof(root, 1331.4, 537, 69.1, 30.46, 6, 1.43)
-  roof(root, 1310.9, 528.6, 22.7, 13.08, 7.45, 1.84)
-  roof(root, 1344.1, 532.75, 42.8, 24.5, 7.45, 3.39, 0xe3d3bd)
-  const fore = face(root, 1344.1, 520.8, pi)
-  // Close the crescent between the projecting sunshade and the hall.
-  const crescent = Array.from({ length: 15 }, (_, i) => {
-    const x = (i - 7) * 2.68
-    return [x, 7.16 - 0.0138 * x * x]
-  })
-  mass(fore, [...crescent, [18.76, -0.5], [-18.76, -0.5]], 7.68, 10.61, limestone)
-  const bow = (x) => 7.25 - 0.0138 * x * x
-  for (let i = -5; i <= 5; i++) {
-    const x = i * 3.3
-    const bay = face(fore, x, bow(x), Math.atan(0.0276 * x))
-    box(bay, limestone, 0, 9.13, -0.89, 3.59, 2.77, 2.01)
-    box(bay, concrete, 0, 10.57, -0.85, 3.62, 0.19, 2.27)
-    box(bay, glazing, 0, 8.16, 0.12, 3.38, 0.68, 0.12)
-    box(bay, concrete, 0, 7.74, -0.91, 3.54, 0.25, 2.55)
-    if (i % 2 === 0) box(bay, limestone, 0, 3.83, -0.38, 0.58, 7.66, 0.72)
+  roof(root, 1344.2, 537, 43.5, 30.46, 6, 1.43)
+  roof(root, 1344.1, 532.75, 42.8, 24.5, 7.45, 0.83, 0xe3d3bd)
+  const fore = face(root, ballroomX, 513.2, pi)
+  const sand = 0xdac6b8
+  // Five recessed window bays per side, with a continuous stone sill
+  // and a pale cornice stepping down towards the ends of the bow.
+  for (const sign of [-1, 1]) {
+    for (let i = 0; i < bow.length - 1; i++) {
+      const [x, z] = bow[i],
+        [u, v] = bow[i + 1]
+      const w = Math.hypot(u - x, v - z)
+      const bay = face(fore, (sign * (x + u)) / 2, 513.2 - (z + v) / 2, sign * Math.atan2(v - z, u - x))
+      box(bay, limestone, 0, 2.12, 0.02, w + 0.05, 4.24, 0.18)
+      if (i === 4) {
+        // End doors beside the glass-block towers.
+        entry(bay, 0, 0.28, 0, 1, 0.89)
+        box(bay, glazing, 0, 3.09, 0.25, 1.95, 0.34, 0.11)
+      } else {
+        box(bay, 0xa79c8e, 0, 0.46, 0.13, w - 1.05, 0.92, 0.19)
+        box(bay, limestone, 0, 0.93, 0.18, w - 0.96, 0.09, 0.28)
+        box(bay, bronze, 0, 2.12, 0.12, w - 1.12, 2.29, 0.076)
+        box(bay, glazing, 0, 2.12, 0.16, w - 1.23, 2.16, 0.06)
+        box(bay, bronze, 0, 2.12, 0.21, 0.05, 2.19, 0.07)
+        box(bay, bronze, 0, 2.64, 0.21, w - 1.14, 0.052, 0.07)
+      }
+      for (const side of [-1, 1]) box(bay, limestone, (side * (w - 0.54)) / 2, 2.12, 0.2, 0.59, 4.24, 0.54)
+      const height = 1.52 - i * 0.095
+      box(bay, limestone, 0, 4.24 + height / 2, 0.17, w + 0.08, height, 0.67)
+      box(bay, sand, 0, 5.98, -0.12, w + 0.08, 1.11, 0.5)
+      box(bay, limestone, 0, 6.55, -0.13, w + 0.1, 0.075, 0.58)
+    }
+    const tower = face(fore, sign * 19.64, -4.02)
+    box(tower, sand, 0, 3.84, -1.73, 3.89, 7.68, 3.55)
+    for (let j = 1; j < 7; j++) box(tower, 0xb39d90, 0, j * 1.095, 0.055, 3.87, 0.023, 0.027)
+    for (const x of [-0.68, 0.68]) box(tower, 0xb39d90, x, 3.83, 0.055, 0.024, 7.65, 0.026)
+    const flank = face(tower, sign * 1.95, -1.73, (sign * pi) / 2)
+    windowGrid(flank, 0, 6.03, 0.056, 1.26, 1.04, 4, 4, 0x807d75, 0.03)
+    windowGrid(tower, 0, 6.03, 0.056, 1.26, 1.04, 4, 4, 0x807d75, 0.03)
+    box(fore, bronze, sign * 1.65, 1.47, 0.31, 0.61, 0.82, 0.07)
+    box(fore, bronze, sign * 1.56, 2.92, 0.39, 0.26, 0.39, 0.3)
+    box(fore, 0xffefc8, sign * 1.56, 2.67, 0.4, 0.17, 0.14, 0.19)
   }
-  for (const x of [-19.76, 19.76]) {
-    box(fore, 0xd8c7ac, x, 5.52, 1.75, 3.88, 11.04, 3.78)
-    box(fore, limestone, x, 11.21, 1.75, 4.02, 0.32, 4.02)
-  }
-  windowGrid(fore, 0, 3.66, 0.03, 35.52, 7, 19, 3, bronze, 0.11)
-  for (const x of [-8.18, 8.18]) entry(fore, x, 0.24)
-  paving(fore, 0, 4.5, 35.5, 9.1)
+  box(fore, limestone, 0, 3.29, 0.09, 4.42, 6.58, 0.36)
+  entry(fore, 0, 0.35, 0, 1, 0.89)
+  box(fore, glazing, 0, 3.12, 0.335, 1.94, 0.42, 0.12)
+  for (const [name, y, width, height] of [
+    ['ERNEST R. GRAHAM', 4.89, 3.03, 0.34],
+    ['UNIVERSITY CENTER', 4.57, 3.15, 0.34],
+    ['BALLROOM', 3.73, 1.24, 0.19],
+  ])
+    label(fore, name, 0, y, 0.29, width, height, 0, null, '#44382e')
+  for (let j = -1; j <= 1; j++)
+    for (let i = -1; i <= 1; i++) box(fore, 0x9e988c, i * 0.22, 5.47 + j * 0.22, 0.29, 0.2, 0.2, 0.07)
+  paving(fore, 0, -1, 35.5, 8.6)
+  // The pedestrian return is inset from the east face and opens to the path.
+  const eastReturn = face(root, 1364.5, 544.5, pi / 2)
+  entry(eastReturn, 0, 0.07, 0, 1, 0.89)
+  paving(eastReturn, 0, 2.05, 4.45, 4.1)
   const side = face(root, 1365.8, 531, pi / 2)
   for (let i = -2; i <= 2; i++) {
-    box(side, limestone, i * 4.3, 5.22, -0.17, 0.68, 10.45, 0.89)
+    box(side, limestone, i * 4.3, 4.14, -0.17, 0.68, 8.28, 0.89)
     box(side, glazing, i * 4.3 + 1, 3.46, -0.02, 1.02, 6.1, 0.19)
   }
 }
@@ -126,6 +140,7 @@ function ballroom(root) {
 function serviceAndLake(root, plant) {
   // Two separate cul-de-sacs. The loading return ends short of the live
   // driving surface and the south curb is left free for the parked vans.
+  mass(root, dockWing, 0, 4.98, 0xd6d3c9)
   const dock = face(root, 1333.6, 561.85, pi / 2)
   for (const x of [-5.25, 0, 5.25]) {
     box(dock, reveal, x, 2.18, 0.045, 4.39, 4.35, 0.13)
@@ -134,9 +149,13 @@ function serviceAndLake(root, plant) {
   }
   box(dock, limestone, 0, 4.74, 1.38, 18.9, 0.33, 3.21)
   paving(root, 1335.36, 562.1, 3.43, 18.92)
+  // Sectional shutters on the opposite loading return face the service lane.
   const loading = face(root, 1350, 552.4)
-  for (const x of [-9, -3, 3, 9]) {
-    box(loading, 0x998e80, x, 1.87, 0.05, 4.56, 3.74, 0.16)
+  entry(loading, 1.8, 0.075, 0, 1, 0.88)
+  paving(loading, 0, 0.69, 31.9, 1.4)
+  for (const x of [-9, -3, 9]) {
+    box(loading, 0x635e56, x, 1.87, 0.05, 4.56, 3.74, 0.16)
+    for (let j = 0; j < 8; j++) box(loading, 0xb2b0a8, x, 0.28 + j * 0.45, 0.14, 4.16, 0.43, 0.06)
     box(loading, limestone, x, 3.86, 0.37, 5.07, 0.24, 0.89)
   }
   const lane = face(root, 1291.9, 620.55, pi / 2)
@@ -162,11 +181,13 @@ function serviceAndLake(root, plant) {
 }
 
 export function grahamCenter(root, plant) {
-  mass(root, dining, 0, 6.27, 0xe6daca)
+  mass(root, dining, 0, 4.5, 0xe6daca)
+  mass(root, diningUpper, 4.5, 6.27, 0xe6daca)
   centralTerraces(root)
-  foodCourt(root, plant)
+  foodCourt(root)
   ballroom(root)
   serviceAndLake(root, plant)
-  shadedWalk(root, plant)
+  palmWalk(root, plant)
+  westCourt(root, plant)
   southWing(root, plant)
 }

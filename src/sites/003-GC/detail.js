@@ -4,7 +4,7 @@ import { clearForProp } from '../../route.js'
 import { face, concrete } from '../../core-art.js'
 import { glazing } from '../../materials.js'
 
-export const pink = 0xe5bcae,
+export const pink = 0xe5c3bb,
   limestone = 0xeee8d8,
   bronze = 0x39393a,
   reveal = 0x827768
@@ -16,16 +16,18 @@ export function frontage(root, [x, z], [u, v]) {
   return [g, Math.hypot(u - x, v - z)]
 }
 
-export function entry(g, x, z, base = 0, pairs = 2) {
+export function entry(g, x, z, base = 0, pairs = 2, leaf = 0.9) {
   const p = group(g, x, base, z)
-  const w = 1.96 * pairs
+  const w = 2 * leaf * pairs
   box(p, bronze, 0, 1.46, 0, w + 0.18, 2.92, 0.13)
   box(p, glazing, 0, 2.6, 0.07, w, 0.47, 0.06)
   for (let i = 0; i < 2 * pairs; i++) {
-    const u = 0.98 * (i + 0.5 - pairs)
-    box(p, glazing, u, 1.22, 0.08, 0.9, 2.12, 0.08)
+    const u = leaf * (i + 0.5 - pairs)
+    box(p, glazing, u, 1.22, 0.08, leaf - 0.075, 2.12, 0.08)
+    box(p, bronze, u, 1.03, 0.135, leaf - 0.05, 0.075, 0.04)
+    if (i) box(p, bronze, u - leaf / 2, 2.62, 0.11, 0.047, 0.52, 0.045)
     box(p, 0xbfb9a9, u + (i % 2 ? -0.32 : 0.32), 1.14, 0.19, 0.045, 0.49, 0.08)
-    box(p, 0xaaa79c, u, 0.12, 0.09, 0.91, 0.21, 0.07)
+    box(p, 0xaaa79c, u, 0.12, 0.09, leaf - 0.07, 0.21, 0.07)
   }
 }
 

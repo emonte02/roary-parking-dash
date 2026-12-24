@@ -23,12 +23,29 @@ export const shore = [
   [1344.5, 575.7],
 ]
 
+// The ballroom projects north to a short flat portal. The wall, glass
+// and walkable boundary all follow the same chord endpoints.
+export const ballroomX = 1344.45
+export const bow = Array.from({ length: 6 }, (_, i) => {
+  const x = 2.2 + i * 3.18
+  return [x, 513.2 + 0.016 * (x * x - 2.2 ** 2)]
+})
+const ballroomFront = [1, -1].flatMap((sign) =>
+  (sign === 1 ? bow.toReversed() : bow).map(([x, z]) => [ballroomX + sign * x, z]),
+)
+
+// The flat service wing steps down from the two taller lake-side volumes.
+export const dockWing = rect(1312.6, 552.4, 1333.6, 571.3)
+// One-storey corner under the returning canopy, separate from the high hall.
+export const cafeWing = rect(1275.4, 518.85, 1296.4, 534.8)
 export const dining = [
   [1206, 565.6],
   [1212, 574.1],
   [1222.5, 580.6],
-  [1249.6, 580.6],
-  [1249.6, 586],
+  [1232.5, 580.6],
+  // The upper storey bridges the west landing. The ground wall is recessed.
+  [1251.4, 580.6],
+  [1251.4, 586],
   [1248.2, 586],
   [1248.2, 604.9],
   [1260, 604.9],
@@ -43,28 +60,31 @@ export const dining = [
   ...shore,
   [1312.6, 575.7],
   [1312.6, 571.3],
-  [1333.6, 571.3],
-  [1333.6, 552.4],
+  [1312.6, 552.4],
   [1366, 552.4],
   [1366, 546.9],
   [1364.5, 546.9],
   [1364.5, 541],
   [1365.8, 541],
   [1365.8, 520.8],
-  [1322.4, 520.8],
-  [1322.4, 519.3],
-  [1299.5, 519.3],
-  [1299.5, 521.5],
-  [1294.6, 521.5],
-  [1294.6, 526.6],
-  [1275.3, 526.6],
-  [1275.3, 534.8],
+  [1365.8, 517.2],
+  [1362.15, 517.2],
+  ...ballroomFront,
+  [1326.75, 517.2],
+  [1322.65, 517.2],
+  [1322.65, 518.85],
+  [1296.4, 518.85],
+  [1296.4, 534.8],
   [1266.8, 534.8],
   [1266.8, 532.6],
   [1262.8, 528.6],
   [1254, 524.2],
   [1245.5, 526.1],
 ]
+
+// Use the same east perimeter above the low fountain wing. Split at
+// the roof return so the low parapet does not carry the full second level.
+export const diningUpper = [...dining.slice(3), [1232.5, 539.1], [1232.5, 561.8]]
 
 export const south = [
   [1242.6, 639.3],
@@ -93,5 +113,17 @@ export const south = [
 ]
 export const shop = rect(1317.6, 644, 1347.3, 668.7)
 export const lantern = [1345.85, 667.37, 3.61]
-export const GC = [dining, south, shop, regular(...rotunda, 32), regular(...lantern, 8, Math.PI / 8)]
+export const GC = [
+  dining,
+  dockWing,
+  cafeWing,
+  south,
+  shop,
+  regular(...rotunda, 32),
+  regular(...lantern, 8, Math.PI / 8),
+]
 export const view = [1273, 2.6, 697, 1272, 4.5, 669]
+
+// Integration input for the shared planting mask. Keep generated trees,
+// benches and verge flowers off the covered pavement and the café threshold.
+export const northArcadeReserve = [1272.4, 515, 50.4, 4.4]
