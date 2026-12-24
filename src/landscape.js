@@ -740,6 +740,15 @@ export function parkedCars(scene, spaces, cover) {
   )
   const matrix = new T.Matrix4()
   const shadow = new T.Matrix4().makeRotationX(-Math.PI / 2).scale(new T.Vector3(4.3, 6.9, 1))
+  // Swap individual surface cars out of all five static passes during a shuttle impact.
+  const visibility =
+    cover &&
+    occupied.map((bay) => {
+      const normal = cover(bay)
+      return (origin, view, d) =>
+        scene.userData.displacedCars?.has(bay) ? Infinity : normal ? normal(origin, view, d) : d
+    })
+  if (cover) scene.userData.parkedPaint = new WeakMap()
   const close = closeCar,
     far = farCar
   for (const [geometry, material, tint, min, max] of [
@@ -751,7 +760,7 @@ export function parkedCars(scene, spaces, cover) {
   ]) {
     const cars = new T.InstancedMesh(geometry, material, occupied.length)
     cars.userData.lodRange = [min, max]
-    if (cover) cars.userData.cover = occupied.map(cover)
+    if (visibility) cars.userData.cover = visibility
     cars.userData.distant = geometry === distant
     occupied.forEach(({ x, z, angle }, i) => {
       const seed = Math.floor(x * 7 + z * 17)
@@ -759,6 +768,8 @@ export function parkedCars(scene, spaces, cover) {
       if (geometry === plane) matrix.multiply(shadow)
       cars.setMatrixAt(i, matrix.setPosition(x, geometry === plane ? 0.082 : 0.032, z))
       if (tint) cars.setColorAt(i, palette[seed % palette.length])
+      if (cover && geometry === metal)
+        scene.userData.parkedPaint.set(occupied[i], palette[seed % palette.length].getHex())
     })
     scene.add(cars)
   }

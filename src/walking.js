@@ -162,7 +162,7 @@ export function walkingMap(architecture, foliage) {
   // A custom ground plan already contains every wing of the complex.
   for (const [code, rings] of buildings) if (!groundPlans[code]) polygon(rings, Infinity)
   for (const floors of Object.values(groundPlans)) for (const ring of floors) polygon([ring], Infinity)
-  function box(x, z, width, depth, angle, low, top, step = false) {
+  function box(x, z, width, depth, angle, low, top, step = false, bay) {
     const c = Math.cos(angle),
       s = Math.sin(angle)
     const rx = Math.abs(c * width) + Math.abs(s * depth),
@@ -171,6 +171,7 @@ export function walkingMap(architecture, foliage) {
       low,
       top,
       step,
+      bay,
       hit: (u, v, pad) =>
         Math.abs((u - x) * c - (v - z) * s) < width + pad &&
         Math.abs((u - x) * s + (v - z) * c) < depth + pad,
@@ -178,7 +179,17 @@ export function walkingMap(architecture, foliage) {
   }
   for (const bay of lotSpaces) {
     if (!bay.open)
-      box(bay.x, bay.z, carWidth / 2, bay.use === 'fleet' ? 2.35 : carLength / 2, bay.angle, 0, 1.62)
+      box(
+        bay.x,
+        bay.z,
+        carWidth / 2,
+        bay.use === 'fleet' ? 2.35 : carLength / 2,
+        bay.angle,
+        0,
+        1.62,
+        false,
+        bay,
+      )
   }
 
   // Use the same placed piers, columns, stairs, benches and trunks as the
@@ -225,7 +236,7 @@ export function walkingMap(architecture, foliage) {
   architecture?.traverse(indexMesh)
   foliage?.traverse(indexMesh)
 
-  function floor(x, z, previous = 0, car) {
+  function floor(x, z, previous = 0, car, pushCar) {
     if (x < radius || z < radius || x > extent[0] - radius || z > extent[1] - radius) return null
     if (car && Math.abs((car.y ?? 0) - previous) < 1.8 && inCar(x, z, car)) return null
     // The clinic connector ends at an upper door. Keep the ground
@@ -251,7 +262,10 @@ export function walkingMap(architecture, foliage) {
       for (const o of nearby) {
         if (o.step) {
           if (o.hit(x, z, 0)) y = Math.max(y, o.top)
-        } else if (o.low < previous + 2.1 && o.top > previous + 0.12 && o.hit(x, z, radius)) return null
+        } else if (o.low < previous + 2.1 && o.top > previous + 0.12 && o.hit(x, z, radius)) {
+          if (o.bay && pushCar?.(o.bay)) continue
+          return null
+        }
       }
     if (Math.abs(y - previous) > 0.28) return null
     return y

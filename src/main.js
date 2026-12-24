@@ -143,6 +143,11 @@ flag()
 soundIcon()
 
 const modes = {
+  shuttle: [
+    'car-front',
+    'Class Dash',
+    'Choose a ride and race to the green ring. Each on-time drop-off adds time to your clock.',
+  ],
   kat: [
     'search',
     'Find Kat’s Car',
@@ -228,10 +233,15 @@ function help() {
     'help',
     'How to play',
     row(
-      'hand',
-      'Slide to steer',
-      'Drag left or right anywhere to dodge traffic. Your car follows the route. Hold Gas to accelerate or Brake to slow down.',
+      'car-front',
+      'Class Dash',
+      'Hold Gas and drag to turn, or use WASD. Brake to stop and reverse. Pick a student by ring color. Gold rides (400–499 m) add 25 seconds, blue (500–599 m) add 35, and pink (600 m or more) add 50. Follow the arrow to green before class starts. Keep going until the clock hits zero.',
     ) +
+      row(
+        'hand',
+        'Slide to steer',
+        'Drag left or right anywhere to dodge traffic. Your car follows the route. Hold Gas to accelerate or Brake to slow down.',
+      ) +
       row(
         'circle-parking',
         'Claim the space',
@@ -340,7 +350,13 @@ function finish(won, score, detail) {
   ;(won ? [523, 659, 784, 1046] : [330, 220, 146]).forEach((f, i) => beep(f, 0.36, 0.13 * i))
   panel(
     'end',
-    won ? (mode === 'kat' ? 'You found Kat’s car!' : 'Made it to class!') : 'Time’s up!',
+    mode === 'shuttle'
+      ? 'Time’s up!'
+      : won
+        ? mode === 'kat'
+          ? 'You found Kat’s car!'
+          : 'Made it to class!'
+        : 'Time’s up!',
     '<p>' +
       detail +
       '</p>' +
@@ -358,13 +374,17 @@ async function start(key) {
   panel(
     'loading',
     'Heading to MMC…',
-    key === 'flight' ? '<p>Fastening Roary’s cape.</p>' : '<p>Getting Roary’s convertible ready.</p>',
+    key === 'shuttle'
+      ? '<p>Charging the shuttle…</p>'
+      : key === 'flight'
+        ? '<p>Fastening Roary’s cape.</p>'
+        : '<p>Getting Roary’s convertible ready.</p>',
     false,
   )
   try {
     if (!game) {
       const { createGame } = await import('./game.js')
-      game = createGame({ $, finish, beep, prefs, engine })
+      game = createGame({ $, finish, beep, prefs, engine, audio })
     }
     $('drive').hidden = false
     game.start(mode)
