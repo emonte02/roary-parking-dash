@@ -1,4 +1,5 @@
-import { box } from './art.js'
+import { yardGates, yardPanels } from './shop-yard.js'
+import { box, group, label } from './art.js'
 import { campusFences } from './campus-fences.js'
 import { yardFence } from './yard-fence.js'
 
@@ -55,7 +56,28 @@ export const eastIslands = [
 
 export function perimeterFences(root, plant, fieldScreens) {
   yardFence(root, parkRailings, 'picket')
-  yardFence(root, [...shopFences, ...eastLotFences, ...eastIslands, ...campusFences], 'chain', fieldScreens)
+  yardFence(
+    root,
+    [...shopFences, ...eastLotFences, ...eastIslands, ...campusFences, ...yardPanels],
+    'chain',
+    fieldScreens,
+  )
+  for (const [x, z, u, v, height] of yardGates) {
+    // Closed double leaves. Their mesh and collision share the perimeter draw.
+    const frame = group(root, (x + u) / 2, 0, (z + v) / 2)
+    frame.rotation.y = Math.atan2(z - v, u - x) + Math.PI
+    const width = Math.hypot(u - x, v - z)
+    const steel = 0xa2abad
+    for (const side of [-1, 1]) {
+      box(frame, steel, (side * width) / 2, 1.3, 0, 0.17, 2.6, 0.17)
+      box(frame, steel, side * 0.06, height / 2, 0, 0.085, height, 0.085)
+      for (const y of [0.13, height - 0.09])
+        box(frame, steel, (side * width) / 4, y, 0, width / 2, 0.08, 0.08)
+    }
+    box(frame, 0xf2f1eb, -0.72, 1.47, 0.07, 1.04, 0.62, 0.04)
+    label(frame, 'RESTRICTED ACCESS', -0.72, 1.47, 0.095, 0.98, 0.29).userData.detailDistance = 22
+    box(frame, 0x30383b, -width / 2 - 0.36, 0.42, -0.36, 0.54, 0.84, 0.5)
+  }
   for (const [x, z, u, v] of eastIslands) {
     const w = Math.hypot(u - x, v - z)
     const angle = Math.atan2(z - v, u - x)
@@ -87,6 +109,9 @@ export function perimeterFences(root, plant, fieldScreens) {
       plant(2, x + t * (u - x), z + t * (v - z), height + Math.sin(i * 7.6) * 0.06)
     }
   }
+  hedge(247.8, 676, 247.8, 685.8, 2.35)
+  hedge(247.8, 700, 247.8, 720, 2.35)
+  hedge(379, 702, 380, 718, 2.35)
   hedge(1377, 943.5, 1394, 943, 1.25)
   hedge(1398, 945.7, 1443, 943.5, 1.25)
   hedge(1451, 939.25, 1477, 938.55, 1.25)
