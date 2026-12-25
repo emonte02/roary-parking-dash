@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { inCrossing, paintArrows, paintCrossings, paintStreets } from '../src/markings.js'
 import { roadAlignment } from '../src/road-alignment.js'
-import { corridors, onStreet } from '../src/streets.js'
+import { corridors, lanes, onStreet, roads } from '../src/streets.js'
 
 function point([x, z, nx, nz], offset) {
   return [x + nx * offset, z + nz * offset]
@@ -145,4 +145,110 @@ test('split roads never paint white hooks into the shared traffic node', () => {
     }
   }
   assert.ok(count >= 12)
+})
+
+test('both University Drive edges continue smoothly past the turn at the north entrance', () => {
+  const runs = []
+  for (const { a, b, width } of stripes) {
+    if (width !== 0.13) continue
+    if (runs.at(-1)?.at(-1) !== a) runs.push([a])
+    runs.at(-1).push(b)
+  }
+  for (const [x, z] of [
+    [1011, 229.5],
+    [1012.8, 244.8],
+  ]) {
+    const near = (p) => Math.hypot(p[0] - x, p[1] - z)
+    const matches = runs.filter((run) => run.some((p) => near(p) < 3))
+    assert.equal(matches.length, 1)
+    const [run] = matches
+    assert.ok(near(run[0]) > 5 && near(run.at(-1)) > 5)
+    for (let i = 1; i < run.length - 1; i++) {
+      if (near(run[i]) > 5) continue
+      const [a, b, c] = run.slice(i - 1, i + 2)
+      const heading = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0])
+      assert.ok(Math.cos(heading(a, b) - heading(b, c)) > Math.cos((5 * Math.PI) / 180))
+    }
+  }
+})
+
+test('campus edge lines and lane dividers never cut through each other', () => {
+  // Bin the drawn segments, including the actual offsets of dashes and double yellows.
+  const bins = new Map()
+  const cross = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+  const straddles = (a, b, c, d) => cross(a, b, c) * cross(a, b, d) < -1e-10
+  for (const { a, b, r, s, width } of stripes) {
+    if (![0.13, 0.135, 0.145].includes(width)) continue
+    const p = point(a, r),
+      q = point(b, s)
+    for (let i = Math.floor(Math.min(p[0], q[0]) / 5); i <= Math.floor(Math.max(p[0], q[0]) / 5); i++) {
+      for (let j = Math.floor(Math.min(p[1], q[1]) / 5); j <= Math.floor(Math.max(p[1], q[1]) / 5); j++) {
+        const key = i + ',' + j
+        if (!bins.has(key)) bins.set(key, [])
+        const bin = bins.get(key)
+        for (const [u, v] of bin) {
+          if (straddles(p, q, u, v) && straddles(u, v, p, q)) assert.fail('Crossed stripes near ' + p)
+        }
+        bin.push([p, q])
+      }
+    }
+  }
+})
+
+test('the University Drive pavement itself rounds the north return and keeps the south curb straight', () => {
+  const vertices = roads.flat().flatMap((ring) =>
+    ring.map(([x, z], i) => {
+      const [a, b] = ring.at(i - 1),
+        [u, v] = ring[(i + 1) % ring.length]
+      const turn = Math.atan2(v - z, u - x) - Math.atan2(z - b, x - a)
+      return { x, z, angle: (Math.acos(Math.cos(turn)) * 180) / Math.PI }
+    }),
+  )
+  const north = vertices.filter(({ x, z }) => x > 1006 && x < 1015 && z > 225 && z < 230)
+  const south = vertices.filter(({ x, z }) => x > 1004 && x < 1020 && z > 246 && z < 248)
+  assert.ok(north.length >= 6 && north.every((p) => p.angle < 10))
+  assert.ok(south.length >= 2 && south.every((p) => p.angle < 2))
+  // Measure clearance to the actual asphalt edge on both sides of the bend.
+  for (let x = 1009; x <= 1017; x += 0.5) {
+    assert.ok(onStreet(x, 246.4))
+    assert.ok(!onStreet(x, 247.6))
+  }
+})
+
+test('long curb spans transition through bends along every campus street', () => {
+  // A short return around an island can turn quickly. Two straight runs
+  // several metres long should never meet in a sharp point beside traffic.
+  const corners = []
+  for (const ring of roads.flat()) {
+    for (const [i, [x, z]] of ring.entries()) {
+      const [a, b] = ring.at(i - 1),
+        [u, v] = ring[(i + 1) % ring.length]
+      if (Math.min(Math.hypot(x - a, z - b), Math.hypot(u - x, v - z)) < 3) continue
+      const turn = Math.atan2(v - z, u - x) - Math.atan2(z - b, x - a)
+      if (Math.cos(turn) < Math.cos(Math.PI / 18)) corners.push([x, z])
+    }
+  }
+  for (const [name, , , , path, width] of lanes) {
+    const limit = width + 1
+    for (let i = 1; i < path.length; i++) {
+      const [x, z] = path[i - 1],
+        [u, v] = path[i]
+      const dx = u - x,
+        dz = v - z
+      for (const [a, b] of corners) {
+        if (
+          a < Math.min(x, u) - limit ||
+          a > Math.max(x, u) + limit ||
+          b < Math.min(z, v) - limit ||
+          b > Math.max(z, v) + limit
+        )
+          continue
+        const t = Math.max(0, Math.min(1, ((a - x) * dx + (b - z) * dz) / (dx * dx + dz * dz || 1)))
+        assert.ok(
+          Math.hypot(a - x - dx * t, b - z - dz * t) >= limit,
+          'Abrupt curb on ' + name + ' at ' + [a, b],
+        )
+      }
+    }
+  }
 })

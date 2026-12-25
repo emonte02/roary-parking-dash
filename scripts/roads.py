@@ -24,6 +24,7 @@ import south
 import numpy as np
 import shapely as sh
 from parking_curbs import parking_curbs
+from road_curves import smooth_roads
 from parking_access import align_spaces, access_curbs
 from east_avenue import divided_avenue, reservation
 from bay_paint import stripe_limits
@@ -504,6 +505,7 @@ def main():
     road_rings = reservation(access_curbs(parking_curbs(road_rings, stalls)))
     paths = ground.crossing_landings(paths)
     align_edges(road_rings, "curbs")
+    road_rings = smooth_roads(road_rings, lane_records)
     align_edges(paths, "walks")
     align_parking(stalls)
     save("stalls", stalls)
