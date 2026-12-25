@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { inCrossing, paintArrows, paintCrossings, paintStreets } from '../src/markings.js'
 import { roadAlignment } from '../src/road-alignment.js'
-import { onStreet } from '../src/streets.js'
+import { corridors, onStreet } from '../src/streets.js'
 
 function point([x, z, nx, nz], offset) {
   return [x + nx * offset, z + nz * offset]
@@ -100,4 +100,49 @@ test('a turn rounds progressively in either direction while retaining the lane t
       angle = next
     }
   }
+})
+
+test('University Drive stays striped continuously from the bend to the Solar House island', () => {
+  const local = stripes.filter(({ a }) => a[0] > 850 && a[0] < 905 && Math.abs(a[1] - 245) < 10)
+  // Slice across both sides of the traffic fork, including the gap in the old paint.
+  for (let x = 863; x < 891.8; x += 0.125) {
+    const cuts = []
+    for (const { a, b, r, s, width } of local) {
+      const [u, v] = point(a, r)
+      const [p, q] = point(b, s)
+      if (x < Math.min(u, p) || x >= Math.max(u, p)) continue
+      cuts.push({ z: v + ((x - u) / (p - u)) * (q - v), width })
+    }
+    const edges = cuts
+      .filter((c) => c.width === 0.13)
+      .map((c) => c.z)
+      .sort((a, b) => a - b)
+    const yellow = cuts.filter((c) => c.width === 0.135).map((c) => c.z)
+    assert.equal(edges.length, 2, 'shoulders at ' + x)
+    assert.equal(yellow.length, 2, 'divider at ' + x)
+    for (const z of yellow) assert.ok(z - edges[0] > 2.8 && edges[1] - z > 2.8, 'clear lanes at ' + x)
+  }
+})
+
+test('split roads never paint white hooks into the shared traffic node', () => {
+  const ends = new Map()
+  for (const [, oneway, line, painted = true] of corridors) {
+    if (!painted) continue
+    for (const end of [line[0], line.at(-1)]) {
+      const key = end.slice(0, 2).join()
+      if (!ends.has(key)) ends.set(key, [])
+      ends.get(key).push(oneway)
+    }
+  }
+  let count = 0
+  for (const [key, arms] of ends) {
+    if (arms.length !== 3 || arms.filter(Boolean).length !== 2) continue
+    count++
+    const [x, z] = key.split(',').map(Number)
+    for (const { a, b, width } of stripes) {
+      if (width !== 0.13) continue
+      for (const p of [a, b]) assert.ok(Math.hypot(p[0] - x, p[1] - z) > 2.5, 'inner hook at ' + key)
+    }
+  }
+  assert.ok(count >= 12)
 })

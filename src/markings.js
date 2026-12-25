@@ -1,3 +1,4 @@
+import { joinShoulders } from './road-splits.js'
 import { roadAlignment } from './road-alignment.js'
 import bayEdges from '../data/bay-paint.json' with { type: 'json' }
 import { cscPoint, site } from './csc-site.js'
@@ -265,10 +266,10 @@ function streetRibbon(road, edge) {
 
 // Work along each shoulder independently. A T junction opens just one
 // edge. Check two distances to avoid hitting pavement beyond a thin verge.
-function paintShoulder(paint, samples, road, side) {
-  const points = samples.map(([x, z, nx, nz, w]) => [x + side * nx * w, z + side * nz * w])
+function paintShoulder(paint, points, road, side) {
   const line = ribbon(points)
-  const open = samples.map(([, , u, v], i) => {
+  const open = line.map(([, , u, v], i) => {
+    if (points[i].skip) return null
     const nx = side * u,
       nz = side * v
     const [x, z] = points[i]
@@ -319,8 +320,11 @@ export function paintStreets(gold, white, stud) {
   // lines. End the eastern one before the Tech Station crossing.
   clippedStripe(gold, 1021.64, 203.6, 0, 1, 11.4, 0.19)
   clippedStripe(gold, 1181.4, 189.6, 0, 1, 2.4, 0.19)
-  for (const [road, oneway, line, painted = true] of corridors) {
-    if (!painted) continue
+  const streets = corridors
+    .filter(([, , , painted = true]) => painted)
+    .map(([road, oneway, line]) => ({ road, oneway, line, edge: streetRibbon(road, line) }))
+  joinShoulders(streets)
+  for (const { road, oneway, line, edge, sides } of streets) {
     // The eastern SW 11th and SW 17th approaches and the south
     // access drive have edge lines without a continuous yellow divider.
     const edgeOnly =
@@ -328,11 +332,13 @@ export function paintStreets(gold, white, stud) {
       ((road === 'Southwest 11th Street' && line[0][0] === 1675) ||
         (road === 'Southwest 17th Street' && line[0][0] === 1591.4) ||
         (!road && line[0][1] === 1395.1))
-    const edge = streetRibbon(road, line)
     for (const side of [-1, 1]) {
       const color = road === 'SW 107th Ave' && side === -1 ? gold : white
-      paintShoulder(color, edge, road, side)
+      paintShoulder(color, sides.get(side), road, side)
     }
+    // University Drive at Solar House has a turn pocket before the
+    // splitter. The traffic fork is upstream of the actual island nose.
+    const solar = road === 'East Campus Circle' && line.at(-1)[0] === 873.8
     let run = 0
     for (let i = 1; i < edge.length; i++) {
       const from = edge[i - 1],
@@ -347,7 +353,7 @@ export function paintStreets(gold, white, stud) {
           b = at(end)
         const [x, z, nx, nz, w, m] = at((t + end) / 2)
         t = end
-        if (junctions.some(([u, v, r]) => (x - u) ** 2 + (z - v) ** 2 < r * r)) continue
+        if (!(solar && x > 868) && junctions.some(([u, v, r]) => (x - u) ** 2 + (z - v) ** 2 < r * r)) continue
         if (inOpenJunction(x, z)) continue
         if (inCrossing(x, z, 1)) continue
         const divider = !oneway && !edgeOnly && !(road === 'Southwest 17th Street' && x > 1514.1 && z < 877)
@@ -385,6 +391,20 @@ export function paintStreets(gold, white, stud) {
         }
       }
       run += L
+    }
+    if (solar) {
+      const nose = ribbon([
+        [873.8, 245.2],
+        [877, 245.45],
+        [880, 245.52],
+        [883, 245.41],
+        [886, 245.1],
+        [891.9, 244.1],
+      ])
+      for (let i = 1; i < nose.length; i++) {
+        for (const side of [-1, 1]) gold.add(nose[i - 1], nose[i], side * 0.15, 0.135)
+      }
+      for (let i = 0; i < 6; i++) clippedStripe(white, 881 + 1.9 * i, 242.7 - 0.12 * i, 1, -0.063, 0.8, 0.145)
     }
   }
 }
