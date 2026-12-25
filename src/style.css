@@ -994,20 +994,19 @@ dialog small {
 }
 .shuttle #compass {
   position: absolute;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  top: calc(100% + 10px);
+  display: flex;
+  left: -2px;
+  top: calc(100% + 7px);
   width: max-content;
   filter: drop-shadow(0 2px 3px #031c40aa);
 }
 #bearing {
-  width: 43px;
-  height: 43px;
-  clip-path: polygon(50% 0, 100% 100%, 50% 77%, 0 100%);
-  background: var(--yellow);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(146px, 20vh, 200px);
+  aspect-ratio: 2;
 }
 #pace {
   font: 800 14px 'Barlow Condensed';
@@ -1047,14 +1046,17 @@ dialog small {
 }
 
 @media (max-width: 365px) {
+  #pace {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
   .shuttle #toast {
     top: calc(var(--roof) + 201px);
   }
 }
 @media (max-height: 500px) {
   #bearing {
-    width: 32px;
-    height: 32px;
+    width: 118px;
   }
   .shuttle #toast {
     font-size: 17px;
