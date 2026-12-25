@@ -56,6 +56,10 @@ test('Pedestrian crossings span the Panther approach and the road between Tech S
     const crossing = crossings.find((c) => Math.hypot(x - c.x, z - c.z) < 0.01)
     assert.ok(crossing?.bars.length >= 10)
     assert.ok(inCrossing(x, z))
+    for (const sign of [-1, 1]) {
+      assert.ok(inCrossing(x + sign * 4, z))
+      assert.ok(!inCrossing(x, z + sign * 3))
+    }
   }
 })
 

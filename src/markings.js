@@ -7,6 +7,18 @@ import { garages } from './garages.js'
 import { eastCrossings, serviceCrossing } from './medical-site.js'
 import { corridors, lanes, circles, onStreet, scale } from './streets.js'
 
+// Anchor to the two pedestrian landings in world metres. The paint
+// renderer needs the perpendicular direction (the long axis of each bar).
+function betweenLandings(x, z, u, v) {
+  return [
+    (x + u) / (2 * scale),
+    (z + v) / (2 * scale),
+    Math.atan2(x - u, v - z),
+    Math.hypot(u - x, v - z),
+    'anchored',
+  ]
+}
+
 // The same crosswalk envelope controls both the stripes and the breaks
 // in the lane paint. Reject isolated fragments at the end of a sidewalk.
 export const crossings = [
@@ -43,15 +55,17 @@ export const crossings = [
   [1489.41 / scale, 390.08 / scale, 0.04, 8.25],
   [1518.7 / scale, 388.88 / scale, 1.11, 7.25],
   [1600.25 / scale, 356.25 / scale, -0.052, 8.1],
-  // Lakeview return lane, the Parkview portal and the Tamiami lake road.
+  // Both Lakeview lanes, with a break at the end of the angled parking row.
   [1157.03 / scale, 863.61 / scale, 1.03, 6.69],
+  [1145.5 / scale, 870.54 / scale, 1.03, 6.69],
+  // Parkview portal and the Tamiami lake road.
   [845.3 / scale, 728.05 / scale, 1.52, 9.56],
   [1086.91 / scale, 940.12 / scale, 1.55, 6.66],
   [1087.06 / scale, 972.2 / scale, 1.55, 7.81],
   // Curb ramps at the residence circles, the Loop and the north lots.
   [1049.98 / scale, 921.98 / scale, 0.52, 8.0],
   [1087.23 / scale, 889.14 / scale, 0.36, 6.58],
-  [1086.33 / scale, 922.16 / scale, -1.5, 6.77],
+  betweenLandings(1083.5, 920.5, 1091.7, 927.2),
   [918.81 / scale, 692.51 / scale, 1.47, 4.93],
   [888.94 / scale, 697.5 / scale, 1.3, 6.6],
   // Athletics. Angles follow the street and each curb return.
@@ -79,16 +93,18 @@ export const crossings = [
   // Three curb cuts on the east loop at Nursing and Medicine.
   ...eastCrossings.map(({ x, z }) => [x / scale, z / scale, Math.PI / 2, 8.3]),
   [serviceCrossing.x / scale, serviceCrossing.z / scale, serviceCrossing.angle, 7.2, 'spaced'],
-  [760, 204, 0, 15],
-  [820, 204, -0.39, 15],
+  // Cross each carriageway separately at the roundabout refuge.
+  betweenLandings(902, 235.8, 902, 243.6),
+  betweenLandings(902, 245.8, 902, 252.2),
+  betweenLandings(967.5, 228.6, 970, 238.8),
+  betweenLandings(970, 241.5, 976.8, 252.1),
   [793, 177, 1.57, 14],
   [793, 229, 1.57, 12],
-  [859, 190, 1.57, 10],
-  [871, 201, 0, 14],
-  [931, 197, 1.12, 6],
+  // North and south side roads on University Drive.
+  betweenLandings(1028.6, 217.6, 1017.4, 218.35),
+  betweenLandings(1114.1, 235.3, 1107.2, 236.8),
   [922, 392, 0, 7],
-  [841, 374, 0.22, 7],
-  [821, 351, 0.47, 8],
+  betweenLandings(977.4, 414.8, 977, 425.2),
   [1232, 431, 1.71, 10],
   // Student Health and the Veterans Affairs parking aisle.
   [889.2 / scale, 674.55 / scale, 0.924, 9.9, 'spaced'],
@@ -103,25 +119,25 @@ export const crossings = [
   [1319.8 / scale, 789 / scale, Math.PI / 2, 10.4],
   [1319.8 / scale, 811 / scale, Math.PI / 2, 10.4],
   // Panther beside the main entry, then the walk from Tech Station to Red.
-  [641.03 / scale, 318.34 / scale, 0, 8.58],
-  [1182.27 / scale, 197.4 / scale, 0, 9.35],
+  betweenLandings(645.32, 318.34, 636.74, 318.34),
+  betweenLandings(1186.945, 197.4, 1177.595, 197.4),
   // East sidewalk across the two entries and the divided approach.
-  [1405.3 / scale, 730.5 / scale, Math.PI / 2, 11.4],
-  [1405.3 / scale, 861 / scale, Math.PI / 2, 11.4],
-  [1405.3 / scale, 795.36 / scale, Math.PI / 2, 8.08],
-  [1405.3 / scale, 807.47 / scale, Math.PI / 2, 8.08],
+  betweenLandings(1405.3, 724.8, 1405.3, 736.2),
+  betweenLandings(1405.3, 855.3, 1405.3, 866.7),
+  betweenLandings(1405.3, 791.32, 1405.3, 799.4),
+  betweenLandings(1405.3, 803.43, 1405.3, 811.51),
   [1275.3 / scale, 907.7 / scale, -0.56, 9.1],
   [1305.7 / scale, 905.5 / scale, 0.08, 8.6],
   // South arts routes from the drop-off, the east aisle and the studio bend.
   [1292.7 / scale, 936.7 / scale, -0.01, 7.94],
   [1368.79 / scale, 941.53 / scale, Math.PI / 2, 8.2],
   [435.08 / scale, 965 / scale, 0.97, 4.82],
-  [1572.24 / scale, 651.18 / scale, 1.23, 6.8],
   [998, 180, -0.05, 12],
   [1102, 183, 0.01, 9],
   [1251, 311, 0.09, 9],
-  [1208, 669, 0, 8],
-  [1208, 679, 0, 7],
+  // Continue the SW 16th sidewalks across the side streets, outside the junction.
+  betweenLandings(1442.7, 787.55, 1434.7, 787.55),
+  betweenLandings(1442.7, 814.6, 1434.7, 814.6),
   [1189, 568, 0.63, 8],
   // Panther Garage, SW 11th and the lot entrance. The diagonal
   // crossings have short, unbordered bars inside the perimeter.
@@ -132,8 +148,7 @@ export const crossings = [
   [664.6 / scale, 406.3 / scale, 0.38, 15, 'diagonal'],
   [664.6 / scale, 406.3 / scale, -1.12, 12, 'diagonal'],
   [698.6 / scale, 398.7 / scale, 0.99, 7, 'perimeter'],
-  [662, 769, 0, 9],
-  [730, 784, 1.05, 8],
+  betweenLandings(785.6, 905.9, 785.6, 915.7),
   // SW 17th, at the main stadium gates and the west ticket plaza.
   [758.6 / scale, 910.48 / scale, -0.08, 9.2],
   [650.07 / scale, 941.43 / scale, -0.28, 9.45],
@@ -145,9 +160,10 @@ export const crossings = [
       z = v * scale,
       c = Math.cos(a),
       s = Math.sin(a),
-      step = style === 'perimeter' || style === 'diagonal' ? 1.22 : 0.87,
+      anchored = style === 'anchored',
+      step = anchored ? w / Math.ceil(w / 0.87) : style === 'perimeter' || style === 'diagonal' ? 1.22 : 0.87,
       bars = []
-    for (let j = -w / 2; j < w / 2; j += step) {
+    for (let j = -w / 2 + (anchored ? step / 2 : 0); j < w / 2; j += step) {
       if ([-1.7, 0, 1.7].every((t) => onStreet(x - j * s + t * c, z + j * c + t * s))) bars.push(j)
     }
     return { x, z, a, c, s, bars, style, step }
@@ -484,7 +500,15 @@ export function paintCrossings(paint) {
       }
       if (style !== 'spaced')
         for (const side of [-1.62, 1.62])
-          clippedStripe(paint, u + 0.435 * s + side * c, v - 0.435 * c + side * s, -s, c, 0.87, 0.13)
+          clippedStripe(
+            paint,
+            u + (step / 2) * s + side * c,
+            v - (step / 2) * c + side * s,
+            -s,
+            c,
+            step,
+            0.13,
+          )
       if (style === 'outline' || (style === 'spaced' && (i % 2 === 0 || i === bars.length - 1))) continue
       clippedStripe(paint, u - 1.575 * c, v - 1.575 * s, c, s, 3.15, style === 'spaced' ? 0.54 : 0.39)
     }

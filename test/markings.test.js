@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import offsets from '../scripts/lane-offsets.json' with { type: 'json' }
+import { terrain } from '../src/shuttle.js'
 import { lotSpaces } from '../src/route.js'
 import {
   paintStreets,
@@ -98,7 +99,8 @@ test('Ziff crossings break the paint on both sides of the median and meet the pa
     [927, 331.4],
     [965.4, 331.4],
     [810, 332.4],
-    [904, 243],
+    [902, 240],
+    [902, 249],
   ]) {
     assert.ok(inCrossing(x, z))
     assert.ok(onStreet(x, z))
@@ -388,5 +390,50 @@ test('Both garage crossings run east-west across the drives', () => {
     assert.ok(cross && Math.abs(cross.c) < 0.001)
     for (const x of [1316, 1320, 1324]) assert.ok(inCrossing(x, z) && onStreet(x, z))
     assert.ok(!inCrossing(1320, z + 3))
+  }
+})
+
+test('Anchored crossings reach pedestrian paths at both ends of the painted run', () => {
+  const anchored = crossings.filter(({ style }) => style === 'anchored')
+  assert.ok(anchored.length >= 17)
+  for (const { x, z, bars, step, s, c } of anchored) {
+    for (const sign of [-1, 1]) {
+      const edge = (sign < 0 ? bars[0] : bars.at(-1)) + (sign * step) / 2
+      // Include the curb setback and the unpainted margin where a full bar would clip the verge.
+      let connected = false
+      for (let i = 0; i <= 30; i++) {
+        const offset = edge + (sign * i) / 10
+        if (terrain(x - offset * s, z + offset * c)[0] === 'Path') {
+          connected = true
+          break
+        }
+      }
+      assert.ok(connected, 'Missing landing at ' + [x, z, sign])
+    }
+  }
+})
+
+test('Keep refuges, abandoned strips and the middle of the SW 16th junction clear', () => {
+  for (const [x, z] of [
+    [902, 244.5],
+    [970, 240],
+    [1036, 239],
+    [1001, 445],
+    [869, 933],
+    [1437, 796],
+    [1437, 808],
+  ])
+    assert.ok(!inCrossing(x, z), String([x, z]))
+  for (const z of [787.55, 814.6]) {
+    for (const x of [1436, 1441]) assert.ok(inCrossing(x, z))
+  }
+})
+
+test('Lakeview crosses both lanes and leaves the parking row unpainted', () => {
+  for (const distance of [-4, 0, 7, 13, 17]) {
+    const x = 1157.03 - distance * Math.sin(1.03)
+    const z = 863.61 + distance * Math.cos(1.03)
+    if (distance === -4 || distance === 17) assert.equal(terrain(x, z)[0], 'Path')
+    assert.equal(inCrossing(x, z), distance === 0 || distance === 13)
   }
 })

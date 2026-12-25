@@ -63,6 +63,17 @@ test('Gold and Blue share a continuous marked pedestrian loop on both sides', ()
     assert.ok(cross?.bars.length >= 9, [x, z])
     assert.ok(inCrossing(x, z))
   }
+  for (const [z, reach] of [
+    [730.5, 5],
+    [795.36, 3.5],
+    [807.47, 3.5],
+    [861, 5],
+  ]) {
+    for (const sign of [-1, 1]) {
+      assert.ok(inCrossing(1405.3, z + sign * reach))
+      assert.ok(!inCrossing(1405.3 + sign * 3, z))
+    }
+  }
   assert.ok(!inCrossing(1405.3, 801.4))
 })
 
