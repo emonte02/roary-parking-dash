@@ -187,7 +187,8 @@ function soccerGoal(root, detail, x, z, angle) {
   box(frame, white, 0, 2.44, 0, 7.45, 0.123, 0.122)
   box(frame, steel, 0, 0.041, 2.18, 7.32, 0.08, 0.081)
 }
-function boundary(root, detail, x, z, u, v, h = 2.9) {
+function boundary(root, detail, panels, x, z, u, v, h = 2.9) {
+  panels.push([x, z, u, v, h])
   const angle = Math.atan2(x - u, v - z)
   const len = Math.hypot(u - x, v - z)
   const count = Math.ceil(len / 5.52)
@@ -200,7 +201,7 @@ function boundary(root, detail, x, z, u, v, h = 2.9) {
     box(detail, black, (x + u) / 2, y, (z + v) / 2, 0.058, 0.069, len).rotation.y = -angle
   box(root, black, (x + u) / 2, 0.94, (z + v) / 2, 0.035, 0.06, len).rotation.y = -angle
 }
-function northFields(root, plant) {
+function northFields(root, plant, panels) {
   const lights = equipment()
   const yard = group(root)
   box(root, 0xc8bfae, 495.03, 0.031, 252.44, 43.81, 0.045, 24.87)
@@ -228,15 +229,15 @@ function northFields(root, plant) {
     for (const z of [138, 180, 222]) light(root, lights, x, z, x === 497 ? half : -half, true)
   for (const x of [577.69, 653.4])
     for (const z of [158, 255]) light(root, lights, x, z, x < 610 ? half : -half, true)
-  boundary(root, yard, 492.41, 238.49, 556.38, 238.49)
-  boundary(root, yard, 560.42, 238.49, 572.25, 238.49)
+  boundary(root, yard, panels, 492.41, 238.49, 556.38, 238.49)
+  boundary(root, yard, panels, 560.42, 238.49, 572.25, 238.49)
   for (const [a, b] of [
     [146.3, 248.72],
     [252.35, 265.54],
   ])
-    boundary(root, yard, 576.67, a, 576.67, b)
-  for (const z of [146.3, 265.54]) boundary(root, yard, 576.67, z, 654.4, z)
-  boundary(root, yard, 654.4, 146.3, 654.4, 265.54)
+    boundary(root, yard, panels, 576.67, a, 576.67, b)
+  for (const z of [146.3, 265.54]) boundary(root, yard, panels, 576.67, z, 654.4, z)
+  boundary(root, yard, panels, 654.4, 146.3, 654.4, 265.54)
   // Slim shelter on the west touchline of the shared path.
   for (const z of [211.35, 222.74]) box(root, steel, 572.35, 1.46, z, 0.14, 2.92, 0.14)
   box(yard, navy, 571.39, 2.83, 217.1, 2.95, 0.16, 12.96).rotation.z = -0.1
@@ -251,7 +252,7 @@ function northFields(root, plant) {
   for (let j = 0; j < 10; j++) plant(2, 523.28, 239.44 + j * 2.89, 2.3)
 }
 
-function practice(root) {
+function practice(root, panels) {
   const lights = equipment()
   const courts = group(root)
   turf(root, 'west', 575.94, 645.37, 61.48, 119.83)
@@ -280,14 +281,14 @@ function practice(root) {
       box(courts, gold, x, 3.05, z, 5.71, 0.14, 0.12)
       for (const k of [-1, 1]) box(courts, gold, x + 2.82 * k, 6.1, z, 0.105, 6.2, 0.105)
     }
-  boundary(root, courts, 544.31, 584.56, 544.31, 705.78)
-  for (const z of [584.56, 705.78]) boundary(root, courts, 544.31, z, 668.34, z)
+  boundary(root, courts, panels, 544.31, 584.56, 544.31, 705.78)
+  for (const z of [584.56, 705.78]) boundary(root, courts, panels, 544.31, z, 668.34, z)
   for (const [start, end] of [
     [584.56, 665.98],
     [670.72, 675.87],
     [677.79, 680.47],
   ])
-    boundary(root, courts, 668.34, start, 668.34, end)
+    boundary(root, courts, panels, 668.34, start, 668.34, end)
   const wall = screen(root, courts, 668.34, 695, 18.88, -half, 3.02)
   label(wall, 'P A N T H E R S', 0, 1.61, 0.08, 15.69, 1.95, 0, null)
   light(root, lights, 667.77, 679, -half, true)
@@ -341,8 +342,10 @@ function gateTrees(plant) {
 
 export function fieldGrounds(root, plant) {
   tennis(root, plant)
-  northFields(root, plant)
-  practice(root)
+  const panels = []
+  northFields(root, plant, panels)
+  practice(root, panels)
   gateTrees(plant)
   diamondGrounds(root, plant)
+  return panels
 }

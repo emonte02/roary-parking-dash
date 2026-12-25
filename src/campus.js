@@ -88,6 +88,7 @@ import { soccerStorage } from './sites/018B-18B/model.js'
 import { fieldGrounds } from './field-grounds.js'
 import { arenaGrounds } from './arena-grounds.js'
 import { arenaStorage } from './sites/007A-7A/model.js'
+import { perimeterFences } from './perimeter-fences.js'
 import { southGrounds } from './south-grounds.js'
 import { westGrounds } from './west-grounds.js'
 import { marketGrounds } from './sites/PG5-PG5/model.js'
@@ -390,7 +391,8 @@ export function campus(scene, renderer) {
   westGrounds(p, plants.surveyed)
   southGrounds(p, plants.surveyed)
   arenaGrounds(p, plants.surveyed)
-  fieldGrounds(p, plants.surveyed)
+  const fieldScreens = fieldGrounds(p, plants.surveyed)
+  perimeterFences(p, plants.surveyed, fieldScreens)
   residenceGrounds(p, plants.surveyed)
   apartmentGazebo(p, plants.surveyed)
   apartmentGrounds(p, plants.surveyed)
