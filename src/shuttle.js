@@ -91,6 +91,24 @@ export const pickups = [
   [552, 715],
   [519, 565],
   [669, 511],
+  // Keep pickup coverage even where no building is a drop-off.
+  [1395, 55],
+  [405, 958],
+  [267, 373],
+  [153, 529],
+  [225, 793],
+  [312, 556],
+  [168, 463],
+  [321, 958],
+  [426, 637],
+  [1665, 370],
+  [1644, 424],
+  [1569, 454],
+  [360, 433],
+  [1488, 208],
+  [504, 379],
+  [381, 256],
+  [1599, 664],
 ].map(([x, z], id) => ({ x, z, id }))
 
 // A clear drop-off can also host a future pickup in less populated areas.
@@ -335,13 +353,10 @@ export const tiers = [
   { min: 500, bonus: 35, color: 0x38caff },
   { min: 600, bonus: 50, color: 0xff609c },
 ]
-// The apartment blocks and health buildings each share a campus area.
-// Spread those trips out even though each building has its own destination.
+// Space out requests for neighbouring buildings.
 function area({ code }) {
-  if (/^UA[A-Z]$/.test(code)) return 'UA'
   if (code.startsWith('AHC')) return 'AHC'
   if (code.startsWith('SIPA')) return 'SIPA'
-  if (code === 'LHN' || code === 'LHS') return 'Lakeview'
   return code
 }
 
@@ -362,6 +377,13 @@ export function offer(pickup, random, requests = rotation(), nearbyOffers = []) 
   }
   prefer((r) => remaining.has(r.destination))
   prefer((r) => !nearbyOffers.some((o) => o.destination === r.destination))
+  // Save a distant option for the next trip when the remaining buildings
+  // cluster together. Otherwise we may arrive surrounded by short routes.
+  if (remaining.size > 1 && remaining.size < stops.length) {
+    prefer(({ destination }) =>
+      [...remaining].some((next) => distance(destination, next) >= tiers[0].min + 100),
+    )
+  }
   const nearbyAreas = new Set([...recent.slice(-3), ...nearbyOffers.map((o) => o.destination)].map(area))
   prefer((r) => !nearbyAreas.has(area(r.destination)))
   prefer((r) => !nearbyOffers.some((o) => o.tier === r.tier))
