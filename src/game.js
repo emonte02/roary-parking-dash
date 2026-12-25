@@ -1330,14 +1330,12 @@ export function createGame({ $, finish, beep, prefs, engine, audio }) {
             ? 'Park!'
             : Math.ceil(s.path.length - s.d) + ' m'
     if (s.dash) {
-      shuttle.update(s)
+      shuttle.update(s, cam)
       $('request').hidden = !(s.requestTime > 0)
       if (s.requestTime > 0) $('request').textContent = s.request.text
       $('bearing').hidden = !s.target
       if (s.target) {
         const gap = Math.ceil(Math.hypot(s.target.x - p.x, s.target.z - p.z))
-        $('bearing').style.transform =
-          'rotate(' + delta(Math.atan2(s.target.x - p.x, s.target.z - p.z), p.angle) + 'rad)'
         $('target').textContent = s.target.name
         $('distance').textContent =
           gap + ' m · ' + Math.ceil(s.deadline) + 's · +' + s.passenger.tier.bonus + 's'
@@ -1350,6 +1348,7 @@ export function createGame({ $, finish, beep, prefs, engine, audio }) {
     }
     drawMap()
     renderer.render(scene, cam)
+    if (s.dash) shuttle.drawArrow(renderer, $('bearing'), s)
   }
   function frame(now) {
     if (!active) return

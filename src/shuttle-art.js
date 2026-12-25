@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { box, cyl, group, rounded, oval, combine, roary, navy, white, black, yellow, label } from './art.js'
+import { destinationBeam, directionArrow } from './shuttle-navigation.js'
 import { ringRadius } from './shuttle.js'
 import { student, studentCount } from './students.js'
 
@@ -69,6 +70,8 @@ export function shuttleArt(scene) {
     return { root, pointer, mat }
   }
   const goal = zone(0x25ffac)
+  const updateBeam = destinationBeam(goal.root)
+  const drawArrow = directionArrow()
   // Share the same student meshes across markers. Build each pose on first use.
   const standing = new Map(),
     seated = new Map()
@@ -135,11 +138,14 @@ export function shuttleArt(scene) {
       person.rotation.y = Math.atan2(p.x - offer.x, p.z - offer.z)
     }
   }
-  function update(s) {
+  function update(s, camera) {
     const guest = s.passenger && passenger(s.passenger.id % studentCount)
     for (const model of seated.values()) model.visible = model === guest
     goal.root.visible = !!s.passenger
-    if (s.target) goal.root.position.set(s.target.x, 0, s.target.z)
+    if (s.target) {
+      goal.root.position.set(s.target.x, 0, s.target.z)
+      updateBeam(camera, s.t)
+    }
     goal.pointer.position.y = 5 + Math.sin(s.t * 5) * 0.42
     let n = 0
     if (!s.passenger)
@@ -150,5 +156,5 @@ export function shuttleArt(scene) {
       }
     for (; n < people.length; n++) people[n](null)
   }
-  return { cart, markers, update }
+  return { cart, markers, update, drawArrow }
 }
