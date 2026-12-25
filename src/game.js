@@ -1,3 +1,4 @@
+import { hitsShopFence } from './shop-yard.js'
 import { shuttleImpacts, launch, contactDepth } from './shuttle-impact.js'
 import { shift, driveCart, dispatch, rotation } from './shuttle.js'
 import { shuttleArt } from './shuttle-art.js'
@@ -710,7 +711,13 @@ export function createGame({ $, finish, beep, prefs, engine, audio }) {
       z = p.z + cos(angle) * s.speed * dt
     const move = (x, z) => {
       const y = floorAt(x, z, p.y ?? 0)
-      if (y === null || !fitsGarage(x, z, angle, y) || nearby(x, z, false, 2.25)) return false
+      if (
+        y === null ||
+        hitsShopFence(x, z, angle) ||
+        !fitsGarage(x, z, angle, y) ||
+        nearby(x, z, false, 2.25)
+      )
+        return false
       Object.assign(p, { x, y, z, angle })
       return true
     }

@@ -70,15 +70,14 @@ export function yardFence(root, sections, style = 'yard', screens = []) {
     uv = [],
     indices = [],
     barriers = []
-  function run(x, z, u, v, screenHeight) {
-    const height = screenHeight ?? (pickets ? 1.85 : 1.6)
+  function run(x, z, u, v, height = pickets ? 1.85 : 1.6, screened = false) {
     const w = Math.hypot(u - x, v - z),
       i = xyz.length / 3,
       count = Math.max(1, Math.round(w / (pickets ? 2.44 : 3.1))),
       angle = Math.atan2(z - v, u - x)
-    if (!screenHeight && (style === 'chain' || pickets)) {
+    if (!screened && (style === 'chain' || pickets)) {
       // Solid frames keep their silhouette when the mesh recedes into the distance.
-      const size = pickets ? 0.09 : 0.065
+      const size = pickets || height > 2 ? 0.09 : 0.065
       for (let j = 0; j <= count; j++) {
         const a = x + (u - x) * (j / count),
           b = z + (v - z) * (j / count)
@@ -89,21 +88,21 @@ export function yardFence(root, sections, style = 'yard', screens = []) {
         post.rotation.y = angle
         post.userData.detailDistance = 85
       }
-      for (const y of pickets ? [0.14, 1.52, 1.67] : [1.58]) {
+      for (const y of pickets ? [0.14, 1.52, 1.67] : [height - 0.02]) {
         const rail = box(root, steel, (x + u) / 2, y, (z + v) / 2, w, 0.04, 0.04)
         rail.rotation.y = angle
         rail.userData.detailDistance = 85
       }
     }
     xyz.push(x, 0, z, u, 0, v, u, height, v, x, height, z)
-    const bottom = style === 'chain' && !screenHeight ? 0.5 : 0
-    const top = screenHeight ? 0.5 : 1
+    const bottom = style === 'chain' && !screened ? 0.5 : 0
+    const top = screened ? 0.5 : 1
     uv.push(0, bottom, count, bottom, count, top, 0, top)
     indices.push(i, i + 1, i + 2, i, i + 2, i + 3)
     barriers.push([(x + u) / 2, (z + v) / 2, w, angle, 0, height])
   }
   for (const section of sections) run(...section)
-  for (const screen of screens) run(...screen)
+  for (const screen of screens) run(...screen, true)
   const geo = new BufferGeometry()
   geo.setAttribute('position', new Float32BufferAttribute(xyz, 3))
   geo.setAttribute('uv', new Float32BufferAttribute(uv, 2))
