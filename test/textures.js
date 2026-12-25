@@ -7,6 +7,12 @@ export function mockTextures(t) {
     createElement: () => ({
       getContext: () => ({
         scale() {},
+        save() {},
+        restore() {},
+        rotate() {},
+        translate() {},
+        arc() {},
+        strokeRect() {},
         ...canvasPaths,
         fillText() {},
         fillRect() {},
@@ -22,4 +28,4 @@ export function mockTextures(t) {
   })
 }
 
-export const canvasPaths = { beginPath() {}, moveTo() {}, lineTo() {}, fill() {} }
+export const canvasPaths = { stroke() {}, beginPath() {}, moveTo() {}, lineTo() {}, fill() {} }
