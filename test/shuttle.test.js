@@ -58,7 +58,7 @@ test('each student has multiple cross-campus choices with code and building name
       assert.equal(s.passenger, advertised)
       assert.equal(s.target, advertised.destination)
       assert.equal(s.trip, advertised.meters)
-      assert.match(s.target.name, /^[A-Z0-9]+ - .+/)
+      assert.match(s.target.name, /^(?:[A-Z0-9]+|SIPA [12]) - .+/)
       assert.ok(s.trip >= 400)
       choices.add(s.target)
     }
@@ -141,7 +141,9 @@ test('a blocked cart can turn, then back away from a solid obstacle', () => {
 })
 
 test('every building has a matching local recording for each bubble', () => {
-  assert.ok(stops.length >= 75)
+  const codes =
+    'WPAC AHC1 AHC2 AHC3 AHC4 AHC5 AS ASTRO CASE CBC CP CSC DM GC GL INV1 LC MANGO MARC OE PC PCA PBST PPFAM RB RDB SAAC SASC SIPA1 SIPA2 VH ZEB EH LH PH PVH TAM UA PG1 PG2 PG3 PG4 PG5 PG6 UT'
+  assert.deepEqual(stops.map((t) => t.code).sort(), codes.split(' ').sort())
   assert.equal(new Set(stops.map((o) => o.code)).size, stops.length)
   for (const target of stops) {
     assert.ok(target.lines.length)
@@ -151,7 +153,7 @@ test('every building has a matching local recording for each bubble', () => {
       assert.equal(text, line)
       assert.ok(text.length > 0)
       assert.equal(file, target.code + '-' + i + '.mp3')
-      assert.equal(file.split('-')[0], target.name.split(' - ')[0])
+      assert.equal(file.split('-')[0], target.name.split(' - ')[0].replace(' ', ''))
       assert.ok(statSync(new URL('../public/voices/' + file, import.meta.url)).size > 1000)
     }
   }
@@ -273,4 +275,35 @@ test('every campus destination accepts a delivery and has another rider within s
       destination.name,
     )
   }
+})
+
+test('different random draws can reach every eligible first destination without list-order bias', () => {
+  const pickup = pickups[0]
+  const eligible = stops.filter((d) => Math.hypot(pickup.x - d.x, pickup.z - d.z) >= tiers[0].min)
+  const draws = eligible.map((_, i) => offer(pickup, () => (i + 0.5) / eligible.length).destination)
+  assert.deepEqual(new Set(draws), new Set(eligible))
+})
+
+test('every requested destination comes up across different random ride sequences', () => {
+  const openings = new Set()
+  for (let seed = 1; seed <= 12; seed++) {
+    let state = seed * 35713
+    const random = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 2 ** 32
+    const s = { ...shift(random), ready: true, score: 0 }
+    const visited = new Set()
+    for (let i = 0; i < stops.length * 2 && visited.size < stops.length; i++) {
+      const range = (p) => Math.hypot(p.x - s.point.x, p.z - s.point.z)
+      const rider = s.waiting.reduce((a, b) => (range(a) < range(b) ? a : b))
+      if (i === 0) openings.add(rider.destination.code)
+      assert.ok(!s.requests.recent.includes(rider.destination))
+      for (const { x, z } of [rider, rider.destination]) {
+        Object.assign(s.point, { x, z })
+        dispatch(s, 1 / 60, noop, noop, random)
+      }
+      assert.equal(s.rides, i + 1)
+      visited.add(rider.destination)
+    }
+    assert.equal(visited.size, stops.length)
+  }
+  assert.ok(openings.size >= 6)
 })
