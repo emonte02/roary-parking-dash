@@ -73,9 +73,10 @@ test('Accessible spaces, striped aisles, islands and porches stay out of ordinar
     [1293.6, 936.73],
     [1368.79, 941.53],
     [435.08, 965],
-    [1572.24, 651.18],
   ])
     assert.ok(inCrossing(x, z))
+  // No pedestrian route across the closed construction approach.
+  assert.ok(!inCrossing(1572.24, 651.18))
   southGrounds(new Group(), (kind, x, z) => {
     assert.ok(clearForProp(x, z, 0) && !onStreet(x, z), String([kind, x, z]))
   })
