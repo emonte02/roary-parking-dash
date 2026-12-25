@@ -1,3 +1,4 @@
+import { roadAlignment } from './road-alignment.js'
 import bayEdges from '../data/bay-paint.json' with { type: 'json' }
 import { cscPoint, site } from './csc-site.js'
 import { garages } from './garages.js'
@@ -174,6 +175,15 @@ junctions.push([664.6, 406.3, 13], [655, 370, 4.8])
 // Between the two carriageways there is open asphalt. Suppress the
 // short edge stripes and divider fragments left between junction nodes.
 const openJunctions = [
+  // SW 115th crosses SW 17th between survey nodes. Keep both the
+  // through divider and shoulders out of the four curb returns.
+  [385, 858, 402, 872],
+  // The SW 116th approach ends between nodes too.
+  [236, 852.8, 248, 868],
+  // Stadium plaza, SW 14th and the three crossings at SW 11th.
+  [760, 902, 780, 914],
+  [760, 727, 778, 741],
+  [1478, 381, 1491, 400],
   // SW 8th at SW 109th, SW 112th and the Snapper Creek approach.
   [1311, 29, 1330, 48],
   [933, 38, 951, 56],
@@ -233,26 +243,9 @@ export function ribbon(points, closed = false) {
   })
 }
 
-function streetRibbon(edge) {
-  // Sample at uniform physical distances. Tiny survey segments can reverse
-  // a miter on the inside of a bend when the road is wider than its radius.
-  const distances = [0]
-  for (let i = 1; i < edge.length; i++) {
-    const a = edge[i - 1],
-      b = edge[i]
-    distances.push(distances.at(-1) + Math.hypot(b[0] - a[0], b[1] - a[1]))
-  }
-  const length = distances.at(-1)
-  const count = Math.max(1, Math.ceil(length / 1.2))
-  const samples = []
-  for (let j = 0, i = 1; j <= count; j++) {
-    const d = length * (j / count)
-    while (distances[i] < d) i++
-    const t = (d - distances[i - 1]) / (distances[i] - distances[i - 1])
-    const a = edge[i - 1],
-      b = edge[i]
-    samples.push(a.map((v, k) => v + t * (b[k] - v)))
-  }
+function streetRibbon(road, edge) {
+  const samples = roadAlignment(road, edge)
+  const count = samples.length - 1
   // Symmetric triangular filter leaves straight lines and constant tapers
   // unchanged. Reflect about the endpoints so the joins stay fixed.
   const smooth = samples.map((p, i) =>
@@ -335,7 +328,7 @@ export function paintStreets(gold, white, stud) {
       ((road === 'Southwest 11th Street' && line[0][0] === 1675) ||
         (road === 'Southwest 17th Street' && line[0][0] === 1591.4) ||
         (!road && line[0][1] === 1395.1))
-    const edge = streetRibbon(line)
+    const edge = streetRibbon(road, line)
     for (const side of [-1, 1]) {
       const color = road === 'SW 107th Ave' && side === -1 ? gold : white
       paintShoulder(color, edge, road, side)
@@ -459,6 +452,12 @@ export function paintCrossings(paint) {
     [1753.8, 837.5],
   ])
     clippedStripe(paint, x, z, 1, -0.03, 9.6, 0.36)
+  // SW 115th northbound before SW 11th and southbound at SW 17th.
+  clippedStripe(paint, 386, 572, 1, -0.022, 3.4, 0.36)
+  clippedStripe(paint, 389.2, 852.8, 1, -0.037, 3.55, 0.36)
+  // Westbound SW 17th at SW 115th and southbound SW 116th.
+  clippedStripe(paint, 401.55, 859.15, -0.03, 1, 7.65, 0.36)
+  clippedStripe(paint, 238.7, 852.85, 1, -0.028, 3.4, 0.36)
   // Stop bar at the single outbound portal approach, before the sidewalk.
   clippedStripe(paint, 644.6, 367.8, 0, 1, 4.4, 0.34)
   // Transverse approach stripe on the inside of the service drive bend.
@@ -519,6 +518,8 @@ function arrow(paint, x, z, vx, vz, move) {
 }
 
 export function paintArrows(paint) {
+  // Westbound through arrow before the SW 115th stop line.
+  arrow(paint, 407.5, 863.35, -1, 0.02, 'through')
   // PG3 southeast exit is one way, straight out to East Campus Circle.
   arrow(paint, 637, 370, 1, 0, 'through')
   for (const [, count, , turns, line] of lanes) {
